@@ -1,4 +1,4 @@
-import { mat4, vec3 } from "gl-matrix";
+import { mat4, vec3, glMatrix } from "gl-matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
@@ -9,18 +9,21 @@ type ProgramInfo = {
   program: WebGLProgram;
   attrbute: {
     vertexPosition: number;
+    vertexNormal: number;
     colorPosition: number;
   };
   uniform: {
     projectionMatrix: WebGLUniformLocation | null;
     viewMatrix: WebGLUniformLocation | null;
     modelMatrix: WebGLUniformLocation | null;
+    normalMatrix: WebGLUniformLocation | null;
     state: WebGLUniformLocation | null;
   }
 };
 
 type BufferInfo = {
   position: WebGLBuffer;
+  normal: WebGLBuffer;
   color: WebGLBuffer;
   index: WebGLBuffer;
   indexCount: number;
@@ -37,12 +40,18 @@ export default class Tofu implements Model {
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   modelMatrix: mat4;
+  normalMatrix: mat4;
   state: State;
 
   constructor(ge: Engine) {
     this.programInfo = ge.initShader<ProgramInfo>(this);
     this.bufferInfo = ge.initBuffer<BufferInfo>(this);
     this.modelMatrix = mat4.create();
+    this.normalMatrix = mat4.create();
+
+    mat4.translate(this.normalMatrix, this.normalMatrix, [5, 1, -5]);
+    mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
+
     this.state = "alive";
   }
 
@@ -61,12 +70,14 @@ export default class Tofu implements Model {
       program: shaderProgram,
       attrbute: {
         vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
+        vertexNormal: gl.getAttribLocation(shaderProgram, "aVertexNormal"),
         colorPosition: gl.getAttribLocation(shaderProgram, "aVertexColor"),
       },
       uniform: {
         projectionMatrix: gl.getUniformLocation(shaderProgram, "uProjectionMatrix"),
         viewMatrix: gl.getUniformLocation(shaderProgram, "uViewMatrix"),
         modelMatrix: gl.getUniformLocation(shaderProgram, "uModelMatrix"),
+        normalMatrix: gl.getUniformLocation(shaderProgram, "uNormalMatrix"),
         state: gl.getUniformLocation(shaderProgram, "uState"),
       },
     };
@@ -85,6 +96,19 @@ export default class Tofu implements Model {
     const positionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+    var vertexNormals = [
+      0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0,
+      0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0,
+      0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0,
+      0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0,
+      1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+      -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0,
+    ];
+    
+    const normalBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertexNormals), gl.STATIC_DRAW);
 
     const colors = new Array(24 * 4).fill(1.0);
 
@@ -107,6 +131,7 @@ export default class Tofu implements Model {
 
     return {
       position: positionBuffer,
+      normal: normalBuffer,
       color: colorBuffer,
       index: indexBuffer,
       indexCount: indices.length,
@@ -126,6 +151,10 @@ export default class Tofu implements Model {
     gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
 
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.normal);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexNormal);
+    gl.vertexAttribPointer(this.programInfo.attrbute.vertexNormal, 3, gl.FLOAT, false, 0, 0);
+
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.color);
     gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
@@ -135,6 +164,7 @@ export default class Tofu implements Model {
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniform.normalMatrix, false, this.normalMatrix);
     gl.uniform1i(this.programInfo.uniform.state, StateMap[this.state]);
 
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);
