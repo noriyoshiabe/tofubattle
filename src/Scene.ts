@@ -21,6 +21,10 @@ type ProgramInfo = {
 };
 
 type BufferInfo = {
+  position: WebGLBuffer;
+  color: WebGLBuffer;
+  instancePosition: WebGLBuffer;
+  index: WebGLBuffer;
   indexCount: number;
   instanceCount: number;
 };
@@ -73,8 +77,6 @@ export default class Scene implements Model {
     const positionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
-    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
 
     const colors = [
       0.5, 0.5, 0.8, 1.0,
@@ -86,8 +88,6 @@ export default class Scene implements Model {
     const colorBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
-    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
 
     const indices = [
       0, 1, 3, 2,
@@ -108,11 +108,12 @@ export default class Scene implements Model {
     }
 
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(instancePositions), gl.STATIC_DRAW);
-    gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     return {
+      position: positionBuffer,
+      color: colorBuffer,
+      instancePosition: instancePositionBuffer,
+      index: indexBuffer,
       indexCount: indices.length,
       instanceCount: instancePositions.length / 3,
     };
@@ -124,6 +125,21 @@ export default class Scene implements Model {
 
   render(gl: WebGL2RenderingContext, camera: Camera) {
     gl.useProgram(this.programInfo.program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
+    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.color);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
+    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
+    gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);

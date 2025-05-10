@@ -23,14 +23,14 @@ export default class Engine {
   }
 
   initShader<T>(model: Model): T {
-    if (this.shaderCache[typeof model])
-      return this.shaderCache[typeof model] as T;
+    if (this.shaderCache[model.constructor.name])
+      return this.shaderCache[model.constructor.name] as T;
     return model.initShader(this.gl) as T;
   }
 
   initBuffer<T>(model: Model): T {
-    if (this.bufferCache[typeof model])
-      return this.bufferCache[typeof model] as T;
+    if (this.bufferCache[model.constructor.name])
+      return this.bufferCache[model.constructor.name] as T;
     return model.initBuffer(this.gl) as T;
   }
 
