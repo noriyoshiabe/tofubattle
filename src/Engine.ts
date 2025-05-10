@@ -3,15 +3,17 @@ import Camera from './Camera';
 export interface Model {
   initShader(gl: WebGL2RenderingContext): unknown;
   initBuffer(gl: WebGL2RenderingContext): unknown;
-  update(dt: number): void;
-  render(gl: WebGL2RenderingContext, camera: Camera): void;
+  update(ge: Engine): void;
+  render(ge: Engine): void;
 }
 
 export default class Engine {
   gl: WebGL2RenderingContext;
   shaderCache: Record<string, unknown>;
   bufferCache: Record<string, unknown>;
+  camera: Camera;
   start: number;
+  dt: number;
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -19,7 +21,10 @@ export default class Engine {
     this.shaderCache = {};
     this.bufferCache = {};
 
+    this.camera = new Camera();
+
     this.start = 0;
+    this.dt = 0;
   }
 
   initShader<T>(model: Model): T {
@@ -34,7 +39,7 @@ export default class Engine {
     return model.initBuffer(this.gl) as T;
   }
 
-  run(update: (gl: WebGL2RenderingContext, dt: number) => void) {
+  run(update: (ge: Engine) => void) {
     const gl = this.gl;
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
@@ -43,12 +48,15 @@ export default class Engine {
     gl.enable(gl.CULL_FACE);
 
     const render = (timestamp: number) => {
-      const dt = timestamp - this.start || timestamp;
+      this.dt = timestamp - this.start || timestamp;
+      this.start = timestamp;
 
       gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      update(this.gl, dt);
+      this.camera.update(this);
+
+      update(this);
 
       requestAnimationFrame(render);
     }

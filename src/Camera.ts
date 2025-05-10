@@ -1,20 +1,19 @@
 import { mat4, glMatrix } from "gl-matrix";
+import Engine from './Engine';
 
 export default class Camera {
   projectionMatrix: mat4;
   viewMatrix: mat4;
   perspective: boolean;
-  gl: WebGL2RenderingContext;
 
-  constructor(gl: WebGL2RenderingContext) {
+  constructor() {
     this.projectionMatrix = mat4.create();
     this.viewMatrix = mat4.create();
     this.perspective = false;
-    this.gl = gl;
   }
 
-  update(_: number) {
-    const aspect = this.gl.canvas.width / this.gl.canvas.height;
+  update({gl}: Engine) {
+    const aspect = gl.canvas.width / gl.canvas.height;
 
     if (this.perspective) {
       mat4.perspective(this.projectionMatrix, glMatrix.toRadian(20), aspect, 0, 100);

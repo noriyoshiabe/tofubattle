@@ -4,7 +4,6 @@ import vertShaderSrc from './Scene.vert?raw';
 import fragShaderSrc from './Scene.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
-import Camera from './Camera';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -119,11 +118,11 @@ export default class Scene implements Model {
     };
   }
 
-  update(_: number) {
+  update(_: Engine) {
     mat4.translate(this.modelMatrix, this.modelMatrix, [0, 0, 0]);
   }
 
-  render(gl: WebGL2RenderingContext, camera: Camera) {
+  render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);

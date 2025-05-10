@@ -1,5 +1,4 @@
 import Engine from './Engine';
-import Camera from './Camera';
 import Scene from './Scene';
 import Axis from './Axis';
 import Tofu from './Tofu';
@@ -23,18 +22,16 @@ if (!gl) {
 
 const ge = new Engine(gl);
 
-const camera = new Camera(gl);
 const scene = new Scene(ge);
 const axis = new Axis(ge);
 const tofu = new Tofu(ge);
 
-ge.run((gl: WebGL2RenderingContext, dt: number) => {
-  camera.update(dt);
-  scene.update(dt);
-  axis.update(dt);
-  tofu.update(dt);
+ge.run((ge: Engine) => {
+  scene.update(ge);
+  axis.update(ge);
+  tofu.update(ge);
 
-  scene.render(gl, camera);
-  axis.render(gl, camera);
-  tofu.render(gl, camera);
+  scene.render(ge);
+  axis.render(ge);
+  tofu.render(ge);
 });
