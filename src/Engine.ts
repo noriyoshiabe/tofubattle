@@ -1,3 +1,4 @@
+import { vec3, glMatrix } from "gl-matrix";
 import Camera from './Camera';
 
 export interface Model {
@@ -14,6 +15,7 @@ export default class Engine {
   camera: Camera;
   start: number;
   dt: number;
+  keys: Record<string, true>;
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -25,6 +27,10 @@ export default class Engine {
 
     this.start = 0;
     this.dt = 0;
+
+    this.keys = {};
+    window.addEventListener("keydown", (e) => this.keys[e.code] = true);
+    window.addEventListener("keyup", (e) => delete this.keys[e.code]);
   }
 
   initShader<T>(model: Model): T {
@@ -61,5 +67,39 @@ export default class Engine {
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
+  }
+
+  moveVectorForKeyboard() {
+    let v = vec3.fromValues(0, 0, 0);
+    if (this.keys["KeyD"]) {
+      v = vec3.fromValues(0, 0, 1);
+      if (this.keys["KeyS"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+      } else if (this.keys["KeyC"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+      }
+    } else if (this.keys["KeyC"]) {
+      v = vec3.fromValues(-1, 0, 0);
+      if (this.keys["KeyD"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+      } else if (this.keys["KeyX"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+      }
+    } else if (this.keys["KeyX"]) {
+      v = vec3.fromValues(0, 0, -1);
+      if (this.keys["KeyC"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+      } else if (this.keys["KeyS"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+      }
+    } else if (this.keys["KeyS"]) {
+      v = vec3.fromValues(1, 0, 0);
+      if (this.keys["KeyX"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+      } else if (this.keys["KeyD"]) {
+        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+      }
+    }
+    return v;
   }
 }

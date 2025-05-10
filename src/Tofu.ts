@@ -1,4 +1,4 @@
-import { mat4 } from "gl-matrix";
+import { mat4, vec3 } from "gl-matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
@@ -113,8 +113,10 @@ export default class Tofu implements Model {
     };
   }
 
-  update(_: Engine) {
-    mat4.translate(this.modelMatrix, this.modelMatrix, [0, 0, 0]);
+  update(ge: Engine) {
+    let v = ge.moveVectorForKeyboard();
+    vec3.scale(v, v, ge.dt / 100);
+    mat4.translate(this.modelMatrix, this.modelMatrix, v);
   }
 
   render({gl, camera}: Engine) {
