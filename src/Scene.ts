@@ -9,8 +9,8 @@ type ProgramInfo = {
   program: WebGLProgram;
   attrbute: {
     vertexPosition: number;
-    instancePosition: number;
     colorPosition: number;
+    instancePosition: number;
   };
   uniform: {
     projectionMatrix: WebGLUniformLocation | null;
@@ -20,8 +20,7 @@ type ProgramInfo = {
 };
 
 type BufferInfo = {
-  position: WebGLBuffer;
-  color: WebGLBuffer;
+  vertex: WebGLBuffer;
   instancePosition: WebGLBuffer;
   index: WebGLBuffer;
   indexCount: number;
@@ -54,8 +53,8 @@ export default class Scene implements Model {
       program: shaderProgram,
       attrbute: {
         vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
-        instancePosition: gl.getAttribLocation(shaderProgram, "aInstancePosition"),
         colorPosition: gl.getAttribLocation(shaderProgram, "aVertexColor"),
+        instancePosition: gl.getAttribLocation(shaderProgram, "aInstancePosition"),
       },
       uniform: {
         projectionMatrix: gl.getUniformLocation(shaderProgram, "uProjectionMatrix"),
@@ -73,10 +72,6 @@ export default class Scene implements Model {
       1.0, 0.0, 1.0,
     ];
 
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
-
     const colors = [
       0.5, 0.5, 0.8, 1.0,
       0.5, 0.5, 0.8, 1.0,
@@ -84,9 +79,9 @@ export default class Scene implements Model {
       0.5, 0.5, 0.8, 1.0,
     ];
 
-    const colorBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+    const vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions.concat(colors)), gl.STATIC_DRAW);
 
     const indices = [
       0, 1, 3, 2,
@@ -109,8 +104,7 @@ export default class Scene implements Model {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(instancePositions), gl.STATIC_DRAW);
 
     return {
-      position: positionBuffer,
-      color: colorBuffer,
+      vertex: vertexBuffer,
       instancePosition: instancePositionBuffer,
       index: indexBuffer,
       indexCount: indices.length,
@@ -125,18 +119,17 @@ export default class Scene implements Model {
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
-    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.color);
-    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
+    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 12 * 4);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);

@@ -18,7 +18,7 @@ type ProgramInfo = {
 };
 
 type BufferInfo = {
-  position: WebGLBuffer;
+  vertex: WebGLBuffer;
   instancePosition: WebGLBuffer;
   index: WebGLBuffer;
   indexCount: number;
@@ -71,8 +71,8 @@ export default class Shot implements Model {
       0.0, 0.0, 0.0,
     ];
 
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    const vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
 
     const indices = [
@@ -88,7 +88,7 @@ export default class Shot implements Model {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.instancePositions), gl.DYNAMIC_DRAW);
 
     return {
-      position: positionBuffer,
+      vertex: vertexBuffer,
       instancePosition: instancePositionBuffer,
       index: indexBuffer,
       indexCount: indices.length,
@@ -112,15 +112,16 @@ export default class Shot implements Model {
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
-    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
+    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.instancePositions));
     gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);

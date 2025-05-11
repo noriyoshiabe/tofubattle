@@ -19,8 +19,7 @@ type ProgramInfo = {
 };
 
 type BufferInfo = {
-  position: WebGLBuffer;
-  color: WebGLBuffer;
+  vertex: WebGLBuffer;
   index: WebGLBuffer;
   indexCount: number;
 };
@@ -73,10 +72,6 @@ export default class Axis implements Model {
       0.0, 0.0, 1.0,
     ];
 
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
-
     const colors = [
       1.0, 0.0, 0.0, 1.0,
       1.0, 0.0, 0.0, 1.0,
@@ -88,10 +83,9 @@ export default class Axis implements Model {
       0.0, 0.0, 1.0, 1.0,
     ];
 
-
-    const colorBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+    const vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions.concat(colors)), gl.STATIC_DRAW);
 
     const indices = [
       0, 1,
@@ -104,8 +98,7 @@ export default class Axis implements Model {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
 
     return {
-      position: positionBuffer,
-      color: colorBuffer,
+      vertex: vertexBuffer,
       index: indexBuffer,
       indexCount: indices.length,
     };
@@ -118,13 +111,12 @@ export default class Axis implements Model {
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
-    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.color);
-    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
+    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 18 * 4);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
