@@ -3,6 +3,7 @@ import Scene from './Scene';
 import Axis from './Axis';
 import Tofu from './Tofu';
 import Shot from './Shot';
+import Server from './Server';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -39,3 +40,11 @@ ge.run((ge: Engine) => {
   tofu.render(ge);
   shot.render(ge);
 });
+
+const srv = new Server();
+srv.connect();
+
+if (import.meta.env.VITE_DEBUG_SERVER) {
+  (window as any).DEBUG_SERVER = true;
+  (window as any).srv = srv;
+}
