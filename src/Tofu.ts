@@ -64,6 +64,7 @@ export default class Tofu implements Model {
     mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
 
     this.state = "alive";
+    this.stateChangedAt = 0;
     this.life = LIFE_MAX;
     this.healTime = 0;
     this.shot = shot;
