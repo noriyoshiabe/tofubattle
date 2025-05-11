@@ -13,7 +13,7 @@ export default class Engine {
   shaderCache: Record<string, unknown>;
   bufferCache: Record<string, unknown>;
   camera: Camera;
-  start: number;
+  now: number;
   dt: number;
   keys: Record<string, true>;
 
@@ -25,7 +25,7 @@ export default class Engine {
 
     this.camera = new Camera();
 
-    this.start = 0;
+    this.now = 0;
     this.dt = 0;
 
     this.keys = {};
@@ -54,8 +54,8 @@ export default class Engine {
     gl.enable(gl.CULL_FACE);
 
     const render = (timestamp: number) => {
-      this.dt = timestamp - this.start || timestamp;
-      this.start = timestamp;
+      this.dt = timestamp - this.now || timestamp;
+      this.now = timestamp;
 
       gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

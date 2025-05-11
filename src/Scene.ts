@@ -7,9 +7,9 @@ import type { Model } from './Engine';
 
 type ProgramInfo = {
   program: WebGLProgram;
-  attrbute: {
+  attribute: {
     vertexPosition: number;
-    colorPosition: number;
+    vertexColor: number;
     instancePosition: number;
   };
   uniform: {
@@ -51,9 +51,9 @@ export default class Scene implements Model {
 
     const programInfo = {
       program: shaderProgram,
-      attrbute: {
+      attribute: {
         vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
-        colorPosition: gl.getAttribLocation(shaderProgram, "aVertexColor"),
+        vertexColor: gl.getAttribLocation(shaderProgram, "aVertexColor"),
         instancePosition: gl.getAttribLocation(shaderProgram, "aInstancePosition"),
       },
       uniform: {
@@ -63,7 +63,7 @@ export default class Scene implements Model {
       },
     };
 
-    Object.values(programInfo.attrbute).forEach((r) => gl.enableVertexAttribArray(r));
+    Object.values(programInfo.attribute).forEach((r) => gl.enableVertexAttribArray(r));
 
     return programInfo;
   }
@@ -124,12 +124,12 @@ export default class Scene implements Model {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
-    gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 12 * 4);
+    gl.vertexAttribPointer(this.programInfo.attribute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.programInfo.attribute.vertexColor, 4, gl.FLOAT, false, 0, 12 * 4);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
-    gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
+    gl.vertexAttribPointer(this.programInfo.attribute.instancePosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(this.programInfo.attribute.instancePosition, 1);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
