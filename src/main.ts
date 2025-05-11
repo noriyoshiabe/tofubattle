@@ -2,6 +2,7 @@ import Engine from './Engine';
 import Scene from './Scene';
 import Axis from './Axis';
 import Tofu from './Tofu';
+import Shot from './Shot';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -25,13 +26,16 @@ const ge = new Engine(gl);
 const scene = new Scene(ge);
 const axis = new Axis(ge);
 const tofu = new Tofu(ge);
+const shot = new Shot(ge);
 
 ge.run((ge: Engine) => {
   scene.update(ge);
   axis.update(ge);
   tofu.update(ge);
+  shot.update(ge);
 
   scene.render(ge);
   axis.render(ge);
   tofu.render(ge);
+  shot.render(ge);
 });

@@ -1,6 +1,6 @@
 attribute vec3 aVertexPosition;
-attribute vec4 aVertexColor;
 attribute vec3 aInstancePosition;
+attribute vec4 aVertexColor;
 
 uniform mat4 uModelMatrix;
 uniform mat4 uViewMatrix;
