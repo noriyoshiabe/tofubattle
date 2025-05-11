@@ -54,7 +54,7 @@ export default class Shot implements Model {
       throw new Error(`Unable to initialize the shader program: ${gl.getProgramInfoLog(shaderProgram)}`);
     }
 
-    return {
+    const programInfo = {
       program: shaderProgram,
       attrbute: {
         vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
@@ -66,6 +66,10 @@ export default class Shot implements Model {
         viewMatrix: gl.getUniformLocation(shaderProgram, "uViewMatrix"),
       },
     };
+
+    Object.values(programInfo.attrbute).forEach((r) => gl.enableVertexAttribArray(r));
+
+    return programInfo;
   }
 
   initBuffer(gl: WebGL2RenderingContext) {
@@ -117,9 +121,6 @@ export default class Shot implements Model {
 
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
-
-    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
     gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
