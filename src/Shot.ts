@@ -1,4 +1,4 @@
-import { vec3 } from "gl-matrix";
+import { vec3, mat4 } from "gl-matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
@@ -23,24 +23,37 @@ type BufferInfo = {
   instancePosition: WebGLBuffer;
   index: WebGLBuffer;
   indexCount: number;
-  instanceCount: number;
 };
+
+class Bullet {
+  position: vec3;
+  firedAt: number;
+
+  constructor(m: mat4, now: number) {
+    this.position = vec3.fromValues(0.5, 0.5, 1); // TODO: direction
+    vec3.transformMat4(this.position, this.position, m);
+    this.firedAt = now;
+  }
+
+  update(dt: number) {
+    let v = vec3.fromValues(0, 0, 1 * dt / 20); // TODO: direction
+    vec3.add(this.position, this.position, v);
+  }
+
+  expired(now: number) {
+    return 1000 < now - this.firedAt;
+  }
+}
 
 export default class Shot implements Model {
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
-  shotAt: number;
-  instancePositions: Array<number>;
+  bullets: Array<Bullet>;
 
   constructor(ge: Engine) {
-    this.instancePositions = [
-      -1, 0.5, 0,
-      1,  0.5, 0,
-    ];
-    this.shotAt = 0;
-
     this.programInfo = ge.initShader<ProgramInfo>(this);
     this.bufferInfo = ge.initBuffer<BufferInfo>(this);
+    this.bullets = [];
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -95,28 +108,23 @@ export default class Shot implements Model {
 
     const instancePositionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.instancePositions), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(100), gl.DYNAMIC_DRAW);
 
     return {
       vertex: vertexBuffer,
       instancePosition: instancePositionBuffer,
       index: indexBuffer,
       indexCount: indices.length,
-      instanceCount: this.instancePositions.length / 3,
     };
   }
 
-  update(ge: Engine) {
-    if (ge.keys["Space"] && 100 < ge.now - this.shotAt) {
-      this.shotAt = ge.now;
-      this.instancePositions[2] = 0;
-      this.instancePositions[5] = 0;
-    } else {
-      let v = vec3.fromValues(0, 0, 1);
-      vec3.scale(v, v, ge.dt / 20);
-      this.instancePositions[2] += v[2];
-      this.instancePositions[5] += v[2];
-    }
+  fire(origin: mat4, now: number) {
+    this.bullets.push(new Bullet(origin, now));
+  }
+
+  update({dt, now}: Engine) {
+    this.bullets.forEach((b) => b.update(dt));
+    this.bullets = this.bullets.filter((b) => !b.expired(now));
   }
 
   render({gl, camera}: Engine) {
@@ -127,7 +135,7 @@ export default class Shot implements Model {
     gl.vertexAttribPointer(this.programInfo.attribute.vertexColor, 4, gl.FLOAT, false, 0, 3 * 4);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.instancePositions));
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.bullets.map((b) => [...b.position]).flat()));
     gl.vertexAttribPointer(this.programInfo.attribute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attribute.instancePosition, 1);
 
@@ -135,6 +143,6 @@ export default class Shot implements Model {
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
-    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, this.bufferInfo.instanceCount);
+    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, this.bullets.length);
   }
 }

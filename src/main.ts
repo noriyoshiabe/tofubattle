@@ -25,8 +25,8 @@ const ge = new Engine(gl);
 
 const scene = new Scene(ge);
 const axis = new Axis(ge);
-const tofu = new Tofu(ge);
 const shot = new Shot(ge);
+const tofu = new Tofu(ge, shot);
 
 ge.run((ge: Engine) => {
   scene.update(ge);

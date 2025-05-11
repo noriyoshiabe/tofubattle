@@ -4,6 +4,7 @@ import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
+import Shot from './Shot';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -40,8 +41,10 @@ export default class Tofu implements Model {
   modelMatrix: mat4;
   normalMatrix: mat4;
   state: State;
+  shot: Shot;
+  fireSequence: number;
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, shot: Shot) {
     this.programInfo = ge.initShader<ProgramInfo>(this);
     this.bufferInfo = ge.initBuffer<BufferInfo>(this);
     this.modelMatrix = mat4.create();
@@ -51,6 +54,8 @@ export default class Tofu implements Model {
     mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
 
     this.state = "alive";
+    this.shot = shot;
+    this.fireSequence = 0;
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -130,10 +135,16 @@ export default class Tofu implements Model {
     };
   }
 
-  update(ge: Engine) {
-    let v = ge.moveVectorForKeyboard();
-    vec3.scale(v, v, ge.dt / 100);
+  update({dt, now, keys, moveVectorForKeyboard}: Engine) {
+    let v = moveVectorForKeyboard;
+    vec3.scale(v, v, dt / 100);
     mat4.translate(this.modelMatrix, this.modelMatrix, v);
+
+    let seq = keys["Space"];
+    if (seq && seq != this.fireSequence) {
+      this.shot.fire(this.modelMatrix, now);
+      this.fireSequence = seq;
+    }
   }
 
   render({gl, camera}: Engine) {

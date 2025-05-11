@@ -15,7 +15,8 @@ export default class Engine {
   camera: Camera;
   now: number;
   dt: number;
-  keys: Record<string, true>;
+  keys: Record<string, number>;
+  keySequence: Record<string, number>;
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -29,8 +30,20 @@ export default class Engine {
     this.dt = 0;
 
     this.keys = {};
-    window.addEventListener("keydown", (e) => this.keys[e.code] = true);
-    window.addEventListener("keyup", (e) => delete this.keys[e.code]);
+    this.keySequence = {};
+
+    window.addEventListener("keydown", (e) => {
+      if (this.keys[e.code]) {
+        return;
+      }
+      this.keySequence[e.code] ||= 0;
+      this.keySequence[e.code] = this.keySequence[e.code] + 1;
+      this.keys[e.code] = this.keySequence[e.code];
+    });
+
+    window.addEventListener("keyup", (e) => {
+      delete this.keys[e.code];
+    });
   }
 
   initShader<T>(model: Model): T {
@@ -69,7 +82,7 @@ export default class Engine {
     requestAnimationFrame(render);
   }
 
-  moveVectorForKeyboard() {
+  get moveVectorForKeyboard() {
     let v = vec3.fromValues(0, 0, 0);
     if (this.keys["KeyD"]) {
       v = vec3.fromValues(0, 0, 1);
