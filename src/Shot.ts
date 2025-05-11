@@ -9,6 +9,7 @@ type ProgramInfo = {
   program: WebGLProgram;
   attrbute: {
     vertexPosition: number;
+    colorPosition: number;
     instancePosition: number;
   };
   uniform: {
@@ -57,6 +58,7 @@ export default class Shot implements Model {
       program: shaderProgram,
       attrbute: {
         vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
+        colorPosition: gl.getAttribLocation(shaderProgram, "aVertexColor"),
         instancePosition: gl.getAttribLocation(shaderProgram, "aInstancePosition"),
       },
       uniform: {
@@ -71,9 +73,13 @@ export default class Shot implements Model {
       0.0, 0.0, 0.0,
     ];
 
+    const colors = [
+      1.0, 1.0, 0.0, 1.0,
+    ];
+
     const vertexBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions.concat(colors)), gl.STATIC_DRAW);
 
     const indices = [
       0
@@ -117,6 +123,7 @@ export default class Shot implements Model {
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
     gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 3 * 4);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.instancePositions));
