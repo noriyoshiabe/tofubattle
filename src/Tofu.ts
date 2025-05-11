@@ -20,6 +20,7 @@ type ProgramInfo = {
     modelMatrix: WebGLUniformLocation | null;
     normalMatrix: WebGLUniformLocation | null;
     state: WebGLUniformLocation | null;
+    alpha: WebGLUniformLocation | null;
   }
 };
 
@@ -36,6 +37,8 @@ const StateMap: Record<State, number> = {
   "dead": 2,
 };
 
+const LIFE_MAX = 100;
+
 export default class Tofu implements Model {
   ge: Engine;
   programInfo: ProgramInfo;
@@ -44,6 +47,8 @@ export default class Tofu implements Model {
   normalMatrix: mat4;
   state: State;
   stateChangedAt: number;
+  life: number;
+  healTime: number;
   shot: Shot;
   fireSequence: number;
   collider: AABBCollider;
@@ -59,6 +64,8 @@ export default class Tofu implements Model {
     mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
 
     this.state = "alive";
+    this.life = LIFE_MAX;
+    this.healTime = 0;
     this.shot = shot;
     this.fireSequence = 0;
     this.collider = new AABBCollider(this, vec3.fromValues(0.5, 0.5, 0.5), 0.5);
@@ -90,6 +97,7 @@ export default class Tofu implements Model {
         modelMatrix: gl.getUniformLocation(shaderProgram, "uModelMatrix"),
         normalMatrix: gl.getUniformLocation(shaderProgram, "uNormalMatrix"),
         state: gl.getUniformLocation(shaderProgram, "uState"),
+        alpha: gl.getUniformLocation(shaderProgram, "uAlpha"),
       },
     };
 
@@ -144,11 +152,48 @@ export default class Tofu implements Model {
   }
 
   damage() {
-    this.state = "damage";
-    this.stateChangedAt = this.ge.now;
+    if (this.state == "dead") {
+      return;
+    }
+
+    this.life -= 10;
+
+    if (0 >= this.life) {
+      this.state = "dead";
+      this.stateChangedAt = this.ge.now;
+    }
+    else if (this.state == "alive") {
+      this.state = "damage";
+      this.stateChangedAt = this.ge.now;
+    }
   }
 
   update({dt, now, keys, moveVectorForKeyboard}: Engine) {
+    switch (this.state) {
+    case "alive":
+      this.healTime += dt;
+      if (100 < this.healTime) {
+        this.life++;
+        this.life = Math.min(this.life, LIFE_MAX);
+        this.healTime = this.healTime % 100;
+      }
+      break;
+    case "damage":
+      if (50 < now - this.stateChangedAt) {
+        this.state = "alive";
+        this.stateChangedAt = this.ge.now;
+      }
+      break;
+    case "dead":
+      if (3000 < now - this.stateChangedAt) {
+        this.state = "alive";
+        this.stateChangedAt = this.ge.now;
+        this.life = LIFE_MAX;
+        this.modelMatrix = mat4.create();
+      }
+      return;
+    }
+
     let v = moveVectorForKeyboard;
     vec3.scale(v, v, dt / 100);
     mat4.translate(this.modelMatrix, this.modelMatrix, v);
@@ -160,17 +205,9 @@ export default class Tofu implements Model {
     }
 
     this.collider.transform = this.modelMatrix;
-
-    switch (this.state) {
-    case "damage":
-      if (50 < now - this.stateChangedAt) {
-        this.state = "alive";
-      }
-      break;
-    }
   }
 
-  render({gl, camera}: Engine) {
+  render({gl, camera, now}: Engine) {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
@@ -183,6 +220,17 @@ export default class Tofu implements Model {
     gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.normalMatrix, false, this.normalMatrix);
     gl.uniform1i(this.programInfo.uniform.state, StateMap[this.state]);
+
+    if (this.state == "dead") {
+      if (2000 > now - this.stateChangedAt) {
+        const toggle = 100 > now % 200;
+        gl.uniform1f(this.programInfo.uniform.alpha, toggle ? 1 : 0);
+      } else {
+        gl.uniform1f(this.programInfo.uniform.alpha, 0);
+      }
+    } else {
+      gl.uniform1f(this.programInfo.uniform.alpha, (LIFE_MAX + this.life) / (LIFE_MAX * 2));
+    }
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);
