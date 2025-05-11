@@ -113,14 +113,14 @@ export default class Shot implements Model {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.instancePositions));
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);

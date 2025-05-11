@@ -126,24 +126,23 @@ export default class Scene implements Model {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.position);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.vertexPosition);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.color);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.colorPosition, 4, gl.FLOAT, false, 0, 0);
-
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.colorPosition);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
-    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
     gl.vertexAttribPointer(this.programInfo.attrbute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attrbute.instancePosition, 1);
+    gl.enableVertexAttribArray(this.programInfo.attrbute.instancePosition);
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
 
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElementsInstanced(gl.LINE_LOOP, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, this.bufferInfo.instanceCount);
   }
 }
