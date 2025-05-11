@@ -66,14 +66,14 @@ export default class Axis implements Model {
 
   initBuffer(gl: WebGL2RenderingContext): BufferInfo {
     const positions = [
-      0.0, 0.0, 0.0,
-      1.0, 0.0, 0.0,
+      0.0, 0.01, 0.0,
+      7.0, 0.01, 0.0,
 
       0.0, 0.0, 0.0,
-      0.0, 1.0, 0.0,
+      0.0, 7.0, 0.0,
 
-      0.0, 0.0, 0.0,
-      0.0, 0.0, 1.0,
+      0.0, 0.01, 0.0,
+      0.0, 0.01, 7.0,
     ];
 
     const colors = [
