@@ -5,6 +5,7 @@ import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
 import Shot from './Shot';
+import { AABBCollider } from './Collider';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -36,15 +37,19 @@ const StateMap: Record<State, number> = {
 };
 
 export default class Tofu implements Model {
+  ge: Engine;
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   modelMatrix: mat4;
   normalMatrix: mat4;
   state: State;
+  stateChangedAt: number;
   shot: Shot;
   fireSequence: number;
+  collider: AABBCollider;
 
   constructor(ge: Engine, shot: Shot) {
+    this.ge = ge;
     this.programInfo = ge.initShader<ProgramInfo>(this);
     this.bufferInfo = ge.initBuffer<BufferInfo>(this);
     this.modelMatrix = mat4.create();
@@ -56,6 +61,9 @@ export default class Tofu implements Model {
     this.state = "alive";
     this.shot = shot;
     this.fireSequence = 0;
+    this.collider = new AABBCollider(this, vec3.fromValues(0.5, 0.5, 0.5), 0.5);
+
+    ge.registerCollider(this.collider);
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -135,6 +143,11 @@ export default class Tofu implements Model {
     };
   }
 
+  damage() {
+    this.state = "damage";
+    this.stateChangedAt = this.ge.now;
+  }
+
   update({dt, now, keys, moveVectorForKeyboard}: Engine) {
     let v = moveVectorForKeyboard;
     vec3.scale(v, v, dt / 100);
@@ -144,6 +157,16 @@ export default class Tofu implements Model {
     if (seq && seq != this.fireSequence) {
       this.shot.fire(this.modelMatrix, now);
       this.fireSequence = seq;
+    }
+
+    this.collider.transform = this.modelMatrix;
+
+    switch (this.state) {
+    case "damage":
+      if (50 < now - this.stateChangedAt) {
+        this.state = "alive";
+      }
+      break;
     }
   }
 

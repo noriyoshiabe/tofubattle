@@ -4,6 +4,8 @@ import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
+import { PointCollider } from './Collider';
+import Tofu from './Tofu';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -28,11 +30,13 @@ type BufferInfo = {
 class Bullet {
   position: vec3;
   firedAt: number;
+  collider: PointCollider;
 
   constructor(m: mat4, now: number) {
     this.position = vec3.fromValues(0.5, 0.5, 1); // TODO: direction
     vec3.transformMat4(this.position, this.position, m);
     this.firedAt = now;
+    this.collider = new PointCollider(this, this.position);
   }
 
   update(dt: number) {
@@ -46,11 +50,13 @@ class Bullet {
 }
 
 export default class Shot implements Model {
+  ge: Engine;
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   bullets: Array<Bullet>;
 
   constructor(ge: Engine) {
+    this.ge = ge;
     this.programInfo = ge.initShader<ProgramInfo>(this);
     this.bufferInfo = ge.initBuffer<BufferInfo>(this);
     this.bullets = [];
@@ -119,12 +125,33 @@ export default class Shot implements Model {
   }
 
   fire(origin: mat4, now: number) {
-    this.bullets.push(new Bullet(origin, now));
+    const bullet = new Bullet(origin, now);
+    this.bullets.push(bullet);
+    this.ge.registerCollider(bullet.collider);
   }
 
   update({dt, now}: Engine) {
     this.bullets.forEach((b) => b.update(dt));
-    this.bullets = this.bullets.filter((b) => !b.expired(now));
+
+    this.bullets = this.bullets.filter((b) => {
+      const expired = b.expired(now);
+      if (expired) {
+        this.ge.unregisterCollider(b.collider);
+      }
+      return !expired;
+    });
+
+    const tofuColliders = this.ge.queryrColliders(Tofu);
+    for (const tc of tofuColliders) {
+      this.bullets = this.bullets.filter((b) => {
+        const collided = b.collider.collideTo(tc);
+        if (collided) {
+          this.ge.unregisterCollider(b.collider);
+          (tc.target as Tofu).damage();
+        }
+        return !collided;
+      });
+    }
   }
 
   render({gl, camera}: Engine) {

@@ -1,5 +1,6 @@
 import { vec3, glMatrix } from "gl-matrix";
 import Camera from './Camera';
+import { Collider } from './Collider';
 
 export interface Model {
   initShader(gl: WebGL2RenderingContext): unknown;
@@ -17,6 +18,7 @@ export default class Engine {
   dt: number;
   keys: Record<string, number>;
   keySequence: Record<string, number>;
+  colliderMap: Record<string, Array<Collider>>;
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -44,18 +46,8 @@ export default class Engine {
     window.addEventListener("keyup", (e) => {
       delete this.keys[e.code];
     });
-  }
 
-  initShader<T>(model: Model): T {
-    if (this.shaderCache[model.constructor.name])
-      return this.shaderCache[model.constructor.name] as T;
-    return model.initShader(this.gl) as T;
-  }
-
-  initBuffer<T>(model: Model): T {
-    if (this.bufferCache[model.constructor.name])
-      return this.bufferCache[model.constructor.name] as T;
-    return model.initBuffer(this.gl) as T;
+    this.colliderMap = {};
   }
 
   run(update: (ge: Engine) => void) {
@@ -80,6 +72,18 @@ export default class Engine {
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
+  }
+
+  initShader<T>(model: Model): T {
+    if (this.shaderCache[model.constructor.name])
+      return this.shaderCache[model.constructor.name] as T;
+    return model.initShader(this.gl) as T;
+  }
+
+  initBuffer<T>(model: Model): T {
+    if (this.bufferCache[model.constructor.name])
+      return this.bufferCache[model.constructor.name] as T;
+    return model.initBuffer(this.gl) as T;
   }
 
   get moveVectorForKeyboard() {
@@ -114,5 +118,20 @@ export default class Engine {
       }
     }
     return v;
+  }
+
+  registerCollider(collider: Collider) {
+    this.colliderMap[collider.target.constructor.name] ||= [];
+    this.colliderMap[collider.target.constructor.name].push(collider);
+  }
+
+  unregisterCollider(collider: Collider) {
+    this.colliderMap[collider.target.constructor.name] = (this.colliderMap[collider.target.constructor.name] ?? []).filter((c) => {
+      return c !== collider;
+    });;
+  }
+
+  queryrColliders(targetClass: new (...args: any[]) => any) {
+    return this.colliderMap[targetClass.name] ?? [];
   }
 }
