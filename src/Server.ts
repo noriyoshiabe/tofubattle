@@ -1,18 +1,37 @@
-const IDLE_COMMUNICATION_INTERVAL = 5000;
+import { v7 as uuidv7 } from "uuid";
+import Peer from "./Peer";
+import type { PeerObserver } from "./Peer";
+
 const RECONNECT_INTERVAL = 5000;
 
-export default class Server {
+export interface ServerObserver {
+  onServerConnectedPeer?(server: Server, peer: Peer): void;
+  onServerDisonnectedPeer?(server: Server, peer: Peer): void;
+  onServerConnected?(server: Server): void;
+  onServerDisonnected?(server: Server): void;
+};
+
+export default class Server implements PeerObserver {
+  id: string = uuidv7();
+
   _socket: WebSocket | null = null;
-  _idle: number | null = null;
-  _idleCount: number = 0;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
   _reconnect: number | null = null;
+  _peers: Record<string, Peer> = {};
+  _observers: Array<ServerObserver> = [];
+
+  addObserver(ob: ServerObserver) {
+    this._observers.push(ob);
+  }
+
+  removeObserver(ob: ServerObserver) {
+    this._observers = this._observers.filter((o) => o !== ob);
+  }
 
   connect() {
     this.debugLog("connect.");
 
     this.disposeSocket();
-    this.stopIdlePing();
     this.stopReconnect();
 
     this.socket.onopen = this.onWebSocketOpen.bind(this);
@@ -30,19 +49,19 @@ export default class Server {
     this.disposeSocket();
     this._state = "disconnected";
 
-    this.stopIdlePing();
     this.stopReconnect();
   }
 
-  send(data: any = {}): boolean {
-    this.debugLog("send. ", data);
+  send(data: object = {}): boolean {
+    const messsage = {...data, from: this.id};
+    this.debugLog("send. ", messsage);
 
     if (this._state != "connected") {
       this.debugLog("unexpected state for send. ", this._state);
       return false;
     }
 
-    this.socket.send(JSON.stringify(data));
+    this.socket.send(JSON.stringify(messsage));
     return true;
   }
 
@@ -58,20 +77,12 @@ export default class Server {
       this._socket.onclose = null;
       this._socket.close();
       this._socket = null;
-    }
-  }
 
-  private startIdlePing() {
-    this.stopIdlePing();
-
-    this._idle = setInterval(this.idlePing.bind(this), IDLE_COMMUNICATION_INTERVAL);
-    this._idleCount = 0;
-  }
-
-  private stopIdlePing() {
-    if (this._idle) {
-      clearInterval(this._idle);
-      this._idle = null;
+      if (this._state == "connected") {
+        setTimeout(() => {
+          this._observers.forEach((o) => o.onServerDisonnected?.(this));
+        });
+      }
     }
   }
 
@@ -93,10 +104,10 @@ export default class Server {
 
     this.stopReconnect();
 
-    this.send({type: "enter"});
-
     this._state = "connected";
-    this.startIdlePing();
+    this._observers.forEach((o) => o.onServerConnected?.(this));
+
+    this.send({type: "enter"});
   }
 
   private onWebSocketClose(e: Event) {
@@ -110,15 +121,35 @@ export default class Server {
   }
 
   private onWebSocketMessage(e: MessageEvent) {
-    var message = JSON.parse(e.data);
+    const message = JSON.parse(e.data);
     this.debugLog("onWebSocketMessage. ", message, e);
 
     switch (message.type) {
     case "enter":
-      break
-    case "pong":
-      --this._idleCount;
-      break;
+      {
+        const peer = new Peer(message.from, this);
+        peer.sendOffer().then(() => {
+          peer.addObserver(this);
+          this._peers[message.from] = peer;
+          this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
+        });
+        break;
+      }
+    case "offer":
+      {
+        const peer = new Peer(message.from, this);
+        peer.sendAnswer(message.description).then(() => {
+          peer.addObserver(this);
+          this._peers[message.from] = peer;
+          this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
+        });
+        break;
+      }
+    }
+
+    const peer = this._peers[message.from];
+    if (peer) {
+      peer.onReceiveServerMessage(message);
     }
   }
 
@@ -128,21 +159,15 @@ export default class Server {
     console.error(e)
   }
 
-  private idlePing() {
-    this.debugLog("idlePing.");
-
-    if (3 < this._idleCount) {
-      this.connect();
-    } else {
-      this.send({type: "ping"})
-      ++this._idleCount;
-    }
-  }
-
   private debugLog(...args: any[]) {
     if ((window as any).DEBUG_SERVER) {
       args.unshift("DEBUG_SERVER: ");
       console.debug(...args);
     }
+  }
+
+  onPeerDisconnected(peer: Peer) {
+    delete this._peers[peer.id];
+    this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
   }
 }

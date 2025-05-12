@@ -1,7 +1,5 @@
 module tofubattle
 
-go 1.23.0
-
-toolchain go1.23.9
+go 1.24.3
 
 require golang.org/x/net v0.40.0
