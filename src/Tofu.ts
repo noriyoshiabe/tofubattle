@@ -3,9 +3,11 @@ import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
-import type { Model } from './Engine';
+import type { Model, Message } from './Engine';
 import Shot from './Shot';
 import { AABBCollider } from './Collider';
+import Peer from './Peer';
+import { PacketType, StatusPacket } from './Packet';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -30,48 +32,53 @@ type BufferInfo = {
   indexCount: number;
 };
 
-type State = "alive" | "damage" | "dead";
-const StateMap: Record<State, number> = {
+type State = "alive" | "damage" | "dying" | "dead";
+const State2Number: Record<State, number> = {
   "alive": 0,
   "damage": 1,
-  "dead": 2,
+  "dying": 2,
+  "dead": 3,
+};
+const Number2State: Record<string, State> = {
+  "0": "alive",
+  "1": "damage",
+  "2": "dying",
+  "3": "dead",
 };
 
 const LIFE_MAX = 100;
 
-export default class Tofu implements Model {
+let programInfo: ProgramInfo | null = null;
+let bufferInfo: BufferInfo | null = null;
+
+abstract class TofuBase {
   ge: Engine;
-  programInfo: ProgramInfo;
-  bufferInfo: BufferInfo;
   modelMatrix: mat4;
   normalMatrix: mat4;
-  state: State;
-  stateChangedAt: number;
-  life: number;
-  healTime: number;
-  shot: Shot;
-  fireSequence: number;
+  state: State = "alive";
+  stateChangedAt: number = 0;
+  life: number = LIFE_MAX;
+  alpha: number = 1.0;
   collider: AABBCollider;
 
-  constructor(ge: Engine, shot: Shot) {
+  constructor(ge: Engine) {
     this.ge = ge;
-    this.programInfo = ge.initShader<ProgramInfo>(this);
-    this.bufferInfo = ge.initBuffer<BufferInfo>(this);
     this.modelMatrix = mat4.create();
     this.normalMatrix = mat4.create();
 
     mat4.translate(this.normalMatrix, this.normalMatrix, [5, 1, -5]);
     mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
 
-    this.state = "alive";
-    this.stateChangedAt = 0;
-    this.life = LIFE_MAX;
-    this.healTime = 0;
-    this.shot = shot;
-    this.fireSequence = 0;
-    this.collider = new AABBCollider(this, vec3.fromValues(0.5, 0.5, 0.5), 0.5);
-
+    this.collider = new AABBCollider(this, vec3.fromValues(0, 0.5, 0), 0.5);
     ge.registerCollider(this.collider);
+  }
+
+  get programInfo(): ProgramInfo {
+    return programInfo ||= this.initShader(this.ge.gl);
+  }
+
+  get bufferInfo(): BufferInfo {
+    return bufferInfo ||= this.initBuffer(this.ge.gl);
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -109,12 +116,12 @@ export default class Tofu implements Model {
 
   initBuffer(gl: WebGL2RenderingContext): BufferInfo {
     const positions = [
-      0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0,
-      0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0,
-      0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0,
-      0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0,
-      1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0,
-      0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0,
+      -0.5, 0.0,  0.5,  0.5, 0.0,  0.5,  0.5, 1.0,  0.5, -0.5, 1.0,  0.5,
+      -0.5, 0.0, -0.5, -0.5, 1.0, -0.5,  0.5, 1.0, -0.5,  0.5, 0.0, -0.5,
+      -0.5, 1.0, -0.5, -0.5, 1.0,  0.5,  0.5, 1.0,  0.5,  0.5, 1.0, -0.5,
+      -0.5, 0.0, -0.5,  0.5, 0.0, -0.5,  0.5, 0.0,  0.5, -0.5, 0.0,  0.5,
+       0.5, 0.0, -0.5,  0.5, 1.0, -0.5,  0.5, 1.0,  0.5,  0.5, 0.0,  0.5,
+      -0.5, 0.0, -0.5, -0.5, 0.0,  0.5, -0.5, 1.0,  0.5, -0.5, 1.0, -0.5
     ];
 
     var vertexNormals = [
@@ -152,63 +159,28 @@ export default class Tofu implements Model {
     };
   }
 
-  damage() {
+  update({now}: Engine) {
+    switch (this.state) {
+    case "alive":
+      this.alpha = (LIFE_MAX + this.life) / (LIFE_MAX * 2);
+      break;
+    case "damage":
+      this.alpha = 1.0
+      break;
+    case "dying":
+      this.alpha = 100 > now % 200 ? 1.0 : 0.0;
+      break;
+    case "dead":
+      this.alpha = 0.0;
+      break;
+    }
+  }
+
+  render({gl, camera}: Engine) {
     if (this.state == "dead") {
       return;
     }
 
-    this.life -= 10;
-
-    if (0 >= this.life) {
-      this.state = "dead";
-      this.stateChangedAt = this.ge.now;
-    }
-    else if (this.state == "alive") {
-      this.state = "damage";
-      this.stateChangedAt = this.ge.now;
-    }
-  }
-
-  update({dt, now, keys, moveVectorForKeyboard}: Engine) {
-    switch (this.state) {
-    case "alive":
-      this.healTime += dt;
-      if (100 < this.healTime) {
-        this.life++;
-        this.life = Math.min(this.life, LIFE_MAX);
-        this.healTime = this.healTime % 100;
-      }
-      break;
-    case "damage":
-      if (50 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
-      }
-      break;
-    case "dead":
-      if (3000 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
-        this.life = LIFE_MAX;
-        this.modelMatrix = mat4.create();
-      }
-      return;
-    }
-
-    let v = moveVectorForKeyboard;
-    vec3.scale(v, v, dt / 100);
-    mat4.translate(this.modelMatrix, this.modelMatrix, v);
-
-    let seq = keys["Space"];
-    if (seq && seq != this.fireSequence) {
-      this.shot.fire(this.modelMatrix, now);
-      this.fireSequence = seq;
-    }
-
-    this.collider.transform = this.modelMatrix;
-  }
-
-  render({gl, camera, now}: Engine) {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
@@ -220,20 +192,177 @@ export default class Tofu implements Model {
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.normalMatrix, false, this.normalMatrix);
-    gl.uniform1i(this.programInfo.uniform.state, StateMap[this.state]);
-
-    if (this.state == "dead") {
-      if (2000 > now - this.stateChangedAt) {
-        const toggle = 100 > now % 200;
-        gl.uniform1f(this.programInfo.uniform.alpha, toggle ? 1 : 0);
-      } else {
-        gl.uniform1f(this.programInfo.uniform.alpha, 0);
-      }
-    } else {
-      gl.uniform1f(this.programInfo.uniform.alpha, (LIFE_MAX + this.life) / (LIFE_MAX * 2));
-    }
+    gl.uniform1i(this.programInfo.uniform.state, State2Number[this.state]);
+    gl.uniform1f(this.programInfo.uniform.alpha, this.alpha);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);
+  }
+}
+
+export default class Tofu extends TofuBase implements Model {
+  shot: Shot;
+  healTime: number = 0;
+  fireSequence: number = 0;
+  enemyMap: Record<string, Enemy> = {};
+
+  constructor(ge: Engine, shot: Shot) {
+    super(ge);
+    this.shot = shot;
+  }
+
+  damage() {
+    if (this.state == "dead" || this.state == "dying") {
+      return;
+    }
+
+    this.life -= 10;
+
+    if (0 >= this.life) {
+      this.state = "dying";
+      this.stateChangedAt = this.ge.now;
+    }
+    else if (this.state == "alive") {
+      this.state = "damage";
+      this.stateChangedAt = this.ge.now;
+    }
+
+    this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+  }
+
+  update({dt, now, keys, moveVectorForKeyboard}: Engine) {
+    super.update(this.ge);
+
+    let needNotify = false;
+
+    switch (this.state) {
+    case "alive":
+      this.healTime += dt;
+      if (100 < this.healTime) {
+        const prevLife = this.life;
+        this.life++;
+        this.life = Math.min(this.life, LIFE_MAX);
+        this.healTime = this.healTime % 100;
+        if (prevLife != this.life) {
+          needNotify = true;
+        }
+      }
+      break;
+    case "damage":
+      if (50 < now - this.stateChangedAt) {
+        this.state = "alive";
+        this.stateChangedAt = this.ge.now;
+        needNotify = true;
+      }
+      break;
+    case "dying":
+      if (1500 < now - this.stateChangedAt) {
+        this.state = "dead";
+        this.stateChangedAt = this.ge.now;
+        needNotify = true;
+      }
+      break;
+    case "dead":
+      if (1500 < now - this.stateChangedAt) {
+        this.state = "alive";
+        this.stateChangedAt = this.ge.now;
+        this.life = LIFE_MAX;
+        this.modelMatrix = mat4.create();
+        needNotify = true;
+      }
+      break;
+    }
+
+    if (this.state != "dead") {
+      let v = moveVectorForKeyboard;
+      if (!vec3.equals(v, vec3.create())) {
+        needNotify = true;
+      }
+      vec3.scale(v, v, dt / 100);
+      mat4.translate(this.modelMatrix, this.modelMatrix, v);
+
+      let seq = keys["Space"];
+      if (seq && seq != this.fireSequence) {
+        this.shot.fire(this.modelMatrix, now);
+        this.fireSequence = seq;
+      }
+
+      this.collider.transform = this.modelMatrix;
+    }
+
+    if (needNotify) {
+      this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    }
+
+    for (const evt of this.ge.networkEvents) {
+      switch (evt.type) {
+        case "PeerConnected":
+          {
+            const id = (evt.data as Peer).id;
+            this.enemyMap[id] = new Enemy(this.ge, id);
+          }
+          break;
+        case "PeerDisconnected":
+          {
+            const id = (evt.data as Peer).id;
+            this.enemyMap[id].destroy();
+            delete this.enemyMap[id];
+          }
+          break;
+      }
+    }
+
+    const messages = this.ge.queryMessages(PacketType.Status);
+    for (const m of messages) {
+      const enemy = this.enemyMap[m.peer.id];
+      if (enemy) {
+        enemy.statusMessage = m;
+      }
+    }
+
+    for (const id in this.enemyMap) {
+      this.enemyMap[id].update(this.ge);
+    }
+  }
+
+  render(ge: Engine) {
+    super.render(ge);
+
+    for (const id in this.enemyMap) {
+      this.enemyMap[id].render(this.ge);
+    }
+  }
+}
+
+export class Enemy extends TofuBase implements Model {
+  id: string;
+  statusMessage: Message | null = null; 
+
+  constructor(ge: Engine, id: string) {
+    super(ge);
+    this.id = id;
+  }
+
+  update(ge: Engine) {
+    super.update(ge);
+
+    if (this.statusMessage) {
+      const [matrix, life, stateNumber] = StatusPacket.decode(this.statusMessage.data);
+      this.modelMatrix = matrix;
+      this.life = life;
+
+      if (State2Number[this.state] != stateNumber) {
+        this.state = Number2State[stateNumber];
+        this.stateChangedAt = ge.now;
+      }
+    }
+
+    this.statusMessage = null;
+
+    this.collider.transform = this.modelMatrix;
+  }
+
+  destroy() {
+    this.ge.unregisterCollider(this.collider);
   }
 }

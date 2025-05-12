@@ -30,8 +30,8 @@ export default class Axis implements Model {
   modelMatrix: mat4;
 
   constructor(ge: Engine) {
-    this.programInfo = ge.initShader<ProgramInfo>(this);
-    this.bufferInfo = ge.initBuffer<BufferInfo>(this);
+    this.programInfo = this.initShader(ge.gl);
+    this.bufferInfo = this.initBuffer(ge.gl);
     this.modelMatrix = mat4.create();
   }
 

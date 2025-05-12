@@ -7,8 +7,6 @@ import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 
 export interface Model {
-  initShader(gl: WebGL2RenderingContext): unknown;
-  initBuffer(gl: WebGL2RenderingContext): unknown;
   update(ge: Engine): void;
   render(ge: Engine): void;
 }
@@ -28,8 +26,6 @@ export type Message = {
 
 export default class Engine implements ServerObserver, PeerObserver {
   gl: WebGL2RenderingContext;
-  shaderCache: Record<string, unknown> = {};
-  bufferCache: Record<string, unknown> = {};
   camera: Camera;
   now: number = 0;
   dt: number = 0;
@@ -94,18 +90,6 @@ export default class Engine implements ServerObserver, PeerObserver {
     requestAnimationFrame(render);
   }
 
-  initShader<T>(model: Model): T {
-    if (this.shaderCache[model.constructor.name])
-      return this.shaderCache[model.constructor.name] as T;
-    return model.initShader(this.gl) as T;
-  }
-
-  initBuffer<T>(model: Model): T {
-    if (this.bufferCache[model.constructor.name])
-      return this.bufferCache[model.constructor.name] as T;
-    return model.initBuffer(this.gl) as T;
-  }
-
   get moveVectorForKeyboard() {
     let v = vec3.fromValues(0, 0, 0);
     if (this.keys["KeyD"]) {
@@ -168,11 +152,13 @@ export default class Engine implements ServerObserver, PeerObserver {
   onServerConnectedPeer(_: Server, peer: Peer) {
     peer.addObserver(this);
     this.peers.push(peer);
+    this.networkEvents.push({type: "PeerConnected", data: peer});
   }
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
     peer.removeObserver(this);
     this.peers = this.peers.filter((p) => p !== peer);
+    this.networkEvents.push({type: "PeerDisconnected", data: peer});
   }
 
   onServerConnected(_: Server) {
@@ -187,8 +173,8 @@ export default class Engine implements ServerObserver, PeerObserver {
 
   onPeerMessage(peer: Peer, data: object) {
     if (data instanceof ArrayBuffer) {
-      const view = new Uint16Array(data);
-      const type = view[0];
+      const view = new DataView(data);
+      const type = view.getUint16(0);
 
       this.messageMap[type] ||= [];
       this.messageMap[type].push({type, peer, data: data.slice(2)});

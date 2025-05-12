@@ -5,7 +5,7 @@ import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
 import { PointCollider } from './Collider';
-import Tofu from './Tofu';
+import Tofu, { Enemy } from './Tofu';
 import { PacketType, ShotPacket } from './Packet';
 
 type ProgramInfo = {
@@ -34,7 +34,7 @@ class Bullet {
   collider: PointCollider;
 
   constructor(m: mat4, now: number) {
-    this.position = vec3.fromValues(0.5, 0.5, 1); // TODO: direction
+    this.position = vec3.fromValues(0, 0.5, 0.5); // TODO: direction
     vec3.transformMat4(this.position, this.position, m);
     this.firedAt = now;
     this.collider = new PointCollider(this, this.position);
@@ -58,8 +58,8 @@ export default class Shot implements Model {
 
   constructor(ge: Engine) {
     this.ge = ge;
-    this.programInfo = ge.initShader<ProgramInfo>(this);
-    this.bufferInfo = ge.initBuffer<BufferInfo>(this);
+    this.programInfo = this.initShader(ge.gl);
+    this.bufferInfo = this.initBuffer(ge.gl);
     this.bullets = [];
   }
 
@@ -154,11 +154,24 @@ export default class Shot implements Model {
 
     const tofuColliders = this.ge.queryrColliders(Tofu);
     for (const tc of tofuColliders) {
+      const tofu = (tc.target as Tofu);
       this.bullets = this.bullets.filter((b) => {
-        const collided = b.collider.collideTo(tc);
+        const collided = tofu.state != "dead" && b.collider.collideTo(tc);
         if (collided) {
           this.ge.unregisterCollider(b.collider);
-          (tc.target as Tofu).damage();
+          tofu.damage();
+        }
+        return !collided;
+      });
+    }
+
+    const enemyColliders = this.ge.queryrColliders(Enemy);
+    for (const ec of enemyColliders) {
+      const enemy = (ec.target as Enemy);
+      this.bullets = this.bullets.filter((b) => {
+        const collided = enemy.state != "dead" && b.collider.collideTo(ec);
+        if (collided) {
+          this.ge.unregisterCollider(b.collider);
         }
         return !collided;
       });
