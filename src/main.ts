@@ -4,7 +4,6 @@ import Axis from './Axis';
 import Tofu from './Tofu';
 import Shot from './Shot';
 import Server from './Server';
-import CommTest from './CommTest';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -23,7 +22,8 @@ if (!gl) {
   throw new Error("Unable to initialize WebGL. Your browser or machine may not support it.");
 }
 
-const ge = new Engine(gl);
+const srv = new Server();
+const ge = new Engine(gl, srv);
 
 const scene = new Scene(ge);
 const axis = new Axis(ge);
@@ -42,8 +42,4 @@ ge.run((ge: Engine) => {
   shot.render(ge);
 });
 
-const srv = new Server();
-if (import.meta.env.VITE_COMM_TEST) {
-  srv.addObserver(new CommTest(srv));
-}
 srv.connect();

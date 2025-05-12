@@ -6,6 +6,7 @@ import Engine from './Engine';
 import type { Model } from './Engine';
 import { PointCollider } from './Collider';
 import Tofu from './Tofu';
+import { PacketType, ShotPacket } from './Packet';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -124,13 +125,23 @@ export default class Shot implements Model {
     };
   }
 
-  fire(origin: mat4, now: number) {
+  fire(origin: mat4, now: number, options = {remote: false}) {
     const bullet = new Bullet(origin, now);
+
     this.bullets.push(bullet);
     this.ge.registerCollider(bullet.collider);
+
+    if (!options.remote) {
+      this.ge.broadcast(ShotPacket.encode(origin));
+    }
   }
 
   update({dt, now}: Engine) {
+    this.ge.queryMessages(PacketType.Shot).forEach((m) => {
+      const origin = ShotPacket.decode(m.data)
+      this.fire(origin, now, {remote: true});
+    });
+
     this.bullets.forEach((b) => b.update(dt));
 
     this.bullets = this.bullets.filter((b) => {

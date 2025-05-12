@@ -1,6 +1,7 @@
 import { v7 as uuidv7 } from "uuid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
+import CommTest from './CommTest';
 
 const RECONNECT_INTERVAL = 5000;
 
@@ -19,6 +20,12 @@ export default class Server implements PeerObserver {
   _reconnect: number | null = null;
   _peers: Record<string, Peer> = {};
   _observers: Array<ServerObserver> = [];
+
+  constructor() {
+    if (import.meta.env.VITE_COMM_TEST) {
+      this.addObserver(new CommTest(this));
+    }
+  }
 
   addObserver(ob: ServerObserver) {
     this._observers.push(ob);

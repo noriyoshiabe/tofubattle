@@ -1,6 +1,10 @@
 import { vec3, glMatrix } from "gl-matrix";
 import Camera from './Camera';
 import { Collider } from './Collider';
+import Server from "./Server";
+import type { ServerObserver } from "./Server";
+import Peer from "./Peer";
+import type { PeerObserver } from "./Peer";
 
 export interface Model {
   initShader(gl: WebGL2RenderingContext): unknown;
@@ -9,30 +13,41 @@ export interface Model {
   render(ge: Engine): void;
 }
 
-export default class Engine {
+export type NetworkEventType = "ServerConnected" | "ServerDisconnected" | "PeerConnected" | "PeerDisconnected";
+
+export type NetworkEvent = {
+  type: NetworkEventType;
+  data?: unknown;
+};
+
+export type Message = {
+  type: number;
+  peer: Peer;
+  data: ArrayBuffer;
+};
+
+export default class Engine implements ServerObserver, PeerObserver {
   gl: WebGL2RenderingContext;
-  shaderCache: Record<string, unknown>;
-  bufferCache: Record<string, unknown>;
+  shaderCache: Record<string, unknown> = {};
+  bufferCache: Record<string, unknown> = {};
   camera: Camera;
-  now: number;
-  dt: number;
-  keys: Record<string, number>;
-  keySequence: Record<string, number>;
-  colliderMap: Record<string, Array<Collider>>;
+  now: number = 0;
+  dt: number = 0;
+  keys: Record<string, number> = {};
+  keySequence: Record<string, number> = {};
+  colliderMap: Record<string, Array<Collider>> = {};
 
-  constructor(gl: WebGL2RenderingContext) {
+  srv: Server;
+  srvConnected: boolean = false;
+  peers: Array<Peer> = [];
+  networkEvents: Array<NetworkEvent> = [];
+  messageMap: Record<number, Array<Message>> = {};
+
+  constructor(gl: WebGL2RenderingContext, srv: Server) {
     this.gl = gl;
-
-    this.shaderCache = {};
-    this.bufferCache = {};
+    this.srv = srv;
 
     this.camera = new Camera();
-
-    this.now = 0;
-    this.dt = 0;
-
-    this.keys = {};
-    this.keySequence = {};
 
     window.addEventListener("keydown", (e) => {
       if (this.keys[e.code]) {
@@ -47,7 +62,7 @@ export default class Engine {
       delete this.keys[e.code];
     });
 
-    this.colliderMap = {};
+    this.srv.addObserver(this);
   }
 
   run(update: (ge: Engine) => void) {
@@ -70,6 +85,9 @@ export default class Engine {
       this.camera.update(this);
 
       update(this);
+
+      this.networkEvents = [];
+      this.messageMap = {};
 
       requestAnimationFrame(render);
     }
@@ -135,5 +153,45 @@ export default class Engine {
 
   queryrColliders(targetClass: new (...args: any[]) => any) {
     return this.colliderMap[targetClass.name] ?? [];
+  }
+
+  broadcast(data: ArrayBuffer) {
+    for (const peer of this.peers) {
+      peer.sendBinary(data);
+    }
+  }
+
+  queryMessages(type: number) {
+    return this.messageMap[type] ?? [];
+  }
+
+  onServerConnectedPeer(_: Server, peer: Peer) {
+    peer.addObserver(this);
+    this.peers.push(peer);
+  }
+
+  onServerDisonnectedPeer(_: Server, peer: Peer) {
+    peer.removeObserver(this);
+    this.peers = this.peers.filter((p) => p !== peer);
+  }
+
+  onServerConnected(_: Server) {
+    this.srvConnected = true;
+    this.networkEvents.push({type: "ServerConnected"});
+  }
+
+  onServerDisonnected(_: Server) {
+    this.srvConnected = false;
+    this.networkEvents.push({type: "ServerDisconnected"});
+  }
+
+  onPeerMessage(peer: Peer, data: object) {
+    if (data instanceof ArrayBuffer) {
+      const view = new Uint16Array(data);
+      const type = view[0];
+
+      this.messageMap[type] ||= [];
+      this.messageMap[type].push({type, peer, data: data.slice(2)});
+    }
   }
 }

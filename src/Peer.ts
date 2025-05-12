@@ -70,11 +70,19 @@ export default class Peer {
     }
   }
 
-  send(data: object) {
-    this.debugLog("send. ", data);
+  sendText(data: string) {
+    this.debugLog("sendText. ", data);
 
     if (this._dataChannel?.readyState == "open") {
-      this._dataChannel.send(JSON.stringify(data));
+      this._dataChannel.send(data);
+    }
+  }
+
+  sendBinary(data: ArrayBuffer) {
+    this.debugLog("sendBinary. ", data);
+
+    if (this._dataChannel?.readyState == "open") {
+      this._dataChannel.send(data);
     }
   }
 
