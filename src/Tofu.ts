@@ -306,6 +306,7 @@ export default class Tofu extends TofuBase implements Model {
       }
 
       this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
       this.lastPosition = position;
 
       needNotify = true;
