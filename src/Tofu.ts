@@ -281,37 +281,36 @@ export default class Tofu extends TofuBase implements Model {
         this.state = "alive";
         this.stateChangedAt = this.ge.now;
         this.life = LIFE_MAX;
-        this.modelMatrix = mat4.create();
         needNotify = true;
       }
       break;
     }
 
+    let v = this.ge.controller.moveVectorForKeyboard;
+    if (!vec3.equals(v, vec3.create())) {
+      needNotify = true;
+    }
+    vec3.scale(v, v, dt / 100);
+    mat4.translate(this.modelMatrix, this.modelMatrix, v);
+
+    if (this.ge.controller.touchCount) {
+      const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
+      let position = this.raycastToFieldPlane(point);
+
+      const maxDistance = 100 * (dt / 1000);
+      if (maxDistance < vec3.distance(position, this.lastPosition)) {
+        let v = vec3.sub(vec3.create(), position, this.lastPosition);
+        vec3.normalize(v, v);
+        vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
+      }
+
+      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.lastPosition = position;
+
+      needNotify = true;
+    }
+
     if (this.state != "dead") {
-      let v = this.ge.controller.moveVectorForKeyboard;
-      if (!vec3.equals(v, vec3.create())) {
-        needNotify = true;
-      }
-      vec3.scale(v, v, dt / 100);
-      mat4.translate(this.modelMatrix, this.modelMatrix, v);
-
-      if (this.ge.controller.touchCount) {
-        const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
-        let position = this.raycastToFieldPlane(point);
-
-        const maxDistance = 100 * (dt / 1000);
-        if (maxDistance < vec3.distance(position, this.lastPosition)) {
-          let v = vec3.sub(vec3.create(), position, this.lastPosition);
-          vec3.normalize(v, v);
-          vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
-        }
-
-        this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
-        this.lastPosition = position;
-
-        needNotify = true;
-      }
-
       let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0];
       if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
         this.shot.fire(this.modelMatrix, now);
