@@ -1,5 +1,5 @@
-import { vec3, glMatrix } from "gl-matrix";
 import Camera from './Camera';
+import Controller from './Controller';
 import { Collider } from './Collider';
 import Server from "./Server";
 import type { ServerObserver } from "./Server";
@@ -27,10 +27,9 @@ export type Message = {
 export default class Engine implements ServerObserver, PeerObserver {
   gl: WebGL2RenderingContext;
   camera: Camera;
+  controller: Controller;
   now: number = 0;
   dt: number = 0;
-  keys: Record<string, number> = {};
-  keySequence: Record<string, number> = {};
   colliderMap: Record<string, Array<Collider>> = {};
 
   srv: Server;
@@ -43,20 +42,8 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.gl = gl;
     this.srv = srv;
 
-    this.camera = new Camera();
-
-    window.addEventListener("keydown", (e) => {
-      if (this.keys[e.code]) {
-        return;
-      }
-      this.keySequence[e.code] ||= 0;
-      this.keySequence[e.code] = this.keySequence[e.code] + 1;
-      this.keys[e.code] = this.keySequence[e.code];
-    });
-
-    window.addEventListener("keyup", (e) => {
-      delete this.keys[e.code];
-    });
+    this.camera = new Camera(this);
+    this.controller = new Controller(this);
 
     this.srv.addObserver(this);
   }
@@ -88,40 +75,6 @@ export default class Engine implements ServerObserver, PeerObserver {
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
-  }
-
-  get moveVectorForKeyboard() {
-    let v = vec3.fromValues(0, 0, 0);
-    if (this.keys["KeyD"]) {
-      v = vec3.fromValues(0, 0, 1);
-      if (this.keys["KeyS"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
-      } else if (this.keys["KeyC"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
-      }
-    } else if (this.keys["KeyC"]) {
-      v = vec3.fromValues(-1, 0, 0);
-      if (this.keys["KeyD"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
-      } else if (this.keys["KeyX"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
-      }
-    } else if (this.keys["KeyX"]) {
-      v = vec3.fromValues(0, 0, -1);
-      if (this.keys["KeyC"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
-      } else if (this.keys["KeyS"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
-      }
-    } else if (this.keys["KeyS"]) {
-      v = vec3.fromValues(1, 0, 0);
-      if (this.keys["KeyX"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
-      } else if (this.keys["KeyD"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
-      }
-    }
-    return v;
   }
 
   registerCollider(collider: Collider) {

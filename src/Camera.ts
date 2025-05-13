@@ -6,7 +6,7 @@ export default class Camera {
   viewMatrix: mat4;
   perspective: boolean;
 
-  constructor() {
+  constructor(_: Engine) {
     this.projectionMatrix = mat4.create();
     this.viewMatrix = mat4.create();
     this.perspective = false;

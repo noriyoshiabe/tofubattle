@@ -230,7 +230,7 @@ export default class Tofu extends TofuBase implements Model {
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
-  update({dt, now, keys, moveVectorForKeyboard}: Engine) {
+  update({dt, now}: Engine) {
     super.update(this.ge);
 
     let needNotify = false;
@@ -274,14 +274,14 @@ export default class Tofu extends TofuBase implements Model {
     }
 
     if (this.state != "dead") {
-      let v = moveVectorForKeyboard;
+      let v = this.ge.controller.moveVectorForKeyboard;
       if (!vec3.equals(v, vec3.create())) {
         needNotify = true;
       }
       vec3.scale(v, v, dt / 100);
       mat4.translate(this.modelMatrix, this.modelMatrix, v);
 
-      let seq = keys["Space"];
+      let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0]; // TODO touch for move
       if (seq && seq != this.fireSequence) {
         this.shot.fire(this.modelMatrix, now);
         this.fireSequence = seq;
