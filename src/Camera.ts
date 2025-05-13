@@ -25,7 +25,10 @@ export default class Camera {
       mat4.perspective(this.projectionMatrix, glMatrix.toRadian(20), aspect, 0, 100);
       mat4.lookAt(this.viewMatrix, this.eye, [0, -1, 0], [0, 1, 0]);
     } else {
-      const scale = 6;
+      let scale = 6;
+      if (gl.canvas.width < gl.canvas.height) {
+        scale /= aspect;
+      }
       mat4.ortho(this.projectionMatrix, -scale * aspect, scale * aspect, -scale, scale, 0, 100);
       mat4.lookAt(this.viewMatrix, this.eye, [0, 0, 0], [0, 1, 0]);
     }

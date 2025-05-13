@@ -99,8 +99,8 @@ export default class Scene implements Model {
     gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
 
     let instancePositions = [];
-    for (let x = -6; x <= 5; x++) {
-      for (let z = -6; z <= 5; z++) {
+    for (let x = -21; x <= 20; x++) {
+      for (let z = -21; z <= 20; z++) {
         instancePositions.push(x, 0, z);
       }
     }
