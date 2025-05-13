@@ -288,10 +288,11 @@ export default class Tofu extends TofuBase implements Model {
 
     let v = this.ge.controller.moveVectorForKeyboard;
     if (!vec3.equals(v, vec3.create())) {
+      vec3.scale(v, v, dt / 100);
+      mat4.translate(this.modelMatrix, this.modelMatrix, v);
+      this.lastPosition = vec3.fromValues(this.modelMatrix[12], 0.5, this.modelMatrix[14]);
       needNotify = true;
     }
-    vec3.scale(v, v, dt / 100);
-    mat4.translate(this.modelMatrix, this.modelMatrix, v);
 
     if (this.ge.controller.touchCount) {
       const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
@@ -311,7 +312,14 @@ export default class Tofu extends TofuBase implements Model {
     }
 
     if (this.state != "dead") {
-      let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0];
+      let seq = this.ge.controller.keys["Space"];
+      if (seq && seq != this.fireSequence) {
+        const target = vec3.add(vec3.create(), this.lastPosition, vec3.fromValues(0, 0, 1));
+        this.shot.fire(this.lastPosition, target, now);
+        this.fireSequence = seq;
+      }
+
+      seq = this.ge.controller.touches[0];
       if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
         const point = this.ge.camera.unproject(this.ge.controller.touchShotPoint);
         const target = this.raycastToFieldPlane(point);
