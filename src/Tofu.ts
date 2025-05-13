@@ -60,6 +60,7 @@ abstract class TofuBase {
   life: number = LIFE_MAX;
   alpha: number = 1.0;
   collider: AABBCollider;
+  lastPosition: vec3 = vec3.fromValues(0, 0.5, 0);
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -230,6 +231,19 @@ export default class Tofu extends TofuBase implements Model {
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
+  raycastToFieldPlane(point: vec3) {
+    //   Reffered to https://qiita.com/edo_m18/items/c8808f318f5abfa8af1e
+    // x0 and m for arranged for orthographic.
+
+    const n = vec3.fromValues(0, 1, 0);
+    const x = vec3.fromValues(0, 0.5, 0);
+    const h = vec3.dot(n, x);
+    const x0 = vec3.add(vec3.create(), point, this.ge.camera.eye);
+    const m = vec3.normalize(vec3.create(), vec3.inverse(vec3.create(), this.ge.camera.eye));
+
+    return vec3.add(vec3.create(), x0, vec3.scale(vec3.create(), m, (h - vec3.dot(n, x0)) / vec3.dot(n, m)));
+  }
+
   update({dt, now}: Engine) {
     super.update(this.ge);
 
@@ -281,8 +295,25 @@ export default class Tofu extends TofuBase implements Model {
       vec3.scale(v, v, dt / 100);
       mat4.translate(this.modelMatrix, this.modelMatrix, v);
 
-      let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0]; // TODO touch for move
-      if (seq && seq != this.fireSequence) {
+      if (this.ge.controller.touchCount) {
+        const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
+        let position = this.raycastToFieldPlane(point);
+
+        const maxDistance = 100 * (dt / 1000);
+        if (maxDistance < vec3.distance(position, this.lastPosition)) {
+          let v = vec3.sub(vec3.create(), position, this.lastPosition);
+          vec3.normalize(v, v);
+          vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
+        }
+
+        this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+        this.lastPosition = position;
+
+        needNotify = true;
+      }
+
+      let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0];
+      if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
         this.shot.fire(this.modelMatrix, now);
         this.fireSequence = seq;
       }

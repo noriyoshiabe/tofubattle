@@ -1,4 +1,4 @@
-import { vec3, glMatrix } from "gl-matrix";
+import { vec2, vec3, glMatrix } from "gl-matrix";
 import Engine from './Engine';
 
 export default class Controller {
@@ -6,12 +6,15 @@ export default class Controller {
   keySequence: Record<string, number> = {};
   touches: Array<number> = [];
   toucheSequence: number = 0;
+  touchCount: number = 0;
+  touchMovePoint: vec2 = vec2.create();
 
   constructor({gl}: Engine) {
     window.addEventListener("keydown", this.onKeyDown.bind(this));
     window.addEventListener("keyup", this.onKeyUp.bind(this));
     gl.canvas.addEventListener("touchstart", this.onTouchStart.bind(this));
     gl.canvas.addEventListener("touchend", this.onTouchEnd.bind(this));
+    gl.canvas.addEventListener("touchmove", this.onTouchMove.bind(this));
   }
 
   onKeyDown(e: KeyboardEvent) {
@@ -33,16 +36,28 @@ export default class Controller {
 
   onTouchStart(e: Event) {
     e.preventDefault();
-    // TODO multi touch
-    this.touches[0] = ++this.toucheSequence;
+
+    if (this.touchCount == 0) {
+      this.touchMovePoint = vec2.fromValues(e.targetTouches[0].clientX, e.targetTouches[0].clientY);
+    }
+
+    this.touches[0] = this.toucheSequence++;
+    this.touchCount = e.targetTouches.length;
   }
 
   onTouchEnd(e: Event) {
     e.preventDefault();
-    // TODO multi touch
+
     this.touches[0] = 0;
+    this.touchCount = e.targetTouches.length;
   }
 
+  onTouchMove(e: Event) {
+    e.preventDefault();
+    this.touchMovePoint = vec2.fromValues(e.targetTouches[0].clientX, e.targetTouches[0].clientY);
+  }
+
+  // TODO: Replace to mouse cursor.
   get moveVectorForKeyboard() {
     let v = vec3.fromValues(0, 0, 0);
     if (this.keys["KeyD"]) {

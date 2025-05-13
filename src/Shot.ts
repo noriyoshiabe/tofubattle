@@ -41,7 +41,7 @@ class Bullet {
   }
 
   update(dt: number) {
-    let v = vec3.fromValues(0, 0, 1 * dt / 20); // TODO: direction
+    let v = vec3.fromValues(0, 0, 50 * dt / 1000); // TODO: direction
     vec3.add(this.position, this.position, v);
   }
 
