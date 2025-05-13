@@ -313,7 +313,9 @@ export default class Tofu extends TofuBase implements Model {
     if (this.state != "dead") {
       let seq = this.ge.controller.keys["Space"] || this.ge.controller.touches[0];
       if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
-        this.shot.fire(this.modelMatrix, now);
+        const point = this.ge.camera.unproject(this.ge.controller.touchShotPoint);
+        const target = this.raycastToFieldPlane(point);
+        this.shot.fire(this.lastPosition, target, now);
         this.fireSequence = seq;
       }
 

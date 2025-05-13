@@ -30,18 +30,19 @@ type BufferInfo = {
 
 class Bullet {
   position: vec3;
+  direction: vec3;
   firedAt: number;
   collider: PointCollider;
 
-  constructor(m: mat4, now: number) {
-    this.position = vec3.fromValues(0, 0.5, 0.5); // TODO: direction
-    vec3.transformMat4(this.position, this.position, m);
+  constructor(from: vec3, to: vec3, now: number) {
+    this.direction = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), to, from));
+    this.position = vec3.add(vec3.create(), from, this.direction);
     this.firedAt = now;
     this.collider = new PointCollider(this, this.position);
   }
 
   update(dt: number) {
-    let v = vec3.fromValues(0, 0, 50 * dt / 1000); // TODO: direction
+    let v = vec3.scale(vec3.create(), this.direction, 50 * dt / 1000);
     vec3.add(this.position, this.position, v);
   }
 
@@ -115,7 +116,7 @@ export default class Shot implements Model {
 
     const instancePositionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(100), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(1024), gl.DYNAMIC_DRAW);
 
     return {
       vertex: vertexBuffer,
@@ -125,21 +126,21 @@ export default class Shot implements Model {
     };
   }
 
-  fire(origin: mat4, now: number, options = {remote: false}) {
-    const bullet = new Bullet(origin, now);
+  fire(from: vec3, to: vec3, now: number, options = {remote: false}) {
+    const bullet = new Bullet(from, to, now);
 
     this.bullets.push(bullet);
     this.ge.registerCollider(bullet.collider);
 
     if (!options.remote) {
-      this.ge.broadcast(ShotPacket.encode(origin));
+      this.ge.broadcast(ShotPacket.encode(from, to));
     }
   }
 
   update({dt, now}: Engine) {
     this.ge.queryMessages(PacketType.Shot).forEach((m) => {
-      const origin = ShotPacket.decode(m.data)
-      this.fire(origin, now, {remote: true});
+      const [from, to] = ShotPacket.decode(m.data)
+      this.fire(from, to, now, {remote: true});
     });
 
     this.bullets.forEach((b) => b.update(dt));

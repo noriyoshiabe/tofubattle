@@ -8,6 +8,7 @@ export default class Controller {
   toucheSequence: number = 0;
   touchCount: number = 0;
   touchMovePoint: vec2 = vec2.create();
+  touchShotPoint: vec2 = vec2.create();
 
   constructor({gl}: Engine) {
     window.addEventListener("keydown", this.onKeyDown.bind(this));
@@ -43,6 +44,10 @@ export default class Controller {
 
     this.touches[0] = this.toucheSequence++;
     this.touchCount = e.targetTouches.length;
+
+    if (1 < this.touchCount) {
+      this.touchShotPoint = vec2.fromValues(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }
   }
 
   onTouchEnd(e: Event) {

@@ -9,15 +9,17 @@ export const PacketType = {
 export type PacketType = typeof PacketType;
 
 export class ShotPacket {
-  static encode(origin: mat4) {
+  static encode(from: vec3, to: vec3) {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.Shot);
-    return concatBuffer(header, (origin as Float32Array).buffer);
+    return concatBuffer(concatBuffer(header, (from as Float32Array).buffer), (to as Float32Array).buffer);
   }
 
   static decode(data: ArrayBuffer): mat4 {
-    return new Float32Array(data);
+    const fromBuffer = data.slice(0, 12);
+    const toBuffer = data.slice(12);
+    return [new Float32Array(fromBuffer), new Float32Array(toBuffer)];
   }
 };
 
