@@ -35,7 +35,7 @@ export default class Server implements PeerObserver {
       } else {
         this.roomId = uuidv7();
       }
-      history.replaceState({}, null, "#" + this.roomId);
+      history.replaceState({}, "", "#" + this.roomId);
     }
   }
 
