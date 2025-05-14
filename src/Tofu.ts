@@ -7,7 +7,7 @@ import type { Model, Message } from './Engine';
 import Shot from './Shot';
 import { AABBCollider } from './Collider';
 import Peer from './Peer';
-import { PacketType, StatusPacket } from './Packet';
+import { PacketType, StatusPacket, StatusInquiryPacket } from './Packet';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -336,10 +336,6 @@ export default class Tofu extends TofuBase implements Model {
       this.collider.transform = this.modelMatrix;
     }
 
-    if (needNotify) {
-      this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-    }
-
     for (const evt of this.ge.networkEvents) {
       switch (evt.type) {
         case "PeerConnected":
@@ -367,7 +363,19 @@ export default class Tofu extends TofuBase implements Model {
     }
 
     for (const id in this.enemyMap) {
-      this.enemyMap[id].update(this.ge);
+      const enemy = this.enemyMap[id];
+      enemy.update(this.ge);
+      if (!enemy.statusReceived) {
+        this.ge.unicast(id, StatusInquiryPacket.encode());
+      }
+    }
+
+    if (this.ge.queryMessages(PacketType.StatusInquiry).length) {
+      needNotify = true;
+    };
+
+    if (needNotify) {
+      this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     }
   }
 
@@ -383,6 +391,7 @@ export default class Tofu extends TofuBase implements Model {
 export class Enemy extends TofuBase implements Model {
   id: string;
   statusMessage: Message | null = null; 
+  statusReceived: boolean = false;
 
   constructor(ge: Engine, id: string) {
     super(ge);
@@ -393,6 +402,8 @@ export class Enemy extends TofuBase implements Model {
     super.update(ge);
 
     if (this.statusMessage) {
+      this.statusReceived = true;
+
       const [matrix, life, stateNumber] = StatusPacket.decode(this.statusMessage.data);
       this.modelMatrix = matrix;
       this.life = life;
@@ -410,5 +421,12 @@ export class Enemy extends TofuBase implements Model {
 
   destroy() {
     this.ge.unregisterCollider(this.collider);
+  }
+
+  render(ge: Engine) {
+    if (!this.statusReceived) {
+      return;
+    }
+    super.render(ge);
   }
 }

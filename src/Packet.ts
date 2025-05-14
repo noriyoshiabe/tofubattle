@@ -4,6 +4,7 @@ import { concatBuffer } from "./Util";
 export const PacketType = {
   Shot: 0,
   Status: 1,
+  StatusInquiry: 2,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -42,5 +43,14 @@ export class StatusPacket {
     const paramaterBuffer = data.slice(64);
     const paramaterView = new DataView(paramaterBuffer);
     return [new Float32Array(matrixBuffer), paramaterView.getInt16(0), paramaterView.getUint8(2)];
+  }
+};
+
+export class StatusInquiryPacket {
+  static encode() {
+    const header = new ArrayBuffer(2);
+    const headerView = new DataView(header);
+    headerView.setUint16(0, PacketType.StatusInquiry);
+    return header;
   }
 };

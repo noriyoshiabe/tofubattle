@@ -34,7 +34,7 @@ export default class Engine implements ServerObserver, PeerObserver {
 
   srv: Server;
   srvConnected: boolean = false;
-  peers: Array<Peer> = [];
+  peers: Record<string, Peer> = {};
   networkEvents: Array<NetworkEvent> = [];
   messageMap: Record<number, Array<Message>> = {};
 
@@ -92,9 +92,15 @@ export default class Engine implements ServerObserver, PeerObserver {
     return this.colliderMap[targetClass.name] ?? [];
   }
 
+  unicast(id: string, data: ArrayBuffer) {
+    if (this.peers[id]) {
+      this.peers[id].sendBinary(data);
+    }
+  }
+
   broadcast(data: ArrayBuffer) {
-    for (const peer of this.peers) {
-      peer.sendBinary(data);
+    for (const id in this.peers) {
+      this.peers[id].sendBinary(data);
     }
   }
 
@@ -104,13 +110,13 @@ export default class Engine implements ServerObserver, PeerObserver {
 
   onServerConnectedPeer(_: Server, peer: Peer) {
     peer.addObserver(this);
-    this.peers.push(peer);
+    this.peers[peer.id] = peer;
     this.networkEvents.push({type: "PeerConnected", data: peer});
   }
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
     peer.removeObserver(this);
-    this.peers = this.peers.filter((p) => p !== peer);
+    delete this.peers[peer.id];
     this.networkEvents.push({type: "PeerDisconnected", data: peer});
   }
 
