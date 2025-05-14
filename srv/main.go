@@ -1,36 +1,13 @@
 package main
 
 import (
-	"encoding/json"
-	"fmt"
 	"golang.org/x/net/websocket"
 	"log/slog"
 	"net/http"
 	"os"
 )
 
-type Logger struct {
-	logLevel int
-}
-
-type Client struct {
-	ID   string
-	Conn *websocket.Conn
-}
-
-func (c *Client) String() string {
-	userAgent, _ := c.Conn.Request().Header["User-Agent"]
-	return fmt.Sprintf("[id:%s cp:%p ip:%s ua:%s]", c.ID, c.Conn, c.Conn.Request().RemoteAddr, userAgent)
-}
-
-type Message struct {
-	Type string `json:"type"`
-	From string `json:"from"`
-	To   string `json:"to"`
-}
-
 var log = slog.Default()
-var clients = make(map[string]*Client)
 
 func main() {
 	if os.Getenv("DEBUG") == "1" {
@@ -53,13 +30,13 @@ func handleConnection(conn *websocket.Conn) {
 	log.Info("New connection created.", "client", client)
 
 	for {
-		var msg string
-		err := websocket.Message.Receive(client.Conn, &msg)
+		var rawMessage string
+		err := websocket.Message.Receive(client.Conn, &rawMessage)
 		if err != nil {
 			if err.Error() == "EOF" {
 				log.Info("Disconnected.", "client", client)
-				if client.ID != "" {
-					delete(clients, client.ID)
+				if client.Room != nil {
+					client.Room.Leave(client)
 				}
 				break
 			} else {
@@ -67,44 +44,55 @@ func handleConnection(conn *websocket.Conn) {
 			}
 		}
 
-		log.Debug("Receive message", "msg", msg, "client", client)
+		log.Debug("Receive message", "msg", rawMessage, "client", client)
 
-		var message Message
-		err = json.Unmarshal([]byte(msg), &message)
+		message, err := ParseMessage(rawMessage)
 		if err != nil {
-			log.Warn("json.Unmarshal() failed in Recive loop.", "err", err, "client", client)
+			log.Warn("ParseMessage() failed in Recive loop.", "err", err, "client", client)
 			continue
 		}
 
-		if message.From == "" || message.Type == "" {
-			log.Warn("Invalid message format.", "msg", msg, "client", client)
+		if !message.IsValid() {
+			log.Warn("Invalid message format.", "msg", rawMessage, "client", client)
 			continue
 		}
 
 		switch message.Type {
 		case "enter":
 			client.ID = message.From
-			clients[client.ID] = client
+			room := FindOrCreateRoom(message.RoomID)
+			room.Enter(client)
+		default:
+			if client.Room == nil {
+				log.Warn("Invalid message before enter room.", "msg", rawMessage, "client", client)
+				continue
+			}
 		}
 
-		if clientTo, ok := clients[message.To]; ok {
-			log.Debug("Unicast message.", "to", clientTo.ID, "msg", msg)
+		if message.To != "" {
+			if clientTo := client.Room.FindClient(message.To); clientTo == nil {
+				continue
+			} else {
+				log.Debug("Unicast message.", "to", clientTo.ID, "msg", rawMessage)
 
-			err := websocket.Message.Send(clientTo.Conn, msg)
-			if err != nil {
-				log.Error("websocket.Message.Send() failed on unicast.", "to", clientTo.ID, "err", err)
-			}
-		} else {
-			for _, clientTo := range clients {
-				if clientTo.ID != message.From {
-					log.Debug("Broadcast message.", "to", clientTo.ID)
-
-					err := websocket.Message.Send(clientTo.Conn, msg)
-					if err != nil {
-						log.Error("websocket.Message.Send() failed on broadcast.", "to", clientTo.ID, "err", err)
-					}
+				err := websocket.Message.Send(clientTo.Conn, rawMessage)
+				if err != nil {
+					log.Error("websocket.Message.Send() failed on unicast.", "to", clientTo.ID, "err", err, "msg", rawMessage)
 				}
 			}
+		} else {
+			for _, clientTo := range client.Room.OtherClients(client.ID) {
+				log.Debug("Broadcast message.", "to", clientTo.ID)
+
+				err := websocket.Message.Send(clientTo.Conn, rawMessage)
+				if err != nil {
+					log.Error("websocket.Message.Send() failed on broadcast.", "to", clientTo.ID, "err", err, "msg", rawMessage)
+				}
+			}
+		}
+
+		if message.Type == "leave" {
+			client.Room.Leave(client)
 		}
 	}
 }

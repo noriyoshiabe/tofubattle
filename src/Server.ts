@@ -14,6 +14,7 @@ export interface ServerObserver {
 
 export default class Server implements PeerObserver {
   id: string = uuidv7();
+  roomId: string
 
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
@@ -24,6 +25,17 @@ export default class Server implements PeerObserver {
   constructor() {
     if (import.meta.env.VITE_COMM_TEST) {
       this.addObserver(new CommTest(this));
+    }
+
+    if (location.hash.match(/^#.*/)) {
+      this.roomId = location.hash.substring(1);
+    } else {
+      if (import.meta.env.VITE_REDIRECT_ROOM_ID) {
+        this.roomId = import.meta.env.VITE_REDIRECT_ROOM_ID;
+      } else {
+        this.roomId = uuidv7();
+      }
+      history.replaceState({}, null, "#" + this.roomId);
     }
   }
 
@@ -60,7 +72,7 @@ export default class Server implements PeerObserver {
   }
 
   send(data: object = {}): boolean {
-    const messsage = {...data, from: this.id};
+    const messsage = {...data, from: this.id, room_id: this.roomId};
     this.debugLog("send. ", messsage);
 
     if (this._state != "connected") {
