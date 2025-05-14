@@ -1,0 +1,9 @@
+[Unit]
+Description=Tofu webserver daemon
+After=network.target
+
+[Service]
+Environment="STATIC_DIR=/var/tofu/static"
+Environment="PORT=80"
+ExecStart=/var/tofu/server
+Restart=always

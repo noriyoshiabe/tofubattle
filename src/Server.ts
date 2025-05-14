@@ -85,7 +85,8 @@ export default class Server implements PeerObserver {
   }
 
   private get socket(): WebSocket {
-    return this._socket ||= new WebSocket(`ws://${location.hostname}:8080/ws`);
+    const port = import.meta.env.MODE == "production" ? "80" : "8080";
+    return this._socket ||= new WebSocket(`ws://${location.hostname}:${port}/ws`);
   }
 
   private disposeSocket() {

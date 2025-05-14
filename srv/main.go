@@ -8,6 +8,13 @@ import (
 )
 
 var log = slog.Default()
+var port = func() string {
+	if os.Getenv("PORT") != "" {
+		return os.Getenv("PORT")
+	} else {
+		return "8080"
+	}
+}()
 
 func main() {
 	if os.Getenv("DEBUG") == "1" {
@@ -17,7 +24,7 @@ func main() {
 	http.Handle("/ws", websocket.Handler(handleConnection))
 	http.Handle("/", http.FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
 
-	err := http.ListenAndServe(":8080", nil)
+	err := http.ListenAndServe(":"+port, nil)
 	if err != nil {
 		log.Error("http.ListenAndServe() %v", err)
 		os.Exit(1)
