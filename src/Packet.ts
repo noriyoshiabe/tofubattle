@@ -1,4 +1,4 @@
-import { mat4 } from "gl-matrix";
+import { mat4, vec3 } from "gl-matrix";
 import { concatBuffer } from "./Util";
 
 export const PacketType = {
@@ -16,7 +16,7 @@ export class ShotPacket {
     return concatBuffer(concatBuffer(header, (from as Float32Array).buffer), (to as Float32Array).buffer);
   }
 
-  static decode(data: ArrayBuffer): mat4 {
+  static decode(data: ArrayBuffer) {
     const fromBuffer = data.slice(0, 12);
     const toBuffer = data.slice(12);
     return [new Float32Array(fromBuffer), new Float32Array(toBuffer)];

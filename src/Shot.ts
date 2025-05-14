@@ -1,4 +1,4 @@
-import { vec3, mat4 } from "gl-matrix";
+import { vec3 } from "gl-matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
