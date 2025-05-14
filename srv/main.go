@@ -15,6 +15,7 @@ func main() {
 	}
 
 	http.Handle("/ws", websocket.Handler(handleConnection))
+	http.Handle("/", http.FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
 
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
