@@ -2,6 +2,7 @@ import { vec2, vec3, glMatrix } from "gl-matrix";
 import Engine from './Engine';
 
 export default class Controller {
+  ge: Engine;
   keys: Record<string, number> = {};
   keySequence: Record<string, number> = {};
   touches: Array<number> = [];
@@ -10,13 +11,46 @@ export default class Controller {
   touchMovePoint: vec2 = vec2.create();
   touchShotPoint: vec2 = vec2.create();
 
-  constructor({gl}: Engine) {
+  constructor(ge: Engine) {
+    this.ge = ge;
+    this.ge.gl.canvas.addEventListener("touchstart", this.onTouchStart.bind(this) as EventListener);
+    this.ge.gl.canvas.addEventListener("touchend", this.onTouchEnd.bind(this) as EventListener);
+    this.ge.gl.canvas.addEventListener("touchmove", this.onTouchMove.bind(this) as EventListener);
+
     window.addEventListener("keydown", this.onKeyDown.bind(this));
     window.addEventListener("keyup", this.onKeyUp.bind(this));
-    gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
-    gl.canvas.addEventListener("touchstart", this.onTouchStart.bind(this) as EventListener);
-    gl.canvas.addEventListener("touchend", this.onTouchEnd.bind(this) as EventListener);
-    gl.canvas.addEventListener("touchmove", this.onTouchMove.bind(this) as EventListener);
+    this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
+  }
+
+  onTouchStart(e: TouchEvent) {
+    e.preventDefault();
+
+    if (this.touchCount == 0) {
+      this.touchMovePoint = this.touchToVec2(e.targetTouches[0]);
+    }
+
+    this.touches[0] = this.toucheSequence++;
+    this.touchCount = e.targetTouches.length;
+
+    if (1 < this.touchCount) {
+      this.touchShotPoint = this.touchToVec2(e.changedTouches[0]);
+    }
+  }
+
+  onTouchEnd(e: TouchEvent) {
+    e.preventDefault();
+
+    this.touches[0] = 0;
+    this.touchCount = e.targetTouches.length;
+  }
+
+  onTouchMove(e: TouchEvent) {
+    e.preventDefault();
+    this.touchMovePoint = this.touchToVec2(e.targetTouches[0]);
+  }
+
+  touchToVec2(t: Touch) {
+    return vec2.fromValues(t.clientX, t.clientY);
   }
 
   onKeyDown(e: KeyboardEvent) {
@@ -39,33 +73,6 @@ export default class Controller {
   onMouseMove(e: MouseEvent) {
     e.preventDefault();
     this.touchShotPoint = vec2.fromValues(e.clientX, e.clientY);
-  }
-
-  onTouchStart(e: TouchEvent) {
-    e.preventDefault();
-
-    if (this.touchCount == 0) {
-      this.touchMovePoint = vec2.fromValues(e.targetTouches[0].clientX, e.targetTouches[0].clientY);
-    }
-
-    this.touches[0] = this.toucheSequence++;
-    this.touchCount = e.targetTouches.length;
-
-    if (1 < this.touchCount) {
-      this.touchShotPoint = vec2.fromValues(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    }
-  }
-
-  onTouchEnd(e: TouchEvent) {
-    e.preventDefault();
-
-    this.touches[0] = 0;
-    this.touchCount = e.targetTouches.length;
-  }
-
-  onTouchMove(e: TouchEvent) {
-    e.preventDefault();
-    this.touchMovePoint = vec2.fromValues(e.targetTouches[0].clientX, e.targetTouches[0].clientY);
   }
 
   get moveVectorForKeyboard() {
