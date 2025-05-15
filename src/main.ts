@@ -29,7 +29,7 @@ const ge = new Engine(gl, srv);
 const scene = new Scene(ge);
 const axis = new Axis(ge);
 const shot = new Shot(ge);
-const player = new Player(ge, shot);
+const player = new Player(ge, shot, scene);
 const enemies = new Enemies(ge);
 
 ge.run((ge: Engine) => {

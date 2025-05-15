@@ -31,6 +31,10 @@ export default class Scene implements Model {
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   modelMatrix: mat4;
+  minX: number = -19.5;
+  maxX: number = 19.5;
+  minZ: number = -19.5;
+  maxZ: number = 19.5;
 
   constructor(ge: Engine) {
     this.programInfo = this.initShader(ge.gl);
@@ -99,8 +103,8 @@ export default class Scene implements Model {
     gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
 
     let instancePositions = [];
-    for (let x = -21; x <= 20; x++) {
-      for (let z = -21; z <= 20; z++) {
+    for (let x = this.minX - 0.5; x <= this.maxX - 0.5; x++) {
+      for (let z = this.minZ - 0.5; z <= this.maxZ - 0.5; z++) {
         instancePositions.push(x, 0, z);
       }
     }

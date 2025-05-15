@@ -5,15 +5,18 @@ import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket } from './Packet';
 import type { Subject } from './Camera';
+import Scene from './Scene';
 
 export default class Player extends Tofu implements Model, Subject {
   shot: Shot;
+  scene: Scene;
   healTime: number = 0;
   fireSequence: number = 0;
 
-  constructor(ge: Engine, shot: Shot) {
+  constructor(ge: Engine, shot: Shot, scene: Scene) {
     super(ge);
     this.shot = shot;
+    this.scene = scene;
     ge.camera.follow(this);
   }
 
@@ -52,6 +55,13 @@ export default class Player extends Tofu implements Model, Subject {
     const m = vec3.inverse(vec3.create(), this.ge.camera.eyeVector);
 
     return vec3.add(vec3.create(), x0, vec3.scale(vec3.create(), m, (h - vec3.dot(n, x0)) / vec3.dot(n, m)));
+  }
+
+  clipXZ(p: vec3) {
+    p[0] = Math.max(p[0], this.scene.minX);
+    p[0] = Math.min(p[0], this.scene.maxX);
+    p[2] = Math.max(p[2], this.scene.minZ);
+    p[2] = Math.min(p[2], this.scene.maxZ);
   }
 
   update({dt, now}: Engine) {
@@ -99,8 +109,12 @@ export default class Player extends Tofu implements Model, Subject {
     let v = this.ge.controller.moveVectorForKeyboard;
     if (!vec3.equals(v, vec3.create())) {
       vec3.scale(v, v, dt / 100);
-      mat4.translate(this.modelMatrix, this.modelMatrix, v);
-      this.lastPosition = vec3.fromValues(this.modelMatrix[12], 0.5, this.modelMatrix[14]);
+      const m = this.modelMatrix;
+      let position = vec3.fromValues(m[12], m[13], m[14]);
+      vec3.add(position, position, v);
+      this.clipXZ(position);
+      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.lastPosition = position;
       needNotify = true;
     }
 
@@ -115,6 +129,7 @@ export default class Player extends Tofu implements Model, Subject {
         vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
       }
 
+      this.clipXZ(position);
       this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
       this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
       this.lastPosition = position;
