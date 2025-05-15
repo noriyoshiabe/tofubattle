@@ -1,4 +1,4 @@
-import { v7 as uuidv7 } from "uuid";
+import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import CommTest from './CommTest';
@@ -13,7 +13,7 @@ export interface ServerObserver {
 };
 
 export default class Server implements PeerObserver {
-  id: string = uuidv7();
+  id: string = ulid();
   roomId: string
 
   _socket: WebSocket | null = null;
@@ -33,7 +33,7 @@ export default class Server implements PeerObserver {
       if (import.meta.env.VITE_REDIRECT_ROOM_ID) {
         this.roomId = import.meta.env.VITE_REDIRECT_ROOM_ID;
       } else {
-        this.roomId = uuidv7();
+        this.roomId = ulid();
       }
       history.replaceState({}, "", "#" + this.roomId);
     }
