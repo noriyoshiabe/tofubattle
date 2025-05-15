@@ -3,11 +3,7 @@ import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
-import type { Model, Message } from './Engine';
-import Shot from './Shot';
 import { AABBCollider } from './Collider';
-import Peer from './Peer';
-import { PacketType, StatusPacket, StatusInquiryPacket } from './Packet';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -33,25 +29,25 @@ type BufferInfo = {
 };
 
 type State = "alive" | "damage" | "dying" | "dead";
-const State2Number: Record<State, number> = {
+export const State2Number: Record<State, number> = {
   "alive": 0,
   "damage": 1,
   "dying": 2,
   "dead": 3,
 };
-const Number2State: Record<string, State> = {
+export const Number2State: Record<string, State> = {
   "0": "alive",
   "1": "damage",
   "2": "dying",
   "3": "dead",
 };
 
-const LIFE_MAX = 100;
+export const LIFE_MAX = 100;
 
 let programInfo: ProgramInfo | null = null;
 let bufferInfo: BufferInfo | null = null;
 
-abstract class TofuBase {
+export default abstract class Tofu {
   ge: Engine;
   modelMatrix: mat4;
   normalMatrix: mat4;
@@ -198,235 +194,5 @@ abstract class TofuBase {
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);
-  }
-}
-
-export default class Tofu extends TofuBase implements Model {
-  shot: Shot;
-  healTime: number = 0;
-  fireSequence: number = 0;
-  enemyMap: Record<string, Enemy> = {};
-
-  constructor(ge: Engine, shot: Shot) {
-    super(ge);
-    this.shot = shot;
-  }
-
-  damage() {
-    if (this.state == "dead" || this.state == "dying") {
-      return;
-    }
-
-    this.life -= 10;
-
-    if (0 >= this.life) {
-      this.state = "dying";
-      this.stateChangedAt = this.ge.now;
-    }
-    else if (this.state == "alive") {
-      this.state = "damage";
-      this.stateChangedAt = this.ge.now;
-    }
-
-    this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-  }
-
-  raycastToFieldPlane(point: vec3) {
-    //   Reffered to https://qiita.com/edo_m18/items/c8808f318f5abfa8af1e
-    // x0 and m for arranged for orthographic.
-
-    const n = vec3.fromValues(0, 1, 0);
-    const x = vec3.fromValues(0, 0.5, 0);
-    const h = vec3.dot(n, x);
-    const x0 = vec3.add(vec3.create(), point, this.ge.camera.eye);
-    const m = vec3.normalize(vec3.create(), vec3.inverse(vec3.create(), this.ge.camera.eye));
-
-    return vec3.add(vec3.create(), x0, vec3.scale(vec3.create(), m, (h - vec3.dot(n, x0)) / vec3.dot(n, m)));
-  }
-
-  update({dt, now}: Engine) {
-    super.update(this.ge);
-
-    let needNotify = false;
-
-    switch (this.state) {
-    case "alive":
-      this.healTime += dt;
-      if (100 < this.healTime) {
-        const prevLife = this.life;
-        this.life++;
-        this.life = Math.min(this.life, LIFE_MAX);
-        this.healTime = this.healTime % 100;
-        if (prevLife != this.life) {
-          needNotify = true;
-        }
-      }
-      break;
-    case "damage":
-      if (50 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
-        needNotify = true;
-      }
-      break;
-    case "dying":
-      if (1500 < now - this.stateChangedAt) {
-        this.state = "dead";
-        this.stateChangedAt = this.ge.now;
-        needNotify = true;
-      }
-      break;
-    case "dead":
-      if (1500 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
-        this.life = LIFE_MAX;
-        needNotify = true;
-      }
-      break;
-    }
-
-    let v = this.ge.controller.moveVectorForKeyboard;
-    if (!vec3.equals(v, vec3.create())) {
-      vec3.scale(v, v, dt / 100);
-      mat4.translate(this.modelMatrix, this.modelMatrix, v);
-      this.lastPosition = vec3.fromValues(this.modelMatrix[12], 0.5, this.modelMatrix[14]);
-      needNotify = true;
-    }
-
-    if (this.ge.controller.touchCount) {
-      const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
-      let position = this.raycastToFieldPlane(point);
-
-      const maxDistance = 100 * (dt / 1000);
-      if (maxDistance < vec3.distance(position, this.lastPosition)) {
-        let v = vec3.sub(vec3.create(), position, this.lastPosition);
-        vec3.normalize(v, v);
-        vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
-      }
-
-      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
-      this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
-      this.lastPosition = position;
-
-      needNotify = true;
-    }
-
-    if (this.state != "dead") {
-      let willShot = false;
-
-      let seq = this.ge.controller.keys["Space"];
-      if (seq && seq != this.fireSequence) {
-        this.fireSequence = seq;
-        willShot = true;
-      }
-
-      seq = this.ge.controller.touches[0];
-      if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
-        this.fireSequence = seq;
-        willShot = true;
-      }
-
-      if (willShot) {
-        const point = this.ge.camera.unproject(this.ge.controller.touchShotPoint);
-        const target = this.raycastToFieldPlane(point);
-        this.shot.fire(this.lastPosition, target, now);
-      }
-
-      this.collider.transform = this.modelMatrix;
-    }
-
-    for (const evt of this.ge.networkEvents) {
-      switch (evt.type) {
-        case "PeerConnected":
-          {
-            const id = (evt.data as Peer).id;
-            this.enemyMap[id] = new Enemy(this.ge, id);
-          }
-          break;
-        case "PeerDisconnected":
-          {
-            const id = (evt.data as Peer).id;
-            this.enemyMap[id].destroy();
-            delete this.enemyMap[id];
-          }
-          break;
-      }
-    }
-
-    const messages = this.ge.queryMessages(PacketType.Status);
-    for (const m of messages) {
-      const enemy = this.enemyMap[m.peer.id];
-      if (enemy) {
-        enemy.statusMessage = m;
-      }
-    }
-
-    for (const id in this.enemyMap) {
-      const enemy = this.enemyMap[id];
-      enemy.update(this.ge);
-      if (!enemy.statusReceived) {
-        this.ge.unicast(id, StatusInquiryPacket.encode());
-      }
-    }
-
-    if (this.ge.queryMessages(PacketType.StatusInquiry).length) {
-      needNotify = true;
-    };
-
-    if (needNotify) {
-      this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-    }
-  }
-
-  render(ge: Engine) {
-    super.render(ge);
-
-    for (const id in this.enemyMap) {
-      this.enemyMap[id].render(this.ge);
-    }
-  }
-}
-
-export class Enemy extends TofuBase implements Model {
-  id: string;
-  statusMessage: Message | null = null; 
-  statusReceived: boolean = false;
-
-  constructor(ge: Engine, id: string) {
-    super(ge);
-    this.id = id;
-  }
-
-  update(ge: Engine) {
-    super.update(ge);
-
-    if (this.statusMessage) {
-      this.statusReceived = true;
-
-      const [matrix, life, stateNumber] = StatusPacket.decode(this.statusMessage.data);
-      this.modelMatrix = matrix;
-      this.life = life;
-
-      if (State2Number[this.state] != stateNumber) {
-        this.state = Number2State[stateNumber];
-        this.stateChangedAt = ge.now;
-      }
-    }
-
-    this.statusMessage = null;
-
-    this.collider.transform = this.modelMatrix;
-  }
-
-  destroy() {
-    this.ge.unregisterCollider(this.collider);
-  }
-
-  render(ge: Engine) {
-    if (!this.statusReceived) {
-      return;
-    }
-    super.render(ge);
   }
 }

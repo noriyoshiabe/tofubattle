@@ -5,7 +5,8 @@ import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
 import { PointCollider } from './Collider';
-import Tofu, { Enemy } from './Tofu';
+import Player from './Player';
+import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 
 type ProgramInfo = {
@@ -153,14 +154,14 @@ export default class Shot implements Model {
       return !expired;
     });
 
-    const tofuColliders = this.ge.queryrColliders(Tofu);
-    for (const tc of tofuColliders) {
-      const tofu = (tc.target as Tofu);
+    const playerColliders = this.ge.queryrColliders(Player);
+    for (const pc of playerColliders) {
+      const player = (pc.target as Player);
       this.bullets = this.bullets.filter((b) => {
-        const collided = tofu.state != "dead" && b.collider.collideTo(tc);
+        const collided = player.state != "dead" && b.collider.collideTo(pc);
         if (collided) {
           this.ge.unregisterCollider(b.collider);
-          tofu.damage();
+          player.damage();
         }
         return !collided;
       });
