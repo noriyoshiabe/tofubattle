@@ -6,6 +6,7 @@ export abstract class Collider {
   abstract collideTo(c: Collider): boolean;
   abstract collideToPoint(c: Collider): boolean;
   abstract collideToAABB(c: Collider): boolean;
+  abstract collideToSphere(c: Collider): boolean;
 
   constructor(target: object) {
     this.target = target;
@@ -25,7 +26,21 @@ export abstract class Collider {
         && min[2] <= pos[2] && pos[2] <= max[2];
   }
 
+  protected isCollidePoint2Sphere(p: PointCollider, s: SphereCollider) {
+    const pos = p.transformedPosition;
+    const distance = vec3.distance(pos, s.transformedCenter);
+    return distance <= s.radius;
+  }
+
   protected isCollideAABB2AABB(_c1: AABBCollider, _c2: AABBCollider) {
+    return false; // TODO
+  }
+
+  protected isCollideAABB2Sphere(_a: AABBCollider, _c: SphereCollider) {
+    return false; // TODO
+  }
+
+  protected isCollideSphere2Sphere(_s1: SphereCollider, _s2: SphereCollider) {
     return false; // TODO
   }
 }
@@ -54,6 +69,10 @@ export class PointCollider extends Collider {
 
   collideToAABB(c: Collider): boolean {
     return this.isCollidePoint2AABB(this, c as AABBCollider);
+  }
+
+  collideToSphere(c: Collider): boolean {
+    return this.isCollidePoint2Sphere(this, c as SphereCollider);
   }
 }
 
@@ -87,5 +106,42 @@ export class AABBCollider extends Collider {
 
   collideToAABB(c: Collider): boolean {
     return this.isCollideAABB2AABB(this, c as AABBCollider);
+  }
+
+  collideToSphere(c: Collider): boolean {
+    return this.isCollideAABB2Sphere(this, c as SphereCollider);
+  }
+}
+
+export class SphereCollider extends Collider {
+  center: vec3;
+  radius: number;
+  transform: mat4 = mat4.create();
+
+  constructor(target: object, center: vec3, radius: number) {
+    super(target);
+    this.center = center;
+    this.radius = radius;
+    this.transform = mat4.create();
+  }
+
+  collideTo(c: Collider): boolean {
+    return c.collideToSphere(this);
+  }
+
+  get transformedCenter() {
+    return vec3.transformMat4(vec3.create(), this.center, this.transform);
+  }
+
+  collideToPoint(c: Collider): boolean {
+    return this.isCollidePoint2Sphere(c as PointCollider, this);
+  }
+
+  collideToAABB(c: Collider): boolean {
+    return this.isCollideAABB2Sphere(c as AABBCollider, this);
+  }
+
+  collideToSphere(c: Collider): boolean {
+    return this.isCollideSphere2Sphere(this, c as SphereCollider);
   }
 }

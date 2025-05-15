@@ -3,7 +3,7 @@ import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
-import { AABBCollider } from './Collider';
+import { SphereCollider } from './Collider';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -55,7 +55,7 @@ export default abstract class Tofu {
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
   alpha: number = 1.0;
-  collider: AABBCollider;
+  collider: SphereCollider;
   lastPosition: vec3 = vec3.fromValues(0, 0.5, 0);
 
   constructor(ge: Engine) {
@@ -66,7 +66,7 @@ export default abstract class Tofu {
     mat4.translate(this.normalMatrix, this.normalMatrix, [5, 1, -5]);
     mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
 
-    this.collider = new AABBCollider(this, vec3.fromValues(0, 0.5, 0), 0.5);
+    this.collider = new SphereCollider(this, vec3.fromValues(0, 0.5, 0), 1);
     ge.registerCollider(this.collider);
   }
 
