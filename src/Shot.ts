@@ -48,7 +48,7 @@ class Bullet {
   }
 
   expired(now: number) {
-    return 1000 < now - this.firedAt;
+    return 1500 < now - this.firedAt;
   }
 }
 
