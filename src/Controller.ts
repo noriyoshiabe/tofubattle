@@ -3,8 +3,8 @@ import Engine from './Engine';
 
 export default class Controller {
   ge: Engine;
-  keys: Record<string, number> = {};
-  keySequence: Record<string, number> = {};
+  keys: Record<string, number | undefined> = {};
+  keySequence: Record<string, number | undefined> = {};
   touches: Array<number> = [];
   toucheSequence: number = 0;
   touchCount: number = 0;
@@ -63,8 +63,7 @@ export default class Controller {
       return;
     }
 
-    this.keySequence[e.code] ||= 0;
-    this.keySequence[e.code] = this.keySequence[e.code] + 1;
+    this.keySequence[e.code] = (this.keySequence[e.code] ?? 0) + 1;
     this.keys[e.code] = this.keySequence[e.code];
   }
 

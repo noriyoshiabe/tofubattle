@@ -19,7 +19,7 @@ export default class Server implements PeerObserver {
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
   _reconnect: number | null = null;
-  _peers: Record<string, Peer> = {};
+  _peers: Record<string, Peer | undefined> = {};
   _observers: Array<ServerObserver> = [];
 
   constructor() {

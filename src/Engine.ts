@@ -30,13 +30,13 @@ export default class Engine implements ServerObserver, PeerObserver {
   controller: Controller;
   now: number = 0;
   dt: number = 0;
-  colliderMap: Record<string, Array<Collider>> = {};
+  colliders: Record<string, Array<Collider> | undefined> = {};
 
   srv: Server;
   srvConnected: boolean = false;
   peers: Record<string, Peer> = {};
   networkEvents: Array<NetworkEvent> = [];
-  messageMap: Record<number, Array<Message>> = {};
+  messages: Record<number, Array<Message> | undefined> = {};
 
   constructor(gl: WebGL2RenderingContext, srv: Server) {
     this.gl = gl;
@@ -70,7 +70,7 @@ export default class Engine implements ServerObserver, PeerObserver {
       update(this);
 
       this.networkEvents = [];
-      this.messageMap = {};
+      this.messages = {};
 
       requestAnimationFrame(render);
     }
@@ -78,18 +78,18 @@ export default class Engine implements ServerObserver, PeerObserver {
   }
 
   registerCollider(collider: Collider) {
-    this.colliderMap[collider.target.constructor.name] ||= [];
-    this.colliderMap[collider.target.constructor.name].push(collider);
+    this.colliders[collider.target.constructor.name] ||= [];
+    this.colliders[collider.target.constructor.name]?.push(collider);
   }
 
   unregisterCollider(collider: Collider) {
-    this.colliderMap[collider.target.constructor.name] = (this.colliderMap[collider.target.constructor.name] ?? []).filter((c) => {
+    this.colliders[collider.target.constructor.name] = (this.colliders[collider.target.constructor.name] ?? []).filter((c) => {
       return c !== collider;
     });;
   }
 
   queryrColliders(targetClass: new (...args: any[]) => any) {
-    return this.colliderMap[targetClass.name] ?? [];
+    return this.colliders[targetClass.name] ?? [];
   }
 
   unicast(id: string, data: ArrayBuffer) {
@@ -105,7 +105,7 @@ export default class Engine implements ServerObserver, PeerObserver {
   }
 
   queryMessages(type: number) {
-    return this.messageMap[type] ?? [];
+    return this.messages[type] ?? [];
   }
 
   onServerConnectedPeer(_: Server, peer: Peer) {
@@ -135,8 +135,8 @@ export default class Engine implements ServerObserver, PeerObserver {
       const view = new DataView(data);
       const type = view.getUint16(0);
 
-      this.messageMap[type] ||= [];
-      this.messageMap[type].push({type, peer, data: data.slice(2)});
+      this.messages[type] ||= [];
+      this.messages[type].push({type, peer, data: data.slice(2)});
     }
   }
 }

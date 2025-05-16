@@ -5,7 +5,7 @@ import Peer from './Peer';
 import { PacketType, StatusPacket, StatusInquiryPacket } from './Packet';
 
 export class Enemies implements Model {
-  enemyMap: Record<string, Enemy> = {};
+  enemies: Record<string, Enemy | undefined> = {};
 
   constructor(_: Engine) {}
 
@@ -15,14 +15,15 @@ export class Enemies implements Model {
         case "PeerConnected":
           {
             const id = (evt.data as Peer).id;
-            this.enemyMap[id] = new Enemy(ge, id);
+            this.enemies[id]?.destroy();
+            this.enemies[id] = new Enemy(ge, id);
           }
           break;
         case "PeerDisconnected":
           {
             const id = (evt.data as Peer).id;
-            this.enemyMap[id].destroy();
-            delete this.enemyMap[id];
+            this.enemies[id]?.destroy();
+            delete this.enemies[id];
           }
           break;
       }
@@ -30,21 +31,20 @@ export class Enemies implements Model {
 
     const messages = ge.queryMessages(PacketType.Status);
     for (const m of messages) {
-      const enemy = this.enemyMap[m.peer.id];
+      const enemy = this.enemies[m.peer.id];
       if (enemy) {
         enemy.statusMessage = m;
       }
     }
 
-    for (const id in this.enemyMap) {
-      const enemy = this.enemyMap[id];
-      enemy.update(ge);
+    for (const id in this.enemies) {
+      this.enemies[id]?.update(ge);
     }
   }
 
   render(ge: Engine) {
-    for (const id in this.enemyMap) {
-      this.enemyMap[id].render(ge);
+    for (const id in this.enemies) {
+      this.enemies[id]?.render(ge);
     }
   }
 }
