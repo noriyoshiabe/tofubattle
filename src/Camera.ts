@@ -14,6 +14,7 @@ export default class Camera {
   center: vec3;
   subject?: Subject;
   speed: number;
+  fixAngle: boolean = false;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -26,7 +27,7 @@ export default class Camera {
   }
 
   update({gl, dt}: Engine) {
-    if (this.subject) {
+    if (this.subject && !this.fixAngle) {
       vec3.lerp(this.center, this.center, this.subject.position, this.speed * (dt / 1000));
       vec3.add(this.eye, vec3.fromValues(-20, 20, -20), this.center);
     }

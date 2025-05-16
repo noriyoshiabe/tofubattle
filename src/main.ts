@@ -1,6 +1,7 @@
 import Engine from './Engine';
 import Scene from './Scene';
 import Axis from './Axis';
+import Pin from './Pin';
 import Player from './Player';
 import Shot from './Shot';
 import { Enemies }  from './Enemy';
@@ -28,6 +29,7 @@ const ge = new Engine(gl, srv);
 
 const scene = new Scene(ge);
 const axis = new Axis(ge);
+const pin = new Pin(ge);
 const shot = new Shot(ge);
 const player = new Player(ge, shot, scene);
 const enemies = new Enemies(ge);
@@ -35,12 +37,14 @@ const enemies = new Enemies(ge);
 ge.run((ge: Engine) => {
   scene.update(ge);
   axis.update(ge);
+  pin.update(ge);
   shot.update(ge);
   player.update(ge);
   enemies.update(ge);
 
   scene.render(ge);
   axis.render(ge);
+  pin.render(ge);
   shot.render(ge);
   player.render(ge);
   enemies.render(ge);

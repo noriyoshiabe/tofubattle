@@ -10,6 +10,7 @@ export default class Controller {
   touchCount: number = 0;
   touchMovePoint: vec2 = vec2.create();
   touchShotPoint: vec2 = vec2.create();
+  touchStartPoint: vec2 = vec2.create();
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -31,6 +32,8 @@ export default class Controller {
 
     this.touches[0] = this.toucheSequence++;
     this.touchCount = e.targetTouches.length;
+
+    this.touchStartPoint = this.touchToVec2(e.changedTouches[0]);
 
     if (1 < this.touchCount) {
       this.touchShotPoint = this.touchToVec2(e.changedTouches[0]);
