@@ -27,12 +27,17 @@ export default class Camera {
   }
 
   update({gl, dt}: Engine) {
+    const aspect = gl.canvas.width / gl.canvas.height;
+
     if (this.subject && !this.fixAngle) {
-      vec3.lerp(this.center, this.center, this.subject.position, this.speed * (dt / 1000));
+      const point = this.projectUnit(this.subject.position);
+      const scaleX = 1 < aspect ? 1 : 2;
+      const scaleY = 1 < aspect ? 2 : 1;
+      const speed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.speed;
+
+      vec3.lerp(this.center, this.center, this.subject.position, speed * (dt / 1000));
       vec3.add(this.eye, vec3.fromValues(-20, 20, -20), this.center);
     }
-
-    const aspect = gl.canvas.width / gl.canvas.height;
 
     // TODO: Replace matrix libraly
     //   mat4.invert method of glMatrix has a bug and return null if perspective is set true.
@@ -47,6 +52,18 @@ export default class Camera {
       mat4.ortho(this.projectionMatrix, -scale * aspect, scale * aspect, -scale, scale, 0, 100);
       mat4.lookAt(this.viewMatrix, this.eye, this.center, [0, 1, 0]);
     }
+  }
+
+  projectUnit(worldPoint: vec3) {
+    let point = vec3.add(vec3.create(), vec3.create(), worldPoint);
+    vec3.transformMat4(point, point, this.viewMatrix);
+    vec3.transformMat4(point, point, this.projectionMatrix);
+    return vec2.fromValues(point[0], point[1]);
+  }
+
+  project(worldPoint: vec3) {
+    let point = this.projectUnit(worldPoint);
+    return vec2.fromValues((point[0] + 1) / 2 * this.ge.gl.canvas.width, (-point[1] + 1) / 2 * this.ge.gl.canvas.height);
   }
 
   unproject(screenPoint: vec2) {
