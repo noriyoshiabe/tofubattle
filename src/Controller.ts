@@ -30,7 +30,7 @@ export default class Controller {
       this.touchMovePoint = this.touchToVec2(e.targetTouches[0]);
     }
 
-    this.touches[0] = this.toucheSequence++;
+    this.touches[0] = ++this.toucheSequence;
     this.touchCount = e.targetTouches.length;
 
     this.touchStartPoint = this.touchToVec2(e.changedTouches[0]);
