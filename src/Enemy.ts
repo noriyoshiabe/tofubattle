@@ -53,6 +53,7 @@ export default class Enemy extends Tofu implements Model {
   id: string;
   statusMessage: Message | null = null; 
   statusReceived: boolean = false;
+  statusInquiriedAt: number = 0;
 
   constructor(ge: Engine, id: string) {
     super(ge);
@@ -78,7 +79,10 @@ export default class Enemy extends Tofu implements Model {
     this.statusMessage = null;
 
     if (!this.statusReceived) {
-      ge.unicast(this.id, StatusInquiryPacket.encode());
+      if (1000 < ge.now - this.statusInquiriedAt) {
+        ge.unicast(this.id, StatusInquiryPacket.encode());
+        this.statusInquiriedAt = ge.now;
+      }
     }
 
     this.collider.transform = this.modelMatrix;

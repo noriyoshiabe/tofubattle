@@ -146,23 +146,20 @@ export default class Server implements PeerObserver {
 
     switch (message.type) {
     case "enter":
+    case "reconnect":
       {
         const peer = new Peer(message.from, this);
-        peer.sendOffer().then(() => {
-          peer.addObserver(this);
-          this._peers[message.from] = peer;
-          this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
-        });
+        peer.addObserver(this);
+        peer.sendOffer();
+        this._peers[peer.id] = peer;
         break;
       }
     case "offer":
       {
         const peer = new Peer(message.from, this);
-        peer.sendAnswer(message.description).then(() => {
-          peer.addObserver(this);
-          this._peers[message.from] = peer;
-          this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
-        });
+        peer.addObserver(this);
+        peer.sendAnswer(message.description);
+        this._peers[peer.id] = peer;
         break;
       }
     }
@@ -186,8 +183,18 @@ export default class Server implements PeerObserver {
     }
   }
 
+  onPeerConnected(peer: Peer) {
+    this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
+  }
+
   onPeerDisconnected(peer: Peer) {
     delete this._peers[peer.id];
     this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
+    this.send({type: "reconnect", to: peer.id});
+  }
+
+  onPeerConnectFailed(peer: Peer) {
+    delete this._peers[peer.id];
+    this.send({type: "reconnect", to: peer.id});
   }
 }

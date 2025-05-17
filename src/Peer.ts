@@ -3,6 +3,7 @@ import Server from "./Server";
 export interface PeerObserver {
   onPeerConnected?(peer: Peer): void;
   onPeerDisconnected?(peer: Peer): void;
+  onPeerConnectFailed?(peer: Peer): void;
   onPeerMessage?(peer: Peer, data: object): void;
 };
 
@@ -12,15 +13,20 @@ export default class Peer {
   _peer: RTCPeerConnection;
   _dataChannel?: RTCDataChannel;
   _observers: Array<PeerObserver> = [];
+  _connected: boolean = false;
 
   constructor(id: string, server: Server) {
     this.id = id;
     this.server = server;
 
     this._peer = new RTCPeerConnection({iceServers: [{urls: "stun:stun.l.google.com:19302"}]});
-    this._peer.onicecandidate = this.onIceCandidate.bind(this);
-    this._peer.oniceconnectionstatechange = this.onIceConnectionStateChange.bind(this);
+    this._peer.onconnectionstatechange = this.onConnectionStateChange.bind(this);
     this._peer.ondatachannel = this.onDataChannel.bind(this);
+    this._peer.onicecandidate = this.onIceCandidate.bind(this);
+    this._peer.onicecandidateerror = this.onIceCandidateError.bind(this);
+    this._peer.oniceconnectionstatechange = this.onIceConnectionStateChange.bind(this);
+    this._peer.onicegatheringstatechange = this.onIceGatheringStateChange.bind(this);
+    this._peer.onsignalingstatechange = this.onSignalingStateChange.bind(this);
   }
 
   addObserver(ob: PeerObserver) {
@@ -62,10 +68,35 @@ export default class Peer {
     }
   }
 
+  setDataChannel(dataChannel: RTCDataChannel) {
+    this.debugLog("setDataChannel. ", dataChannel);
+
+    this._dataChannel = dataChannel;
+    this._dataChannel.onopen = this.onDataChannelOpen.bind(this);
+    this._dataChannel.onmessage = this.onDataChannelMessage.bind(this);
+    this._dataChannel.onclose = this.onDataChannelClose.bind(this);
+    this._dataChannel.onerror = this.onDataChannelError.bind(this);
+  }
+
   close() {
     this.debugLog("close.");
 
     if (this._peer.iceConnectionState != "closed") {
+      if (this._dataChannel) {
+        this._dataChannel.onopen = null;
+        this._dataChannel.onmessage = null;
+        this._dataChannel.onclose = null;
+        this._dataChannel.onerror = null;
+        this._dataChannel.close();
+      }
+
+      this._peer.onconnectionstatechange = null;
+      this._peer.ondatachannel = null;
+      this._peer.onicecandidate = null;
+      this._peer.onicecandidateerror = null;
+      this._peer.oniceconnectionstatechange = null;
+      this._peer.onicegatheringstatechange = null;
+      this._peer.onsignalingstatechange = null;
       this._peer.close();
     }
   }
@@ -101,33 +132,14 @@ export default class Peer {
     }
   }
 
+  onConnectionStateChange(e: Event) {
+    this.debugLog("onConnectionStateChange. " + this._peer.connectionState, e);
+  }
+
   onDataChannel(e: RTCDataChannelEvent) {
     this.debugLog("onDataChannel. ", e);
 
     this.setDataChannel(e.channel);
-  }
-
-  setDataChannel(dataChannel: RTCDataChannel) {
-    this.debugLog("setDataChannel. ", dataChannel);
-
-    dataChannel.onopen = (_: Event) => {
-      if (dataChannel.readyState == "open") {
-        this._observers.forEach((o) => o.onPeerConnected?.(this));
-      }
-    };
-
-    dataChannel.onmessage = (e: MessageEvent) => {
-      this._observers.forEach((o) => o.onPeerMessage?.(this, e.data));
-    };
-
-    dataChannel.onclose = (_: Event) => {
-      this.close();
-      this._observers.forEach((o) => o.onPeerDisconnected?.(this));
-    };
-
-    dataChannel.onerror = this.onError.bind(this);
-
-    this._dataChannel = dataChannel;
   }
 
   onIceCandidate(e: RTCPeerConnectionIceEvent) {
@@ -138,16 +150,56 @@ export default class Peer {
     }
   }
 
-  onIceConnectionStateChange(e: Event) {
-    this.debugLog("onIceConnectionStateChange. ", e);
+  onIceCandidateError(e: RTCPeerConnectionIceErrorEvent) {
+    this.debugLog("onIceCandidateError. ", e);
+  }
 
-    if (this._peer.iceConnectionState == "disconnected") {
+  onIceConnectionStateChange(e: Event) {
+    this.debugLog("onIceConnectionStateChange. " + this._peer.iceConnectionState, this._connected, e);
+
+    switch (this._peer.iceConnectionState) {
+    case "disconnected":
       this._observers.forEach((o) => o.onPeerDisconnected?.(this));
+      this.close();
+      break;
+    case "failed":
+      if (!this._connected) {
+        this._observers.forEach((o) => o.onPeerConnectFailed?.(this));
+      }
+      this.close();
+      break;
     }
   }
 
-  onError(e: RTCErrorEvent) {
-    this.debugLog("onError. ", e);
+  onIceGatheringStateChange(e: Event) {
+    this.debugLog("onIceGatheringStateChange. " + this._peer.iceGatheringState, e);
+  }
+
+  onSignalingStateChange(e: Event) {
+    this.debugLog("onSignalingStateChange. " + this._peer.signalingState, e);
+  }
+
+  onDataChannelOpen(e: Event){
+    this.debugLog("onDataChannelOpen. ", e);
+
+    if (this._dataChannel?.readyState == "open") {
+      this._connected = true;
+      this._observers.forEach((o) => o.onPeerConnected?.(this));
+    }
+  }
+
+  onDataChannelClose(e: Event){
+    this.debugLog("onDataChannelClose. ", e);
+  }
+
+  onDataChannelMessage(e: MessageEvent){
+    this.debugLog("onDataChannelMessage. ", e);
+
+    this._observers.forEach((o) => o.onPeerMessage?.(this, e.data));
+  }
+
+  onDataChannelError(e: RTCErrorEvent) {
+    this.debugLog("onDataChannelError. ", e);
 
     console.error(e);
   }
