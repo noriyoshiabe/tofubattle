@@ -6,6 +6,7 @@ import Player from './Player';
 import Shot from './Shot';
 import { Enemies }  from './Enemy';
 import Server from './Server';
+import { debugView } from './DebugView';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -17,7 +18,11 @@ window.addEventListener("resize", () => {
 });
 
 document.body.style.margin = "0";
-document.body.appendChild(canvas);
+document.body.appendChild(canvas)
+
+if (import.meta.env.VITE_DEBUG_VIEW) {
+  document.body.appendChild(debugView.el);
+}
 
 const gl = canvas.getContext("webgl2") as WebGL2RenderingContext;
 if (!gl) {
