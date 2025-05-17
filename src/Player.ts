@@ -12,6 +12,7 @@ export default class Player extends Tofu implements Model, Subject {
   scene: Scene;
   healTime: number = 0;
   fireSequence: number = 0;
+  destination: vec3 = vec3.create();
 
   constructor(ge: Engine, shot: Shot, scene: Scene) {
     super(ge);
@@ -115,14 +116,13 @@ export default class Player extends Tofu implements Model, Subject {
       this.clipXZ(position);
       this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
       this.lastPosition = position;
+      this.destination = position;
       needNotify = true;
     }
 
-    if (this.ge.controller.touchCount) {
-      const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
-      let position = this.raycastToFieldPlane(point);
-
+    const applyMove = (position: vec3) => {
       const maxDistance = 100 * (dt / 1000);
+
       if (maxDistance < vec3.distance(position, this.lastPosition)) {
         let v = vec3.sub(vec3.create(), position, this.lastPosition);
         vec3.normalize(v, v);
@@ -133,8 +133,23 @@ export default class Player extends Tofu implements Model, Subject {
       this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
       this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
       this.lastPosition = position;
+    };
 
+    if (this.ge.controller.touchCount) {
+      const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
+      let position = this.raycastToFieldPlane(point);
+
+      this.destination = vec3.copy(vec3.create(), position);
+
+      applyMove(position);
       needNotify = true;
+    } else {
+      if (!vec3.equals(this.destination, this.lastPosition)) {
+        let position = vec3.copy(vec3.create(), this.destination);
+
+        applyMove(position);
+        needNotify = true;
+      }
     }
 
     if (this.state != "dead") {
