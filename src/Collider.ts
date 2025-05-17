@@ -40,8 +40,8 @@ export abstract class Collider {
     return false; // TODO
   }
 
-  protected isCollideSphere2Sphere(_s1: SphereCollider, _s2: SphereCollider) {
-    return false; // TODO
+  protected isCollideSphere2Sphere(s1: SphereCollider, s2: SphereCollider) {
+    return vec3.distance(s1.transformedCenter, s2.transformedCenter) <= s1.radius + s2.radius;
   }
 }
 

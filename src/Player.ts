@@ -13,17 +13,13 @@ export default class Player extends Tofu implements Model, Subject {
   healTime: number = 0;
   fireSequence: number = 0;
   destination: vec3 = vec3.create();
+  collideV: vec3 = vec3.create();
 
   constructor(ge: Engine, shot: Shot, scene: Scene) {
     super(ge);
     this.shot = shot;
     this.scene = scene;
     ge.camera.follow(this);
-  }
-
-  get position() {
-    const m = this.modelMatrix;
-    return vec3.fromValues(m[12], m[13], m[14]);
   }
 
   damage() {
@@ -118,6 +114,25 @@ export default class Player extends Tofu implements Model, Subject {
       this.lastPosition = position;
       this.destination = position;
       needNotify = true;
+    }
+
+    if (!vec3.equals(this.collideV, vec3.create())) {
+      const m = this.modelMatrix;
+      let position = vec3.fromValues(m[12], m[13], m[14]);
+      vec3.add(position, position, this.collideV);
+      this.clipXZ(position);
+      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.lastPosition = position;
+      this.destination = position;
+      needNotify = true;
+
+      const sub = vec3.scale(vec3.create(), this.collideV, dt / 200);
+      const nextV = vec3.subtract(this.collideV, this.collideV, sub);
+      if (1 > vec3.length(nextV)) {
+        this.collideV = vec3.create();
+      } else {
+        this.collideV = nextV;
+      }
     }
 
     const applyMove = (position: vec3) => {

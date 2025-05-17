@@ -156,6 +156,11 @@ export default abstract class Tofu {
     };
   }
 
+  get position() {
+    const m = this.modelMatrix;
+    return vec3.fromValues(m[12], m[13], m[14]);
+  }
+
   update({now}: Engine) {
     switch (this.state) {
     case "alive":

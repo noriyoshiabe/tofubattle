@@ -1,7 +1,9 @@
+import { vec3, glMatrix } from "gl-matrix";
 import Engine from './Engine';
 import type { Model, Message } from './Engine';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
+import Player from './Player';
 import { PacketType, StatusPacket, StatusInquiryPacket } from './Packet';
 
 export class Enemies implements Model {
@@ -86,6 +88,24 @@ export default class Enemy extends Tofu implements Model {
     }
 
     this.collider.transform = this.modelMatrix;
+
+    const playerColliders = this.ge.queryrColliders(Player);
+    for (const pc of playerColliders) {
+      const player = (pc.target as Player);
+      const collided = this.statusReceived && player.state != "dead" && this.collider.collideTo(pc);
+      if (collided) {
+        let v = vec3.sub(vec3.create(), player.position, this.position);
+        if (vec3.equals(v, vec3.create())) {
+          v = vec3.random(v, 1.5);
+          v[1] = 0;
+        } else {
+          vec3.normalize(v, v);
+          vec3.scale(v, v, 1.5);
+          vec3.rotateY(v, v, vec3.create(), glMatrix.toRadian(Math.random() * 15 - 30));
+        }
+        player.collideV = v;
+      }
+    }
   }
 
   destroy() {
