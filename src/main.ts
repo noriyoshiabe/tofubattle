@@ -7,6 +7,7 @@ import Shot from './Shot';
 import { Enemies }  from './Enemy';
 import Server from './Server';
 import { debugView } from './DebugView';
+import UIView from './UIView';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -24,6 +25,9 @@ if (import.meta.env.VITE_DEBUG_VIEW) {
   document.body.appendChild(debugView.el);
 }
 
+const uiView = new UIView();
+document.body.appendChild(uiView.el);
+
 const gl = canvas.getContext("webgl2") as WebGL2RenderingContext;
 if (!gl) {
   throw new Error("Unable to initialize WebGL. Your browser or machine may not support it.");
@@ -38,6 +42,8 @@ const pin = new Pin(ge);
 const shot = new Shot(ge);
 const player = new Player(ge, shot, scene);
 const enemies = new Enemies(ge);
+
+uiView.player = player;
 
 ge.run((ge: Engine) => {
   scene.update(ge);

@@ -5,6 +5,8 @@ export const PacketType = {
   Shot: 0,
   Status: 1,
   StatusInquiry: 2,
+  Name: 3,
+  NameInquiry: 4,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -51,6 +53,29 @@ export class StatusInquiryPacket {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.StatusInquiry);
+    return header;
+  }
+};
+
+export class NamePacket {
+  static encode(name: string) {
+    const header = new ArrayBuffer(2);
+    const headerView = new DataView(header);
+    headerView.setUint16(0, PacketType.Name);
+    const buffer = new TextEncoder().encode(name).buffer;
+    return concatBuffer(header, buffer);
+  }
+
+  static decode(data: ArrayBuffer): string {
+    return new TextDecoder().decode(data);
+  }
+};
+
+export class NameInquiryPacket {
+  static encode() {
+    const header = new ArrayBuffer(2);
+    const headerView = new DataView(header);
+    headerView.setUint16(0, PacketType.NameInquiry);
     return header;
   }
 };

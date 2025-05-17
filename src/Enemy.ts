@@ -4,7 +4,7 @@ import type { Model, Message } from './Engine';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
 import Player from './Player';
-import { PacketType, StatusPacket, StatusInquiryPacket } from './Packet';
+import { PacketType, StatusPacket, NamePacket, StatusInquiryPacket, NameInquiryPacket } from './Packet';
 
 export class Enemies implements Model {
   enemies: Record<string, Enemy | undefined> = {};
@@ -31,11 +31,17 @@ export class Enemies implements Model {
       }
     }
 
-    const messages = ge.queryMessages(PacketType.Status);
-    for (const m of messages) {
+    for (const m of ge.queryMessages(PacketType.Status)) {
       const enemy = this.enemies[m.peer.id];
       if (enemy) {
         enemy.statusMessage = m;
+      }
+    }
+
+    for (const m of ge.queryMessages(PacketType.Name)) {
+      const enemy = this.enemies[m.peer.id];
+      if (enemy) {
+        enemy.nameMessage = m;
       }
     }
 
@@ -56,6 +62,9 @@ export default class Enemy extends Tofu implements Model {
   statusMessage: Message | null = null; 
   statusReceived: boolean = false;
   statusInquiriedAt: number = 0;
+  nameMessage: Message | null = null; 
+  nameReceived: boolean = false;
+  nameInquiriedAt: number = 0;
 
   constructor(ge: Engine, id: string) {
     super(ge);
@@ -76,14 +85,27 @@ export default class Enemy extends Tofu implements Model {
         this.state = Number2State[stateNumber];
         this.stateChangedAt = ge.now;
       }
-    }
 
-    this.statusMessage = null;
+      this.statusMessage = null;
+    }
 
     if (!this.statusReceived) {
       if (1000 < ge.now - this.statusInquiriedAt) {
         ge.unicast(this.id, StatusInquiryPacket.encode());
         this.statusInquiriedAt = ge.now;
+      }
+    }
+
+    if (this.nameMessage) {
+      this.nameReceived = true;
+      this.name.text = NamePacket.decode(this.nameMessage.data);
+      this.nameMessage = null;
+    }
+
+    if (!this.nameReceived) {
+      if (1000 < ge.now - this.nameInquiriedAt) {
+        ge.unicast(this.id, NameInquiryPacket.encode());
+        this.nameInquiriedAt = ge.now;
       }
     }
 
@@ -110,6 +132,7 @@ export default class Enemy extends Tofu implements Model {
 
   destroy() {
     this.ge.unregisterCollider(this.collider);
+    this.name.destroy();
   }
 
   render(ge: Engine) {

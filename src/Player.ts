@@ -3,7 +3,7 @@ import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
-import { PacketType, StatusPacket } from './Packet';
+import { PacketType, StatusPacket, NamePacket } from './Packet';
 import type { Subject } from './Camera';
 import Scene from './Scene';
 
@@ -198,9 +198,17 @@ export default class Player extends Tofu implements Model, Subject {
     if (needNotify) {
       this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     }
+
+    for (const m of this.ge.queryMessages(PacketType.NameInquiry)) {
+      this.ge.unicast(m.peer.id, NamePacket.encode(this.name.text));
+    };
   }
 
   render(ge: Engine) {
     super.render(ge);
+  }
+
+  notifyNameChange() {
+    this.ge.broadcast(NamePacket.encode(this.name.text));
   }
 }
