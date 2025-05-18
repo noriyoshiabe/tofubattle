@@ -1,14 +1,39 @@
 import "./UIView.css";
+import pinImgUrl from './assets/pin.svg'
+import Engine from './Engine';
 import Player from "./Player";
 
 export default class UIView {
+  ge: Engine;
   el: HTMLElement;
   name: string;
 
-  constructor() {
+  constructor(ge: Engine) {
+    this.ge = ge;
+
     this.el = document.createElement("div");
     this.el.id = "ui-view";
     this.name = localStorage.getItem("name") || "noname";
+
+    const pin = document.createElement("img");
+    pin.src = pinImgUrl;
+    pin.id = "pin";
+
+    const toggleFixAngle = (e: Event) => {
+      e.preventDefault();
+      this.ge.camera.fixAngle = !this.ge.camera.fixAngle;
+
+      if (this.ge.camera.fixAngle) {
+        pin.classList.add("active");
+      } else {
+        pin.classList.remove("active");
+      }
+    };
+
+    pin.onmousedown = toggleFixAngle;
+    pin.ontouchstart = toggleFixAngle;
+
+    this.el.appendChild(pin);
   }
 
   set player(player: Player) {
