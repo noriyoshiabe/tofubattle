@@ -1,12 +1,10 @@
 package main
 
 import (
-	"fmt"
 	"golang.org/x/net/websocket"
 	"log/slog"
 	"net/http"
 	"os"
-	"time"
 )
 
 var log = slog.Default()
@@ -25,7 +23,7 @@ func main() {
 
 	http.Handle("/ws", websocket.Handler(handleConnection))
 	http.Handle("/", http.FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
-	http.HandleFunc("/killmyself", killmyself)
+	http.Handle("/admin/", adminHandler())
 
 	err := http.ListenAndServe(":"+port, nil)
 	if err != nil {
@@ -37,7 +35,7 @@ func main() {
 func handleConnection(conn *websocket.Conn) {
 	defer conn.Close()
 
-	client := &Client{Conn: conn}
+	client := NewClient(conn)
 	log.Info("New connection created.", "client", client)
 
 	for {
@@ -106,15 +104,4 @@ func handleConnection(conn *websocket.Conn) {
 			client.Room.Leave(client)
 		}
 	}
-}
-
-func killmyself(w http.ResponseWriter, req *http.Request) {
-	log.Info("called killmyself()")
-	fmt.Fprintf(w, "I will kill myself after this response.")
-
-	go func() {
-		time.Sleep(1 * time.Second)
-		log.Info("bye.")
-		os.Exit(0)
-	}()
 }

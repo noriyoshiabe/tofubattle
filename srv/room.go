@@ -1,20 +1,25 @@
 package main
 
 import (
+	"maps"
+	"slices"
 	"sync"
+	"time"
 )
 
 var rooms = make(map[string]*Room)
 var muRooms sync.Mutex
 
 type Room struct {
-	ID      string
-	clients map[string]*Client
-	mu      sync.Mutex
+	ID          string
+	Created     time.Time
+	ClientCount int
+	clients     map[string]*Client
+	mu          sync.Mutex
 }
 
 func NewRoom(id string) *Room {
-	r := Room{ID: id}
+	r := Room{ID: id, Created: time.Now()}
 	r.clients = make(map[string]*Client)
 	return &r
 }
@@ -30,10 +35,18 @@ func FindOrCreateRoom(id string) *Room {
 	return room
 }
 
+func FindRoom(id string) *Room {
+	muRooms.Lock()
+	room, _ := rooms[id]
+	muRooms.Unlock()
+	return room
+}
+
 func (r *Room) Enter(c *Client) {
 	r.mu.Lock()
 	c.Room = r
 	r.clients[c.ID] = c
+	r.ClientCount = len(r.clients)
 	r.mu.Unlock()
 }
 
@@ -49,10 +62,18 @@ func (r *Room) Leave(c *Client) {
 	if len(r.clients) == 0 {
 		muRooms.Lock()
 		delete(rooms, r.ID)
+		r.ClientCount = len(r.clients)
 		muRooms.Unlock()
 	}
 
 	r.mu.Unlock()
+}
+
+func AllRooms() []*Room {
+	muRooms.Lock()
+	ret := slices.Collect(maps.Values(rooms))
+	muRooms.Unlock()
+	return ret
 }
 
 func (r *Room) FindClient(id string) *Client {
@@ -70,6 +91,13 @@ func (r *Room) OtherClients(idExcept string) []*Client {
 			ret = append(ret, client)
 		}
 	}
+	r.mu.Unlock()
+	return ret
+}
+
+func (r *Room) AllClients() []*Client {
+	r.mu.Lock()
+	ret := slices.Collect(maps.Values(r.clients))
 	r.mu.Unlock()
 	return ret
 }
