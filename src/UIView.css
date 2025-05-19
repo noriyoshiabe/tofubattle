@@ -4,10 +4,11 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(180, 180, 255, 0.7);
   text-shadow: 0 0 2px #000, 0 0 2px #000;
   font-family: monospace;
   font-size: 10px;
+  font-weight: bold;
   line-height: 10px;
   pointer-events: none;
   -webkit-text-size-adjust: none;
@@ -15,19 +16,23 @@
 
 #pin {
   position: fixed;
-  padding: 25px;
-  bottom: -20px;
-  right: -20px;
+  padding: 15px;
+  bottom: -10px;
+  right: -10px;
   width: 30px;
   height: 30px;
   pointer-events: auto;
   z-index: 10;
+}
+
+#pin img {
+  width: 100%;
   filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(105%) contrast(100%);
   transform: rotate(45deg);
   opacity: 0.7;
 }
 
-#pin.active {
+#pin.active img {
   filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(155%) contrast(100%);
   transform: rotate(0deg);
   opacity: 1;
@@ -50,4 +55,31 @@
   text-shadow: 0 0 1px #004a, 0 0 1px #004a;
   font-weight: bold;
   z-index: 1;
+}
+
+#rotateL, #rotateR {
+  position: fixed;
+  padding: 15px;
+  padding-left: 10px;
+  bottom: -6px;
+  width: 25px;
+  height: 25px;
+  pointer-events: auto;
+  z-index: 10;
+  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(105%) contrast(100%);
+  opacity: 0.7;
+}
+
+#rotateL {
+  right: calc(100vw / 2);
+  transform: scale(-1, 1);
+}
+
+#rotateR {
+  left: calc(100vw / 2);
+}
+
+#rotateL.active, #rotateR.active {
+  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(155%) contrast(100%);
+  opacity: 1;
 }

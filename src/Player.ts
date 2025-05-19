@@ -49,7 +49,7 @@ export default class Player extends Tofu implements Model, Subject {
     const x = vec3.fromValues(0, 0.5, 0);
     const h = vec3.dot(n, x);
     const x0 = vec3.add(vec3.create(), point, this.ge.camera.eye);
-    const m = this.ge.camera.eyeVector;
+    const m = vec3.normalize(vec3.create(), this.ge.camera.eyeVector);
 
     return vec3.add(vec3.create(), x0, vec3.scale(vec3.create(), m, (h - vec3.dot(n, x0)) / vec3.dot(n, m)));
   }

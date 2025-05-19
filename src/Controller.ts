@@ -110,6 +110,8 @@ export default class Controller {
         vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
       }
     }
+
+    vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(this.ge.camera.rotation));
     return v;
   }
 }

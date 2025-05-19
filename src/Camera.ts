@@ -10,9 +10,14 @@ export default class Camera {
   projectionMatrix: mat4;
   viewMatrix: mat4;
   perspective: boolean;
+  rotation: number;
+  targetRotation: number;
+  initialEye: vec3;
+  eyeVector: vec3;
   eye: vec3;
   center: vec3;
   subject?: Subject;
+  baseSpeed: number;
   speed: number;
   fixAngle: boolean = false;
 
@@ -21,30 +26,43 @@ export default class Camera {
     this.projectionMatrix = mat4.create();
     this.viewMatrix = mat4.create();
     this.perspective = false;
-    this.eye = vec3.fromValues(-20, 20, -20);
+    this.rotation = 0;
+    this.targetRotation = 0;
+    this.initialEye = vec3.fromValues(-20, 20, -20);
+    this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
+    this.eye = vec3.copy(vec3.create(), this.eyeVector);
     this.center = vec3.fromValues(0, 0, 0);
-    this.speed = 2;
+    this.baseSpeed = 2;
+    this.speed = this.baseSpeed;
   }
 
   update({gl, dt}: Engine) {
+    this.rotation = this.rotation + (this.targetRotation - this.rotation) * (dt / 1000) * 8;
+    this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
+
     const aspect = gl.canvas.width / gl.canvas.height;
 
-    if (this.subject && !this.fixAngle) {
-      const point = this.projectUnit(this.subject.position);
-      const scaleX = 1 < aspect ? 1      : 1 / aspect;
-      const scaleY = 1 < aspect ? aspect : 1;
+    if (this.subject) {
+      if (!this.fixAngle) {
+        const point = this.projectUnit(this.subject.position);
+        const scaleX = 1 < aspect ? 1      : 1 / aspect;
+        const scaleY = 1 < aspect ? aspect : 1;
 
-      let cornerAdjustment = 1;
-      const v = vec2.distance(point, vec2.create());
-      if (1 < v) {
-        cornerAdjustment = 1 / (v * 1.5); // 1.5 is a magic number...
+        let cornerAdjustment = 1;
+        const v = vec2.distance(point, vec2.create());
+        if (1 < v) {
+          cornerAdjustment = 1 / (v * 1.5); // 1.5 is a magic number...
+        }
+        
+        this.speed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.baseSpeed * cornerAdjustment;
+      } else {
+        this.speed = this.speed * (1 - dt / 200);
       }
-      
-      let speed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.speed;
 
-      vec3.lerp(this.center, this.center, this.subject.position, speed * cornerAdjustment * (dt / 1000));
-      vec3.add(this.eye, vec3.fromValues(-20, 20, -20), this.center);
+      vec3.lerp(this.center, this.center, this.subject.position, this.speed * (dt / 1000));
     }
+
+    vec3.add(this.eye, this.eyeVector, this.center);
 
     // TODO: Replace matrix libraly
     //   mat4.invert method of glMatrix has a bug and return null if perspective is set true.
@@ -82,11 +100,6 @@ export default class Camera {
     vec3.transformMat4(point, point, inverseProjection);
     vec3.transformMat4(point, point, inverseView);
     return vec3.subtract(point, point, this.center);
-  }
-
-  get eyeVector() {
-    let ret = vec3.subtract(vec3.create(), this.eye, this.center);
-    return vec3.normalize(ret, ret);
   }
 
   follow(subject: Subject) {

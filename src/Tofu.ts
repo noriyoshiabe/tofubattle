@@ -191,6 +191,10 @@ export default abstract class Tofu {
       return;
     }
 
+    // For camera rotation.
+    // Not to change orientation of view for game object.
+    const m = mat4.rotate(mat4.create(), this.modelMatrix, glMatrix.toRadian(camera.rotation), [0, 1, 0]);
+
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
@@ -200,7 +204,7 @@ export default abstract class Tofu {
 
     gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, m);
     gl.uniformMatrix4fv(this.programInfo.uniform.normalMatrix, false, this.normalMatrix);
     gl.uniform1i(this.programInfo.uniform.state, State2Number[this.state]);
     gl.uniform1f(this.programInfo.uniform.alpha, this.alpha);

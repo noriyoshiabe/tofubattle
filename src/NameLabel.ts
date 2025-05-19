@@ -1,4 +1,4 @@
-import { mat4, vec3 } from "gl-matrix";
+import { mat4, vec3, glMatrix } from "gl-matrix";
 
 import Engine from './Engine';
 import type { Model } from './Engine';
@@ -35,10 +35,13 @@ export default class NameLabel implements Model {
     this.el.remove();
   }
 
-  update(_: Engine) {
+  update({camera}: Engine) {
     let m = mat4.copy(mat4.create(), this.target.modelMatrix);
-    m[12] -= 0.8;
-    m[13] = 2;
+    let offset = vec3.fromValues(-0.8, 2, 0);
+    vec3.rotateY(offset, offset, vec3.create(), glMatrix.toRadian(camera.rotation));
+    m[12] += offset[0];
+    m[13] += offset[1];
+    m[14] += offset[2];
     const worldPoint = mat4.getTranslation(vec3.create(), m);
     let point = this.ge.camera.project(worldPoint);
     this._translate = `translate(${point[0]}px, ${point[1]}px)`;
