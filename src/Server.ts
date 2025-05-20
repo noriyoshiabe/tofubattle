@@ -13,7 +13,7 @@ export interface ServerObserver {
 };
 
 export default class Server implements PeerObserver {
-  id: string = ulid();
+  id: string;
   roomId: string
 
   _socket: WebSocket | null = null;
@@ -23,6 +23,13 @@ export default class Server implements PeerObserver {
   _observers: Array<ServerObserver> = [];
 
   constructor() {
+    let id = sessionStorage.getItem("id");
+    if (!id) {
+      id = ulid();
+      sessionStorage.setItem("id", id);
+    }
+    this.id = id;
+
     if (import.meta.env.VITE_COMM_TEST) {
       this.addObserver(new CommTest(this));
     }
@@ -148,6 +155,12 @@ export default class Server implements PeerObserver {
     case "enter":
     case "reconnect":
       {
+        const oldPeer = this._peers[message.from];
+        if (oldPeer) {
+          oldPeer.removeObserver(this);
+          this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
+        }
+
         const peer = new Peer(message.from, this);
         peer.addObserver(this);
         peer.sendOffer();
@@ -188,6 +201,7 @@ export default class Server implements PeerObserver {
   }
 
   onPeerDisconnected(peer: Peer) {
+    peer.removeObserver(this);
     delete this._peers[peer.id];
     this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
     this.send({type: "reconnect", to: peer.id});
