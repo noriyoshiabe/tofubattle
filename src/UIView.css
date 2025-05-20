@@ -27,13 +27,13 @@
 
 #pin img {
   width: 100%;
-  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(105%) contrast(100%);
+  filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
   transform: rotate(45deg);
   opacity: 0.7;
 }
 
 #pin.active img {
-  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(155%) contrast(100%);
+  filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
   transform: rotate(0deg);
   opacity: 1;
 }
@@ -66,20 +66,28 @@
   height: 25px;
   pointer-events: auto;
   z-index: 10;
-  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(105%) contrast(100%);
-  opacity: 0.7;
 }
 
 #rotateL {
   right: calc(100vw / 2);
-  transform: scale(-1, 1);
 }
 
 #rotateR {
   left: calc(100vw / 2);
 }
 
-#rotateL.active, #rotateR.active {
-  filter: invert(51%) sepia(21%) saturate(700%) hue-rotate(200deg) brightness(155%) contrast(100%);
+#rotateL img, #rotateR img {
+  width: 100%;
+  filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+#rotateL img {
+  transform: scale(-1, 1);
+}
+
+#rotateL.active img, #rotateR.active img {
+  filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
   opacity: 1;
 }

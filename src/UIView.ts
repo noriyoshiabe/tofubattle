@@ -16,14 +16,6 @@ export default class UIView {
     this.el.id = "ui-view";
     this.name = localStorage.getItem("name") || "noname";
 
-    const pin = document.createElement("div");
-    pin.id = "pin";
-
-    const pinImg = document.createElement("img");
-    pinImg.src = pinImgUrl;
-
-    pin.appendChild(pinImg)
-
     const toggleFixAngle = (e: Event) => {
       e.preventDefault();
       this.ge.camera.fixAngle = !this.ge.camera.fixAngle;
@@ -35,9 +27,10 @@ export default class UIView {
       }
     };
 
+    const pin = this.createButton(pinImgUrl);
+    pin.id = "pin";
     pin.onmousedown = toggleFixAngle;
     pin.ontouchstart = toggleFixAngle;
-
     this.el.appendChild(pin);
 
     const rotate = (e: Event) => {
@@ -59,8 +52,7 @@ export default class UIView {
       (e.target as HTMLElement).classList.remove("active");
     };
 
-    const rotateL = document.createElement("img");
-    rotateL.src = rotateImgUrl;
+    const rotateL = this.createButton(rotateImgUrl);
     rotateL.id = "rotateL";
     rotateL.onmousedown = rotate;
     rotateL.ontouchstart = rotate;
@@ -69,8 +61,7 @@ export default class UIView {
 
     this.el.appendChild(rotateL);
 
-    const rotateR = document.createElement("img");
-    rotateR.src = rotateImgUrl;
+    const rotateR = this.createButton(rotateImgUrl);
     rotateR.id = "rotateR";
     rotateR.onmousedown = rotate;
     rotateR.ontouchstart = rotate;
@@ -98,5 +89,13 @@ export default class UIView {
     }
 
     this.el.appendChild(name);
+  }
+
+  createButton(imgUrl: string) {
+    const container = document.createElement("div");
+    const img = document.createElement("img");
+    img.src = imgUrl;
+    container.appendChild(img)
+    return container;
   }
 }
