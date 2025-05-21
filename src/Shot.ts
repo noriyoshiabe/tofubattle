@@ -29,6 +29,8 @@ type BufferInfo = {
   indexCount: number;
 };
 
+const MAX_BULLET = 1024;
+
 class Bullet {
   position: vec3;
   direction: vec3;
@@ -117,7 +119,7 @@ export default class Shot implements Model {
 
     const instancePositionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(1024), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(MAX_BULLET * 3), gl.DYNAMIC_DRAW);
 
     return {
       vertex: vertexBuffer,
@@ -188,7 +190,7 @@ export default class Shot implements Model {
     gl.vertexAttribPointer(this.programInfo.attribute.vertexColor, 4, gl.FLOAT, false, 0, 3 * 4);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.bullets.map((b) => [...b.position]).flat()));
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.bullets.slice(0, MAX_BULLET).map((b) => [...b.position]).flat()));
     gl.vertexAttribPointer(this.programInfo.attribute.instancePosition, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(this.programInfo.attribute.instancePosition, 1);
 
@@ -196,6 +198,6 @@ export default class Shot implements Model {
     gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
-    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, this.bullets.length);
+    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, Math.min(this.bullets.length, MAX_BULLET));
   }
 }
