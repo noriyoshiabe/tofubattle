@@ -123,7 +123,7 @@ export default class Enemy extends Tofu implements Model {
         } else {
           vec3.normalize(v, v);
           vec3.scale(v, v, 1.5);
-          vec3.rotateY(v, v, vec3.create(), glMatrix.toRadian(Math.random() * 15 - 30));
+          vec3.rotateY(v, v, vec3.create(), glMatrix.toRadian(Math.random() * 30 - 15));
         }
         player.collideV = v;
       }
