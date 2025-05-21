@@ -9,7 +9,7 @@ export default class Controller {
   toucheSequence: number = 0;
   touchCount: number = 0;
   touchMovePoint: vec2 = vec2.create();
-  touchShotPoint: vec2 = vec2.create();
+  touchShotPoints: vec2[] = [];
   touchStartPoint: vec2 = vec2.create();
 
   constructor(ge: Engine) {
@@ -36,7 +36,13 @@ export default class Controller {
     this.touchStartPoint = this.touchToVec2(e.changedTouches[0]);
 
     if (1 < this.touchCount) {
-      this.touchShotPoint = this.touchToVec2(e.changedTouches[0]);
+      this.touchShotPoints = [];
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (e.targetTouches[0].identifier != t.identifier) {
+          this.touchShotPoints.push(this.touchToVec2(t));
+        }
+      }
     }
   }
 
@@ -74,7 +80,7 @@ export default class Controller {
 
   onMouseMove(e: MouseEvent) {
     e.preventDefault();
-    this.touchShotPoint = vec2.fromValues(e.clientX, e.clientY);
+    this.touchShotPoints[0] = vec2.fromValues(e.clientX, e.clientY);
   }
 
   get moveVectorForKeyboard() {

@@ -183,9 +183,11 @@ export default class Player extends Tofu implements Model, Subject {
       }
 
       if (willShot) {
-        const point = this.ge.camera.unproject(this.ge.controller.touchShotPoint);
-        const target = this.raycastToFieldPlane(point);
-        this.shot.fire(this.lastPosition, target, now);
+        for (const tsp of this.ge.controller.touchShotPoints) {
+          const point = this.ge.camera.unproject(tsp);
+          const target = this.raycastToFieldPlane(point);
+          this.shot.fire(this.lastPosition, target, now);
+        }
       }
 
       this.collider.transform = this.modelMatrix;
