@@ -18,8 +18,8 @@ export default class Camera {
   center: vec3;
   subject?: Subject;
   offset: vec3;
-  baseSpeed: number;
   speed: number;
+  currentSpeed: number;
   fixAngle: boolean = false;
 
   constructor(ge: Engine) {
@@ -38,8 +38,8 @@ export default class Camera {
 
     this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
     this.eye = vec3.copy(vec3.create(), this.eyeVector);
-    this.baseSpeed = 2;
-    this.speed = this.baseSpeed;
+    this.speed = 100;
+    this.currentSpeed = this.speed;
   }
 
   update({gl, dt}: Engine) {
@@ -62,12 +62,12 @@ export default class Camera {
           cornerAdjustment = 1 / (v * 1.5); // 1.5 is a magic number...
         }
         
-        this.speed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.baseSpeed * cornerAdjustment;
+        this.currentSpeed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.speed * 0.04 * cornerAdjustment;
       } else {
-        this.speed = this.speed * (1 - dt / 200);
+        this.currentSpeed = this.currentSpeed * (1 - dt / 200);
       }
 
-      vec3.lerp(this.center, this.center, subjectPosition, this.speed * (dt / 1000));
+      vec3.lerp(this.center, this.center, subjectPosition, this.currentSpeed * (dt / 1000));
     }
 
     vec3.add(this.eye, this.eyeVector, this.center);

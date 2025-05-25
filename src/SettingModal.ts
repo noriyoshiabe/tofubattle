@@ -13,6 +13,7 @@ export default class SettingModal {
   cameraControl: HTMLInputElement;
   playerSpeed: HTMLInputElement;
   shotSpeed: HTMLInputElement;
+  cameraSpeed: HTMLInputElement;
   _player: Player | null = null;
   _shot: Shot | null = null;
   _shown: boolean = false;
@@ -101,7 +102,7 @@ export default class SettingModal {
 
     this.el.appendChild(this.cameraControl);
 
-    const playerSpeedValue = localStorage.getItem("player-speed") || "100";
+    const playerSpeedValue = localStorage.getItem("player-speed") || "80";
     const playerSpeedLabel = document.createElement("label");
     playerSpeedLabel.htmlFor = "player-speed";
     playerSpeedLabel.innerText = "Player speed: " + playerSpeedValue;
@@ -125,7 +126,7 @@ export default class SettingModal {
 
     this.el.appendChild(this.playerSpeed);
 
-    const shotSpeedValue = localStorage.getItem("shot-speed") || "100";
+    const shotSpeedValue = localStorage.getItem("shot-speed") || "80";
     const shotSpeedLabel = document.createElement("label");
     shotSpeedLabel.htmlFor = "shot-speed";
     shotSpeedLabel.innerText = "Shot speed: " + shotSpeedValue;
@@ -148,6 +149,30 @@ export default class SettingModal {
     });
 
     this.el.appendChild(this.shotSpeed);
+
+    const cameraSpeedValue = localStorage.getItem("camera-speed") || "80";
+    const cameraSpeedLabel = document.createElement("label");
+    cameraSpeedLabel.htmlFor = "camera-speed";
+    cameraSpeedLabel.innerText = "Camera speed: " + cameraSpeedValue;
+    this.el.appendChild(cameraSpeedLabel);
+
+    this.cameraSpeed = document.createElement("input");
+    this.cameraSpeed.id = "camera-speed";
+    this.cameraSpeed.type = "range";
+    this.cameraSpeed.min = "10";
+    this.cameraSpeed.max = "100";
+    this.cameraSpeed.step = "5";
+    this.cameraSpeed.value = cameraSpeedValue;
+    this.cameraSpeed.addEventListener("touchmove", (e: TouchEvent) => {
+      e.stopPropagation();
+    });
+    this.cameraSpeed.addEventListener("input", (_) => {
+      this.ge.camera.speed = Number(this.cameraSpeed.value);
+      localStorage.setItem("camera-speed", this.cameraSpeed.value);
+      cameraSpeedLabel.innerText = "Camera speed: " + this.cameraSpeed.value;
+    });
+
+    this.el.appendChild(this.cameraSpeed);
   }
 
   set shown(shown: boolean) {
@@ -170,12 +195,12 @@ export default class SettingModal {
     this._player = player;
     player.name.text = this.name.value || "noname";
     player.hue = Number(this.color.value || "0");
-    player.speed = Number(this.playerSpeed.value || "100");
+    player.speed = Number(this.playerSpeed.value || "80");
   }
 
   set shot(shot: Shot) {
     this._shot = shot;
-    shot.speed = Number(this.shotSpeed.value || "100");
+    shot.speed = Number(this.shotSpeed.value || "80");
   }
 
   backgroundColorForColor(c: string) {
