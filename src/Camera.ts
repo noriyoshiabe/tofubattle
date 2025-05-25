@@ -17,6 +17,7 @@ export default class Camera {
   eye: vec3;
   center: vec3;
   subject?: Subject;
+  offset: vec3;
   baseSpeed: number;
   speed: number;
   fixAngle: boolean = false;
@@ -29,9 +30,14 @@ export default class Camera {
     this.rotation = 0;
     this.targetRotation = 0;
     this.initialEye = vec3.fromValues(-20, 20, -20);
+    this.center = vec3.fromValues(0, 0, 0);
+    this.offset = vec3.fromValues(-1, 0, -1);
+
+    vec3.add(this.initialEye, this.initialEye, this.offset);
+    vec3.add(this.center, this.center, this.offset);
+
     this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
     this.eye = vec3.copy(vec3.create(), this.eyeVector);
-    this.center = vec3.fromValues(0, 0, 0);
     this.baseSpeed = 2;
     this.speed = this.baseSpeed;
   }
@@ -43,8 +49,10 @@ export default class Camera {
     const aspect = gl.canvas.width / gl.canvas.height;
 
     if (this.subject) {
+      const subjectPosition = vec3.add(vec3.create(), this.subject.position, this.offset);
+
       if (!this.fixAngle) {
-        const point = this.projectUnit(this.subject.position);
+        const point = this.projectUnit(subjectPosition);
         const scaleX = 1 < aspect ? 1      : 1 / aspect;
         const scaleY = 1 < aspect ? aspect : 1;
 
@@ -59,7 +67,7 @@ export default class Camera {
         this.speed = this.speed * (1 - dt / 200);
       }
 
-      vec3.lerp(this.center, this.center, this.subject.position, this.speed * (dt / 1000));
+      vec3.lerp(this.center, this.center, subjectPosition, this.speed * (dt / 1000));
     }
 
     vec3.add(this.eye, this.eyeVector, this.center);

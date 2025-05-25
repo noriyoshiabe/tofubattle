@@ -153,6 +153,7 @@ export default class Player extends Tofu implements Model, Subject {
     if (this.ge.controller.touchCount) {
       const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
       let position = this.raycastToFieldPlane(point);
+      vec3.subtract(position, position, this.ge.camera.offset); // Avoid hidden by finger.
 
       this.destination = vec3.copy(vec3.create(), position);
 
