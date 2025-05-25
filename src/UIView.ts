@@ -99,7 +99,7 @@ export default class UIView {
 
     this.showCameraControl = false;
 
-    this.setting = new SettingModal(ge);
+    this.setting = new SettingModal(ge, this);
     this.el.appendChild(this.setting.el);
   }
 

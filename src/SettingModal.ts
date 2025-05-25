@@ -1,17 +1,21 @@
 import "./SettingModal.css";
 import Engine from './Engine';
 import Player from "./Player";
+import UIView from "./UIView";
 
 export default class SettingModal {
   ge: Engine;
+  uiView: UIView;
   el: HTMLElement;
   name: HTMLInputElement;
   color: HTMLInputElement;
+  cameraControl: HTMLInputElement;
   _player: Player | null = null;
   _shown: boolean = false;
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, uiView: UIView) {
     this.ge = ge;
+    this.uiView = uiView;
 
     this.el = document.createElement("div");
     this.el.id = "setting";
@@ -72,6 +76,25 @@ export default class SettingModal {
     });
 
     this.el.appendChild(this.color);
+
+    const cameraControlLabel = document.createElement("label");
+    cameraControlLabel.htmlFor = "camera-control";
+    cameraControlLabel.innerText = "Camera control:";
+    this.el.appendChild(cameraControlLabel);
+
+    const cameraControlValue = localStorage.getItem("camera-control");
+    this.cameraControl = document.createElement("input");
+    this.cameraControl.id = "camera-control";
+    this.cameraControl.type = "checkbox";
+    this.cameraControl.checked = cameraControlValue == "1";
+    this.cameraControl.addEventListener("change", (_) => {
+      const value = this.cameraControl.checked ? "1" : "0";
+      localStorage.setItem("camera-control", value);
+      this.uiView.showCameraControl = value == "1";
+    });
+    this.uiView.showCameraControl = cameraControlValue == "1";
+
+    this.el.appendChild(this.cameraControl);
   }
 
   set shown(shown: boolean) {
