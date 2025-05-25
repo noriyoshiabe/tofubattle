@@ -23,10 +23,10 @@ export default class Server implements PeerObserver {
   _observers: Array<ServerObserver> = [];
 
   constructor() {
-    let id = sessionStorage.getItem("id");
+    let id = this.idStorage.getItem("id");
     if (!id) {
       id = ulid();
-      sessionStorage.setItem("id", id);
+      this.idStorage.setItem("id", id);
     }
     this.id = id;
 
@@ -43,6 +43,14 @@ export default class Server implements PeerObserver {
         this.roomId = ulid();
       }
       history.replaceState({}, "", "#" + this.roomId);
+    }
+  }
+
+  get idStorage() {
+    if (import.meta.env.VITE_SAVE_ID_TO_SESSION_STORAGE) {
+      return sessionStorage;
+    } else {
+      return localStorage;
     }
   }
 
