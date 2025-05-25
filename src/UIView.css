@@ -91,3 +91,7 @@
   filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
   opacity: 1;
 }
+
+.hidden {
+  display: none !important;
+}

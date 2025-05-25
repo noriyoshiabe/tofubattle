@@ -9,6 +9,10 @@ export default class UIView {
   el: HTMLElement;
   name: string;
 
+  pin: HTMLElement;
+  rotateL: HTMLElement;
+  rotateR: HTMLElement;
+
   constructor(ge: Engine) {
     this.ge = ge;
 
@@ -32,6 +36,7 @@ export default class UIView {
     pin.onmousedown = toggleFixAngle;
     pin.ontouchstart = toggleFixAngle;
     this.el.appendChild(pin);
+    this.pin = pin;
 
     const rotate = (e: Event) => {
       e.preventDefault();
@@ -60,6 +65,7 @@ export default class UIView {
     rotateL.ontouchend = rotateEnd;
 
     this.el.appendChild(rotateL);
+    this.rotateL = rotateL;
 
     const rotateR = this.createButton(rotateImgUrl);
     rotateR.id = "rotateR";
@@ -69,6 +75,21 @@ export default class UIView {
     rotateR.ontouchend = rotateEnd;
 
     this.el.appendChild(rotateR);
+    this.rotateR = rotateR;
+
+    this.showCameraControl = false;
+  }
+
+  set showCameraControl(show: boolean) {
+    if (show) {
+      this.pin.classList.remove("hidden");
+      this.rotateL.classList.remove("hidden");
+      this.rotateR.classList.remove("hidden");
+    } else {
+      this.pin.classList.add("hidden");
+      this.rotateL.classList.add("hidden");
+      this.rotateR.classList.add("hidden");
+    }
   }
 
   set player(player: Player) {
