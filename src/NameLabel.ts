@@ -11,6 +11,7 @@ export default class NameLabel implements Model {
   _text: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
+  _opacity: string = "1";
 
   constructor(ge: Engine, target: Tofu) {
     this.ge = ge;
@@ -70,11 +71,26 @@ export default class NameLabel implements Model {
     }
 
     this._translate = `translate(${point[0]}px, ${point[1]}px)`;
-    this._display = this.target.state != "dead" ? "initial" : "none";
+
+    switch (this.target.state) {
+    case "dead":
+      this._display = "none";
+      this._opacity = "1";
+      break;
+    case "dying":
+      this._display = "initial";
+      this._opacity = String(this.target.alpha);
+      break;
+    default:
+      this._display = "initial";
+      this._opacity = "1";
+      break;
+    }
   }
 
   render(_: Engine) {
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
+    this.el.style.opacity = this._opacity;
   }
 }
