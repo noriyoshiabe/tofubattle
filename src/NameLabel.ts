@@ -1,4 +1,4 @@
-import { mat4, vec3, glMatrix } from "gl-matrix";
+import { mat4, vec3, vec2, glMatrix } from "gl-matrix";
 
 import Engine from './Engine';
 import type { Model } from './Engine';
@@ -44,6 +44,31 @@ export default class NameLabel implements Model {
     m[14] += offset[2];
     const worldPoint = mat4.getTranslation(vec3.create(), m);
     let point = this.ge.camera.project(worldPoint);
+
+    const center = this.ge.camera.project(vec3.subtract(vec3.create(), this.ge.camera.center, this.ge.camera.offset));
+    const v = vec2.subtract(vec2.create(), point, center);
+
+    const margin = 3;
+    const xMax = this.ge.gl.canvas.width - this.el.clientWidth - margin;
+    const yMax = this.ge.gl.canvas.height - this.el.clientHeight - margin;
+
+    if (point[0] < margin) {
+      point[0] = margin;
+      point[1] = center[1] - v[1] * (center[0] - margin) / v[0];
+    }
+    if (xMax < point[0]) {
+      point[0] = xMax;
+      point[1] = center[1] + v[1] * (xMax - center[0]) / v[0];
+    }
+    if (point[1] < margin) {
+      point[0] = center[0] - v[0] * (center[1] - margin) / v[1];
+      point[1] = margin;
+    }
+    if (yMax < point[1]) {
+      point[0] = center[0] + v[0] * (yMax - center[1]) / v[1];
+      point[1] = yMax;
+    }
+
     this._translate = `translate(${point[0]}px, ${point[1]}px)`;
     this._display = this.target.state != "dead" ? "initial" : "none";
   }
