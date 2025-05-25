@@ -12,6 +12,7 @@ export default class Player extends Tofu implements Model, Subject {
   scene: Scene;
   healTime: number = 0;
   fireSequence: number = 0;
+  speed: number = 100;
   destination: vec3 = vec3.create();
   collideV: vec3 = vec3.create();
 
@@ -136,7 +137,7 @@ export default class Player extends Tofu implements Model, Subject {
     }
 
     const applyMove = (position: vec3) => {
-      const maxDistance = 100 * (dt / 1000);
+      const maxDistance = this.speed * (dt / 1000);
 
       if (maxDistance < vec3.distance(position, this.lastPosition)) {
         let v = vec3.sub(vec3.create(), position, this.lastPosition);
@@ -187,7 +188,7 @@ export default class Player extends Tofu implements Model, Subject {
         for (const tsp of this.ge.controller.touchShotPoints) {
           const point = this.ge.camera.unproject(tsp);
           const target = this.raycastToFieldPlane(point);
-          this.shot.fire(this.lastPosition, target, now);
+          this.shot.fire(this.lastPosition, target);
         }
       }
 

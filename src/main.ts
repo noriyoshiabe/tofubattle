@@ -38,11 +38,12 @@ document.body.appendChild(uiView.el);
 
 const scene = new Scene(ge);
 const axis = new Axis(ge);
-const shot = new Shot(ge);
+const shot = new Shot(ge, scene);
 const player = new Player(ge, shot, scene);
 const enemies = new Enemies(ge);
 
-uiView.player = player;
+uiView.setting.player = player;
+uiView.setting.shot = shot;
 
 ge.run((ge: Engine) => {
   scene.update(ge);

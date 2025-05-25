@@ -6,6 +6,7 @@ import Engine from './Engine';
 import type { Model } from './Engine';
 import { PointCollider } from './Collider';
 import Player from './Player';
+import Scene from './Scene';
 import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 
@@ -29,39 +30,44 @@ type BufferInfo = {
   indexCount: number;
 };
 
-const MAX_BULLET = 1024;
+const MAX_BULLET = 2048;
 
 class Bullet {
   position: vec3;
   direction: vec3;
-  firedAt: number;
+  speed: number;
   collider: PointCollider;
 
-  constructor(from: vec3, to: vec3, now: number) {
+  constructor(from: vec3, to: vec3, speed: number) {
     this.direction = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), to, from));
     this.position = vec3.add(vec3.create(), from, this.direction);
-    this.firedAt = now;
+    this.speed = speed;
     this.collider = new PointCollider(this, this.position);
   }
 
   update(dt: number) {
-    let v = vec3.scale(vec3.create(), this.direction, 50 * dt / 1000);
+    let v = vec3.scale(vec3.create(), this.direction, this.speed * dt / 1000);
     vec3.add(this.position, this.position, v);
   }
 
-  expired(now: number) {
-    return 1500 < now - this.firedAt;
+  isOutOfScene(scene: Scene) {
+    const p = this.position;
+    return p[0] < scene.minX - 10 || scene.maxX + 10 < p[0] ||
+      p[2] < scene.minZ - 10 || scene.maxZ + 10 < p[2];
   }
 }
 
 export default class Shot implements Model {
   ge: Engine;
+  scene: Scene;
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   bullets: Array<Bullet>;
+  speed: number = 50;
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, scene: Scene) {
     this.ge = ge;
+    this.scene = scene;
     this.programInfo = this.initShader(ge.gl);
     this.bufferInfo = this.initBuffer(ge.gl);
     this.bullets = [];
@@ -129,31 +135,31 @@ export default class Shot implements Model {
     };
   }
 
-  fire(from: vec3, to: vec3, now: number, options = {remote: false}) {
-    const bullet = new Bullet(from, to, now);
+  fire(from: vec3, to: vec3, speed: number = this.speed, options = {remote: false}) {
+    const bullet = new Bullet(from, to, speed);
 
     this.bullets.push(bullet);
     this.ge.registerCollider(bullet.collider);
 
     if (!options.remote) {
-      this.ge.broadcast(ShotPacket.encode(from, to));
+      this.ge.broadcast(ShotPacket.encode(from, to, speed));
     }
   }
 
-  update({dt, now}: Engine) {
+  update({dt}: Engine) {
     this.ge.queryMessages(PacketType.Shot).forEach((m) => {
-      const [from, to] = ShotPacket.decode(m.data)
-      this.fire(from, to, now, {remote: true});
+      const {from, to, speed} = ShotPacket.decode(m.data);
+      this.fire(from, to, speed, {remote: true});
     });
 
     this.bullets.forEach((b) => b.update(dt));
 
     this.bullets = this.bullets.filter((b) => {
-      const expired = b.expired(now);
-      if (expired) {
+      const isOutOfScene = b.isOutOfScene(this.scene);
+      if (isOutOfScene) {
         this.ge.unregisterCollider(b.collider);
       }
-      return !expired;
+      return !isOutOfScene;
     });
 
     const playerColliders = this.ge.queryrColliders(Player);

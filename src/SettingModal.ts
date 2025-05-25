@@ -1,6 +1,7 @@
 import "./SettingModal.css";
 import Engine from './Engine';
 import Player from "./Player";
+import Shot from "./Shot";
 import UIView from "./UIView";
 
 export default class SettingModal {
@@ -10,7 +11,10 @@ export default class SettingModal {
   name: HTMLInputElement;
   color: HTMLInputElement;
   cameraControl: HTMLInputElement;
+  playerSpeed: HTMLInputElement;
+  shotSpeed: HTMLInputElement;
   _player: Player | null = null;
+  _shot: Shot | null = null;
   _shown: boolean = false;
 
   constructor(ge: Engine, uiView: UIView) {
@@ -61,6 +65,7 @@ export default class SettingModal {
     this.color.type = "range";
     this.color.min = "0";
     this.color.max = "360";
+    this.color.step = "5";
     this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
     this.color.style.filter = this.filterForColor(colorValue);
     this.color.value = colorValue;
@@ -95,6 +100,54 @@ export default class SettingModal {
     this.uiView.showCameraControl = cameraControlValue == "1";
 
     this.el.appendChild(this.cameraControl);
+
+    const playerSpeedValue = localStorage.getItem("player-speed") || "100";
+    const playerSpeedLabel = document.createElement("label");
+    playerSpeedLabel.htmlFor = "player-speed";
+    playerSpeedLabel.innerText = "Player speed: " + playerSpeedValue;
+    this.el.appendChild(playerSpeedLabel);
+
+    this.playerSpeed = document.createElement("input");
+    this.playerSpeed.id = "player-speed";
+    this.playerSpeed.type = "range";
+    this.playerSpeed.min = "10";
+    this.playerSpeed.max = "100";
+    this.playerSpeed.step = "5";
+    this.playerSpeed.value = playerSpeedValue;
+    this.playerSpeed.addEventListener("touchmove", (e: TouchEvent) => {
+      e.stopPropagation();
+    });
+    this.playerSpeed.addEventListener("input", (_) => {
+      this._player!.speed = Number(this.playerSpeed.value);
+      localStorage.setItem("player-speed", this.playerSpeed.value);
+      playerSpeedLabel.innerText = "Player speed: " + this.playerSpeed.value;
+    });
+
+    this.el.appendChild(this.playerSpeed);
+
+    const shotSpeedValue = localStorage.getItem("shot-speed") || "100";
+    const shotSpeedLabel = document.createElement("label");
+    shotSpeedLabel.htmlFor = "shot-speed";
+    shotSpeedLabel.innerText = "Shot speed: " + shotSpeedValue;
+    this.el.appendChild(shotSpeedLabel);
+
+    this.shotSpeed = document.createElement("input");
+    this.shotSpeed.id = "shot-speed";
+    this.shotSpeed.type = "range";
+    this.shotSpeed.min = "10";
+    this.shotSpeed.max = "100";
+    this.shotSpeed.step = "5";
+    this.shotSpeed.value = shotSpeedValue;
+    this.shotSpeed.addEventListener("touchmove", (e: TouchEvent) => {
+      e.stopPropagation();
+    });
+    this.shotSpeed.addEventListener("input", (_) => {
+      this._shot!.speed = Number(this.shotSpeed.value);
+      localStorage.setItem("shot-speed", this.shotSpeed.value);
+      shotSpeedLabel.innerText = "Shot speed: " + this.shotSpeed.value;
+    });
+
+    this.el.appendChild(this.shotSpeed);
   }
 
   set shown(shown: boolean) {
@@ -117,6 +170,12 @@ export default class SettingModal {
     this._player = player;
     player.name.text = this.name.value || "noname";
     player.hue = Number(this.color.value || "0");
+    player.speed = Number(this.playerSpeed.value || "100");
+  }
+
+  set shot(shot: Shot) {
+    this._shot = shot;
+    shot.speed = Number(this.shotSpeed.value || "100");
   }
 
   backgroundColorForColor(c: string) {

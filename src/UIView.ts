@@ -3,7 +3,6 @@ import gearImgUrl from './assets/gear.svg'
 import pinImgUrl from './assets/pin.svg'
 import rotateImgUrl from './assets/rotate.svg'
 import Engine from './Engine';
-import Player from "./Player";
 import SettingModal from "./SettingModal";
 
 export default class UIView {
@@ -113,10 +112,6 @@ export default class UIView {
       this.rotateL.classList.add("hidden");
       this.rotateR.classList.add("hidden");
     }
-  }
-
-  set player(player: Player) {
-    this.setting.player = player;
   }
 
   createButton(imgUrl: string) {

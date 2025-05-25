@@ -12,17 +12,23 @@ export const PacketType = {
 export type PacketType = typeof PacketType;
 
 export class ShotPacket {
-  static encode(from: vec3, to: vec3) {
+  static encode(from: vec3, to: vec3, speed: number) {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.Shot);
-    return concatBuffer(concatBuffer(header, (from as Float32Array).buffer), (to as Float32Array).buffer);
+    const speedBuffer = new Uint8Array([speed]);
+    return concatBuffer(concatBuffer(concatBuffer(header, (from as Float32Array).buffer), (to as Float32Array).buffer), speedBuffer);
   }
 
   static decode(data: ArrayBuffer) {
     const fromBuffer = data.slice(0, 12);
-    const toBuffer = data.slice(12);
-    return [new Float32Array(fromBuffer), new Float32Array(toBuffer)];
+    const toBuffer = data.slice(12, 24);
+    const speedBuffer = data.slice(24);
+    return {
+      from: new Float32Array(fromBuffer),
+      to: new Float32Array(toBuffer),
+      speed: new Uint8Array(speedBuffer)[0],
+    };
   }
 };
 
