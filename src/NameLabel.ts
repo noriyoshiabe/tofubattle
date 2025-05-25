@@ -12,6 +12,7 @@ export default class NameLabel implements Model {
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
   _opacity: string = "1";
+  _textShadow: string;
 
   constructor(ge: Engine, target: Tofu) {
     this.ge = ge;
@@ -21,6 +22,8 @@ export default class NameLabel implements Model {
     this.el = document.createElement("span");
     this.el.className = "name-label";
     container.appendChild(this.el);
+
+    this._textShadow = this.textShadowForColor(this.target.hue);
   }
 
   set text(t: string) {
@@ -30,6 +33,14 @@ export default class NameLabel implements Model {
 
   get text() {
     return this._text;
+  }
+
+  textShadowForColor(c: number) {
+    if (c == 0) {
+      return "0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%)";
+    } else {
+      return `0 0 2px hsl(${c}deg 100% 40%), 0 0 2px hsl(${c}deg 100% 40%)`;
+    }
   }
 
   destroy() {
@@ -86,11 +97,14 @@ export default class NameLabel implements Model {
       this._opacity = "1";
       break;
     }
+
+    this._textShadow = this.textShadowForColor(this.target.hue);
   }
 
   render(_: Engine) {
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
     this.el.style.opacity = this._opacity;
+    this.el.style.textShadow = this._textShadow;
   }
 }

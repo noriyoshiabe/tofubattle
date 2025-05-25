@@ -4,7 +4,7 @@ import type { Model, Message } from './Engine';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
 import Player from './Player';
-import { PacketType, StatusPacket, NamePacket, StatusInquiryPacket, NameInquiryPacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket } from './Packet';
 
 export class Enemies implements Model {
   enemies: Record<string, Enemy | undefined> = {};
@@ -38,10 +38,10 @@ export class Enemies implements Model {
       }
     }
 
-    for (const m of ge.queryMessages(PacketType.Name)) {
+    for (const m of ge.queryMessages(PacketType.Profile)) {
       const enemy = this.enemies[m.peer.id];
       if (enemy) {
-        enemy.nameMessage = m;
+        enemy.profileMessage = m;
       }
     }
 
@@ -62,9 +62,9 @@ export default class Enemy extends Tofu implements Model {
   statusMessage: Message | null = null; 
   statusReceived: boolean = false;
   statusInquiriedAt: number = 0;
-  nameMessage: Message | null = null; 
-  nameReceived: boolean = false;
-  nameInquiriedAt: number = 0;
+  profileMessage: Message | null = null; 
+  profileReceived: boolean = false;
+  profileInquiriedAt: number = 0;
 
   constructor(ge: Engine, id: string) {
     super(ge);
@@ -96,16 +96,18 @@ export default class Enemy extends Tofu implements Model {
       }
     }
 
-    if (this.nameMessage) {
-      this.nameReceived = true;
-      this.name.text = NamePacket.decode(this.nameMessage.data);
-      this.nameMessage = null;
+    if (this.profileMessage) {
+      this.profileReceived = true;
+      const profile = ProfilePacket.decode(this.profileMessage.data);
+      this.name.text = profile.name;
+      this.hue = profile.hue;
+      this.profileMessage = null;
     }
 
-    if (!this.nameReceived) {
-      if (1000 < ge.now - this.nameInquiriedAt) {
-        ge.unicast(this.id, NameInquiryPacket.encode());
-        this.nameInquiriedAt = ge.now;
+    if (!this.profileReceived) {
+      if (1000 < ge.now - this.profileInquiriedAt) {
+        ge.unicast(this.id, ProfileInquiryPacket.encode());
+        this.profileInquiriedAt = ge.now;
       }
     }
 

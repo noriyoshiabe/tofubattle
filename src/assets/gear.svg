@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="269px" height="269px" viewBox="0 0 269 269" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>gear</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path d="M135,221 C87.5035115,221 49,182.496488 49,135 C49,87.5035115 87.5035115,49 135,49 C182.496488,49 221,87.5035115 221,135 C221,182.496488 182.496488,221 135,221 Z M135.5,173 C157.315248,173 175,155.315248 175,133.5 C175,111.684752 157.315248,94 135.5,94 C113.684752,94 96,111.684752 96,133.5 C96,155.315248 113.684752,173 135.5,173 Z" id="Oval" fill="#000000"></path>
+        <path d="M109,4 L162,4 L162,57 L109,57 L109,4 Z M109,212 L162,212 L162,265 L109,265 L109,212 Z M265,107 L265,160 L212,160 L212,107 L265,107 Z M57,107 L57,160 L4,160 L4,107 L57,107 Z" id="Combined-Shape" fill="#000000"></path>
+        <path d="M109,4 L162,4 L162,57 L109,57 L109,4 Z M109,212 L162,212 L162,265 L109,265 L109,212 Z M265,107 L265,160 L212,160 L212,107 L265,107 Z M57,107 L57,160 L4,160 L4,107 L57,107 Z" id="Combined-Shape" fill="#000000" transform="translate(134.500000, 134.500000) rotate(45.000000) translate(-134.500000, -134.500000) "></path>
+    </g>
+</svg>

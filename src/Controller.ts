@@ -10,6 +10,7 @@ export default class Controller {
   touchCount: number = 0;
   touchMovePoint: vec2 = vec2.create();
   touchShotPoints: vec2[] = [];
+  ignoreKeyEvent: boolean = false;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -60,6 +61,9 @@ export default class Controller {
   }
 
   onKeyDown(e: KeyboardEvent) {
+    if (this.ignoreKeyEvent) {
+      return;
+    }
     e.preventDefault();
 
     if (this.keys[e.code]) {
@@ -71,6 +75,9 @@ export default class Controller {
   }
 
   onKeyUp(e: KeyboardEvent) {
+    if (this.ignoreKeyEvent) {
+      return;
+    }
     e.preventDefault();
     delete this.keys[e.code];
   }

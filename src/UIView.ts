@@ -1,24 +1,44 @@
 import "./UIView.css";
+import gearImgUrl from './assets/gear.svg'
 import pinImgUrl from './assets/pin.svg'
 import rotateImgUrl from './assets/rotate.svg'
 import Engine from './Engine';
 import Player from "./Player";
+import SettingModal from "./SettingModal";
 
 export default class UIView {
   ge: Engine;
   el: HTMLElement;
-  name: string;
 
+  gear: HTMLElement;
   pin: HTMLElement;
   rotateL: HTMLElement;
   rotateR: HTMLElement;
+  setting: SettingModal;
 
   constructor(ge: Engine) {
     this.ge = ge;
 
     this.el = document.createElement("div");
     this.el.id = "ui-view";
-    this.name = localStorage.getItem("name") || "noname";
+
+    const toggleSettingModal = (e: Event) => {
+      e.preventDefault();
+
+      this.setting.shown = !this.setting.shown;
+      if (this.setting.shown) {
+        gear.classList.add("active");
+      } else {
+        gear.classList.remove("active");
+      }
+    };
+
+    const gear = this.createButton(gearImgUrl);
+    gear.id = "gear";
+    gear.onmousedown = toggleSettingModal;
+    gear.ontouchstart = toggleSettingModal;
+    this.el.appendChild(gear);
+    this.gear = gear;
 
     const toggleFixAngle = (e: Event) => {
       e.preventDefault();
@@ -78,6 +98,9 @@ export default class UIView {
     this.rotateR = rotateR;
 
     this.showCameraControl = false;
+
+    this.setting = new SettingModal(ge);
+    this.el.appendChild(this.setting.el);
   }
 
   set showCameraControl(show: boolean) {
@@ -93,23 +116,7 @@ export default class UIView {
   }
 
   set player(player: Player) {
-    player.name.text = this.name;
-
-    const name = document.createElement("div");
-    name.id = "name";
-    name.innerText = this.name;
-    name.onclick = () => {
-      const n = window.prompt("Nickname", this.name);
-      if (n) {
-        this.name = n;
-        name.innerText = n;
-        player.name.text = n;
-        localStorage.setItem("name", n);
-        player.notifyNameChange();
-      }
-    }
-
-    this.el.appendChild(name);
+    this.setting.player = player;
   }
 
   createButton(imgUrl: string) {

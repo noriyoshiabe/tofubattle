@@ -1,3 +1,4 @@
+import "./main.css"
 import Engine from './Engine';
 import Scene from './Scene';
 import Axis from './Axis';

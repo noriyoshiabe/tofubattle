@@ -20,6 +20,7 @@ type ProgramInfo = {
     normalMatrix: WebGLUniformLocation | null;
     state: WebGLUniformLocation | null;
     alpha: WebGLUniformLocation | null;
+    hue: WebGLUniformLocation | null;
   }
 };
 
@@ -59,6 +60,7 @@ export default abstract class Tofu {
   collider: SphereCollider;
   lastPosition: vec3 = vec3.fromValues(0, 0.5, 0);
   name: NameLabel;
+  hue: number = 0;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -107,6 +109,7 @@ export default abstract class Tofu {
         normalMatrix: gl.getUniformLocation(shaderProgram, "uNormalMatrix"),
         state: gl.getUniformLocation(shaderProgram, "uState"),
         alpha: gl.getUniformLocation(shaderProgram, "uAlpha"),
+        hue: gl.getUniformLocation(shaderProgram, "uHue"),
       },
     };
 
@@ -208,6 +211,7 @@ export default abstract class Tofu {
     gl.uniformMatrix4fv(this.programInfo.uniform.normalMatrix, false, this.normalMatrix);
     gl.uniform1i(this.programInfo.uniform.state, State2Number[this.state]);
     gl.uniform1f(this.programInfo.uniform.alpha, this.alpha);
+    gl.uniform1i(this.programInfo.uniform.hue, this.hue);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);

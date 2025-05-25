@@ -5,8 +5,8 @@ export const PacketType = {
   Shot: 0,
   Status: 1,
   StatusInquiry: 2,
-  Name: 3,
-  NameInquiry: 4,
+  Profile: 3,
+  ProfileInquiry: 4,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -57,25 +57,34 @@ export class StatusInquiryPacket {
   }
 };
 
-export class NamePacket {
-  static encode(name: string) {
+export class ProfilePacket {
+  static encode(name: string, hue: number) {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.Name);
-    const buffer = new TextEncoder().encode(name).buffer;
-    return concatBuffer(header, buffer);
+    headerView.setUint16(0, PacketType.Profile);
+    const hueBuffer = new ArrayBuffer(2);
+    const hueView = new DataView(hueBuffer);
+    hueView.setUint16(0, hue);
+    const namebuffer = new TextEncoder().encode(name).buffer;
+    return concatBuffer(concatBuffer(header, hueBuffer), namebuffer);
   }
 
-  static decode(data: ArrayBuffer): string {
-    return new TextDecoder().decode(data);
+  static decode(data: ArrayBuffer): {name: string, hue: number} {
+    const hueBuffer = data.slice(0, 2);
+    const nameBuffer = data.slice(2);
+    const hueView = new DataView(hueBuffer);
+    return {
+      name: new TextDecoder().decode(nameBuffer),
+      hue: hueView.getUint16(0),
+    };
   }
 };
 
-export class NameInquiryPacket {
+export class ProfileInquiryPacket {
   static encode() {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.NameInquiry);
+    headerView.setUint16(0, PacketType.ProfileInquiry);
     return header;
   }
 };
