@@ -69,7 +69,7 @@ export default class Player extends Tofu implements Model, Subject {
     switch (this.state) {
     case "alive":
       this.healTime += dt;
-      if (100 < this.healTime) {
+      if (200 < this.healTime) {
         const prevLife = this.life;
         this.life++;
         this.life = Math.min(this.life, LIFE_MAX);
