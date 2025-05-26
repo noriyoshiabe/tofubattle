@@ -9,7 +9,6 @@ export default class Camera {
   ge: Engine;
   projectionMatrix: mat4;
   viewMatrix: mat4;
-  perspective: boolean;
   rotation: number;
   targetRotation: number;
   initialEye: vec3;
@@ -26,7 +25,6 @@ export default class Camera {
     this.ge = ge;
     this.projectionMatrix = mat4.create();
     this.viewMatrix = mat4.create();
-    this.perspective = false;
     this.rotation = 0;
     this.targetRotation = 0;
     this.initialEye = vec3.fromValues(-20, 20, -20);
@@ -72,19 +70,12 @@ export default class Camera {
 
     vec3.add(this.eye, this.eyeVector, this.center);
 
-    // TODO: Replace matrix libraly
-    //   mat4.invert method of glMatrix has a bug and return null if perspective is set true.
-    if (this.perspective) {
-      mat4.perspective(this.projectionMatrix, glMatrix.toRadian(20), aspect, 0, 100);
-      mat4.lookAt(this.viewMatrix, this.eye, this.center, [0, 1, 0]);
-    } else {
-      let scale = 6;
-      if (gl.canvas.width < gl.canvas.height) {
-        scale /= aspect;
-      }
-      mat4.ortho(this.projectionMatrix, -scale * aspect, scale * aspect, -scale, scale, 0, 100);
-      mat4.lookAt(this.viewMatrix, this.eye, this.center, [0, 1, 0]);
+    let scale = 6;
+    if (gl.canvas.width < gl.canvas.height) {
+      scale /= aspect;
     }
+    mat4.ortho(this.projectionMatrix, -scale * aspect, scale * aspect, -scale, scale, 0, 100);
+    mat4.lookAt(this.viewMatrix, this.eye, this.center, [0, 1, 0]);
   }
 
   projectUnit(worldPoint: vec3) {
