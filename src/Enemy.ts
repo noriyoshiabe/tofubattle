@@ -99,7 +99,7 @@ export default class Enemy extends Tofu implements Model {
     if (this.profileMessage) {
       this.profileReceived = true;
       const profile = ProfilePacket.decode(this.profileMessage.data);
-      this.name.text = profile.name;
+      this.info.name = profile.name;
       this.hue = profile.hue;
       this.profileMessage = null;
     }
@@ -134,7 +134,7 @@ export default class Enemy extends Tofu implements Model {
 
   destroy() {
     this.ge.unregisterCollider(this.collider);
-    this.name.destroy();
+    this.info.destroy();
   }
 
   render(ge: Engine) {

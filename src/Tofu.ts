@@ -4,7 +4,7 @@ import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
 import { SphereCollider } from './Collider';
-import NameLabel from './NameLabel';
+import InfoTip from './InfoTip';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -59,7 +59,7 @@ export default abstract class Tofu {
   alpha: number = 1.0;
   collider: SphereCollider;
   lastPosition: vec3 = vec3.fromValues(0, 0.5, 0);
-  name: NameLabel;
+  info: InfoTip;
   hue: number = 0;
 
   constructor(ge: Engine) {
@@ -73,7 +73,7 @@ export default abstract class Tofu {
     this.collider = new SphereCollider(this, vec3.fromValues(0, 0.5, 0), 1);
     ge.registerCollider(this.collider);
 
-    this.name = new NameLabel(ge, this);
+    this.info = new InfoTip(ge, this);
   }
 
   get programInfo(): ProgramInfo {
@@ -169,7 +169,7 @@ export default abstract class Tofu {
   }
 
   update({now}: Engine) {
-    this.name.update(this.ge);
+    this.info.update(this.ge);
 
     switch (this.state) {
     case "alive":
@@ -188,7 +188,7 @@ export default abstract class Tofu {
   }
 
   render({gl, camera}: Engine) {
-    this.name.render(this.ge);
+    this.info.render(this.ge);
 
     if (this.state == "dead") {
       return;

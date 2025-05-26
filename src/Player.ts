@@ -204,7 +204,7 @@ export default class Player extends Tofu implements Model, Subject {
     }
 
     for (const m of this.ge.queryMessages(PacketType.ProfileInquiry)) {
-      this.ge.unicast(m.peer.id, ProfilePacket.encode(this.name.text, this.hue));
+      this.ge.unicast(m.peer.id, ProfilePacket.encode(this.info.name, this.hue));
     };
   }
 
@@ -213,6 +213,6 @@ export default class Player extends Tofu implements Model, Subject {
   }
 
   notifyProfileChange() {
-    this.ge.broadcast(ProfilePacket.encode(this.name.text, this.hue));
+    this.ge.broadcast(ProfilePacket.encode(this.info.name, this.hue));
   }
 }

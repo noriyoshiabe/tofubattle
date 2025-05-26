@@ -60,16 +60,6 @@
   opacity: 1;
 }
 
-.name-label {
-  top: 0;
-  left: 0;
-  position: fixed;
-  color: rgba(255, 255, 255, 1);
-  text-shadow: 0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%);
-  font-weight: bold;
-  z-index: 1;
-}
-
 #rotateL, #rotateR {
   position: fixed;
   padding: 5px 15px 15px;

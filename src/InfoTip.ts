@@ -1,38 +1,53 @@
+import "./InfoTip.css";
 import { mat4, vec3, vec2, glMatrix } from "gl-matrix";
-
 import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu from './Tofu';
 
-export default class NameLabel implements Model {
+export default class InfoTip implements Model {
   ge: Engine;
   target: Tofu;
   el: HTMLElement;
-  _text: string = "";
+  nameLabel: HTMLElement;
+  lifeMeter: HTMLMeterElement;
+  _name: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
   _opacity: string = "1";
   _textShadow: string;
+  _meterBackground: string;
 
   constructor(ge: Engine, target: Tofu) {
     this.ge = ge;
     this.target = target;
 
     const container = document.querySelector("#ui-view")!;
+
     this.el = document.createElement("span");
-    this.el.className = "name-label";
+    this.el.className = "info-tip";
     container.appendChild(this.el);
 
+    this.nameLabel = document.createElement("span");
+    this.nameLabel.className = "name-label";
+    this.el.appendChild(this.nameLabel);
+
+    this.lifeMeter = document.createElement("meter");
+    this.lifeMeter.className = "life-meter";
+    this.lifeMeter.low = 0;
+    this.lifeMeter.max = 100;
+    this.el.appendChild(this.lifeMeter);
+
     this._textShadow = this.textShadowForColor(this.target.hue);
+    this._meterBackground = this.meterBackgroundForColor(this.target.hue);
   }
 
-  set text(t: string) {
-    this._text = t;
-    this.el.innerText = t;
+  set name(t: string) {
+    this._name = t;
+    this.nameLabel.innerText = t;
   }
 
-  get text() {
-    return this._text;
+  get name() {
+    return this._name;
   }
 
   textShadowForColor(c: number) {
@@ -40,6 +55,14 @@ export default class NameLabel implements Model {
       return "0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%)";
     } else {
       return `0 0 2px hsl(${c}deg 100% 40%), 0 0 2px hsl(${c}deg 100% 40%)`;
+    }
+  }
+
+  meterBackgroundForColor(c: number) {
+    if (c == 0) {
+      return "hsl(135deg 100% 75%)";
+    } else {
+      return `hsl(${c}deg 100% 75%)`;
     }
   }
 
@@ -99,12 +122,15 @@ export default class NameLabel implements Model {
     }
 
     this._textShadow = this.textShadowForColor(this.target.hue);
+    this._meterBackground = this.meterBackgroundForColor(this.target.hue);
   }
 
   render(_: Engine) {
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
     this.el.style.opacity = this._opacity;
-    this.el.style.textShadow = this._textShadow;
+    this.nameLabel.style.textShadow = this._textShadow;
+    this.lifeMeter.value = this.target.life;
+    this.lifeMeter.style.setProperty("--meter-optimum-background", this._meterBackground);
   }
 }

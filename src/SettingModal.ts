@@ -38,7 +38,7 @@ export default class SettingModal {
     this.name.value = localStorage.getItem("name") || "noname";
     this.name.addEventListener("change", (_) => {
       const n = this.name.value || "noname";
-      this._player!.name.text = n;
+      this._player!.info.name = n;
       this._player!.notifyProfileChange();
       localStorage.setItem("name", n);
       this.name.blur();
@@ -46,7 +46,7 @@ export default class SettingModal {
     this.name.addEventListener("keydown", (e: KeyboardEvent) => {
       if (e.key === "Enter") {
         const n = this.name.value || "noname";
-        this._player!.name.text = n;
+        this._player!.info.name = n;
         this._player!.notifyProfileChange();
         localStorage.setItem("name", n);
         this.name.blur();
@@ -193,7 +193,7 @@ export default class SettingModal {
 
   set player(player: Player) {
     this._player = player;
-    player.name.text = this.name.value || "noname";
+    player.info.name = this.name.value || "noname";
     player.hue = Number(this.color.value || "0");
     player.speed = Number(this.playerSpeed.value || "80");
   }
