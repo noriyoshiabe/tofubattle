@@ -1,4 +1,4 @@
-import { mat4, vec3, glMatrix } from "gl-matrix";
+import { Vector3, Matrix4 } from "./Matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
@@ -51,26 +51,26 @@ let bufferInfo: BufferInfo | null = null;
 
 export default abstract class Tofu {
   ge: Engine;
-  modelMatrix: mat4;
-  normalMatrix: mat4;
+  modelMatrix: Matrix4;
+  normalMatrix: Matrix4;
   state: State = "alive";
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
   alpha: number = 1.0;
   collider: SphereCollider;
-  lastPosition: vec3 = vec3.fromValues(0, 0.5, 0);
+  lastPosition: Vector3 = new Vector3(0, 0.5, 0);
   info: InfoTip;
   hue: number = 0;
 
   constructor(ge: Engine) {
     this.ge = ge;
-    this.modelMatrix = mat4.create();
-    this.normalMatrix = mat4.create();
+    this.modelMatrix = new Matrix4();
+    this.normalMatrix = new Matrix4();
 
-    mat4.translate(this.normalMatrix, this.normalMatrix, [5, 1, -5]);
-    mat4.rotate(this.normalMatrix, this.normalMatrix, glMatrix.toRadian(10), [0, 1, 0]);
+    this.normalMatrix.translate([5, 1, -5]);
+    this.normalMatrix.rotate(10, [0, 1, 0]);
 
-    this.collider = new SphereCollider(this, vec3.fromValues(0, 0.5, 0), 1);
+    this.collider = new SphereCollider(this, new Vector3(0, 0.5, 0), 1);
     ge.registerCollider(this.collider);
 
     this.info = new InfoTip(ge, this);
@@ -164,8 +164,7 @@ export default abstract class Tofu {
   }
 
   get position() {
-    const m = this.modelMatrix;
-    return vec3.fromValues(m[12], m[13], m[14]);
+    return this.modelMatrix.translation();
   }
 
   update({now}: Engine) {
@@ -196,7 +195,7 @@ export default abstract class Tofu {
 
     // For camera rotation.
     // Not to change orientation of view for game object.
-    const m = mat4.rotate(mat4.create(), this.modelMatrix, glMatrix.toRadian(camera.rotation), [0, 1, 0]);
+    const m = this.modelMatrix.clone().rotate(camera.rotation, [0, 1, 0]);
 
     gl.useProgram(this.programInfo.program);
 

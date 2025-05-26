@@ -1,4 +1,4 @@
-import { mat4 } from "gl-matrix";
+import { Matrix4 } from "./Matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Scene.vert?raw';
 import fragShaderSrc from './Scene.frag?raw';
@@ -30,7 +30,7 @@ type BufferInfo = {
 export default class Scene implements Model {
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
-  modelMatrix: mat4;
+  modelMatrix: Matrix4;
   minX: number = -19.5;
   maxX: number = 19.5;
   minZ: number = -19.5;
@@ -39,7 +39,7 @@ export default class Scene implements Model {
   constructor(ge: Engine) {
     this.programInfo = this.initShader(ge.gl);
     this.bufferInfo = this.initBuffer(ge.gl);
-    this.modelMatrix = mat4.create();
+    this.modelMatrix = new Matrix4();
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -121,7 +121,6 @@ export default class Scene implements Model {
   }
 
   update(_: Engine) {
-    mat4.translate(this.modelMatrix, this.modelMatrix, [0, 0, 0]);
   }
 
   render({gl, camera}: Engine) {

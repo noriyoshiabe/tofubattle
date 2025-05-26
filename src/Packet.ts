@@ -1,5 +1,5 @@
-import { mat4, vec3 } from "gl-matrix";
-import { concatBuffer } from "./Util";
+import { Vector3, Matrix4 } from "./Matrix";
+import { concatBuffers } from "./Util";
 
 export const PacketType = {
   Shot: 0,
@@ -12,12 +12,12 @@ export const PacketType = {
 export type PacketType = typeof PacketType;
 
 export class ShotPacket {
-  static encode(from: vec3, to: vec3, speed: number) {
+  static encode(from: Vector3, to: Vector3, speed: number) {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.Shot);
     const speedBuffer = new Uint8Array([speed]);
-    return concatBuffer(concatBuffer(concatBuffer(header, (from as Float32Array).buffer), (to as Float32Array).buffer), speedBuffer);
+    return concatBuffers(header, from.buffer, to.buffer, speedBuffer);
   }
 
   static decode(data: ArrayBuffer) {
@@ -25,15 +25,15 @@ export class ShotPacket {
     const toBuffer = data.slice(12, 24);
     const speedBuffer = data.slice(24);
     return {
-      from: new Float32Array(fromBuffer),
-      to: new Float32Array(toBuffer),
+      from: new Vector3(fromBuffer),
+      to: new Vector3(toBuffer),
       speed: new Uint8Array(speedBuffer)[0],
     };
   }
 };
 
 export class StatusPacket {
-  static encode(modelMatrix: mat4, life: number, stateNumber: number) {
+  static encode(modelMatrix: Matrix4, life: number, stateNumber: number) {
     const header = new ArrayBuffer(2);
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.Status);
@@ -43,14 +43,14 @@ export class StatusPacket {
     paramaterView.setInt16(0, life);
     paramaterView.setUint8(2, stateNumber);
 
-    return concatBuffer(concatBuffer(header, (modelMatrix as Float32Array).buffer), paramater);
+    return concatBuffers(header, modelMatrix.buffer, paramater);
   }
 
-  static decode(data: ArrayBuffer): [mat4, number, number] {
+  static decode(data: ArrayBuffer): [Matrix4, number, number] {
     const matrixBuffer = data.slice(0, 64);
     const paramaterBuffer = data.slice(64);
     const paramaterView = new DataView(paramaterBuffer);
-    return [new Float32Array(matrixBuffer), paramaterView.getInt16(0), paramaterView.getUint8(2)];
+    return [new Matrix4(matrixBuffer), paramaterView.getInt16(0), paramaterView.getUint8(2)];
   }
 };
 
@@ -72,7 +72,7 @@ export class ProfilePacket {
     const hueView = new DataView(hueBuffer);
     hueView.setUint16(0, hue);
     const namebuffer = new TextEncoder().encode(name).buffer;
-    return concatBuffer(concatBuffer(header, hueBuffer), namebuffer);
+    return concatBuffers(header, hueBuffer, namebuffer);
   }
 
   static decode(data: ArrayBuffer): {name: string, hue: number} {

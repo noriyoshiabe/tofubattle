@@ -1,53 +1,53 @@
-import { mat4, vec3, vec2, glMatrix } from "gl-matrix";
+import { Matrix4, Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
 
 export interface Subject {
-  position: vec3;
+  position: Vector3;
 }
 
 export default class Camera {
   ge: Engine;
-  projectionMatrix: mat4;
-  viewMatrix: mat4;
+  projectionMatrix: Matrix4;
+  viewMatrix: Matrix4;
   rotation: number;
   targetRotation: number;
-  initialEye: vec3;
-  eyeVector: vec3;
-  eye: vec3;
-  center: vec3;
+  initialEye: Vector3;
+  eyeVector: Vector3;
+  eye: Vector3;
+  center: Vector3;
   subject?: Subject;
-  offset: vec3;
+  offset: Vector3;
   speed: number;
   currentSpeed: number;
   fixAngle: boolean = false;
 
   constructor(ge: Engine) {
     this.ge = ge;
-    this.projectionMatrix = mat4.create();
-    this.viewMatrix = mat4.create();
+    this.projectionMatrix = new Matrix4();
+    this.viewMatrix = new Matrix4();
     this.rotation = 0;
     this.targetRotation = 0;
-    this.initialEye = vec3.fromValues(-20, 20, -20);
-    this.center = vec3.fromValues(0, 0, 0);
-    this.offset = vec3.fromValues(-1, 0, -1);
+    this.initialEye = new Vector3(-20, 20, -20);
+    this.center = new Vector3(0, 0, 0);
+    this.offset = new Vector3(-1, 0, -1);
 
-    vec3.add(this.initialEye, this.initialEye, this.offset);
-    vec3.add(this.center, this.center, this.offset);
+    this.initialEye.add(this.offset);
+    this.center.add(this.offset);
 
-    this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
-    this.eye = vec3.copy(vec3.create(), this.eyeVector);
+    this.eyeVector = this.initialEye.clone().rotateY([0, 0, 0], this.rotation);
+    this.eye = this.eyeVector.clone();
     this.speed = 100;
     this.currentSpeed = this.speed;
   }
 
   update({gl, dt}: Engine) {
     this.rotation = this.rotation + (this.targetRotation - this.rotation) * (dt / 1000) * 8;
-    this.eyeVector = vec3.rotateY(vec3.create(), this.initialEye, vec3.create(), glMatrix.toRadian(this.rotation));
+    this.eyeVector.copy(this.initialEye).rotateY([0, 0, 0], this.rotation);
 
     const aspect = gl.canvas.width / gl.canvas.height;
 
     if (this.subject) {
-      const subjectPosition = vec3.add(vec3.create(), this.subject.position, this.offset);
+      const subjectPosition = this.subject.position.clone().add(this.offset);
 
       if (!this.fixAngle) {
         const point = this.projectUnit(subjectPosition);
@@ -55,7 +55,7 @@ export default class Camera {
         const scaleY = 1 < aspect ? aspect : 1;
 
         let cornerAdjustment = 1;
-        const v = vec2.distance(point, vec2.create());
+        const v = point.magnitude();
         if (1 < v) {
           cornerAdjustment = 1 / (v * 1.5); // 1.5 is a magic number...
         }
@@ -65,40 +65,39 @@ export default class Camera {
         this.currentSpeed = this.currentSpeed * (1 - dt / 200);
       }
 
-      vec3.lerp(this.center, this.center, subjectPosition, this.currentSpeed * (dt / 1000));
+      this.center.lerp(subjectPosition, this.currentSpeed * (dt / 1000));
     }
 
-    vec3.add(this.eye, this.eyeVector, this.center);
+    this.eye.copy(this.eyeVector).add(this.center);
 
     let scale = 6;
     if (gl.canvas.width < gl.canvas.height) {
       scale /= aspect;
     }
-    mat4.ortho(this.projectionMatrix, -scale * aspect, scale * aspect, -scale, scale, 0, 100);
-    mat4.lookAt(this.viewMatrix, this.eye, this.center, [0, 1, 0]);
+    this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
+    this.viewMatrix.lookAt(this.eye, this.center, [0, 1, 0]);
   }
 
-  projectUnit(worldPoint: vec3) {
-    let point = vec3.add(vec3.create(), vec3.create(), worldPoint);
-    vec3.transformMat4(point, point, this.viewMatrix);
-    vec3.transformMat4(point, point, this.projectionMatrix);
-    return vec2.fromValues(point[0], point[1]);
+  projectUnit(worldPoint: Vector3) {
+    let point = worldPoint.clone();
+    point.transformMat4(this.viewMatrix);
+    point.transformMat4(this.projectionMatrix);
+    return new Vector2(point.x, point.y);
   }
 
-  project(worldPoint: vec3) {
+  project(worldPoint: Vector3) {
     let point = this.projectUnit(worldPoint);
-    return vec2.fromValues((point[0] + 1) / 2 * this.ge.gl.canvas.width, (-point[1] + 1) / 2 * this.ge.gl.canvas.height);
+    return new Vector2((point.x + 1) / 2 * this.ge.gl.canvas.width, (-point.y + 1) / 2 * this.ge.gl.canvas.height);
   }
 
-  unproject(screenPoint: vec2) {
-    let inverseProjection = mat4.invert(mat4.create(), this.projectionMatrix);
-    let inverseView = mat4.invert(mat4.create(), this.viewMatrix);
+  unproject(screenPoint: Vector2) {
+    let inverseProjection = this.projectionMatrix.clone().invert();
+    let inverseView = this.viewMatrix.clone().invert();
 
-    let point = vec3.fromValues(screenPoint[0], screenPoint[1], 0);
-    vec3.set(point, point[0] / this.ge.gl.canvas.width * 2 - 1, screenPoint[1] * -1 / this.ge.gl.canvas.height * 2 + 1, 0);
-    vec3.transformMat4(point, point, inverseProjection);
-    vec3.transformMat4(point, point, inverseView);
-    return vec3.subtract(point, point, this.center);
+    let point = new Vector3(screenPoint.x / this.ge.gl.canvas.width * 2 - 1, screenPoint.y * -1 / this.ge.gl.canvas.height * 2 + 1, 0);
+    point.transformMat4(inverseProjection);
+    point.transformMat4(inverseView);
+    return point.subtract(this.center);
   }
 
   follow(subject: Subject) {

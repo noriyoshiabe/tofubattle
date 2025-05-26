@@ -1,4 +1,4 @@
-import { vec3, glMatrix } from "gl-matrix";
+import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import type { Model, Message } from './Engine';
 import Tofu, { State2Number, Number2State } from './Tofu';
@@ -123,14 +123,14 @@ export default class Enemy extends Tofu implements Model {
       const player = (pc.target as Player);
       const collided = this.statusReceived && player.state != "dead" && this.collider.collideTo(pc);
       if (collided) {
-        let v = vec3.sub(vec3.create(), player.position, this.position);
-        if (vec3.equals(v, vec3.create())) {
-          v = vec3.random(v, 1.5);
-          v[1] = 0;
+        let v = player.position.clone().subtract(this.position);
+        if (v.isZero()) {
+          v = Vector3.random(1.5);
+          v.y = 0;
         } else {
-          vec3.normalize(v, v);
-          vec3.scale(v, v, 1.5);
-          vec3.rotateY(v, v, vec3.create(), glMatrix.toRadian(Math.random() * 30 - 15));
+          v.normalize();
+          v.scale(1.5);
+          v.rotateY([0, 0, 0], Math.random() * 30 - 15);
         }
         player.collideV = v;
       }

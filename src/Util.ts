@@ -14,10 +14,14 @@ export function loadShader(gl: WebGL2RenderingContext, type: number, source: str
   return shader;
 }
 
-export function concatBuffer(b1: ArrayBuffer, b2: ArrayBuffer) {
-  const tmp = new Uint8Array(b1.byteLength + b2.byteLength);
-  tmp.set(new Uint8Array(b1), 0);
-  tmp.set(new Uint8Array(b2), b1.byteLength);
+export function concatBuffers(...buffers: ArrayBuffer[]) {
+  const length = buffers.reduce((l: number, b: ArrayBuffer) => l + b.byteLength, 0);
+  const tmp = new Uint8Array(length);
+  let offset = 0;
+  for (let b of buffers) {
+    tmp.set(new Uint8Array(b), offset);
+    offset += b.byteLength;
+  }
   return tmp.buffer;
 };
 

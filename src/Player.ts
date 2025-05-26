@@ -1,4 +1,4 @@
-import { mat4, vec3 } from "gl-matrix";
+import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
@@ -13,8 +13,8 @@ export default class Player extends Tofu implements Model, Subject {
   healTime: number = 0;
   fireSequence: number = 0;
   speed: number = 100;
-  destination: vec3 = vec3.create();
-  collideV: vec3 = vec3.create();
+  destination: Vector3 = new Vector3();
+  collideV: Vector3 = new Vector3();
 
   constructor(ge: Engine, shot: Shot, scene: Scene) {
     super(ge);
@@ -42,24 +42,24 @@ export default class Player extends Tofu implements Model, Subject {
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
-  raycastToFieldPlane(point: vec3) {
+  raycastToFieldPlane(point: Vector3) {
     //   Reffered to https://qiita.com/edo_m18/items/c8808f318f5abfa8af1e
     // x0 and m for arranged for orthographic.
 
-    const n = vec3.fromValues(0, 1, 0);
-    const x = vec3.fromValues(0, 0.5, 0);
-    const h = vec3.dot(n, x);
-    const x0 = vec3.add(vec3.create(), point, this.ge.camera.eye);
-    const m = vec3.normalize(vec3.create(), this.ge.camera.eyeVector);
+    const n = new Vector3(0, 1, 0);
+    const x = new Vector3(0, 0.5, 0);
+    const h = n.dot(x);
+    const x0 = point.clone().add(this.ge.camera.eye);
+    const m = this.ge.camera.eyeVector.clone().normalize();
 
-    return vec3.add(vec3.create(), x0, vec3.scale(vec3.create(), m, (h - vec3.dot(n, x0)) / vec3.dot(n, m)));
+    return x0.add(m.scale((h - n.dot(x0)) / n.dot(m)));
   }
 
-  clipXZ(p: vec3) {
-    p[0] = Math.max(p[0], this.scene.minX);
-    p[0] = Math.min(p[0], this.scene.maxX);
-    p[2] = Math.max(p[2], this.scene.minZ);
-    p[2] = Math.min(p[2], this.scene.maxZ);
+  clipXZ(p: Vector3) {
+    p.x = Math.max(p.x, this.scene.minX);
+    p.x = Math.min(p.x, this.scene.maxX);
+    p.z = Math.max(p.z, this.scene.minZ);
+    p.z = Math.min(p.z, this.scene.maxZ);
   }
 
   update({dt, now}: Engine) {
@@ -105,48 +105,43 @@ export default class Player extends Tofu implements Model, Subject {
     }
 
     let v = this.ge.controller.moveVectorForKeyboard;
-    if (!vec3.equals(v, vec3.create())) {
-      vec3.scale(v, v, dt / 100);
-      const m = this.modelMatrix;
-      let position = vec3.fromValues(m[12], m[13], m[14]);
-      vec3.add(position, position, v);
+    if (!v.isZero()) {
+      v.scale(dt / 100);
+      let position = this.modelMatrix.translation();
+      position.add(v);
       this.clipXZ(position);
-      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
       this.destination = position;
       needNotify = true;
     }
 
-    if (!vec3.equals(this.collideV, vec3.create())) {
-      const m = this.modelMatrix;
-      let position = vec3.fromValues(m[12], m[13], m[14]);
-      vec3.add(position, position, this.collideV);
+    if (!this.collideV.isZero()) {
+      let position = this.modelMatrix.translation();
+      position.add(this.collideV);
       this.clipXZ(position);
-      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
       this.destination = position;
       needNotify = true;
 
-      const sub = vec3.scale(vec3.create(), this.collideV, dt / 200);
-      const nextV = vec3.subtract(this.collideV, this.collideV, sub);
-      if (1 > vec3.length(nextV)) {
-        this.collideV = vec3.create();
-      } else {
-        this.collideV = nextV;
+      const sub = this.collideV.clone().scale(dt / 200);
+      this.collideV.subtract(sub);
+      if (1 > this.collideV.magnitude()) {
+        this.collideV = new Vector3();
       }
     }
 
-    const applyMove = (position: vec3) => {
+    const applyMove = (position: Vector3) => {
       const maxDistance = this.speed * (dt / 1000);
 
-      if (maxDistance < vec3.distance(position, this.lastPosition)) {
-        let v = vec3.sub(vec3.create(), position, this.lastPosition);
-        vec3.normalize(v, v);
-        vec3.add(position, this.lastPosition, vec3.scale(vec3.create(), v, maxDistance));
+      if (maxDistance < position.distance(this.lastPosition)) {
+        let v = position.clone().subtract(this.lastPosition);
+        position.copy(this.lastPosition).add(v.normalize().scale(maxDistance));
       }
 
       this.clipXZ(position);
-      this.modelMatrix = mat4.fromTranslation(mat4.create(), position);
+      this.modelMatrix = Matrix4.fromTranslation(position);
       this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
       this.lastPosition = position;
     };
@@ -154,15 +149,15 @@ export default class Player extends Tofu implements Model, Subject {
     if (this.ge.controller.touchCount) {
       const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
       let position = this.raycastToFieldPlane(point);
-      vec3.subtract(position, position, this.ge.camera.offset); // Avoid hidden by finger.
+      position.subtract(this.ge.camera.offset); // Avoid hidden by finger.
 
-      this.destination = vec3.copy(vec3.create(), position);
+      this.destination.copy(position);
 
       applyMove(position);
       needNotify = true;
     } else {
-      if (!vec3.equals(this.destination, this.lastPosition)) {
-        let position = vec3.copy(vec3.create(), this.destination);
+      if (!this.destination.equals(this.lastPosition)) {
+        let position = this.destination.clone();
 
         applyMove(position);
         needNotify = true;

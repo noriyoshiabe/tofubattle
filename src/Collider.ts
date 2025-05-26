@@ -1,4 +1,4 @@
-import { vec3, mat4 } from "gl-matrix";
+import { Vector3, Matrix4 } from "./Matrix";
 
 export abstract class Collider {
   target: object;
@@ -13,7 +13,7 @@ export abstract class Collider {
   }
 
   protected isCollidePoint2Point(p1: PointCollider, p2: PointCollider) {
-    return vec3.equals(p1.position, p2.position);
+    return p1.position.equals(p2.position);
   }
 
   protected isCollidePoint2AABB(p: PointCollider, a: AABBCollider) {
@@ -21,15 +21,13 @@ export abstract class Collider {
     const min = a.transformedMin;
     const max = a.transformedMax;
 
-    return min[0] <= pos[0] && pos[0] <= max[0]
-        && min[1] <= pos[1] && pos[1] <= max[1]
-        && min[2] <= pos[2] && pos[2] <= max[2];
+    return min.x <= pos.x && pos.x <= max.x
+        && min.y <= pos.y && pos.y <= max.y
+        && min.z <= pos.z && pos.z <= max.z;
   }
 
   protected isCollidePoint2Sphere(p: PointCollider, s: SphereCollider) {
-    const pos = p.transformedPosition;
-    const distance = vec3.distance(pos, s.transformedCenter);
-    return distance <= s.radius;
+    return p.transformedPosition.distance(s.transformedCenter) <= s.radius;
   }
 
   protected isCollideAABB2AABB(_c1: AABBCollider, _c2: AABBCollider) {
@@ -41,22 +39,22 @@ export abstract class Collider {
   }
 
   protected isCollideSphere2Sphere(s1: SphereCollider, s2: SphereCollider) {
-    return vec3.distance(s1.transformedCenter, s2.transformedCenter) <= s1.radius + s2.radius;
+    return s1.transformedCenter.distance(s2.transformedCenter) <= s1.radius + s2.radius;
   }
 }
 
 export class PointCollider extends Collider {
-  position: vec3;
-  transform: mat4;
+  position: Vector3;
+  transform: Matrix4;
 
-  constructor(target: object, position: vec3) {
+  constructor(target: object, position: Vector3) {
     super(target);
     this.position = position;
-    this.transform = mat4.create();
+    this.transform = new Matrix4();
   }
 
   get transformedPosition() {
-    return vec3.transformMat4(vec3.create(), this.position, this.transform);
+    return this.position.clone().transformMat4(this.transform);
   }
 
   collideTo(c: Collider): boolean {
@@ -77,15 +75,15 @@ export class PointCollider extends Collider {
 }
 
 export class AABBCollider extends Collider {
-  min: vec3;
-  max: vec3;
-  transform: mat4 = mat4.create();
+  min: Vector3;
+  max: Vector3;
+  transform: Matrix4;
 
-  constructor(target: object, center: vec3, radius: number) {
+  constructor(target: object, center: Vector3, radius: number) {
     super(target);
-    this.min = vec3.fromValues(center[0] - radius, center[1] - radius, center[2] - radius);
-    this.max = vec3.fromValues(center[0] + radius, center[1] + radius, center[2] + radius);
-    this.transform = mat4.create();
+    this.min = new Vector3(center.x - radius, center.y - radius, center.z - radius);
+    this.max = new Vector3(center.x + radius, center.y + radius, center.z + radius);
+    this.transform = new Matrix4();
   }
 
   collideTo(c: Collider): boolean {
@@ -93,11 +91,11 @@ export class AABBCollider extends Collider {
   }
 
   get transformedMin() {
-    return vec3.transformMat4(vec3.create(), this.min, this.transform);
+    return this.min.clone().transformMat4(this.transform);
   }
 
   get transformedMax() {
-    return vec3.transformMat4(vec3.create(), this.max, this.transform);
+    return this.max.clone().transformMat4(this.transform);
   }
 
   collideToPoint(c: Collider): boolean {
@@ -114,15 +112,15 @@ export class AABBCollider extends Collider {
 }
 
 export class SphereCollider extends Collider {
-  center: vec3;
+  center: Vector3;
   radius: number;
-  transform: mat4 = mat4.create();
+  transform: Matrix4;
 
-  constructor(target: object, center: vec3, radius: number) {
+  constructor(target: object, center: Vector3, radius: number) {
     super(target);
     this.center = center;
     this.radius = radius;
-    this.transform = mat4.create();
+    this.transform = new Matrix4();
   }
 
   collideTo(c: Collider): boolean {
@@ -130,7 +128,7 @@ export class SphereCollider extends Collider {
   }
 
   get transformedCenter() {
-    return vec3.transformMat4(vec3.create(), this.center, this.transform);
+    return this.center.clone().transformMat4(this.transform);
   }
 
   collideToPoint(c: Collider): boolean {

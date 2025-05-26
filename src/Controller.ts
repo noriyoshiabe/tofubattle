@@ -1,4 +1,4 @@
-import { vec2, vec3, glMatrix } from "gl-matrix";
+import { Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
 
 export default class Controller {
@@ -8,8 +8,8 @@ export default class Controller {
   touches: Array<number> = [];
   toucheSequence: number = 0;
   touchCount: number = 0;
-  touchMovePoint: vec2 = vec2.create();
-  touchShotPoints: vec2[] = [];
+  touchMovePoint: Vector2 = new Vector2();
+  touchShotPoints: Vector2[] = [];
   ignoreKeyEvent: boolean = false;
 
   constructor(ge: Engine) {
@@ -57,7 +57,7 @@ export default class Controller {
   }
 
   touchToVec2(t: Touch) {
-    return vec2.fromValues(t.clientX, t.clientY);
+    return new Vector2(t.clientX, t.clientY);
   }
 
   onKeyDown(e: KeyboardEvent) {
@@ -84,44 +84,44 @@ export default class Controller {
 
   onMouseMove(e: MouseEvent) {
     e.preventDefault();
-    this.touchShotPoints[0] = vec2.fromValues(e.clientX, e.clientY);
+    this.touchShotPoints[0] = new Vector2(e.clientX, e.clientY);
   }
 
   get moveVectorForKeyboard() {
-    let v = vec3.create();
+    let v = new Vector3();
     let d = this.keys["ShiftLeft"] || this.keys["ShiftRight"] ? 2 : 1;
 
     if (this.keys["ArrowLeft"]) {
-      v = vec3.fromValues(d, 0, -d);
+      v.assign(d, 0, -d);
       if (this.keys["ArrowDown"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+        v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowUp"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+        v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowUp"]) {
-      v = vec3.fromValues(d, 0, d);
+      v.assign(d, 0, d);
       if (this.keys["ArrowLeft"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+        v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowRight"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+        v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowRight"]) {
-      v = vec3.fromValues(-d, 0, d);
+      v.assign(-d, 0, d);
       if (this.keys["ArrowUp"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+        v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowDown"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+        v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowDown"]) {
-      v = vec3.fromValues(-d, 0, -d);
+      v.assign(-d, 0, -d);
       if (this.keys["ArrowLeft"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(45));
+        v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowRight"]) {
-        vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(-45));
+        v.rotateY([0, 0, 0], -45);
       }
     }
 
-    vec3.rotateY(v, v, [0, 0, 0], glMatrix.toRadian(this.ge.camera.rotation));
+    v.rotateY([0, 0, 0], this.ge.camera.rotation);
     return v;
   }
 }

@@ -1,4 +1,4 @@
-import { vec3 } from "gl-matrix";
+import { Vector3 } from "./Matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
@@ -33,27 +33,27 @@ type BufferInfo = {
 const MAX_BULLET = 2048;
 
 class Bullet {
-  position: vec3;
-  direction: vec3;
+  position: Vector3;
+  direction: Vector3;
   speed: number;
   collider: PointCollider;
 
-  constructor(from: vec3, to: vec3, speed: number) {
-    this.direction = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), to, from));
-    this.position = vec3.add(vec3.create(), from, this.direction);
+  constructor(from: Vector3, to: Vector3, speed: number) {
+    this.direction = to.clone().subtract(from).normalize();
+    this.position = from.clone().add(this.direction);
     this.speed = speed;
     this.collider = new PointCollider(this, this.position);
   }
 
   update(dt: number) {
-    let v = vec3.scale(vec3.create(), this.direction, this.speed * dt / 1000);
-    vec3.add(this.position, this.position, v);
+    let v = this.direction.clone().scale(this.speed * dt / 1000);
+    this.position.add(v);
   }
 
   isOutOfScene(scene: Scene) {
     const p = this.position;
-    return p[0] < scene.minX - 10 || scene.maxX + 10 < p[0] ||
-      p[2] < scene.minZ - 10 || scene.maxZ + 10 < p[2];
+    return p.x < scene.minX - 10 || scene.maxX + 10 < p.x ||
+      p.z < scene.minZ - 10 || scene.maxZ + 10 < p.z;
   }
 }
 
@@ -135,7 +135,7 @@ export default class Shot implements Model {
     };
   }
 
-  fire(from: vec3, to: vec3, speed: number = this.speed, options = {remote: false}) {
+  fire(from: Vector3, to: Vector3, speed: number = this.speed, options = {remote: false}) {
     const bullet = new Bullet(from, to, speed);
 
     this.bullets.push(bullet);

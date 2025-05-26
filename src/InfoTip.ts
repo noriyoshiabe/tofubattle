@@ -1,7 +1,7 @@
 import "./InfoTip.scss";
 import html from "./InfoTip.html?raw";
 import { elementFromHTML } from './Util';
-import { mat4, vec3, vec2, glMatrix } from "gl-matrix";
+import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu from './Tofu';
@@ -66,40 +66,37 @@ export default class InfoTip implements Model {
   }
 
   update({camera}: Engine) {
-    let m = mat4.copy(mat4.create(), this.target.modelMatrix);
-    let offset = vec3.fromValues(-0.8, 2, 0);
-    vec3.rotateY(offset, offset, vec3.create(), glMatrix.toRadian(camera.rotation));
-    m[12] += offset[0];
-    m[13] += offset[1];
-    m[14] += offset[2];
-    const worldPoint = mat4.getTranslation(vec3.create(), m);
+    let worldPoint = this.target.modelMatrix.translation();
+    let offset = new Vector3(-0.8, 2, 0);
+    offset.rotateY([0, 0, 0], camera.rotation);
+    worldPoint.add(offset);
     let point = this.ge.camera.project(worldPoint);
 
-    const center = this.ge.camera.project(vec3.subtract(vec3.create(), this.ge.camera.center, this.ge.camera.offset));
-    const v = vec2.subtract(vec2.create(), point, center);
+    const center = this.ge.camera.project(this.ge.camera.center.clone().subtract(this.ge.camera.offset));
+    const v = point.clone().subtract(center);
 
     const margin = 3;
     const xMax = this.ge.gl.canvas.width - this.el.clientWidth - margin;
     const yMax = this.ge.gl.canvas.height - this.el.clientHeight - margin;
 
-    if (point[0] < margin) {
-      point[0] = margin;
-      point[1] = center[1] - v[1] * (center[0] - margin) / v[0];
+    if (point.x < margin) {
+      point.x = margin;
+      point.y = center.y - v.y * (center.x - margin) / v.x;
     }
-    if (xMax < point[0]) {
-      point[0] = xMax;
-      point[1] = center[1] + v[1] * (xMax - center[0]) / v[0];
+    if (xMax < point.x) {
+      point.x = xMax;
+      point.y = center.y + v.y * (xMax - center.x) / v.x;
     }
-    if (point[1] < margin) {
-      point[0] = center[0] - v[0] * (center[1] - margin) / v[1];
-      point[1] = margin;
+    if (point.y < margin) {
+      point.x = center.x - v.x * (center.y - margin) / v.y;
+      point.y = margin;
     }
-    if (yMax < point[1]) {
-      point[0] = center[0] + v[0] * (yMax - center[1]) / v[1];
-      point[1] = yMax;
+    if (yMax < point.y) {
+      point.x = center.x + v.x * (yMax - center.y) / v.y;
+      point.y = yMax;
     }
 
-    this._translate = `translate(${point[0]}px, ${point[1]}px)`;
+    this._translate = `translate(${point.x}px, ${point.y}px)`;
 
     switch (this.target.state) {
     case "dead":
