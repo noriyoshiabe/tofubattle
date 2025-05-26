@@ -69,6 +69,7 @@ export default class Enemy extends Tofu implements Model {
   constructor(ge: Engine, id: string) {
     super(ge);
     this.id = id;
+    this.info.hidden = true;
   }
 
   update(ge: Engine) {
@@ -109,6 +110,10 @@ export default class Enemy extends Tofu implements Model {
         ge.unicast(this.id, ProfileInquiryPacket.encode());
         this.profileInquiriedAt = ge.now;
       }
+    }
+
+    if (this.statusReceived && this.profileReceived) {
+      this.info.hidden = false;
     }
 
     this.collider.transform = this.modelMatrix;

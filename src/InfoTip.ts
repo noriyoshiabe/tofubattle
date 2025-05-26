@@ -10,6 +10,7 @@ export default class InfoTip implements Model {
   el: HTMLElement;
   nameLabel: HTMLElement;
   lifeMeter: HTMLMeterElement;
+  hidden: boolean = false;
   _name: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
@@ -121,6 +122,10 @@ export default class InfoTip implements Model {
       break;
     }
 
+    if (this.hidden) {
+      this._display = "none";
+    }
+
     this._textShadow = this.textShadowForColor(this.target.hue);
     this._meterBackground = this.meterBackgroundForColor(this.target.hue);
   }
@@ -131,6 +136,7 @@ export default class InfoTip implements Model {
     this.el.style.opacity = this._opacity;
     this.nameLabel.style.textShadow = this._textShadow;
     this.lifeMeter.value = this.target.life;
+    this.lifeMeter.style.display = this._display;
     this.lifeMeter.style.setProperty("--meter-optimum-background", this._meterBackground);
   }
 }
