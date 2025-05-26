@@ -1,4 +1,3 @@
-import "./main.css"
 import Engine from './Engine';
 import Scene from './Scene';
 import Axis from './Axis';
@@ -34,6 +33,8 @@ const srv = new Server();
 const ge = new Engine(gl, srv);
 
 const uiView = new UIView(ge);
+ge.uiView = uiView;
+
 document.body.appendChild(uiView.el);
 
 const scene = new Scene(ge);

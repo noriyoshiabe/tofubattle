@@ -1,6 +1,8 @@
-import "./CameraControl.css";
-import pinImgUrl from './assets/pin.svg'
+import "./CameraControl.scss";
+import html from "./CameraControl.html?raw";
+import { elementFromHTML } from './Util';
 import rotateImgUrl from './assets/rotate.svg'
+import pinImgUrl from './assets/pin.svg'
 import Engine from './Engine';
 import UIView from './UIView';
 
@@ -9,101 +11,86 @@ export default class CameraControl {
   uiView: UIView;
   el: HTMLElement;
 
-  pin: HTMLElement;
   rotateL: HTMLElement;
   rotateR: HTMLElement;
+  pin: HTMLElement;
 
   _shown: boolean = false;
 
   constructor(ge: Engine, uiView: UIView) {
     this.ge = ge;
     this.uiView = uiView;
+    this.el = elementFromHTML<HTMLElement>(html);
 
-    this.el = document.createElement("div");
-    this.el.id = "camera-control";
+    this.rotateL = this.el.querySelector(".rotateL") as HTMLElement;
+    this.rotateL.addEventListener("mousedown", this.rotateLStart.bind(this));
+    this.rotateL.addEventListener("touchstart", this.rotateLStart.bind(this));
+    this.rotateL.addEventListener("mouseup", this.rotateLEnd.bind(this));
+    this.rotateL.addEventListener("touchend", this.rotateLEnd.bind(this));
 
-    const toggleFixAngle = (e: Event) => {
-      e.preventDefault();
-      this.ge.camera.fixAngle = !this.ge.camera.fixAngle;
+    this.rotateR = this.el.querySelector(".rotateR") as HTMLElement;
+    this.rotateR.addEventListener("mousedown", this.rotateRStart.bind(this));
+    this.rotateR.addEventListener("touchstart", this.rotateRStart.bind(this));
+    this.rotateR.addEventListener("mouseup", this.rotateREnd.bind(this));
+    this.rotateR.addEventListener("touchend", this.rotateREnd.bind(this));
 
-      if (this.ge.camera.fixAngle) {
-        pin.classList.add("active");
-      } else {
-        pin.classList.remove("active");
-      }
-    };
+    this.pin = this.el.querySelector(".pin") as HTMLElement;
+    this.pin.addEventListener("mousedown", this.toggleFixAngle.bind(this));
+    this.pin.addEventListener("touchstart", this.toggleFixAngle.bind(this));
 
-    const pin = this.createButton(pinImgUrl);
-    pin.id = "pin";
-    pin.onmousedown = toggleFixAngle;
-    pin.ontouchstart = toggleFixAngle;
-    this.el.appendChild(pin);
-    this.pin = pin;
+    let img;
+    img = this.rotateL.querySelector("img") as HTMLImageElement;
+    img.src = rotateImgUrl;
+    img = this.rotateR.querySelector("img") as HTMLImageElement;
+    img.src = rotateImgUrl;
+    img = this.pin.querySelector("img") as HTMLImageElement;
+    img.src = pinImgUrl;
+  }
 
-    const rotate = (e: Event) => {
-      e.preventDefault();
-      const el = e.target as HTMLElement;
-      switch (el.id) {
-      case "rotateL":
-        this.ge.camera.targetRotation += 30;
-        break;
-      case "rotateR":
-        this.ge.camera.targetRotation -= 30;
-        break;
-      }
-      el.classList.add("active");
-    };
+  rotateLStart(e: Event) {
+    e.preventDefault();
+    this.ge.camera.targetRotation += 30;
+    this.rotateL.classList.add("--active");
+  }
 
-    const rotateEnd = (e: Event) => {
-      e.preventDefault();
-      (e.target as HTMLElement).classList.remove("active");
-    };
+  rotateLEnd(e: Event) {
+    e.preventDefault();
+    this.rotateL.classList.remove("--active");
+  }
 
-    const rotateL = this.createButton(rotateImgUrl);
-    rotateL.id = "rotateL";
-    rotateL.onmousedown = rotate;
-    rotateL.ontouchstart = rotate;
-    rotateL.onmouseup = rotateEnd;
-    rotateL.ontouchend = rotateEnd;
+  rotateRStart(e: Event) {
+    e.preventDefault();
+    this.ge.camera.targetRotation -= 30;
+    this.rotateR.classList.add("--active");
+  }
 
-    this.el.appendChild(rotateL);
-    this.rotateL = rotateL;
+  rotateREnd(e: Event) {
+    e.preventDefault();
+    this.rotateR.classList.remove("--active");
+  }
 
-    const rotateR = this.createButton(rotateImgUrl);
-    rotateR.id = "rotateR";
-    rotateR.onmousedown = rotate;
-    rotateR.ontouchstart = rotate;
-    rotateR.onmouseup = rotateEnd;
-    rotateR.ontouchend = rotateEnd;
+  toggleFixAngle(e: Event) {
+    e.preventDefault();
+    this.ge.camera.fixAngle = !this.ge.camera.fixAngle;
 
-    this.el.appendChild(rotateR);
-    this.rotateR = rotateR;
+    if (this.ge.camera.fixAngle) {
+      this.pin.classList.add("--active");
+    } else {
+      this.pin.classList.remove("--active");
+    }
   }
 
   set shown(shown: boolean) {
     this._shown = shown;
 
     if (shown) {
-      this.pin.classList.remove("hidden");
-      this.rotateL.classList.remove("hidden");
-      this.rotateR.classList.remove("hidden");
+      this.el.classList.remove("--hidden");
     } else {
-      this.pin.classList.add("hidden");
-      this.rotateL.classList.add("hidden");
-      this.rotateR.classList.add("hidden");
+      this.el.classList.add("--hidden");
     }
   }
 
   get shown() {
     return this._shown;
-  }
-
-  // TODO move to HTML
-  createButton(imgUrl: string) {
-    const container = document.createElement("div");
-    const img = document.createElement("img");
-    img.src = imgUrl;
-    container.appendChild(img)
-    return container;
   }
 }

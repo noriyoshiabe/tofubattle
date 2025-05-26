@@ -5,6 +5,7 @@ import Server from "./Server";
 import type { ServerObserver } from "./Server";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
+import UIView from "./UIView";
 
 export interface Model {
   update(ge: Engine): void;
@@ -28,6 +29,7 @@ export default class Engine implements ServerObserver, PeerObserver {
   gl: WebGL2RenderingContext;
   camera: Camera;
   controller: Controller;
+  uiView: UIView = null as unknown as UIView;
   now: number = 0;
   dt: number = 0;
   colliders: Record<string, Array<Collider> | undefined> = {};

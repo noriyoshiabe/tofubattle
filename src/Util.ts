@@ -20,3 +20,15 @@ export function concatBuffer(b1: ArrayBuffer, b2: ArrayBuffer) {
   tmp.set(new Uint8Array(b2), b1.byteLength);
   return tmp.buffer;
 };
+
+export function elementFromHTML<T>(html: string): T {
+  let element = document.createElement("div");
+  element.innerHTML = html;
+  if (1 == element.children.length) {
+    let firstChild = element.children[0];
+    element.removeChild(firstChild);
+    return firstChild as T;
+  } else {
+    return element as T;
+  }
+}

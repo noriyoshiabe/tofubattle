@@ -1,0 +1,44 @@
+.InfoTip {
+  display: block;
+  top: 0;
+  left: 0;
+  position: fixed;
+  z-index: 1;
+
+  .nameLabel {
+    display: block;
+    top: 0;
+    left: 0;
+    position: relative;
+    color: rgba(255, 255, 255, 1);
+    text-shadow: 0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%);
+    font-weight: bold;
+  }
+
+  .lifeMeter {
+    display: none; /* Suppress flickering on initial. */
+    position: relative;
+    left: -0.5px;
+    margin: 4px 1.5px 0 0;
+    border: 0;
+    --meter-optimum-background: hsl(135deg 100% 60%);
+    width: 48px;
+
+    &::-webkit-meter-bar {
+      background: #447;
+      border-radius: 10px;
+      height: 5px;
+      width: 50px;
+    }
+
+    &::-webkit-meter-optimum-value {
+      position: absolute;
+      background: var(--meter-optimum-background);
+      top: 1px;
+      left: 1px;
+      height: 3px;
+      border-radius: 10px;
+      box-shadow: 0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%);
+    }
+  }
+}

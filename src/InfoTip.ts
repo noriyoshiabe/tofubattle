@@ -1,8 +1,12 @@
-import "./InfoTip.css";
+import "./InfoTip.scss";
+import html from "./InfoTip.html?raw";
+import { elementFromHTML } from './Util';
 import { mat4, vec3, vec2, glMatrix } from "gl-matrix";
 import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu from './Tofu';
+
+const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
 export default class InfoTip implements Model {
   ge: Engine;
@@ -22,21 +26,11 @@ export default class InfoTip implements Model {
     this.ge = ge;
     this.target = target;
 
-    const container = document.querySelector("#ui-view")!;
+    this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+    this.ge.uiView.el.appendChild(this.el);
 
-    this.el = document.createElement("span");
-    this.el.className = "info-tip";
-    container.appendChild(this.el);
-
-    this.nameLabel = document.createElement("span");
-    this.nameLabel.className = "name-label";
-    this.el.appendChild(this.nameLabel);
-
-    this.lifeMeter = document.createElement("meter");
-    this.lifeMeter.className = "life-meter";
-    this.lifeMeter.low = 0;
-    this.lifeMeter.max = 100;
-    this.el.appendChild(this.lifeMeter);
+    this.nameLabel = this.el.querySelector(".nameLabel") as HTMLElement;
+    this.lifeMeter = this.el.querySelector(".lifeMeter") as HTMLMeterElement;
 
     this._textShadow = this.textShadowForColor(this.target.hue);
     this._meterBackground = this.meterBackgroundForColor(this.target.hue);

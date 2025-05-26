@@ -1,0 +1,37 @@
+.UIView {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  color: rgba(180, 180, 255, 0.7);
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 10px;
+  pointer-events: none;
+  -webkit-text-size-adjust: none;
+
+  .gear {
+    position: fixed;
+    padding: 5px 10px 15px 15px;
+    bottom: -6px;
+    left: -5px;
+    width: 25px;
+    height: 25px;
+    pointer-events: auto;
+    z-index: 30;
+
+    img {
+      width: 100%;
+      filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
+      opacity: 0.7;
+    }
+
+    &.--active img {
+      filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
+      opacity: 1;
+    }
+  }
+}

@@ -1,11 +1,11 @@
-import "./DebugView.css";
+import "./DebugView.scss";
 
 class DebugView {
   el: HTMLElement;
 
   constructor() {
     this.el = document.createElement("div");
-    this.el.id = "debug-view";
+    this.el.className = "DebugView";
   }
 
   clear() {
