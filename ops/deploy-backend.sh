@@ -4,8 +4,6 @@ set -e
 
 (
   cd `dirname $0`/../
-  yarn build
-  rsync -av --delete dist/ $IP:/var/tofu/static
 
   (cd srv/ && GOOS=linux GOARCH=386 go build -o server)
 
