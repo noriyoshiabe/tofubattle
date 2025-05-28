@@ -1,5 +1,5 @@
 {
-  "name": "webgltest",
+  "name": "tofubattle",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,12 +9,12 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "sass": "^1.89.0",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
   },
   "dependencies": {
     "gl-matrix": "^3.4.3",
-    "sass": "^1.89.0",
     "ulid": "^3.0.0"
   }
 }
