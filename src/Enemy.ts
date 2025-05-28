@@ -4,7 +4,7 @@ import type { Model, Message } from './Engine';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
 import Player from './Player';
-import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket } from './Packet';
 
 export class Enemies implements Model {
   enemies: Record<string, Enemy | undefined> = {};
@@ -134,6 +134,9 @@ export default class Enemy extends Tofu implements Model {
             v.rotateY([0, 0, 0], Math.random() * 30 - 15);
           }
           player.collideV = v;
+
+          const oppositeV = v.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
+          ge.unicast(this.id, CollideVPacket.encode(oppositeV));
         }
       }
     }

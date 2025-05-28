@@ -7,6 +7,7 @@ export const PacketType = {
   StatusInquiry: 2,
   Profile: 3,
   ProfileInquiry: 4,
+  CollideV: 5,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -92,5 +93,18 @@ export class ProfileInquiryPacket {
     const headerView = new DataView(header);
     headerView.setUint16(0, PacketType.ProfileInquiry);
     return header;
+  }
+};
+
+export class CollideVPacket {
+  static encode(v: Vector3) {
+    const header = new ArrayBuffer(2);
+    const headerView = new DataView(header);
+    headerView.setUint16(0, PacketType.CollideV);
+    return concatBuffers(header, v.buffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    return new Vector3(data);
   }
 };

@@ -3,7 +3,7 @@ import Engine from './Engine';
 import type { Model } from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
-import { PacketType, StatusPacket, ProfilePacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, CollideVPacket } from './Packet';
 import type { Subject } from './Camera';
 import Scene from './Scene';
 
@@ -104,63 +104,63 @@ export default class Player extends Tofu implements Model, Subject {
       break;
     }
 
-    let v = this.ge.controller.moveVectorForKeyboard;
-    if (!v.isZero()) {
-      v.scale(dt / 100);
-      let position = this.modelMatrix.translation();
-      position.add(v);
-      this.clipXZ(position);
-      this.modelMatrix = Matrix4.fromTranslation(position);
-      this.lastPosition = position;
-      this.destination = position;
-      needNotify = true;
-    }
+    if (this.collideV.isZero()) {
+      let v = this.ge.controller.moveVectorForKeyboard;
+      if (!v.isZero()) {
+        v.scale(dt / 100);
+        let position = this.modelMatrix.translation();
+        position.add(v);
+        this.clipXZ(position);
+        this.modelMatrix = Matrix4.fromTranslation(position);
+        this.lastPosition = position;
+        this.destination = position;
+        needNotify = true;
+      }
 
-    if (!this.collideV.isZero()) {
+      const applyMove = (position: Vector3) => {
+        const maxDistance = this.speed * (dt / 1000);
+
+        if (maxDistance < position.distance(this.lastPosition)) {
+          let v = position.clone().subtract(this.lastPosition);
+          position.copy(this.lastPosition).add(v.normalize().scale(maxDistance));
+        }
+
+        this.clipXZ(position);
+        this.modelMatrix = Matrix4.fromTranslation(position);
+        this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
+        this.lastPosition = position;
+      };
+
+      if (this.ge.controller.touchCount) {
+        const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
+        let position = this.raycastToFieldPlane(point);
+        position.subtract(this.ge.camera.offset); // Avoid hidden by finger.
+
+        this.destination.copy(position);
+
+        applyMove(position);
+        needNotify = true;
+      } else {
+        if (!this.destination.equals(this.lastPosition)) {
+          let position = this.destination.clone();
+
+          applyMove(position);
+          needNotify = true;
+        }
+      }
+    } else {
       let position = this.modelMatrix.translation();
       position.add(this.collideV);
       this.clipXZ(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
-      this.destination = position;
+      this.destination = position.clone();
       needNotify = true;
 
       const sub = this.collideV.clone().scale(dt / 200);
       this.collideV.subtract(sub);
       if (1 > this.collideV.magnitude()) {
         this.collideV = new Vector3();
-      }
-    }
-
-    const applyMove = (position: Vector3) => {
-      const maxDistance = this.speed * (dt / 1000);
-
-      if (maxDistance < position.distance(this.lastPosition)) {
-        let v = position.clone().subtract(this.lastPosition);
-        position.copy(this.lastPosition).add(v.normalize().scale(maxDistance));
-      }
-
-      this.clipXZ(position);
-      this.modelMatrix = Matrix4.fromTranslation(position);
-      this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
-      this.lastPosition = position;
-    };
-
-    if (this.ge.controller.touchCount) {
-      const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
-      let position = this.raycastToFieldPlane(point);
-      position.subtract(this.ge.camera.offset); // Avoid hidden by finger.
-
-      this.destination.copy(position);
-
-      applyMove(position);
-      needNotify = true;
-    } else {
-      if (!this.destination.equals(this.lastPosition)) {
-        let position = this.destination.clone();
-
-        applyMove(position);
-        needNotify = true;
       }
     }
 
@@ -200,6 +200,12 @@ export default class Player extends Tofu implements Model, Subject {
 
     for (const m of this.ge.queryMessages(PacketType.ProfileInquiry)) {
       this.ge.unicast(m.peer.id, ProfilePacket.encode(this.info.name, this.hue));
+    };
+
+    for (const m of this.ge.queryMessages(PacketType.CollideV)) {
+      if (this.collideV.isZero()) {
+        this.collideV = CollideVPacket.decode(m.data);
+      }
     };
   }
 
