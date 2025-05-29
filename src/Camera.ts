@@ -47,24 +47,34 @@ export default class Camera {
     const aspect = gl.canvas.width / gl.canvas.height;
 
     if (this.subject) {
-      const subjectPosition = this.subject.position.clone().add(this.offset);
-
       if (!this.fixAngle) {
-        const point = this.projectUnit(subjectPosition);
-        const scaleX = 1 < aspect ? 1      : 1 / aspect;
-        const scaleY = 1 < aspect ? aspect : 1;
+        const point = this.projectUnit(this.subject.position); // Without offset.
+                                                               // Since what needs to know is that finger is close to the edge of the screen.
+        const div = Math.max(Math.abs(point.x), Math.abs(point.y));
+        const scaledToNearestScreenEdge = point.clone().scale(div == 0 ? 1 : 1 / div);
+        const scaledMagnitude = scaledToNearestScreenEdge.magnitude();
 
-        let cornerAdjustment = 1;
-        const v = point.magnitude();
-        if (1 < v) {
-          cornerAdjustment = 1 / (v * 1.5); // 1.5 is a magic number...
+        if (0 == scaledMagnitude) {
+          this.currentSpeed = this.currentSpeed * (1 - dt / 200);
+        } else {
+          const pointMagnitude = point.magnitude();
+          let scale = pointMagnitude / scaledMagnitude;
+          scale = Math.min(scale, 0.85); // Buffer for edge of screen.
+          scale *= 0.035;
+
+          const angle = (1 < aspect ? new Vector2(0, 1) : new Vector2(1, 0)).angle(point);
+          const narrowScreenWidthAdjustment = 1 < aspect ? Math.abs(angle * (180 / Math.PI) - 90) / 90 * 0.35 + 1
+                                                         : (Math.abs(angle * (180 / Math.PI) - 90) / 90 * 1.1 + 0.8);
+          const veticalAdjustment = (0 < point.y ? 1.2 : 1);
+          const cornerAdjustment = 1 < pointMagnitude ? 1 / pointMagnitude : 1;
+         
+          this.currentSpeed = this.speed * scale * narrowScreenWidthAdjustment * veticalAdjustment * cornerAdjustment;
         }
-        
-        this.currentSpeed = Math.max(Math.abs(point[0]) * scaleX, Math.abs(point[1]) * scaleY) * this.speed * 0.04 * cornerAdjustment;
       } else {
         this.currentSpeed = this.currentSpeed * (1 - dt / 200);
       }
 
+      const subjectPosition = this.subject.position.clone().add(this.offset);
       this.center.lerp(subjectPosition, this.currentSpeed * (dt / 1000));
     }
 

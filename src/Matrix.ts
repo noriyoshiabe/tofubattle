@@ -68,6 +68,10 @@ export class Vector2 extends Float32Array {
     return vec2.rotate(this, this, center, glMatrix.toRadian(degree)) as Vector2;
   }
 
+  lerp(v: Vector2Type, t: number) {
+    return vec2.lerp(this, this, v, t) as Vector2;
+  }
+
   equals(v: Vector2Type) {
     return vec2.equals(this, v);
   }
@@ -82,6 +86,14 @@ export class Vector2 extends Float32Array {
 
   dot(v: Vector2Type) {
     return vec2.dot(this, v);
+  }
+
+  cross(v: Vector2Type) {
+    return vec2.cross(vec3.create(), this, v)[2];
+  }
+
+  angle(v: Vector2Type) {
+    return vec2.angle(this, v);
   }
 
   isZero() {
