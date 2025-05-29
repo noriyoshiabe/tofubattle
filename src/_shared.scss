@@ -1,0 +1,8 @@
+@mixin btn-reset {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  appearance: none;
+  box-sizing: content-box;
+  cursor: pointer;
+}

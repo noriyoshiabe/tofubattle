@@ -1,25 +1,28 @@
+@use "shared" as shared;
+
 .CameraControl {
   &.--hidden {
     display: none;
   }
 
   .rotateL, .rotateR {
+    @include shared.btn-reset;
+
     position: fixed;
-    padding: 5px 15px 15px;
-    padding-left: 10px;
+    padding: 5px 15px 15px 10px;
     bottom: -6px;
     width: 25px;
     height: 25px;
     pointer-events: auto;
     z-index: 10;
+    background-image: url(./assets/rotate.svg);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-origin: content-box;
+    filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
+    opacity: 0.7;
 
-    img {
-      width: 100%;
-      filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
-      opacity: 0.7;
-    }
-
-    &.--active img {
+    &.--active {
       filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
       opacity: 1;
     }
@@ -27,10 +30,7 @@
 
   .rotateL {
     right: calc(100vw / 2);
-
-    img {
-      transform: scale(-1, 1);
-    }
+    transform: scale(-1, 1);
   }
 
   .rotateR {
@@ -38,6 +38,8 @@
   }
 
   .pin {
+    @include shared.btn-reset;
+
     position: fixed;
     padding: 5px 15px 15px 10px;
     bottom: -10px;
@@ -47,14 +49,19 @@
     pointer-events: auto;
     z-index: 10;
 
-    img {
+    span {
+      display: block;
       width: 100%;
+      height: 100%;
+      background-image: url(./assets/pin.svg);
+      background-size: contain;
+      background-repeat: no-repeat;
       filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
       transform: rotate(45deg);
       opacity: 0.7;
     }
 
-    &.--active img {
+    &.--active span {
       filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
       transform: rotate(0deg);
       opacity: 1;

@@ -1,8 +1,6 @@
 import "./CameraControl.scss";
 import html from "./CameraControl.html?raw";
 import { elementFromHTML } from './Util';
-import rotateImgUrl from './assets/rotate.svg'
-import pinImgUrl from './assets/pin.svg'
 import Engine from './Engine';
 import UIView from './UIView';
 
@@ -37,14 +35,6 @@ export default class CameraControl {
     this.pin = this.el.querySelector(".pin") as HTMLElement;
     this.pin.addEventListener("mousedown", this.toggleFixAngle.bind(this));
     this.pin.addEventListener("touchstart", this.toggleFixAngle.bind(this));
-
-    let img;
-    img = this.rotateL.querySelector("img") as HTMLImageElement;
-    img.src = rotateImgUrl;
-    img = this.rotateR.querySelector("img") as HTMLImageElement;
-    img.src = rotateImgUrl;
-    img = this.pin.querySelector("img") as HTMLImageElement;
-    img.src = pinImgUrl;
   }
 
   rotateLStart(e: Event) {
