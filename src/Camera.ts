@@ -27,7 +27,7 @@ export default class Camera {
     this.viewMatrix = new Matrix4();
     this.rotation = 0;
     this.targetRotation = 0;
-    this.initialEye = new Vector3(-20, 20, -20);
+    this.initialEye = new Vector3(-20, 21, -20);
     this.center = new Vector3(0, 0, 0);
     this.offset = new Vector3(-1, 0, -1);
 
