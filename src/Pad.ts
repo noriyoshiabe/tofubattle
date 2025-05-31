@@ -18,6 +18,7 @@ export default class Pad {
   seq: number = 0;
   center: Vector2 = new Vector2();
   point: Vector2 = new Vector2();
+  inTouch: boolean = false;
 
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -41,6 +42,7 @@ export default class Pad {
     this.center = new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2);
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
     this.radius = rect.width / 2;
+    this.inTouch = true;
   }
 
   onTouchMove(e: TouchEvent) {
@@ -56,8 +58,8 @@ export default class Pad {
     e.preventDefault();
     this._translate = `translate(0, 0)`;
     this.v = new Vector2();
-    this.seq = 0;
     this.point = new Vector2();
+    this.inTouch = false;
   }
 
   touchToPoinInRect(t: Touch, rect: DOMRect) {

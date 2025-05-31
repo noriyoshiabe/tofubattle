@@ -188,7 +188,7 @@ export default class Controller {
         if (this.touches[0]) {
           this.touches[0]++;
         }
-        if (this.padR.seq) {
+        if (this.padR.inTouch) {
           this.padR.seq++;
         }
         this.autoFireElapsed = this.autoFireElapsed % this.autoFireInterval;

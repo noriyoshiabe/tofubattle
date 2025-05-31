@@ -201,7 +201,7 @@ export default class Player extends Tofu implements Model, Subject {
         }
       } else {
         seq = this.ge.controller.padR.seq;
-        if (!this.ge.controller.padR.point.isZero() && seq != this.fireSequence) {
+        if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
           this.fireSequence = seq;
           willShot = true;
         }
