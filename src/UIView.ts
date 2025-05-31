@@ -9,6 +9,7 @@ export default class UIView {
   ge: Engine;
   el: HTMLElement;
 
+  roomId: HTMLElement;
   gear: HTMLElement;
   setting: SettingModal;
   cameraControl: CameraControl;
@@ -20,6 +21,10 @@ export default class UIView {
     this.gear = this.el.querySelector(".gear") as HTMLElement;
     this.gear.addEventListener("mousedown", this.toggleSettingModal.bind(this));
     this.gear.addEventListener("touchstart", this.toggleSettingModal.bind(this));
+
+    this.roomId = this.el.querySelector(".roomId") as HTMLElement;
+    this.roomId.innerText = location.hash;
+    window.addEventListener("hashchange", this.onHashChange.bind(this));
 
     this.cameraControl = new CameraControl(ge, this);
     this.el.appendChild(this.cameraControl.el);
@@ -37,6 +42,10 @@ export default class UIView {
     } else {
       this.gear.classList.remove("--active");
     }
+  }
+
+  onHashChange(_: Event) {
+    this.roomId.innerText = location.hash;
   }
 
   set showCameraControl(show: boolean) {
