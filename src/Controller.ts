@@ -167,14 +167,6 @@ export default class Controller {
     return v;
   }
 
-  get moveVectorForPad() {
-    // TODO: Adjust direction for isometric view.
-    let v = new Vector3();
-    v.assign(-this.padL.v.x, 0, -this.padL.v.y);
-    v.rotateY([0, 0, 0], 45 + this.ge.camera.rotation);
-    return v;
-  }
-
   update(ge: Engine) {
     this.padL.update(ge, this.moveMode != "pad");
     this.padR.update(ge, this.shotMode != "pad");

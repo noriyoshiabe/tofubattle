@@ -41,7 +41,6 @@ export default class Pad {
     this.seq++;
     this.center = new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2);
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
-    this.radius = rect.width / 2;
     this.inTouch = true;
   }
 
@@ -51,13 +50,11 @@ export default class Pad {
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = `translate(${point.x}px, ${point.y}px)`;
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
-    this.radius = rect.width / 2;
   }
 
   onTouchEnd(e: TouchEvent) {
     e.preventDefault();
     this._translate = `translate(0, 0)`;
-    this.v = new Vector2();
     this.point = new Vector2();
     this.inTouch = false;
   }
