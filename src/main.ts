@@ -6,7 +6,6 @@ import Shot from './Shot';
 import { Enemies }  from './Enemy';
 import Server from './Server';
 import { debugView } from './DebugView';
-import UIView from './UIView';
 
 const canvas = document.createElement("canvas") as HTMLCanvasElement;
 canvas.width = window.innerWidth;
@@ -32,10 +31,7 @@ if (!gl) {
 const srv = new Server();
 const ge = new Engine(gl, srv);
 
-const uiView = new UIView(ge);
-ge.uiView = uiView;
-
-document.body.appendChild(uiView.el);
+document.body.appendChild(ge.uiView.el);
 
 const scene = new Scene(ge);
 const axis = new Axis(ge);
@@ -43,8 +39,8 @@ const shot = new Shot(ge, scene);
 const player = new Player(ge, shot, scene);
 const enemies = new Enemies(ge);
 
-uiView.setting.player = player;
-uiView.setting.shot = shot;
+ge.uiView.setting.player = player;
+ge.uiView.setting.shot = shot;
 
 ge.run((ge: Engine) => {
   scene.update(ge);

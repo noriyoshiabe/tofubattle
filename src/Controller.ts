@@ -1,5 +1,9 @@
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
+import Pad from './Pad';
+
+export type MoveMode = "screen" | "pad";
+export type ShotMode = "screen" | "pad";
 
 export default class Controller {
   ge: Engine;
@@ -11,6 +15,10 @@ export default class Controller {
   touchMovePoint: Vector2 = new Vector2();
   touchShotPoints: Vector2[] = [];
   ignoreKeyEvent: boolean = false;
+  padL: Pad;
+  padR: Pad;
+  moveMode: MoveMode = "screen";
+  shotMode: ShotMode = "pad";
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -21,6 +29,15 @@ export default class Controller {
     window.addEventListener("keydown", this.onKeyDown.bind(this));
     window.addEventListener("keyup", this.onKeyUp.bind(this));
     this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
+
+    this.padL = new Pad({location: "left"});
+    this.ge.uiView.el.appendChild(this.padL.el);
+    this.padR = new Pad({location: "right", normalize: true});
+    this.ge.uiView.el.appendChild(this.padR.el);
+  }
+
+  get hasShotTouch() {
+    return (this.moveMode == "screen" ? 1 : 0) < this.touchCount;
   }
 
   onTouchStart(e: TouchEvent) {
@@ -33,13 +50,21 @@ export default class Controller {
     this.touches[0] = ++this.toucheSequence;
     this.touchCount = e.targetTouches.length;
 
-    if (1 < this.touchCount) {
+    if (this.moveMode == "screen") {
+      if (1 < this.touchCount) {
+        this.touchShotPoints = [];
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (e.targetTouches[0].identifier != t.identifier) {
+            this.touchShotPoints.push(this.touchToVec2(t));
+          }
+        }
+      }
+    } else {
       this.touchShotPoints = [];
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
-        if (e.targetTouches[0].identifier != t.identifier) {
-          this.touchShotPoints.push(this.touchToVec2(t));
-        }
+        this.touchShotPoints.push(this.touchToVec2(t));
       }
     }
   }
@@ -123,5 +148,18 @@ export default class Controller {
 
     v.rotateY([0, 0, 0], this.ge.camera.rotation);
     return v;
+  }
+
+  get moveVectorForPad() {
+    // TODO: Adjust direction for isometric view.
+    let v = new Vector3();
+    v.assign(-this.padL.v.x, 0, -this.padL.v.y);
+    v.rotateY([0, 0, 0], 45 + this.ge.camera.rotation);
+    return v;
+  }
+
+  update(ge: Engine) {
+    this.padL.update(ge, this.moveMode != "pad");
+    this.padR.update(ge, this.shotMode != "pad");
   }
 }

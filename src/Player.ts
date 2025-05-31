@@ -117,34 +117,49 @@ export default class Player extends Tofu implements Model, Subject {
         needNotify = true;
       }
 
-      const applyMove = (position: Vector3) => {
-        const maxDistance = this.speed * (dt / 1000);
+      if (this.ge.controller.moveMode == "screen") {
+        const applyMove = (position: Vector3) => {
+          const maxDistance = this.speed * (dt / 1000);
 
-        if (maxDistance < position.distance(this.lastPosition)) {
-          let v = position.clone().subtract(this.lastPosition);
-          position.copy(this.lastPosition).add(v.normalize().scale(maxDistance));
-        }
+          if (maxDistance < position.distance(this.lastPosition)) {
+            let v = position.clone().subtract(this.lastPosition);
+            position.copy(this.lastPosition).add(v.normalize().scale(maxDistance));
+          }
 
-        this.clipXZ(position);
-        this.modelMatrix = Matrix4.fromTranslation(position);
-        this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
-        this.lastPosition = position;
-      };
+          this.clipXZ(position);
+          this.modelMatrix = Matrix4.fromTranslation(position);
+          this.modelMatrix[13] = 0; // Raycast intersects with y=0.5 coordinates, but the y in the transformation matrix shoud be zero
+          this.lastPosition = position;
+        };
 
-      if (this.ge.controller.touchCount) {
-        const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
-        let position = this.raycastToFieldPlane(point);
-        position.subtract(this.ge.camera.offset); // Avoid hidden by finger.
+        if (this.ge.controller.touchCount) {
+          const point = this.ge.camera.unproject(this.ge.controller.touchMovePoint);
+          let position = this.raycastToFieldPlane(point);
+          position.subtract(this.ge.camera.offset); // Avoid hidden by finger.
 
-        this.destination.copy(position);
-
-        applyMove(position);
-        needNotify = true;
-      } else {
-        if (!this.destination.equals(this.lastPosition)) {
-          let position = this.destination.clone();
+          this.destination.copy(position);
 
           applyMove(position);
+          needNotify = true;
+        } else {
+          if (!this.destination.equals(this.lastPosition)) {
+            let position = this.destination.clone();
+
+            applyMove(position);
+            needNotify = true;
+          }
+        }
+      } else {
+        let v = this.ge.controller.moveVectorForPad;
+        if (!v.isZero()) {
+          const maxDistance = this.speed * (dt / 1000);
+          v.scale(maxDistance);
+          let position = this.modelMatrix.translation();
+          position.add(v);
+          this.clipXZ(position);
+          this.modelMatrix = Matrix4.fromTranslation(position);
+          this.lastPosition = position;
+          this.destination = position;
           needNotify = true;
         }
       }
@@ -173,16 +188,33 @@ export default class Player extends Tofu implements Model, Subject {
         willShot = true;
       }
 
-      seq = this.ge.controller.touches[0];
-      if (seq && this.ge.controller.touchCount > 1 && seq != this.fireSequence) {
-        this.fireSequence = seq;
-        willShot = true;
+      if (this.ge.controller.shotMode == "screen") {
+        seq = this.ge.controller.touches[0];
+        if (seq && this.ge.controller.hasShotTouch && seq != this.fireSequence) {
+          this.fireSequence = seq;
+          willShot = true;
+        }
+      } else {
+        seq = this.ge.controller.padR.seq;
+        if (!this.ge.controller.padR.v.isZero() && seq != this.fireSequence) {
+          this.fireSequence = seq;
+          willShot = true;
+        }
       }
 
       if (willShot) {
-        for (const tsp of this.ge.controller.touchShotPoints) {
-          const point = this.ge.camera.unproject(tsp);
-          const target = this.raycastToFieldPlane(point);
+        if (this.ge.controller.shotMode == "screen") {
+          for (const tsp of this.ge.controller.touchShotPoints) {
+            const point = this.ge.camera.unproject(tsp);
+            const target = this.raycastToFieldPlane(point);
+            this.shot.fire(this.lastPosition, target);
+          }
+        } else {
+          // TODO: Adjust direction for isometric view.
+          const target = this.lastPosition.clone();
+          target.x -= this.ge.controller.padR.v.x;
+          target.z -= this.ge.controller.padR.v.y;
+          target.rotateY(this.lastPosition, 45 + this.ge.camera.rotation);
           this.shot.fire(this.lastPosition, target);
         }
       }

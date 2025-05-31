@@ -1,0 +1,42 @@
+.Pad {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  pointer-events: auto;
+  bottom: 15px;
+  z-index: 20;
+
+  &.--hidden {
+    display: none;
+  }
+
+  span {
+    width: 100px;
+    height: 100px;
+    border-radius: 100%;
+    background-color: rgba(180, 180, 255, 0.3);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    span {
+      display: block;
+      width: 50px;
+      height: 50px;
+      border-radius: 100%;
+      pointer-events: none;
+      background-color: rgba(180, 180, 255, 0.3);
+    }
+  }
+
+  &.--left {
+    left: 15px;
+  }
+
+  &.--right {
+    right: 15px;
+  }
+}

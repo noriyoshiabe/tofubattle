@@ -29,7 +29,7 @@ export default class Engine implements ServerObserver, PeerObserver {
   gl: WebGL2RenderingContext;
   camera: Camera;
   controller: Controller;
-  uiView: UIView = null as unknown as UIView;
+  uiView: UIView;
   now: number = 0;
   dt: number = 0;
   colliders: Record<string, Array<Collider> | undefined> = {};
@@ -45,6 +45,7 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.srv = srv;
 
     this.camera = new Camera(this);
+    this.uiView = new UIView(this);
     this.controller = new Controller(this);
 
     this.srv.addObserver(this);
@@ -68,6 +69,7 @@ export default class Engine implements ServerObserver, PeerObserver {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       this.camera.update(this);
+      this.controller.update(this);
 
       update(this);
 

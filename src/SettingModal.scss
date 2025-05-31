@@ -6,16 +6,28 @@
   width: 100vw;
   height: 100vh;
   pointer-events: auto;
-  z-index: 20;
+  z-index: 25;
   padding: 28px 20px 20px;
+
+  .items {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    justify-content: start;
+    column-gap: 20px;
+  }
 
   &.--hidden {
     display: none;
   }
 
-  label {
+  label:first-child {
     margin: 12px 0 5px;
     display: block;
+  }
+
+  input[type=radio] {
+    vertical-align: middle;
   }
 
   input[type=range] {
