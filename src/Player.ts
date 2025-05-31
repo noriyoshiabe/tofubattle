@@ -150,14 +150,19 @@ export default class Player extends Tofu implements Model, Subject {
           }
         }
       } else {
-        let v = this.ge.controller.moveVectorForPad;
-        if (!v.isZero()) {
-          const maxDistance = this.speed * (dt / 1000);
+        if (!this.ge.controller.padL.point.isZero()) {
+          const padCenter = this.ge.camera.unproject(this.ge.controller.padL.center);
+          const vFrom = this.raycastToFieldPlane(padCenter);
+          const padPoint = this.ge.camera.unproject(this.ge.controller.padL.point);
+          let v = this.raycastToFieldPlane(padPoint).subtract(vFrom);
+          const maxDistance = this.speed * 0.3 * (dt / 1000);
           v.scale(maxDistance);
           let position = this.modelMatrix.translation();
+          position.y = 0.5; // position should be y=0.5 coordinates, but the y in the transformation matrix is zero.
           position.add(v);
           this.clipXZ(position);
           this.modelMatrix = Matrix4.fromTranslation(position);
+          this.modelMatrix[13] = 0; // The y in the transformation matrix shoud be zero.
           this.lastPosition = position;
           this.destination = position;
           needNotify = true;
@@ -196,7 +201,7 @@ export default class Player extends Tofu implements Model, Subject {
         }
       } else {
         seq = this.ge.controller.padR.seq;
-        if (!this.ge.controller.padR.v.isZero() && seq != this.fireSequence) {
+        if (!this.ge.controller.padR.point.isZero() && seq != this.fireSequence) {
           this.fireSequence = seq;
           willShot = true;
         }
@@ -210,12 +215,12 @@ export default class Player extends Tofu implements Model, Subject {
             this.shot.fire(this.lastPosition, target);
           }
         } else {
-          // TODO: Adjust direction for isometric view.
           const target = this.lastPosition.clone();
-          target.x -= this.ge.controller.padR.v.x;
-          target.z -= this.ge.controller.padR.v.y;
-          target.rotateY(this.lastPosition, 45 + this.ge.camera.rotation);
-          this.shot.fire(this.lastPosition, target);
+          const padCenter = this.ge.camera.unproject(this.ge.controller.padR.center);
+          const vFrom = this.raycastToFieldPlane(padCenter);
+          const padPoint = this.ge.camera.unproject(this.ge.controller.padR.point);
+          const v = this.raycastToFieldPlane(padPoint).subtract(vFrom);
+          this.shot.fire(this.lastPosition, target.add(v));
         }
       }
 

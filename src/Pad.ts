@@ -13,10 +13,11 @@ export default class Pad {
   el: HTMLElement;
   outer: HTMLElement;
   inner: HTMLElement;
-  v: Vector2 = new Vector2();
   _translate: string = "translate(0, 0)";
   _normalize: boolean;
   seq: number = 0;
+  center: Vector2 = new Vector2();
+  point: Vector2 = new Vector2();
 
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -36,8 +37,10 @@ export default class Pad {
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = `translate(${point.x}px, ${point.y}px)`;
-    this.v = point.clone().scale(1 / (rect.width / 2));
     this.seq++;
+    this.center = new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
+    this.radius = rect.width / 2;
   }
 
   onTouchMove(e: TouchEvent) {
@@ -45,7 +48,8 @@ export default class Pad {
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = `translate(${point.x}px, ${point.y}px)`;
-    this.v = point.clone().scale(1 / (rect.width / 2));
+    this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
+    this.radius = rect.width / 2;
   }
 
   onTouchEnd(e: TouchEvent) {
@@ -53,6 +57,7 @@ export default class Pad {
     this._translate = `translate(0, 0)`;
     this.v = new Vector2();
     this.seq = 0;
+    this.point = new Vector2();
   }
 
   touchToPoinInRect(t: Touch, rect: DOMRect) {
