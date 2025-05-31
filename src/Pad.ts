@@ -52,6 +52,7 @@ export default class Pad {
     e.preventDefault();
     this._translate = `translate(0, 0)`;
     this.v = new Vector2();
+    this.seq = 0;
   }
 
   touchToPoinInRect(t: Touch, rect: DOMRect) {

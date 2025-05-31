@@ -25,6 +25,9 @@ export default class SettingModal {
   shotSpeedLabel: HTMLLabelElement;
   cameraSpeed: HTMLInputElement;
   cameraSpeedLabel: HTMLLabelElement;
+  autoFire: HTMLInputElement;
+  autoFireInterval: HTMLInputElement;
+  autoFireIntervalLabel: HTMLLabelElement;
 
   _player: Player | null = null;
   _shot: Shot | null = null;
@@ -96,12 +99,27 @@ export default class SettingModal {
     this.cameraSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.cameraSpeed.addEventListener("input", this.onCameraSpeedInput.bind(this));
 
+    const autoFireValue = localStorage.getItem("auto-fire");
+    this.autoFire = this.el.querySelector("#setting__autoFire") as HTMLInputElement;
+    this.autoFire.checked = autoFireValue == "1";
+    this.autoFire.addEventListener("change", this.onAutoFireChange.bind(this));
+
+    const autoFireIntervalValue = localStorage.getItem("auto-fire-interval") || "125";
+    this.autoFireIntervalLabel = this.el.querySelector("label[for=setting__autoFireInterval]") as HTMLLabelElement;
+    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(autoFireIntervalValue);
+    this.autoFireInterval = this.el.querySelector("#setting__autoFireInterval") as HTMLInputElement;
+    this.autoFireInterval.value = autoFireIntervalValue;
+    this.autoFireInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
+    this.autoFireInterval.addEventListener("input", this.onAutoFireIntervalInput.bind(this));
+
     // Need refactoring.
     setTimeout(() => {
       this.uiView.showCameraControl = cameraControlValue == "1";
       this.ge.camera.speed = Number(this.cameraSpeed.value);
       this.ge.controller.moveMode = moveModeValue as MoveMode;
       this.ge.controller.shotMode = shotModeValue as ShotMode;
+      this.ge.controller.autoFire = autoFireValue == "1";
+      this.ge.controller.autoFireInterval = Number(autoFireIntervalValue);
     });
   }
 
@@ -173,6 +191,22 @@ export default class SettingModal {
     this.ge.camera.speed = Number(this.cameraSpeed.value);
     localStorage.setItem("camera-speed", this.cameraSpeed.value);
     this.cameraSpeedLabel.innerText = this.cameraSpeedLabelText(this.cameraSpeed.value);
+  }
+
+  onAutoFireChange(_: Event) {
+    const value = this.autoFire.checked ? "1" : "0";
+    localStorage.setItem("auto-fire", value);
+    this.ge.controller.autoFire = value == "1";
+  }
+
+  autoFireIntervalLabelText(autoFireIntervalValue: string) {
+    return "Auto fire interval: " + autoFireIntervalValue;
+  }
+
+  onAutoFireIntervalInput(_: Event) {
+    this.ge.controller.autoFireInterval = Number(this.autoFireInterval.value);
+    localStorage.setItem("auto-fire-interval", this.autoFireInterval.value);
+    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(this.autoFireInterval.value);
   }
 
   set shown(shown: boolean) {

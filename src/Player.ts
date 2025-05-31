@@ -74,7 +74,7 @@ export default class Player extends Tofu implements Model, Subject {
         const prevLife = this.life;
         this.life++;
         this.life = Math.min(this.life, LIFE_MAX);
-        this.healTime = this.healTime % 100;
+        this.healTime = this.healTime % 200;
         if (prevLife != this.life) {
           needNotify = true;
         }

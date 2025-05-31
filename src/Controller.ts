@@ -19,6 +19,9 @@ export default class Controller {
   padR: Pad;
   moveMode: MoveMode = "screen";
   shotMode: ShotMode = "pad";
+  autoFire: boolean = false;
+  autoFireElapsed: number = 0;
+  autoFireInterval: number = 125;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -53,17 +56,15 @@ export default class Controller {
     if (this.moveMode == "screen") {
       if (1 < this.touchCount) {
         this.touchShotPoints = [];
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches[i];
-          if (e.targetTouches[0].identifier != t.identifier) {
-            this.touchShotPoints.push(this.touchToVec2(t));
-          }
+        for (let i = 1; i < e.targetTouches.length; i++) {
+          const t = e.targetTouches[i];
+          this.touchShotPoints.push(this.touchToVec2(t));
         }
       }
     } else {
       this.touchShotPoints = [];
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const t = e.changedTouches[i];
+      for (let i = 0; i < e.targetTouches.length; i++) {
+        const t = e.targetTouches[i];
         this.touchShotPoints.push(this.touchToVec2(t));
       }
     }
@@ -79,6 +80,22 @@ export default class Controller {
   onTouchMove(e: TouchEvent) {
     e.preventDefault();
     this.touchMovePoint = this.touchToVec2(e.targetTouches[0]);
+
+    if (this.moveMode == "screen") {
+      if (1 < this.touchCount) {
+        this.touchShotPoints = [];
+        for (let i = 1; i < e.targetTouches.length; i++) {
+          const t = e.targetTouches[i];
+          this.touchShotPoints.push(this.touchToVec2(t));
+        }
+      }
+    } else {
+      this.touchShotPoints = [];
+      for (let i = 0; i < e.targetTouches.length; i++) {
+        const t = e.targetTouches[i];
+        this.touchShotPoints.push(this.touchToVec2(t));
+      }
+    }
   }
 
   touchToVec2(t: Touch) {
@@ -161,5 +178,21 @@ export default class Controller {
   update(ge: Engine) {
     this.padL.update(ge, this.moveMode != "pad");
     this.padR.update(ge, this.shotMode != "pad");
+
+    if (this.autoFire) {
+      this.autoFireElapsed += ge.dt;
+      if (this.autoFireInterval < this.autoFireElapsed) {
+        if (this.keys["Space"]) {
+          this.keys["Space"]++;
+        }
+        if (this.touches[0]) {
+          this.touches[0]++;
+        }
+        if (this.padR.seq) {
+          this.padR.seq++;
+        }
+        this.autoFireElapsed = this.autoFireElapsed % this.autoFireInterval;
+      }
+    }
   }
 }
