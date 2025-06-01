@@ -21,6 +21,10 @@ export default class Controller {
     window.addEventListener("keyup", this.onKeyUp.bind(this));
     this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
 
+    this.ge.gl.canvas.addEventListener("touchstart", (e) => e.preventDefault());
+    this.ge.gl.canvas.addEventListener("touchmove", (e) => e.preventDefault());
+    this.ge.gl.canvas.addEventListener("touchend", (e) => e.preventDefault());
+
     this.padL = new Pad({location: "left"});
     this.padR = new Pad({location: "right", normalize: true});
   }
