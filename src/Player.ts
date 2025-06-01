@@ -10,7 +10,9 @@ import Scene from './Scene';
 export default class Player extends Tofu implements Model, Subject {
   shot: Shot;
   scene: Scene;
-  healTime: number = 0;
+  recoveryTime: number = 0;
+  autoRecovery: boolean = true;
+  autoRecoveryInterval: number = 200;
   fireSequence: number = 0;
   speed: number = 100;
   destination: Vector3 = new Vector3();
@@ -69,14 +71,16 @@ export default class Player extends Tofu implements Model, Subject {
 
     switch (this.state) {
     case "alive":
-      this.healTime += dt;
-      if (200 < this.healTime) {
-        const prevLife = this.life;
-        this.life++;
-        this.life = Math.min(this.life, LIFE_MAX);
-        this.healTime = this.healTime % 200;
-        if (prevLife != this.life) {
-          needNotify = true;
+      if (this.autoRecovery) {
+        this.recoveryTime += dt;
+        if (this.autoRecoveryInterval < this.recoveryTime) {
+          const prevLife = this.life;
+          this.life++;
+          this.life = Math.min(this.life, LIFE_MAX);
+          this.recoveryTime = this.recoveryTime % this.autoRecoveryInterval;
+          if (prevLife != this.life) {
+            needNotify = true;
+          }
         }
       }
       break;

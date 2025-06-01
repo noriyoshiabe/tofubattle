@@ -20,6 +20,9 @@ export default class SettingModal {
   autoFire: HTMLInputElement;
   autoFireInterval: HTMLInputElement;
   autoFireIntervalLabel: HTMLLabelElement;
+  autoRecovery: HTMLInputElement;
+  autoRecoveryInterval: HTMLInputElement;
+  autoRecoveryIntervalLabel: HTMLLabelElement;
 
   _player: Player | null = null;
   _shot: Shot | null = null;
@@ -46,7 +49,7 @@ export default class SettingModal {
     this.color.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.color.addEventListener("input", this.onColorInput.bind(this));
 
-    const playerSpeedValue = localStorage.getItem("player-speed") || "80";
+    const playerSpeedValue = localStorage.getItem("player-speed") || "50";
     this.playerSpeedLabel = this.el.querySelector("label[for=setting__playerSpeed]") as HTMLLabelElement;
     this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
     this.playerSpeed = this.el.querySelector("#setting__playerSpeed") as HTMLInputElement;
@@ -54,7 +57,7 @@ export default class SettingModal {
     this.playerSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.playerSpeed.addEventListener("input", this.onPlayerSpeedInput.bind(this));
 
-    const shotSpeedValue = localStorage.getItem("shot-speed") || "80";
+    const shotSpeedValue = localStorage.getItem("shot-speed") || "50";
     this.shotSpeedLabel = this.el.querySelector("label[for=setting__shotSpeed]") as HTMLLabelElement;
     this.shotSpeedLabel.innerText = this.shotSpeedLabelText(shotSpeedValue);
     this.shotSpeed = this.el.querySelector("#setting__shotSpeed") as HTMLInputElement;
@@ -62,7 +65,7 @@ export default class SettingModal {
     this.shotSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.shotSpeed.addEventListener("input", this.onShotSpeedInput.bind(this));
 
-    const autoFireValue = localStorage.getItem("auto-fire");
+    const autoFireValue = localStorage.getItem("auto-fire") || "1";
     this.autoFire = this.el.querySelector("#setting__autoFire") as HTMLInputElement;
     this.autoFire.checked = autoFireValue == "1";
     this.autoFire.addEventListener("change", this.onAutoFireChange.bind(this));
@@ -74,6 +77,19 @@ export default class SettingModal {
     this.autoFireInterval.value = autoFireIntervalValue;
     this.autoFireInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.autoFireInterval.addEventListener("input", this.onAutoFireIntervalInput.bind(this));
+
+    const autoRecoveryValue = localStorage.getItem("auto-recovery") || "1";
+    this.autoRecovery = this.el.querySelector("#setting__autoRecovery") as HTMLInputElement;
+    this.autoRecovery.checked = autoRecoveryValue == "1";
+    this.autoRecovery.addEventListener("change", this.onAutoRecoveryChange.bind(this));
+
+    const autoRecoveryIntervalValue = localStorage.getItem("auto-recovery-interval") || "200";
+    this.autoRecoveryIntervalLabel = this.el.querySelector("label[for=setting__autoRecoveryInterval]") as HTMLLabelElement;
+    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
+    this.autoRecoveryInterval = this.el.querySelector("#setting__autoRecoveryInterval") as HTMLInputElement;
+    this.autoRecoveryInterval.value = autoRecoveryIntervalValue;
+    this.autoRecoveryInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
+    this.autoRecoveryInterval.addEventListener("input", this.onAutoRecoveryIntervalInput.bind(this));
 
     this.ge.controller.autoFire = autoFireValue == "1";
     this.ge.controller.autoFireInterval = Number(autoFireIntervalValue);
@@ -123,8 +139,8 @@ export default class SettingModal {
 
   onAutoFireChange(_: Event) {
     const value = this.autoFire.checked ? "1" : "0";
-    localStorage.setItem("auto-fire", value);
     this.ge.controller.autoFire = value == "1";
+    localStorage.setItem("auto-fire", value);
   }
 
   autoFireIntervalLabelText(autoFireIntervalValue: string) {
@@ -135,6 +151,22 @@ export default class SettingModal {
     this.ge.controller.autoFireInterval = Number(this.autoFireInterval.value);
     localStorage.setItem("auto-fire-interval", this.autoFireInterval.value);
     this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(this.autoFireInterval.value);
+  }
+
+  onAutoRecoveryChange(_: Event) {
+    const value = this.autoRecovery.checked ? "1" : "0";
+    this._player!.autoRecovery = value == "1";
+    localStorage.setItem("auto-recovery", value);
+  }
+
+  autoRecoveryIntervalLabelText(autoRecoveryIntervalValue: string) {
+    return "Auto recovery interval: " + autoRecoveryIntervalValue;
+  }
+
+  onAutoRecoveryIntervalInput(_: Event) {
+    this._player!.autoRecoveryInterval = Number(this.autoRecoveryInterval.value);
+    localStorage.setItem("auto-recovery-interval", this.autoRecoveryInterval.value);
+    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(this.autoRecoveryInterval.value);
   }
 
   set shown(shown: boolean) {
