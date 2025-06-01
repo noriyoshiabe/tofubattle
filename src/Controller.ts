@@ -22,9 +22,7 @@ export default class Controller {
     this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
 
     this.padL = new Pad({location: "left"});
-    this.ge.uiView.el.appendChild(this.padL.el);
     this.padR = new Pad({location: "right", normalize: true});
-    this.ge.uiView.el.appendChild(this.padR.el);
   }
 
   onKeyDown(e: KeyboardEvent) {

@@ -26,6 +26,9 @@ export default class UIView {
 
     this.setting = new SettingModal(ge, this);
     this.el.appendChild(this.setting.el);
+
+    this.el.appendChild(ge.controller.padL.el);
+    this.el.appendChild(ge.controller.padR.el);
   }
 
   toggleSettingModal(e: Event) {

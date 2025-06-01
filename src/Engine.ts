@@ -45,8 +45,8 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.srv = srv;
 
     this.camera = new Camera(this);
-    this.uiView = new UIView(this);
     this.controller = new Controller(this);
+    this.uiView = new UIView(this);
 
     this.srv.addObserver(this);
   }

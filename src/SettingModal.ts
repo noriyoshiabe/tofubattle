@@ -75,11 +75,8 @@ export default class SettingModal {
     this.autoFireInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.autoFireInterval.addEventListener("input", this.onAutoFireIntervalInput.bind(this));
 
-    // Need refactoring.
-    setTimeout(() => {
-      this.ge.controller.autoFire = autoFireValue == "1";
-      this.ge.controller.autoFireInterval = Number(autoFireIntervalValue);
-    });
+    this.ge.controller.autoFire = autoFireValue == "1";
+    this.ge.controller.autoFireInterval = Number(autoFireIntervalValue);
   }
 
   onNameChange(_: Event) {
