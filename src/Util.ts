@@ -36,3 +36,27 @@ export function elementFromHTML<T>(html: string): T {
     return element as T;
   }
 }
+
+let _isMobile: boolean | null = null;
+export function isMobile() {
+  if (_isMobile != null) {
+    return _isMobile;
+  }
+
+  const toMatch = [
+    /Android/i,
+    /webOS/i,
+    /iPhone/i,
+    /iPad/i,
+    /iPod/i,
+    /BlackBerry/i,
+    /Windows Phone/i
+  ];
+
+  _isMobile = toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
+  return _isMobile;
+}
+
+export function isPC() {
+  return !isMobile();
+}

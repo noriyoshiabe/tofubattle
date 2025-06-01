@@ -5,7 +5,6 @@ import Engine from './Engine';
 import Player from "./Player";
 import Shot from "./Shot";
 import UIView from "./UIView";
-import type { MoveMode, ShotMode } from "./Controller";
 
 export default class SettingModal {
   ge: Engine;
@@ -14,17 +13,10 @@ export default class SettingModal {
 
   name: HTMLInputElement;
   color: HTMLInputElement;
-  cameraControl: HTMLInputElement;
-  moveModeScreen: HTMLInputElement;
-  moveModePad: HTMLInputElement;
-  shotModeScreen: HTMLInputElement;
-  shotModePad: HTMLInputElement;
   playerSpeed: HTMLInputElement;
   playerSpeedLabel: HTMLLabelElement;
   shotSpeed: HTMLInputElement;
   shotSpeedLabel: HTMLLabelElement;
-  cameraSpeed: HTMLInputElement;
-  cameraSpeedLabel: HTMLLabelElement;
   autoFire: HTMLInputElement;
   autoFireInterval: HTMLInputElement;
   autoFireIntervalLabel: HTMLLabelElement;
@@ -54,27 +46,6 @@ export default class SettingModal {
     this.color.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.color.addEventListener("input", this.onColorInput.bind(this));
 
-    const cameraControlValue = localStorage.getItem("camera-control");
-    this.cameraControl = this.el.querySelector("#setting__cameraControl") as HTMLInputElement;
-    this.cameraControl.checked = cameraControlValue == "1";
-    this.cameraControl.addEventListener("change", this.onCameraControlChange.bind(this));
-
-    const moveModeValue = localStorage.getItem("move-mode") || "screen";
-    this.moveModeScreen = this.el.querySelector("#setting__moveMode_screen") as HTMLInputElement;
-    this.moveModeScreen.checked = moveModeValue == "screen";
-    this.moveModeScreen.addEventListener("change", this.onMoveModeChange.bind(this));
-    this.moveModePad = this.el.querySelector("#setting__moveMode_pad") as HTMLInputElement;
-    this.moveModePad.checked = moveModeValue == "pad";
-    this.moveModePad.addEventListener("change", this.onMoveModeChange.bind(this));
-
-    const shotModeValue = localStorage.getItem("shot-mode") || "screen";
-    this.shotModeScreen = this.el.querySelector("#setting__shotMode_screen") as HTMLInputElement;
-    this.shotModeScreen.checked = shotModeValue == "screen";
-    this.shotModeScreen.addEventListener("change", this.onShotModeChange.bind(this));
-    this.shotModePad = this.el.querySelector("#setting__shotMode_pad") as HTMLInputElement;
-    this.shotModePad.checked = shotModeValue == "pad";
-    this.shotModePad.addEventListener("change", this.onShotModeChange.bind(this));
-
     const playerSpeedValue = localStorage.getItem("player-speed") || "80";
     this.playerSpeedLabel = this.el.querySelector("label[for=setting__playerSpeed]") as HTMLLabelElement;
     this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
@@ -91,14 +62,6 @@ export default class SettingModal {
     this.shotSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.shotSpeed.addEventListener("input", this.onShotSpeedInput.bind(this));
 
-    const cameraSpeedValue = localStorage.getItem("camera-speed") || "80";
-    this.cameraSpeedLabel = this.el.querySelector("label[for=setting__cameraSpeed]") as HTMLLabelElement;
-    this.cameraSpeedLabel.innerText = this.cameraSpeedLabelText(cameraSpeedValue);
-    this.cameraSpeed = this.el.querySelector("#setting__cameraSpeed") as HTMLInputElement;
-    this.cameraSpeed.value = cameraSpeedValue;
-    this.cameraSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.cameraSpeed.addEventListener("input", this.onCameraSpeedInput.bind(this));
-
     const autoFireValue = localStorage.getItem("auto-fire");
     this.autoFire = this.el.querySelector("#setting__autoFire") as HTMLInputElement;
     this.autoFire.checked = autoFireValue == "1";
@@ -114,10 +77,6 @@ export default class SettingModal {
 
     // Need refactoring.
     setTimeout(() => {
-      this.uiView.showCameraControl = cameraControlValue == "1";
-      this.ge.camera.speed = Number(this.cameraSpeed.value);
-      this.ge.controller.moveMode = moveModeValue as MoveMode;
-      this.ge.controller.shotMode = shotModeValue as ShotMode;
       this.ge.controller.autoFire = autoFireValue == "1";
       this.ge.controller.autoFireInterval = Number(autoFireIntervalValue);
     });
@@ -145,24 +104,6 @@ export default class SettingModal {
     localStorage.setItem("color", this.color.value);
   }
 
-  onCameraControlChange(_: Event) {
-    const value = this.cameraControl.checked ? "1" : "0";
-    localStorage.setItem("camera-control", value);
-    this.uiView.showCameraControl = value == "1";
-  }
-
-  onMoveModeChange(_: Event) {
-    const value = this.moveModeScreen.checked ? "screen" : "pad";
-    localStorage.setItem("move-mode", value);
-    this.ge.controller.moveMode = value;
-  }
-
-  onShotModeChange(_: Event) {
-    const value = this.shotModeScreen.checked ? "screen" : "pad";
-    localStorage.setItem("shot-mode", value);
-    this.ge.controller.shotMode = value;
-  }
-
   playerSpeedLabelText(playerSpeedValue: string) {
     return "Player speed: " + playerSpeedValue;
   }
@@ -181,16 +122,6 @@ export default class SettingModal {
     this._shot!.speed = Number(this.shotSpeed.value);
     localStorage.setItem("shot-speed", this.shotSpeed.value);
     this.shotSpeedLabel.innerText = this.shotSpeedLabelText(this.shotSpeed.value);
-  }
-
-  cameraSpeedLabelText(cameraSpeedValue: string) {
-    return "Camera speed: " + cameraSpeedValue;
-  }
-
-  onCameraSpeedInput(_: Event) {
-    this.ge.camera.speed = Number(this.cameraSpeed.value);
-    localStorage.setItem("camera-speed", this.cameraSpeed.value);
-    this.cameraSpeedLabel.innerText = this.cameraSpeedLabelText(this.cameraSpeed.value);
   }
 
   onAutoFireChange(_: Event) {

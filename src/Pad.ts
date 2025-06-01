@@ -1,7 +1,7 @@
 import "./Pad.scss";
 import html from "./Pad.html?raw";
 import { Vector2 } from "./Matrix";
-import { elementFromHTML } from './Util';
+import { elementFromHTML, isPC } from './Util';
 import Engine from './Engine';
 
 type PadOption = {
@@ -19,6 +19,7 @@ export default class Pad {
   center: Vector2 = new Vector2();
   point: Vector2 = new Vector2();
   inTouch: boolean = false;
+  hidden: boolean = isPC();
 
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -71,9 +72,10 @@ export default class Pad {
     }
   }
 
-  update(_: Engine, hidden: boolean) {
+  update(_: Engine) {
     this.inner.style.transform = this._translate;
-    if (hidden) {
+
+    if (this.hidden) {
       this.el.classList.add("--hidden");
     } else {
       this.el.classList.remove("--hidden");

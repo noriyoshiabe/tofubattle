@@ -3,7 +3,6 @@ import html from './UIView.html?raw';
 import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import SettingModal from "./SettingModal";
-import CameraControl from "./CameraControl";
 
 export default class UIView {
   ge: Engine;
@@ -12,7 +11,6 @@ export default class UIView {
   roomId: HTMLElement;
   gear: HTMLElement;
   setting: SettingModal;
-  cameraControl: CameraControl;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -25,9 +23,6 @@ export default class UIView {
     this.roomId = this.el.querySelector(".roomId") as HTMLElement;
     this.roomId.innerText = location.hash;
     window.addEventListener("hashchange", this.onHashChange.bind(this));
-
-    this.cameraControl = new CameraControl(ge, this);
-    this.el.appendChild(this.cameraControl.el);
 
     this.setting = new SettingModal(ge, this);
     this.el.appendChild(this.setting.el);
@@ -46,9 +41,5 @@ export default class UIView {
 
   onHashChange(_: Event) {
     this.roomId.innerText = location.hash;
-  }
-
-  set showCameraControl(show: boolean) {
-    this.cameraControl.shown = show;
   }
 }
