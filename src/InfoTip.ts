@@ -72,7 +72,7 @@ export default class InfoTip implements Model {
     worldPoint.add(offset);
     let point = this.ge.camera.project(worldPoint);
 
-    const center = this.ge.camera.project(this.ge.camera.center.clone().subtract(this.ge.camera.offset));
+    const center = this.ge.camera.project(this.ge.camera.center.clone());
     const v = point.clone().subtract(center);
 
     const margin = 3;
