@@ -111,7 +111,7 @@ export default class Player extends Tofu implements Model, Subject {
     if (this.collideV.isZero()) {
       let v = this.ge.controller.moveVectorForKeyboard;
       if (!v.isZero()) {
-        v.scale(dt / 100);
+        v.scale(this.speed * 0.5 * (dt / 1000));
         let position = this.modelMatrix.translation();
         position.add(v);
         this.clipXZ(position);
@@ -126,7 +126,8 @@ export default class Player extends Tofu implements Model, Subject {
         const vFrom = this.raycastToFieldPlane(padCenter);
         const padPoint = this.ge.camera.unproject(this.ge.controller.padL.point);
         let v = this.raycastToFieldPlane(padPoint).subtract(vFrom);
-        const maxDistance = this.speed * 0.3 * (dt / 1000);
+        v.normalize().scale(this.ge.controller.padL.velocity);
+        const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         let position = this.modelMatrix.translation();
         position.y = 0.5; // position should be y=0.5 coordinates, but the y in the transformation matrix is zero.

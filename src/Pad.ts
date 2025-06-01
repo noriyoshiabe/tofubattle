@@ -18,6 +18,7 @@ export default class Pad {
   seq: number = 0;
   center: Vector2 = new Vector2();
   point: Vector2 = new Vector2();
+  velocity: number = 0;
   inTouch: boolean = false;
   hidden: boolean = isPC();
 
@@ -42,6 +43,7 @@ export default class Pad {
     this.seq++;
     this.center = new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2);
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
+    this.velocity = point.magnitude() / (rect.width / 2);
     this.inTouch = true;
   }
 
@@ -51,12 +53,14 @@ export default class Pad {
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = `translate(${point.x}px, ${point.y}px)`;
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
+    this.velocity = point.magnitude() / (rect.width / 2);
   }
 
   onTouchEnd(e: TouchEvent) {
     e.preventDefault();
     this._translate = `translate(0, 0)`;
     this.point = new Vector2();
+    this.velocity = 0;
     this.inTouch = false;
   }
 

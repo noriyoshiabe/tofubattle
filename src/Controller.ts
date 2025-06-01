@@ -54,31 +54,30 @@ export default class Controller {
 
   get moveVectorForKeyboard() {
     let v = new Vector3();
-    let d = this.keys["ShiftLeft"] || this.keys["ShiftRight"] ? 2 : 1;
 
     if (this.keys["ArrowLeft"]) {
-      v.assign(d, 0, -d);
+      v.assign(1, 0, -1);
       if (this.keys["ArrowDown"]) {
         v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowUp"]) {
         v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowUp"]) {
-      v.assign(d, 0, d);
+      v.assign(1, 0, 1);
       if (this.keys["ArrowLeft"]) {
         v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowRight"]) {
         v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowRight"]) {
-      v.assign(-d, 0, d);
+      v.assign(-1, 0, 1);
       if (this.keys["ArrowUp"]) {
         v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowDown"]) {
         v.rotateY([0, 0, 0], -45);
       }
     } else if (this.keys["ArrowDown"]) {
-      v.assign(-d, 0, -d);
+      v.assign(-1, 0, -1);
       if (this.keys["ArrowLeft"]) {
         v.rotateY([0, 0, 0], 45);
       } else if (this.keys["ArrowRight"]) {
@@ -87,6 +86,9 @@ export default class Controller {
     }
 
     v.rotateY([0, 0, 0], this.ge.camera.rotation);
+    v.normalize();
+    v.scale(this.keys["ShiftLeft"] || this.keys["ShiftRight"] ? 1 : 0.5);
+
     return v;
   }
 
