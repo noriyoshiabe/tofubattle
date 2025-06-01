@@ -9,9 +9,6 @@ export default class Camera {
   ge: Engine;
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
-  rotation: number;
-  targetRotation: number;
-  initialEye: Vector3;
   eyeVector: Vector3;
   eye: Vector3;
   center: Vector3;
@@ -22,19 +19,13 @@ export default class Camera {
     this.ge = ge;
     this.projectionMatrix = new Matrix4();
     this.viewMatrix = new Matrix4();
-    this.rotation = 0;
-    this.targetRotation = 0;
-    this.initialEye = new Vector3(-20, 21, -20);
     this.center = new Vector3(0, 0, 0);
-    this.eyeVector = this.initialEye.clone().rotateY([0, 0, 0], this.rotation);
+    this.eyeVector = new Vector3(-20, 21, -20);
     this.eye = this.eyeVector.clone();
     this.speed = 100;
   }
 
   update({gl, dt}: Engine) {
-    this.rotation = this.rotation + (this.targetRotation - this.rotation) * (dt / 1000) * 8;
-    this.eyeVector.copy(this.initialEye).rotateY([0, 0, 0], this.rotation);
-
     if (this.subject) {
       const point = this.projectUnit(this.subject.position);
       const scaleToNearestScreenEdge = Math.max(Math.abs(point.x), Math.abs(point.y));

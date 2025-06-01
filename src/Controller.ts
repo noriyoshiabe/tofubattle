@@ -89,7 +89,6 @@ export default class Controller {
       }
     }
 
-    v.rotateY([0, 0, 0], this.ge.camera.rotation);
     v.normalize();
     v.scale(this.keys["ShiftLeft"] || this.keys["ShiftRight"] ? 1 : 0.5);
 
