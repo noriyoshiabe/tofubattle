@@ -1,4 +1,4 @@
-import { Matrix4 } from "./Matrix";
+import { Matrix4, Vector3 } from "./Matrix";
 import { loadShader } from './Util';
 import vertShaderSrc from './Scene.vert?raw';
 import fragShaderSrc from './Scene.frag?raw';
@@ -118,6 +118,13 @@ export default class Scene implements Model {
       indexCount: indices.length,
       instanceCount: instancePositions.length / 3,
     };
+  }
+
+  clampPosition(p: Vector3) {
+    p.x = Math.max(p.x, this.minX);
+    p.x = Math.min(p.x, this.maxX);
+    p.z = Math.max(p.z, this.minZ);
+    p.z = Math.min(p.z, this.maxZ);
   }
 
   update(_: Engine) {

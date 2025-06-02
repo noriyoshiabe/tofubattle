@@ -44,13 +44,6 @@ export default class Player extends Tofu implements Model, Subject {
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
-  clipXZ(p: Vector3) {
-    p.x = Math.max(p.x, this.scene.minX);
-    p.x = Math.min(p.x, this.scene.maxX);
-    p.z = Math.max(p.z, this.scene.minZ);
-    p.z = Math.min(p.z, this.scene.maxZ);
-  }
-
   update({dt, now}: Engine) {
     super.update(this.ge);
 
@@ -101,7 +94,7 @@ export default class Player extends Tofu implements Model, Subject {
         v.scale(this.speed * 0.5 * (dt / 1000));
         let position = this.modelMatrix.translation();
         position.add(v);
-        this.clipXZ(position);
+        this.scene.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
         this.destination = position;
@@ -115,7 +108,7 @@ export default class Player extends Tofu implements Model, Subject {
         let position = this.modelMatrix.translation();
         position.y = 0.5; // position should be y=0.5 coordinates, but the y in the transformation matrix is zero.
         position.add(v);
-        this.clipXZ(position);
+        this.scene.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.modelMatrix[13] = 0; // The y in the transformation matrix shoud be zero.
         this.lastPosition = position;
@@ -125,7 +118,7 @@ export default class Player extends Tofu implements Model, Subject {
     } else {
       let position = this.modelMatrix.translation();
       position.add(this.collideV);
-      this.clipXZ(position);
+      this.scene.clampPosition(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
       this.destination = position.clone();
