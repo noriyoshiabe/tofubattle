@@ -55,6 +55,17 @@ class Bullet {
     return p.x < stage.minX - 10 || stage.maxX + 10 < p.x ||
       p.z < stage.minZ - 10 || stage.maxZ + 10 < p.z;
   }
+
+  lengthFromV(point: Vector3) {
+    // Refer to http://www.sousakuba.com/Programming/gs_dot_line_distance.html
+    //   In this class, direction for L is normalized.
+    let a = this.position;
+    let b = a.clone().add(this.direction);
+    let ab = b.subtract(a);
+    let p = point;
+    let ap = p.clone().subtract(a);
+    return ab.cross(ap).magnitude();
+  }
 }
 
 export default class Shot implements Model {
@@ -168,8 +179,10 @@ export default class Shot implements Model {
       this.bullets = this.bullets.filter((b) => {
         const collided = player.state != "dead" && b.collider.collideTo(pc);
         if (collided) {
+          const length = b.lengthFromV(player.collider.transformedCenter)
+          const damage = Math.ceil((1 - length) * 5) + 5;
+          player.damage(damage);
           this.ge.unregisterCollider(b.collider);
-          player.damage();
         }
         return !collided;
       });

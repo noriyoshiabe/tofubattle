@@ -25,12 +25,12 @@ export default class Player extends Tofu implements Model, Subject {
     ge.camera.follow(this);
   }
 
-  damage() {
+  damage(damage: number) {
     if (this.state == "dead" || this.state == "dying") {
       return;
     }
 
-    this.life -= 10;
+    this.life -= damage;
 
     if (0 >= this.life) {
       this.state = "dying";

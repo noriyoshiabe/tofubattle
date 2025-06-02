@@ -196,6 +196,10 @@ export class Vector3 extends Float32Array {
     return vec3.dot(this, v);
   }
 
+  cross(v: Vector3Type) {
+    return vec3.cross(this, this, v) as Vector3;
+  }
+
   isZero() {
     return this.x == 0 && this.y == 0 && this.z == 0;
   }
