@@ -21,7 +21,7 @@ export default class Camera {
     this.projectionMatrix = new Matrix4();
     this.viewMatrix = new Matrix4();
     this.center = new Vector3(0, 0, 0);
-    this.eyeVector = new Vector3(-20, 21, -20);
+    this.eyeVector = new Vector3(-20, 20, -20);
     this.eye = this.eyeVector.clone();
     this.speed = 100;
   }
