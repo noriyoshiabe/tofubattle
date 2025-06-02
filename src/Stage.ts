@@ -1,9 +1,10 @@
 import { Matrix4, Vector3 } from "./Matrix";
 import { loadShader } from './Util';
-import vertShaderSrc from './Scene.vert?raw';
-import fragShaderSrc from './Scene.frag?raw';
+import vertShaderSrc from './Stage.vert?raw';
+import fragShaderSrc from './Stage.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
+import Axis from './Axis';
 
 type ProgramInfo = {
   program: WebGLProgram;
@@ -27,7 +28,7 @@ type BufferInfo = {
   instanceCount: number;
 };
 
-export default class Scene implements Model {
+export default class Stage implements Model {
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   modelMatrix: Matrix4;
@@ -35,11 +36,13 @@ export default class Scene implements Model {
   maxX: number = 19.5;
   minZ: number = -19.5;
   maxZ: number = 19.5;
+  axis: Axis;
 
   constructor(ge: Engine) {
     this.programInfo = this.initShader(ge.gl);
     this.bufferInfo = this.initBuffer(ge.gl);
     this.modelMatrix = new Matrix4();
+    this.axis = new Axis(ge);
   }
 
   initShader(gl: WebGL2RenderingContext): ProgramInfo {
@@ -127,10 +130,13 @@ export default class Scene implements Model {
     p.z = Math.min(p.z, this.maxZ);
   }
 
-  update(_: Engine) {
+  update(ge: Engine) {
+    this.axis.update(ge);
   }
 
-  render({gl, camera}: Engine) {
+  render(ge: Engine) {
+    const { gl, camera } = ge;
+
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
@@ -147,5 +153,7 @@ export default class Scene implements Model {
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
     gl.drawElementsInstanced(gl.LINE_LOOP, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, this.bufferInfo.instanceCount);
+
+    this.axis.render(ge);
   }
 }

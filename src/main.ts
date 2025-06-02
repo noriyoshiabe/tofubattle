@@ -1,6 +1,5 @@
 import Engine from './Engine';
-import Scene from './Scene';
-import Axis from './Axis';
+import Stage from './Stage';
 import Player from './Player';
 import Shot from './Shot';
 import { Enemies }  from './Enemy';
@@ -33,24 +32,21 @@ const ge = new Engine(gl, srv);
 
 document.body.appendChild(ge.uiView.el);
 
-const scene = new Scene(ge);
-const axis = new Axis(ge);
-const shot = new Shot(ge, scene);
-const player = new Player(ge, shot, scene);
+const stage = new Stage(ge);
+const shot = new Shot(ge, stage);
+const player = new Player(ge, shot, stage);
 const enemies = new Enemies(ge);
 
 ge.uiView.setting.player = player;
 ge.uiView.setting.shot = shot;
 
 ge.run((ge: Engine) => {
-  scene.update(ge);
-  axis.update(ge);
+  stage.update(ge);
   shot.update(ge);
   player.update(ge);
   enemies.update(ge);
 
-  scene.render(ge);
-  axis.render(ge);
+  stage.render(ge);
   shot.render(ge);
   player.render(ge);
   enemies.render(ge);

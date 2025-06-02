@@ -5,11 +5,11 @@ import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket } from './Packet';
 import type { Subject } from './Camera';
-import Scene from './Scene';
+import Stage from './Stage';
 
 export default class Player extends Tofu implements Model, Subject {
   shot: Shot;
-  scene: Scene;
+  stage: Stage;
   recoveryTime: number = 0;
   autoRecovery: boolean = true;
   autoRecoveryInterval: number = 200;
@@ -18,10 +18,10 @@ export default class Player extends Tofu implements Model, Subject {
   destination: Vector3 = new Vector3();
   collideV: Vector3 = new Vector3();
 
-  constructor(ge: Engine, shot: Shot, scene: Scene) {
+  constructor(ge: Engine, shot: Shot, stage: Stage) {
     super(ge);
     this.shot = shot;
-    this.scene = scene;
+    this.stage = stage;
     ge.camera.follow(this);
   }
 
@@ -94,7 +94,7 @@ export default class Player extends Tofu implements Model, Subject {
         v.scale(this.speed * 0.5 * (dt / 1000));
         let position = this.modelMatrix.translation();
         position.add(v);
-        this.scene.clampPosition(position);
+        this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
         this.destination = position;
@@ -108,7 +108,7 @@ export default class Player extends Tofu implements Model, Subject {
         let position = this.modelMatrix.translation();
         position.y = 0.5; // position should be y=0.5 coordinates, but the y in the transformation matrix is zero.
         position.add(v);
-        this.scene.clampPosition(position);
+        this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.modelMatrix[13] = 0; // The y in the transformation matrix shoud be zero.
         this.lastPosition = position;
@@ -118,7 +118,7 @@ export default class Player extends Tofu implements Model, Subject {
     } else {
       let position = this.modelMatrix.translation();
       position.add(this.collideV);
-      this.scene.clampPosition(position);
+      this.stage.clampPosition(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
       this.destination = position.clone();

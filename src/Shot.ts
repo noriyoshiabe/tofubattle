@@ -6,7 +6,7 @@ import Engine from './Engine';
 import type { Model } from './Engine';
 import { PointCollider } from './Collider';
 import Player from './Player';
-import Scene from './Scene';
+import Stage from './Stage';
 import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 
@@ -50,24 +50,24 @@ class Bullet {
     this.position.add(v);
   }
 
-  isOutOfScene(scene: Scene) {
+  isOutOfStage(stage: Stage) {
     const p = this.position;
-    return p.x < scene.minX - 10 || scene.maxX + 10 < p.x ||
-      p.z < scene.minZ - 10 || scene.maxZ + 10 < p.z;
+    return p.x < stage.minX - 10 || stage.maxX + 10 < p.x ||
+      p.z < stage.minZ - 10 || stage.maxZ + 10 < p.z;
   }
 }
 
 export default class Shot implements Model {
   ge: Engine;
-  scene: Scene;
+  stage: Stage;
   programInfo: ProgramInfo;
   bufferInfo: BufferInfo;
   bullets: Array<Bullet>;
   speed: number = 50;
 
-  constructor(ge: Engine, scene: Scene) {
+  constructor(ge: Engine, stage: Stage) {
     this.ge = ge;
-    this.scene = scene;
+    this.stage = stage;
     this.programInfo = this.initShader(ge.gl);
     this.bufferInfo = this.initBuffer(ge.gl);
     this.bullets = [];
@@ -155,11 +155,11 @@ export default class Shot implements Model {
     this.bullets.forEach((b) => b.update(dt));
 
     this.bullets = this.bullets.filter((b) => {
-      const isOutOfScene = b.isOutOfScene(this.scene);
-      if (isOutOfScene) {
+      const isOutOfStage = b.isOutOfStage(this.stage);
+      if (isOutOfStage) {
         this.ge.unregisterCollider(b.collider);
       }
-      return !isOutOfScene;
+      return !isOutOfStage;
     });
 
     const playerColliders = this.ge.queryrColliders(Player);
