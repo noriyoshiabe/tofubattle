@@ -1,6 +1,7 @@
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
 import Pad from './Pad';
+import { PlaneAtInfinity } from "./Geometry";
 
 export default class Controller {
   ge: Engine;
@@ -13,6 +14,7 @@ export default class Controller {
   autoFire: boolean = false;
   autoFireElapsed: number = 0;
   autoFireInterval: number = 125;
+  xzPlane: PlaneAtInfinity = new PlaneAtInfinity([0, 0, 0], [0, 1, 0]);
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -56,7 +58,7 @@ export default class Controller {
     this.mousePoint.assign(e.clientX, e.clientY);
   }
 
-  get moveVectorForKeyboard() {
+  moveVectorForKeyboard() {
     let v = new Vector3();
 
     if (this.keys["ArrowLeft"]) {
@@ -93,6 +95,40 @@ export default class Controller {
     v.scale(this.keys["ShiftLeft"] || this.keys["ShiftRight"] ? 1 : 0.5);
 
     return v;
+  }
+
+  shotVectorForMouse(from: Vector3) {
+    let _from = from.clone();
+    _from.y = 0;
+    let v = this.ge.camera.raycast(this.mousePoint, this.xzPlane)!;
+    v.subtract(_from);
+    return v;
+  }
+
+  moveVectorForPad() {
+    if (this.padL.point.isZero()) {
+      return new Vector3();
+    } else {
+      const vFrom = this.ge.camera.raycast(this.padL.center, this.xzPlane)!;
+      let v = this.ge.camera.raycast(this.padL.point, this.xzPlane)!;
+      v.subtract(vFrom);
+      v.normalize();
+      v.scale(this.padL.velocity);
+      return v;
+    }
+  }
+
+  shotVectorForPad() {
+    if (this.padR.point.isZero()) {
+      return new Vector3();
+    } else {
+      const vFrom = this.ge.camera.raycast(this.padR.center, this.xzPlane)!;
+      let v = this.ge.camera.raycast(this.padR.point, this.xzPlane)!;
+      v.subtract(vFrom);
+      v.normalize();
+      v.scale(this.padR.velocity);
+      return v;
+    }
   }
 
   update(ge: Engine) {

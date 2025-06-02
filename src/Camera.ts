@@ -1,5 +1,6 @@
 import { Matrix4, Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
+import type { Ray, Geometry } from "./Geometry";
 
 export interface Subject {
   position: Vector3;
@@ -66,6 +67,18 @@ export default class Camera {
     point.transformMat4(inverseProjection);
     point.transformMat4(inverseView);
     return point.subtract(this.center);
+  }
+
+  createRay(screenPoint: Vector2): Ray {
+    return {
+      origin: this.unproject(screenPoint).add(this.eye),
+      direction: this.eyeVector.clone().normalize(),
+    };
+  }
+
+  raycast(screenPoint: Vector2, geometry: Geometry) {
+    const ray = this.createRay(screenPoint);
+    return geometry.raycast(ray);
   }
 
   follow(subject: Subject) {

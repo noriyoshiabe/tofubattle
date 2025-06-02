@@ -44,19 +44,6 @@ export default class Player extends Tofu implements Model, Subject {
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
-  raycastToFieldPlane(point: Vector3) {
-    //   Reffered to https://qiita.com/edo_m18/items/c8808f318f5abfa8af1e
-    // x0 and m for arranged for orthographic.
-
-    const n = new Vector3(0, 1, 0);
-    const x = new Vector3(0, 0.5, 0);
-    const h = n.dot(x);
-    const x0 = point.clone().add(this.ge.camera.eye);
-    const m = this.ge.camera.eyeVector.clone().normalize();
-
-    return x0.add(m.scale((h - n.dot(x0)) / n.dot(m)));
-  }
-
   clipXZ(p: Vector3) {
     p.x = Math.max(p.x, this.scene.minX);
     p.x = Math.min(p.x, this.scene.maxX);
@@ -109,7 +96,7 @@ export default class Player extends Tofu implements Model, Subject {
     }
 
     if (this.collideV.isZero()) {
-      let v = this.ge.controller.moveVectorForKeyboard;
+      let v = this.ge.controller.moveVectorForKeyboard();
       if (!v.isZero()) {
         v.scale(this.speed * 0.5 * (dt / 1000));
         let position = this.modelMatrix.translation();
@@ -121,12 +108,8 @@ export default class Player extends Tofu implements Model, Subject {
         needNotify = true;
       }
 
-     if (!this.ge.controller.padL.point.isZero()) {
-        const padCenter = this.ge.camera.unproject(this.ge.controller.padL.center);
-        const vFrom = this.raycastToFieldPlane(padCenter);
-        const padPoint = this.ge.camera.unproject(this.ge.controller.padL.point);
-        let v = this.raycastToFieldPlane(padPoint).subtract(vFrom);
-        v.normalize().scale(this.ge.controller.padL.velocity);
+     v = this.ge.controller.moveVectorForPad();
+     if (!v.isZero()) {
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         let position = this.modelMatrix.translation();
@@ -159,20 +142,15 @@ export default class Player extends Tofu implements Model, Subject {
       let seq = this.ge.controller.keys["Space"];
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
-        const point = this.ge.camera.unproject(this.ge.controller.mousePoint);
-        const target = this.raycastToFieldPlane(point);
-        this.shot.fire(this.lastPosition, target);
+        let v = this.ge.controller.shotVectorForMouse(this.lastPosition);
+        this.shot.fire(this.lastPosition, v.add(this.lastPosition));
       }
 
       seq = this.ge.controller.padR.seq;
       if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
         this.fireSequence = seq;
-        const target = this.lastPosition.clone();
-        const padCenter = this.ge.camera.unproject(this.ge.controller.padR.center);
-        const vFrom = this.raycastToFieldPlane(padCenter);
-        const padPoint = this.ge.camera.unproject(this.ge.controller.padR.point);
-        const v = this.raycastToFieldPlane(padPoint).subtract(vFrom);
-        this.shot.fire(this.lastPosition, target.add(v));
+        const v = this.ge.controller.shotVectorForPad();
+        this.shot.fire(this.lastPosition, v.add(this.lastPosition));
       }
 
       this.collider.transform = this.modelMatrix;
