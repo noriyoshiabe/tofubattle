@@ -1,15 +1,13 @@
 import "./InfoTip.scss";
 import html from "./InfoTip.html?raw";
 import { elementFromHTML } from './Util';
-import { Vector3 } from "./Matrix";
 import Engine from './Engine';
-import type { Model } from './Engine';
+import Model from './Model';
 import Tofu from './Tofu';
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
-export default class InfoTip implements Model {
-  ge: Engine;
+export default class InfoTip extends Model {
   target: Tofu;
   el: HTMLElement;
   nameLabel: HTMLElement;
@@ -23,7 +21,10 @@ export default class InfoTip implements Model {
   _meterBackground: string;
 
   constructor(ge: Engine, target: Tofu) {
-    this.ge = ge;
+    super(ge);
+
+    this.modelMatrix.translate([-0.8, 1.5, 0]);
+
     this.target = target;
 
     this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
@@ -66,12 +67,9 @@ export default class InfoTip implements Model {
   }
 
   update(_: Engine) {
-    let worldPoint = this.target.position;
-    let offset = new Vector3(-0.8, 1.5, 0);
-    worldPoint.add(offset);
-    let point = this.ge.camera.project(worldPoint);
+    let point = this.ge.camera.project(this.position);
 
-    const center = this.ge.camera.project(this.ge.camera.center.clone());
+    const center = this.ge.camera.project(this.ge.camera.center);
     const v = point.clone().subtract(center);
 
     const margin = 3;

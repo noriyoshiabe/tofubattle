@@ -1,10 +1,7 @@
 import { Matrix4, Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
+import Model from './Model';
 import type { Ray, Geometry } from "./Geometry";
-
-export interface Subject {
-  position: Vector3;
-}
 
 export default class Camera {
   ge: Engine;
@@ -13,7 +10,7 @@ export default class Camera {
   eyeVector: Vector3;
   eye: Vector3;
   center: Vector3;
-  subject?: Subject;
+  subject?: Model;
   speed: number;
 
   constructor(ge: Engine) {
@@ -28,11 +25,11 @@ export default class Camera {
 
   update({gl, dt}: Engine) {
     if (this.subject) {
-      const point = this.projectUnit(this.subject.position);
+      const subjectPosition = this.subject.position;
+      const point = this.projectUnit(subjectPosition);
       const scaleToNearestScreenEdge = Math.max(Math.abs(point.x), Math.abs(point.y));
       const currentSpeed = this.speed * 0.08 * scaleToNearestScreenEdge;
 
-      const subjectPosition = this.subject.position.clone();
       this.center.lerp(subjectPosition, currentSpeed * (dt / 1000));
     }
 
@@ -81,7 +78,7 @@ export default class Camera {
     return geometry.raycast(ray);
   }
 
-  follow(subject: Subject) {
+  follow(subject: Model) {
     this.subject = subject;
   }
 }

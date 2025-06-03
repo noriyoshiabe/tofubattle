@@ -1,8 +1,7 @@
 import vertShaderSrc from './Axis.vert?raw';
 import fragShaderSrc from './Axis.frag?raw';
 import Engine from './Engine';
-import type { Model } from './Engine';
-import ModelV2 from './Model';
+import Model from './Model';
 import type { BufferInfo, ProgramInfo } from './Model';
 
 const Attributes = [
@@ -20,7 +19,7 @@ type Uniform = typeof Uniforms[number];
 
 type VertexAttr = "position" | "color";
 
-export default class Axis extends ModelV2 implements Model {
+export default class Axis extends Model {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
 

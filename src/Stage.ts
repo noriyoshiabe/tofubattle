@@ -2,8 +2,7 @@ import { Vector3 } from "./Matrix";
 import vertShaderSrc from './Stage.vert?raw';
 import fragShaderSrc from './Stage.frag?raw';
 import Engine from './Engine';
-import type { Model } from './Engine';
-import ModelV2 from './Model';
+import Model from './Model';
 import type { BufferInfo, ProgramInfo } from './Model';
 import Axis from './Axis';
 
@@ -24,7 +23,7 @@ type Uniform = typeof Uniforms[number];
 type VertexAttr = "position" | "color";
 type InstanceAttr = "position";
 
-export default class Stage extends ModelV2 implements Model {
+export default class Stage extends Model {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
 

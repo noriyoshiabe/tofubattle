@@ -2,7 +2,7 @@ import { Vector3, Matrix4 } from "./Matrix";
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
-import ModelV2 from './Model';
+import Model from './Model';
 import type { BufferInfo, ProgramInfo } from './Model';
 import { SphereCollider } from './Collider';
 import InfoTip from './InfoTip';
@@ -46,7 +46,7 @@ export const LIFE_MAX = 100;
 let programInfo: ProgramInfo<Attribute, Uniform> | null = null;
 let bufferInfo: BufferInfo<VertexAttr> | null = null;
 
-export default abstract class Tofu extends ModelV2 {
+export default abstract class Tofu extends Model {
   normalMatrix: Matrix4;
   state: State = "alive";
   stateChangedAt: number = 0;
@@ -54,8 +54,8 @@ export default abstract class Tofu extends ModelV2 {
   alpha: number = 1.0;
   collider: SphereCollider;
   lastPosition: Vector3 = new Vector3(0, 0.5, 0);
-  info: InfoTip;
   hue: number = 0;
+  info: InfoTip;
 
   constructor(ge: Engine) {
     super(ge);
@@ -70,6 +70,7 @@ export default abstract class Tofu extends ModelV2 {
     ge.registerCollider(this.collider);
 
     this.info = new InfoTip(ge, this);
+    this.appendChild(this.info);
   }
 
   get programInfo(): ProgramInfo<Attribute, Uniform> {
@@ -114,13 +115,7 @@ export default abstract class Tofu extends ModelV2 {
     });
   }
 
-  get position() {
-    return this.modelMatrix.translation();
-  }
-
   update({now}: Engine) {
-    this.info.update(this.ge);
-
     switch (this.state) {
     case "alive":
       this.alpha = (LIFE_MAX + this.life) / (LIFE_MAX * 2);
@@ -135,15 +130,11 @@ export default abstract class Tofu extends ModelV2 {
       this.alpha = 0.0;
       break;
     }
+
+    super.update(this.ge);
   }
 
   render({gl, camera}: Engine) {
-    this.info.render(this.ge);
-
-    if (this.state == "dead") {
-      return;
-    }
-
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
@@ -161,5 +152,7 @@ export default abstract class Tofu extends ModelV2 {
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
     gl.drawElements(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
+
+    super.render(this.ge);
   }
 }

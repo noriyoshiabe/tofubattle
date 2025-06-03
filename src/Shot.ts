@@ -2,8 +2,7 @@ import { Vector3 } from "./Matrix";
 import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
-import type { Model } from './Engine';
-import ModelV2 from './Model';
+import Model from './Model';
 import type { BufferInfo, ProgramInfo } from './Model';
 import { PointCollider } from './Collider';
 import Player from './Player';
@@ -65,7 +64,7 @@ class Bullet {
   }
 }
 
-export default class Shot extends ModelV2 implements Model {
+export default class Shot extends Model {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
   stage: Stage;

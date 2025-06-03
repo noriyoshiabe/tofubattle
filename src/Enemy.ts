@@ -1,15 +1,18 @@
 import { Vector3 } from "./Matrix";
 import Engine from './Engine';
-import type { Model, Message } from './Engine';
+import type { Message } from './Engine';
+import Model from './Model';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
 import Player from './Player';
 import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket } from './Packet';
 
-export class Enemies implements Model {
+export class Enemies extends Model {
   enemies: Record<string, Enemy | undefined> = {};
 
-  constructor(_: Engine) {}
+  constructor(ge: Engine) {
+    super(ge);
+  }
 
   update(ge: Engine) {
     for (const evt of ge.networkEvents) {
@@ -57,7 +60,7 @@ export class Enemies implements Model {
   }
 }
 
-export default class Enemy extends Tofu implements Model {
+export default class Enemy extends Tofu {
   id: string;
   statusMessage: Message | null = null; 
   statusReceived: boolean = false;
@@ -124,7 +127,7 @@ export default class Enemy extends Tofu implements Model {
         const player = (pc.target as Player);
         const collided = this.statusReceived && player.state != "dead" && this.collider.collideTo(pc);
         if (collided) {
-          let v = player.position.clone().subtract(this.position);
+          let v = player.position.subtract(this.position);
           if (v.isZero()) {
             v = Vector3.random(1.5);
             v.y = 0;

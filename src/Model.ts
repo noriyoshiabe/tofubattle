@@ -51,6 +51,14 @@ export default class Model {
     child.parent = this;
   }
 
+  get position() {
+    let position = this.modelMatrix.translation();
+    if (this.parent) {
+      position.transformMat4(this.parent.modelMatrix);
+    } 
+    return position;
+  }
+
   initShader<Attribute extends string, Uniform extends string = string>(
     { vertShaderSrc, fragShaderSrc, attributes, uniforms }: InitShaderParams<Attribute, Uniform>
   ): ProgramInfo<Attribute, Uniform> {

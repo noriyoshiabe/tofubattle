@@ -1,13 +1,11 @@
 import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
-import type { Model } from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket } from './Packet';
-import type { Subject } from './Camera';
 import Stage from './Stage';
 
-export default class Player extends Tofu implements Model, Subject {
+export default class Player extends Tofu {
   shot: Shot;
   stage: Stage;
   recoveryTime: number = 0;
@@ -91,8 +89,7 @@ export default class Player extends Tofu implements Model, Subject {
       let v = this.ge.controller.moveVectorForKeyboard();
       if (!v.isZero()) {
         v.scale(this.speed * 0.5 * (dt / 1000));
-        let position = this.modelMatrix.translation();
-        position.add(v);
+        const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
@@ -103,16 +100,14 @@ export default class Player extends Tofu implements Model, Subject {
      if (!v.isZero()) {
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
-        let position = this.modelMatrix.translation();
-        position.add(v);
+        const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
         needNotify = true;
       }
     } else {
-      let position = this.modelMatrix.translation();
-      position.add(this.collideV);
+      const position = this.position.add(this.collideV);
       this.stage.clampPosition(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;

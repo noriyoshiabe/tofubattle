@@ -7,11 +7,6 @@ import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import UIView from "./UIView";
 
-export interface Model {
-  update(ge: Engine): void;
-  render(ge: Engine): void;
-}
-
 export type NetworkEventType = "ServerConnected" | "ServerDisconnected" | "PeerConnected" | "PeerDisconnected";
 
 export type NetworkEvent = {
