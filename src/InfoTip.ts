@@ -66,8 +66,8 @@ export default class InfoTip implements Model {
   }
 
   update(_: Engine) {
-    let worldPoint = this.target.modelMatrix.translation();
-    let offset = new Vector3(-0.8, 2, 0);
+    let worldPoint = this.target.position;
+    let offset = new Vector3(-0.8, 1.5, 0);
     worldPoint.add(offset);
     let point = this.ge.camera.project(worldPoint);
 

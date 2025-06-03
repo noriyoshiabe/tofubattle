@@ -106,11 +106,9 @@ export default class Player extends Tofu implements Model, Subject {
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         let position = this.modelMatrix.translation();
-        position.y = 0.5; // position should be y=0.5 coordinates, but the y in the transformation matrix is zero.
         position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
-        this.modelMatrix[13] = 0; // The y in the transformation matrix shoud be zero.
         this.lastPosition = position;
         this.destination = position;
         needNotify = true;
