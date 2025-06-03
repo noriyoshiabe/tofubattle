@@ -1,8 +1,8 @@
-varying lowp vec4 vColor;
-varying highp vec3 vLighting;
-uniform int uState;
-uniform lowp float uAlpha;
-uniform int uHue;
+varying lowp vec4 color;
+varying highp vec3 lighting;
+uniform int state;
+uniform lowp float alpha;
+uniform int hue;
 
 precision mediump float;
 
@@ -31,13 +31,13 @@ vec3 hsvToRgb(int h, float s, float v) {
 }
 
 void main() {
-  if (1 == uState) {
-    gl_FragColor = vec4(vec3(1, 0, 0) * vLighting, vColor.a);
+  if (1 == state) {
+    gl_FragColor = vec4(vec3(1, 0, 0) * lighting, color.a);
   } else {
-    if (0 == uHue) {
-      gl_FragColor = vec4(vColor.rgb * vLighting, vColor.a * uAlpha);
+    if (0 == hue) {
+      gl_FragColor = vec4(color.rgb * lighting, color.a * alpha);
     } else {
-      gl_FragColor = vec4(hsvToRgb(uHue, 0.15, 1.0) * vLighting, vColor.a * uAlpha);
+      gl_FragColor = vec4(hsvToRgb(hue, 0.15, 1.0) * lighting, color.a * alpha);
     }
   }
 }

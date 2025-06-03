@@ -1,14 +1,14 @@
-attribute vec3 aVertexPosition;
-attribute vec4 aVertexColor;
-attribute vec3 aInstancePosition;
+attribute vec3 vertexPosition;
+attribute vec4 vertexColor;
+attribute vec3 instancePosition;
 
-uniform mat4 uViewMatrix;
-uniform mat4 uProjectionMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
 
-varying lowp vec4 vColor;
+varying lowp vec4 color;
 
 void main() {
-  gl_Position = uProjectionMatrix * uViewMatrix * vec4(aVertexPosition + aInstancePosition, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(vertexPosition + instancePosition, 1.0);
   gl_PointSize = 10.0;
-  vColor = aVertexColor;
+  color = vertexColor;
 }

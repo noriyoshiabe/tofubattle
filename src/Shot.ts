@@ -1,34 +1,31 @@
 import { Vector3 } from "./Matrix";
-import { loadShader } from './Util';
 import vertShaderSrc from './Shot.vert?raw';
 import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
+import ModelV2 from './Model';
+import type { BufferInfo, ProgramInfo } from './Model';
 import { PointCollider } from './Collider';
 import Player from './Player';
 import Stage from './Stage';
 import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 
-type ProgramInfo = {
-  program: WebGLProgram;
-  attribute: {
-    vertexPosition: number;
-    vertexColor: number;
-    instancePosition: number;
-  };
-  uniform: {
-    projectionMatrix: WebGLUniformLocation | null;
-    viewMatrix: WebGLUniformLocation | null;
-  }
-};
+const Attributes = [
+  "vertexPosition",
+  "vertexColor",
+  "instancePosition",
+] as const;
+type Attribute = typeof Attributes[number];
 
-type BufferInfo = {
-  vertex: WebGLBuffer;
-  instancePosition: WebGLBuffer;
-  index: WebGLBuffer;
-  indexCount: number;
-};
+const Uniforms = [
+  "projectionMatrix",
+  "viewMatrix",
+] as const;
+type Uniform = typeof Uniforms[number];
+
+type VertexAttr = "position" | "color";
+type InstanceAttr = "position";
 
 const MAX_BULLET = 2048;
 
@@ -68,82 +65,42 @@ class Bullet {
   }
 }
 
-export default class Shot implements Model {
-  ge: Engine;
+export default class Shot extends ModelV2 implements Model {
+  programInfo: ProgramInfo<Attribute, Uniform>;
+  bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
   stage: Stage;
-  programInfo: ProgramInfo;
-  bufferInfo: BufferInfo;
   bullets: Array<Bullet>;
   speed: number = 50;
 
   constructor(ge: Engine, stage: Stage) {
-    this.ge = ge;
+    super(ge);
+
+    this.programInfo = this.initShader<Attribute, Uniform>({
+      vertShaderSrc,
+      fragShaderSrc,
+      attributes: Attributes,
+      uniforms: Uniforms,
+    });
+
+    this.bufferInfo = this.initBuffer<VertexAttr, InstanceAttr>({
+      vertex: {
+        position: [
+          0.0, 0.0, 0.0,
+        ],
+        color: [
+          1.0, 1.0, 0.0, 1.0,
+        ],
+      },
+      index: [
+        0
+      ],
+      instance: {
+        position: new Array(MAX_BULLET * 3),
+      }
+    });
+
     this.stage = stage;
-    this.programInfo = this.initShader(ge.gl);
-    this.bufferInfo = this.initBuffer(ge.gl);
     this.bullets = [];
-  }
-
-  initShader(gl: WebGL2RenderingContext): ProgramInfo {
-    const shaderProgram = gl.createProgram();
-
-    gl.attachShader(shaderProgram, loadShader(gl, gl.VERTEX_SHADER, vertShaderSrc));
-    gl.attachShader(shaderProgram, loadShader(gl, gl.FRAGMENT_SHADER, fragShaderSrc));
-    gl.linkProgram(shaderProgram);
-
-    if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
-      throw new Error(`Unable to initialize the shader program: ${gl.getProgramInfoLog(shaderProgram)}`);
-    }
-
-    const programInfo = {
-      program: shaderProgram,
-      attribute: {
-        vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
-        vertexColor: gl.getAttribLocation(shaderProgram, "aVertexColor"),
-        instancePosition: gl.getAttribLocation(shaderProgram, "aInstancePosition"),
-      },
-      uniform: {
-        projectionMatrix: gl.getUniformLocation(shaderProgram, "uProjectionMatrix"),
-        viewMatrix: gl.getUniformLocation(shaderProgram, "uViewMatrix"),
-      },
-    };
-
-    Object.values(programInfo.attribute).forEach((r) => gl.enableVertexAttribArray(r));
-
-    return programInfo;
-  }
-
-  initBuffer(gl: WebGL2RenderingContext) {
-    const positions = [
-      0.0, 0.0, 0.0,
-    ];
-
-    const colors = [
-      1.0, 1.0, 0.0, 1.0,
-    ];
-
-    const vertexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions.concat(colors)), gl.STATIC_DRAW);
-
-    const indices = [
-      0
-    ];
-
-    const indexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-
-    const instancePositionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, instancePositionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(MAX_BULLET * 3), gl.DYNAMIC_DRAW);
-
-    return {
-      vertex: vertexBuffer,
-      instancePosition: instancePositionBuffer,
-      index: indexBuffer,
-      indexCount: indices.length,
-    };
   }
 
   fire(from: Vector3, to: Vector3, speed: number = this.speed, options = {remote: false}) {
@@ -204,19 +161,19 @@ export default class Shot implements Model {
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
-    gl.vertexAttribPointer(this.programInfo.attribute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribPointer(this.programInfo.attribute.vertexColor, 4, gl.FLOAT, false, 0, 3 * 4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
+    gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
+    gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instancePosition);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.bullets.slice(0, MAX_BULLET).map((b) => [...b.position]).flat()));
-    gl.vertexAttribPointer(this.programInfo.attribute.instancePosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(this.programInfo.attribute.instancePosition, 1);
+    gl.vertexAttribPointer(this.programInfo.attributes.instancePosition, 3, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.position);
+    gl.vertexAttribDivisor(this.programInfo.attributes.instancePosition, 1);
 
-    gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
 
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
-    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0, Math.min(this.bullets.length, MAX_BULLET));
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
+    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, Math.min(this.bullets.length, MAX_BULLET));
   }
 }
