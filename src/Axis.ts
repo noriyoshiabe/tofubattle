@@ -1,111 +1,69 @@
-import { Matrix4 } from "./Matrix";
-import { loadShader } from './Util';
 import vertShaderSrc from './Axis.vert?raw';
 import fragShaderSrc from './Axis.frag?raw';
 import Engine from './Engine';
 import type { Model } from './Engine';
+import ModelV2 from './Model';
+import type { BufferInfo, ProgramInfo } from './Model';
 
-type ProgramInfo = {
-  program: WebGLProgram;
-  attribute: {
-    vertexPosition: number;
-    vertexColor: number;
-  };
-  uniform: {
-    projectionMatrix: WebGLUniformLocation | null;
-    viewMatrix: WebGLUniformLocation | null;
-    modelMatrix: WebGLUniformLocation | null;
-  }
-};
+const Attributes = [
+  "vertexPosition",
+  "vertexColor",
+] as const;
+type Attribute = typeof Attributes[number];
 
-type BufferInfo = {
-  vertex: WebGLBuffer;
-  index: WebGLBuffer;
-  indexCount: number;
-};
+const Uniforms = [
+  "projectionMatrix",
+  "viewMatrix",
+  "modelMatrix",
+] as const;
+type Uniform = typeof Uniforms[number];
 
-export default class Axis implements Model {
-  programInfo: ProgramInfo;
-  bufferInfo: BufferInfo;
-  modelMatrix: Matrix4;
+type VertexAttr = "position" | "color";
+
+export default class Axis extends ModelV2 implements Model {
+  programInfo: ProgramInfo<Attribute, Uniform>;
+  bufferInfo: BufferInfo<VertexAttr>;
 
   constructor(ge: Engine) {
-    this.programInfo = this.initShader(ge.gl);
-    this.bufferInfo = this.initBuffer(ge.gl);
-    this.modelMatrix = new Matrix4();
-  }
+    super(ge);
 
-  initShader(gl: WebGL2RenderingContext): ProgramInfo {
-    const shaderProgram = gl.createProgram();
+    this.programInfo = this.initShader({
+      vertShaderSrc,
+      fragShaderSrc,
+      attributes: Attributes,
+      uniforms: Uniforms,
+    });
 
-    gl.attachShader(shaderProgram, loadShader(gl, gl.VERTEX_SHADER, vertShaderSrc));
-    gl.attachShader(shaderProgram, loadShader(gl, gl.FRAGMENT_SHADER, fragShaderSrc));
-    gl.linkProgram(shaderProgram);
+    this.bufferInfo = this.initBuffer<VertexAttr>({
+      vertex: {
+        position: [
+          0.0, 0.01, 0.0,
+          7.0, 0.01, 0.0,
 
-    if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
-      throw new Error(`Unable to initialize the shader program: ${gl.getProgramInfoLog(shaderProgram)}`);
-    }
+          0.0, 0.0, 0.0,
+          0.0, 7.0, 0.0,
 
-    const programInfo = {
-      program: shaderProgram,
-      attribute: {
-        vertexPosition: gl.getAttribLocation(shaderProgram, "aVertexPosition"),
-        vertexColor: gl.getAttribLocation(shaderProgram, "aVertexColor"),
+          0.0, 0.01, 0.0,
+          0.0, 0.01, 7.0,
+        ],
+        color: [
+          1.0, 0.0, 0.0, 1.0,
+          1.0, 0.0, 0.0, 1.0,
+
+          0.0, 1.0, 0.0, 1.0,
+          0.0, 1.0, 0.0, 1.0,
+
+          0.0, 0.0, 1.0, 1.0,
+          0.0, 0.0, 1.0, 1.0,
+        ],
       },
-      uniform: {
-        projectionMatrix: gl.getUniformLocation(shaderProgram, "uProjectionMatrix"),
-        viewMatrix: gl.getUniformLocation(shaderProgram, "uViewMatrix"),
-        modelMatrix: gl.getUniformLocation(shaderProgram, "uModelMatrix"),
-      },
-    };
-
-    Object.values(programInfo.attribute).forEach((r) => gl.enableVertexAttribArray(r));
-
-    return programInfo;
-  }
-
-  initBuffer(gl: WebGL2RenderingContext): BufferInfo {
-    const positions = [
-      0.0, 0.01, 0.0,
-      7.0, 0.01, 0.0,
-
-      0.0, 0.0, 0.0,
-      0.0, 7.0, 0.0,
-
-      0.0, 0.01, 0.0,
-      0.0, 0.01, 7.0,
-    ];
-
-    const colors = [
-      1.0, 0.0, 0.0, 1.0,
-      1.0, 0.0, 0.0, 1.0,
-
-      0.0, 1.0, 0.0, 1.0,
-      0.0, 1.0, 0.0, 1.0,
-
-      0.0, 0.0, 1.0, 1.0,
-      0.0, 0.0, 1.0, 1.0,
-    ];
-
-    const vertexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions.concat(colors)), gl.STATIC_DRAW);
-
-    const indices = [
-      0, 1,
-      2, 3,
-      4, 5,
-    ];
-
-    const indexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-
-    return {
-      vertex: vertexBuffer,
-      index: indexBuffer,
-      indexCount: indices.length,
-    };
+      index: [
+        0, 1,
+        2, 3,
+        4, 5,
+      ],
+      instance: {},
+    });
   }
 
   update(_: Engine) {
@@ -114,15 +72,15 @@ export default class Axis implements Model {
   render({gl, camera}: Engine) {
     gl.useProgram(this.programInfo.program);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex);
-    gl.vertexAttribPointer(this.programInfo.attribute.vertexPosition, 3, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribPointer(this.programInfo.attribute.vertexColor, 4, gl.FLOAT, false, 0, 18 * 4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
+    gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
+    gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
-    gl.uniformMatrix4fv(this.programInfo.uniform.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniform.viewMatrix, false, camera.viewMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniform.modelMatrix, false, this.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, this.modelMatrix);
 
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index);
-    gl.drawElements(gl.LINES, this.bufferInfo.indexCount, gl.UNSIGNED_SHORT, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
+    gl.drawElements(gl.LINES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
   }
 }
