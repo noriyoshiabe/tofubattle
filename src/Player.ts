@@ -15,7 +15,6 @@ export default class Player extends Tofu implements Model, Subject {
   autoRecoveryInterval: number = 200;
   fireSequence: number = 0;
   speed: number = 100;
-  destination: Vector3 = new Vector3();
   collideV: Vector3 = new Vector3();
 
   constructor(ge: Engine, shot: Shot, stage: Stage) {
@@ -97,7 +96,6 @@ export default class Player extends Tofu implements Model, Subject {
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
-        this.destination = position;
         needNotify = true;
       }
 
@@ -110,7 +108,6 @@ export default class Player extends Tofu implements Model, Subject {
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
-        this.destination = position;
         needNotify = true;
       }
     } else {
@@ -119,7 +116,6 @@ export default class Player extends Tofu implements Model, Subject {
       this.stage.clampPosition(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       this.lastPosition = position;
-      this.destination = position.clone();
       needNotify = true;
 
       const sub = this.collideV.clone().scale(dt / 200);
