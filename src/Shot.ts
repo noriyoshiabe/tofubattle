@@ -136,7 +136,7 @@ export default class Shot extends Model {
         const collided = player.state != "dead" && b.collider.collideTo(pc);
         if (collided) {
           const length = b.lengthFromV(player.collider.transformedCenter)
-          const damage = Math.ceil((1 - length) * 5) + 5;
+          const damage = Math.ceil((1 - length) * 10);
           player.damage(damage);
           this.ge.unregisterCollider(b.collider);
         }
