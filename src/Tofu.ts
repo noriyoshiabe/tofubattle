@@ -6,6 +6,7 @@ import Model from './Model';
 import type { BufferInfo, ProgramInfo } from './Model';
 import { SphereCollider } from './Collider';
 import InfoTip from './InfoTip';
+import DamageDisplay from './DamageDisplay';
 
 const Attributes = [
   "vertexPosition",
@@ -56,6 +57,7 @@ export default abstract class Tofu extends Model {
   lastPosition: Vector3 = new Vector3(0, 0.5, 0);
   hue: number = 0;
   info: InfoTip;
+  damageDisplay: DamageDisplay;
 
   constructor(ge: Engine) {
     super(ge);
@@ -71,6 +73,8 @@ export default abstract class Tofu extends Model {
 
     this.info = new InfoTip(ge, this);
     this.appendChild(this.info);
+    this.damageDisplay = new DamageDisplay(ge, this);
+    this.appendChild(this.damageDisplay);
   }
 
   get programInfo(): ProgramInfo<Attribute, Uniform> {

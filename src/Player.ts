@@ -2,7 +2,7 @@ import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
-import { PacketType, StatusPacket, ProfilePacket, CollideVPacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket } from './Packet';
 import Stage from './Stage';
 
 export default class Player extends Tofu {
@@ -38,7 +38,10 @@ export default class Player extends Tofu {
       this.stateChangedAt = this.ge.now;
     }
 
+    this.damageDisplay.value = damage;
+
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.ge.broadcast(DamagePacket.encode(damage));
   }
 
   update({dt, now}: Engine) {

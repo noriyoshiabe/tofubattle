@@ -8,6 +8,7 @@ export const PacketType = {
   Profile: 3,
   ProfileInquiry: 4,
   CollideV: 5,
+  Damage: 6,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -106,5 +107,22 @@ export class CollideVPacket {
 
   static decode(data: ArrayBuffer) {
     return new Vector3(data);
+  }
+};
+
+export class DamagePacket {
+  static encode(damage: number) {
+    const header = new ArrayBuffer(2);
+    const headerView = new DataView(header);
+    headerView.setUint16(0, PacketType.Damage);
+    const damageBuffer = new ArrayBuffer(1);
+    const damageView = new DataView(damageBuffer);
+    damageView.setUint8(0, damage);
+    return concatBuffers(header, damageBuffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    const damageView = new DataView(data);
+    return damageView.getUint8(0);
   }
 };

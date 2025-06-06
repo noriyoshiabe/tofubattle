@@ -5,7 +5,7 @@ import Model from './Model';
 import Tofu, { State2Number, Number2State } from './Tofu';
 import Peer from './Peer';
 import Player from './Player';
-import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket, DamagePacket } from './Packet';
 
 export class Enemies extends Model {
   enemies: Record<string, Enemy | undefined> = {};
@@ -41,6 +41,13 @@ export class Enemies extends Model {
       }
     }
 
+    for (const m of ge.queryMessages(PacketType.Damage)) {
+      const enemy = this.enemies[m.peer.id];
+      if (enemy) {
+        enemy.damageMessage = m;
+      }
+    }
+
     for (const m of ge.queryMessages(PacketType.Profile)) {
       const enemy = this.enemies[m.peer.id];
       if (enemy) {
@@ -63,6 +70,7 @@ export class Enemies extends Model {
 export default class Enemy extends Tofu {
   id: string;
   statusMessage: Message | null = null; 
+  damageMessage: Message | null = null; 
   statusReceived: boolean = false;
   statusInquiriedAt: number = 0;
   profileMessage: Message | null = null; 
@@ -73,6 +81,7 @@ export default class Enemy extends Tofu {
     super(ge);
     this.id = id;
     this.info.hidden = true;
+    this.damageDisplay.hidden = true;
   }
 
   update(ge: Engine) {
@@ -91,6 +100,11 @@ export default class Enemy extends Tofu {
       }
 
       this.statusMessage = null;
+    }
+
+    if (this.damageMessage) {
+      this.damageDisplay.value = DamagePacket.decode(this.damageMessage.data);
+      this.damageMessage = null
     }
 
     if (!this.statusReceived) {
@@ -117,6 +131,7 @@ export default class Enemy extends Tofu {
 
     if (this.statusReceived && this.profileReceived) {
       this.info.hidden = false;
+      this.damageDisplay.hidden = false;
     }
 
     this.collider.transform = this.modelMatrix;
@@ -148,6 +163,7 @@ export default class Enemy extends Tofu {
   destroy() {
     this.ge.unregisterCollider(this.collider);
     this.info.destroy();
+    this.damageDisplay.destroy();
   }
 
   render(ge: Engine) {

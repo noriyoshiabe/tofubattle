@@ -1,0 +1,72 @@
+.DamageDisplay {
+  display: block;
+  top: 0;
+  left: 0;
+  position: fixed;
+  z-index: 2;
+
+  .damage {
+    display: block;
+    top: -8px;
+    left: -5px;
+    top: -50px;
+    left: -50px;
+    width: 100px;
+    height: 100px;
+    position: absolute;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13px;
+    line-height: 100px;
+    opacity: 0;
+
+    @keyframes damage {
+        0.00% { opacity: 1; transform: translateY(0); }
+       20.00% { opacity: 1; transform: translateY(-25px); }
+       40.00% { opacity: 1; transform: translateY(0); }
+       60.00% { opacity: 1; transform: translateY(-12px); }
+       80.00% { opacity: 1; transform: translateY(0); }
+      100.00% { opacity: 1; transform: translateY(0); }
+    }
+
+    &.--active {
+      animation-duration: 0.5s;
+      animation-name: damage;
+      animation-fill-mode: none;
+      animation-timing-function: cubic-bezier(0.42, 0, 1, 1); 
+    }
+  }
+
+  @keyframes scream {
+      0.00% { opacity: 0; transform: rotate(20deg) translate(-40px, -20px); }
+     50.00% { opacity: 1; transform: rotate(20deg) translate(-70px, -40px); }
+    100.00% { opacity: 1; transform: rotate(20deg) translate(-70px, -40px); }
+  }
+
+  .scream {
+    display: block;
+    position: absolute;
+    top: -50px;
+    left: -50px;
+    width: 100px;
+    height: 100px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+    line-height: 100px;
+    white-space: nowrap;
+    position: relative;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 2px black, 0 0 2px black;
+    opacity: 0;
+
+    &.--active {
+      animation-duration: 0.5s;
+      animation-name: scream;
+      animation-fill-mode: none;
+      animation-timing-function: cubic-bezier(0.42, 0, 1, 1); 
+    }
+  }
+}
