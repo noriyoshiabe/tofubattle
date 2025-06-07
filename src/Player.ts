@@ -100,8 +100,8 @@ export default class Player extends Tofu {
         needNotify = true;
       }
 
-     v = this.ge.controller.moveVectorForPad();
-     if (!v.isZero()) {
+      v = this.ge.controller.moveVectorForPad();
+      if (!v.isZero()) {
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         const position = this.position.add(v);
