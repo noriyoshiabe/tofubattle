@@ -9,6 +9,8 @@ type Message struct {
 	RoomID string `json:"room_id"`
 	From   string `json:"from"`
 	To     string `json:"to"`
+
+	UserInfo map[string]interface{} `json:"user_info"`
 }
 
 func ParseMessage(raw string) (*Message, error) {

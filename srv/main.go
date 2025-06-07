@@ -23,6 +23,7 @@ func main() {
 
 	http.Handle("/ws", websocket.Handler(handleConnection))
 	http.Handle("/", http.FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
+	http.Handle("/api/", apiHandler())
 	http.Handle("/admin/", adminHandler())
 
 	err := http.ListenAndServe(":"+port, nil)
@@ -69,11 +70,15 @@ func handleConnection(conn *websocket.Conn) {
 		switch message.Type {
 		case "enter":
 			client.ID = message.From
+			client.UpdateUserInfo(message.UserInfo)
 			room := FindOrCreateRoom(message.RoomID)
 			if old := room.FindClient(client.ID); old != nil {
 				room.Leave(old)
 			}
 			room.Enter(client)
+		case "user_info":
+			client.UpdateUserInfo(message.UserInfo)
+			continue
 		default:
 			if client.Room == nil {
 				log.Warn("Invalid message before enter room.", "msg", rawMessage, "client", client)

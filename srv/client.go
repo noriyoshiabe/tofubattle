@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"golang.org/x/net/websocket"
+	"maps"
 	"time"
 )
 
@@ -14,6 +15,7 @@ type Client struct {
 	IPAddress string
 	UserAgent string
 	Connected time.Time
+	UserInfo  map[string]interface{}
 }
 
 func NewClient(conn *websocket.Conn) *Client {
@@ -29,6 +31,7 @@ func NewClient(conn *websocket.Conn) *Client {
 		IPAddress: conn.Request().RemoteAddr,
 		UserAgent: userAgent,
 		Connected: time.Now(),
+		UserInfo:  make(map[string]interface{}),
 	}
 }
 
@@ -38,4 +41,8 @@ func (c *Client) String() string {
 		roomID = c.Room.ID
 	}
 	return fmt.Sprintf("[id:%s room_id:%s sp:%s ip:%s ua:%s]", c.ID, roomID, c.Session, c.IPAddress, c.UserAgent)
+}
+
+func (c *Client) UpdateUserInfo(userInfo map[string]interface{}) {
+	maps.Copy(c.UserInfo, userInfo)
 }
