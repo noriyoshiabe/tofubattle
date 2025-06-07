@@ -15,9 +15,9 @@ export type PacketType = typeof PacketType;
 
 export class ShotPacket {
   static encode(from: Vector3, to: Vector3, speed: number) {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.Shot);
+    headerView.setUint8(0, PacketType.Shot);
     const speedBuffer = new Uint8Array([speed]);
     return concatBuffers(header, from.buffer, to.buffer, speedBuffer);
   }
@@ -36,9 +36,9 @@ export class ShotPacket {
 
 export class StatusPacket {
   static encode(modelMatrix: Matrix4, life: number, stateNumber: number) {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.Status);
+    headerView.setUint8(0, PacketType.Status);
 
     const paramater = new ArrayBuffer(3);
     const paramaterView = new DataView(paramater);
@@ -58,18 +58,18 @@ export class StatusPacket {
 
 export class StatusInquiryPacket {
   static encode() {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.StatusInquiry);
+    headerView.setUint8(0, PacketType.StatusInquiry);
     return header;
   }
 };
 
 export class ProfilePacket {
   static encode(name: string, hue: number) {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.Profile);
+    headerView.setUint8(0, PacketType.Profile);
     const hueBuffer = new ArrayBuffer(2);
     const hueView = new DataView(hueBuffer);
     hueView.setUint16(0, hue);
@@ -90,18 +90,18 @@ export class ProfilePacket {
 
 export class ProfileInquiryPacket {
   static encode() {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.ProfileInquiry);
+    headerView.setUint8(0, PacketType.ProfileInquiry);
     return header;
   }
 };
 
 export class CollideVPacket {
   static encode(v: Vector3) {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.CollideV);
+    headerView.setUint8(0, PacketType.CollideV);
     return concatBuffers(header, v.buffer);
   }
 
@@ -112,9 +112,9 @@ export class CollideVPacket {
 
 export class DamagePacket {
   static encode(damage: number) {
-    const header = new ArrayBuffer(2);
+    const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint16(0, PacketType.Damage);
+    headerView.setUint8(0, PacketType.Damage);
     const damageBuffer = new ArrayBuffer(1);
     const damageView = new DataView(damageBuffer);
     damageView.setUint8(0, damage);

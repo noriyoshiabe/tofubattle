@@ -132,10 +132,10 @@ export default class Engine implements ServerObserver, PeerObserver {
   onPeerMessage(peer: Peer, data: object) {
     if (data instanceof ArrayBuffer) {
       const view = new DataView(data);
-      const type = view.getUint16(0);
+      const type = view.getUint8(0);
 
       this.messages[type] ||= [];
-      this.messages[type].push({type, peer, data: data.slice(2)});
+      this.messages[type].push({type, peer, data: data.slice(1)});
     }
   }
 }
