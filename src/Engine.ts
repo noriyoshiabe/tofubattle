@@ -173,7 +173,7 @@ export default class Engine implements ServerObserver, PeerObserver {
           this.networkEvents.push({type: "PeerConnectionsConfirmed"});
           this.confirmPeerConnectionTimer = null;
           this.connectingToPeers = false;
-        }, 3000);
+        }, 1500);
       }
     }
   }
