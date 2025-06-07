@@ -29,6 +29,8 @@ export default class Stage extends Model {
 
   minX: number = -19.5;
   maxX: number = 19.5;
+  minY: number = 0.5;
+  maxY: number = Infinity;
   minZ: number = -19.5;
   maxZ: number = 19.5;
 
@@ -81,6 +83,8 @@ export default class Stage extends Model {
   clampPosition(p: Vector3) {
     p.x = Math.max(p.x, this.minX);
     p.x = Math.min(p.x, this.maxX);
+    p.y = Math.max(p.y, this.minY);
+    p.y = Math.min(p.y, this.maxY);
     p.z = Math.max(p.z, this.minZ);
     p.z = Math.min(p.z, this.maxZ);
   }

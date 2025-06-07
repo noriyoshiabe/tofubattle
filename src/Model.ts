@@ -59,6 +59,10 @@ export default class Model {
     return position;
   }
 
+  get focusPoint() {
+    return this.position;
+  }
+
   initShader<Attribute extends string, Uniform extends string = string>(
     { vertShaderSrc, fragShaderSrc, attributes, uniforms }: InitShaderParams<Attribute, Uniform>
   ): ProgramInfo<Attribute, Uniform> {

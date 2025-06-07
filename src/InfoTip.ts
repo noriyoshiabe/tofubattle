@@ -71,25 +71,27 @@ export default class InfoTip extends Model {
     const center = this.ge.camera.project(this.ge.camera.center);
     const v = point.clone().subtract(center);
 
-    const margin = 3;
-    const xMax = this.ge.gl.canvas.width - this.el.clientWidth - margin;
-    const yMax = this.ge.gl.canvas.height - this.el.clientHeight - margin;
+    if (0.5 >= this.target.position.y) {
+      const margin = 3;
+      const xMax = this.ge.gl.canvas.width - this.el.clientWidth - margin;
+      const yMax = this.ge.gl.canvas.height - this.el.clientHeight - margin;
 
-    if (point.x < margin) {
-      point.x = margin;
-      point.y = center.y - v.y * (center.x - margin) / v.x;
-    }
-    if (xMax < point.x) {
-      point.x = xMax;
-      point.y = center.y + v.y * (xMax - center.x) / v.x;
-    }
-    if (point.y < margin) {
-      point.x = center.x - v.x * (center.y - margin) / v.y;
-      point.y = margin;
-    }
-    if (yMax < point.y) {
-      point.x = center.x + v.x * (yMax - center.y) / v.y;
-      point.y = yMax;
+      if (point.x < margin) {
+        point.x = margin;
+        point.y = center.y - v.y * (center.x - margin) / v.x;
+      }
+      if (xMax < point.x) {
+        point.x = xMax;
+        point.y = center.y + v.y * (xMax - center.x) / v.x;
+      }
+      if (point.y < margin) {
+        point.x = center.x - v.x * (center.y - margin) / v.y;
+        point.y = margin;
+      }
+      if (yMax < point.y) {
+        point.x = center.x + v.x * (yMax - center.y) / v.y;
+        point.y = yMax;
+      }
     }
 
     this._translate = `translate(${point.x}px, ${point.y}px)`;

@@ -55,7 +55,6 @@ export default abstract class Tofu extends Model {
   life: number = LIFE_MAX;
   alpha: number = 1.0;
   collider: SphereCollider;
-  lastPosition: Vector3 = new Vector3(0, 0.5, 0);
   hue: number = 0;
   info: InfoTip;
   damage: number = 0;
@@ -64,8 +63,6 @@ export default abstract class Tofu extends Model {
 
   constructor(ge: Engine) {
     super(ge);
-
-    this.modelMatrix.translate([0, 0.5, 0]);
 
     this.normalMatrix = new Matrix4();
     this.normalMatrix.translate([5, 1, -5]);

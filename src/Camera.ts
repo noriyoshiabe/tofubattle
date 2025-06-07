@@ -25,12 +25,12 @@ export default class Camera {
 
   update({gl, dt}: Engine) {
     if (this.subject) {
-      const subjectPosition = this.subject.position;
-      const point = this.projectUnit(subjectPosition);
+      const focusPoint = this.subject.focusPoint;
+      const point = this.projectUnit(focusPoint);
       const scaleToNearestScreenEdge = Math.max(Math.abs(point.x), Math.abs(point.y));
       const currentSpeed = this.speed * 0.08 * scaleToNearestScreenEdge;
 
-      this.center.lerp(subjectPosition, currentSpeed * (dt / 1000));
+      this.center.lerp(focusPoint, currentSpeed * (dt / 1000));
     }
 
     this.eye.copy(this.eyeVector).add(this.center);

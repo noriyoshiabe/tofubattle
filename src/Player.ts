@@ -16,12 +16,17 @@ export default class Player extends Tofu implements SettingObserver {
   autoRecoveryInterval: number = 200;
   fireSequence: number = 0;
   speed: number = 100;
+  lastPosition: Vector3;
+  entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
 
   constructor(ge: Engine, shot: Shot, stage: Stage) {
     super(ge);
     this.shot = shot;
     this.stage = stage;
+
+    this.modelMatrix.translate([0, 15, 0]);
+    this.lastPosition = this.modelMatrix.translation();
 
     this.ge.camera.follow(this);
 
@@ -46,6 +51,12 @@ export default class Player extends Tofu implements SettingObserver {
       this.speed = setting.playerSpeed;
       break;
     }
+  }
+
+  get focusPoint() {
+    let p = this.position;
+    p.y = 0.5;
+    return p;
   }
 
   endamage(damage: number) {
@@ -77,6 +88,7 @@ export default class Player extends Tofu implements SettingObserver {
       v = Vector3.random(1.5);
       v.y = 0;
     } else {
+      v.y = 0;
       v.normalize();
       v.scale(1.5);
       v.rotateY([0, 0, 0], Math.random() * 30 - 15);
@@ -123,43 +135,60 @@ export default class Player extends Tofu implements SettingObserver {
         this.state = "alive";
         this.stateChangedAt = this.ge.now;
         this.life = LIFE_MAX;
+        this.entranceV = new Vector3([0, -15, 0]);
+        this.modelMatrix.translate([0, 15, 0]);
         needNotify = true;
       }
       break;
     }
 
-    if (this.collideV.isZero()) {
-      let v = this.ge.controller.moveVectorForKeyboard();
-      if (!v.isZero()) {
-        v.scale(this.speed * 0.5 * (dt / 1000));
-        const position = this.position.add(v);
+    if (this.ready) {
+      if (!this.collideV.isZero()) {
+        const position = this.position.add(this.collideV);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
         needNotify = true;
-      }
 
-      v = this.ge.controller.moveVectorForPad();
-      if (!v.isZero()) {
-        const maxDistance = this.speed * 0.5 * (dt / 1000);
-        v.scale(maxDistance);
-        const position = this.position.add(v);
-        this.stage.clampPosition(position);
-        this.modelMatrix = Matrix4.fromTranslation(position);
-        this.lastPosition = position;
-        needNotify = true;
-      }
-    } else {
-      const position = this.position.add(this.collideV);
-      this.stage.clampPosition(position);
-      this.modelMatrix = Matrix4.fromTranslation(position);
-      this.lastPosition = position;
-      needNotify = true;
+        const sub = this.collideV.clone().scale(dt / 200);
+        this.collideV.subtract(sub);
+        if (1 > this.collideV.magnitude()) {
+          this.collideV = new Vector3();
+        }
+      } else {
+        let v = this.ge.controller.moveVectorForKeyboard();
+        if (!v.isZero()) {
+          v.scale(this.speed * 0.5 * (dt / 1000));
+          const position = this.position.add(v);
+          this.stage.clampPosition(position);
+          this.modelMatrix = Matrix4.fromTranslation(position);
+          this.lastPosition = position;
+          needNotify = true;
+        }
 
-      const sub = this.collideV.clone().scale(dt / 200);
-      this.collideV.subtract(sub);
-      if (1 > this.collideV.magnitude()) {
-        this.collideV = new Vector3();
+        v = this.ge.controller.moveVectorForPad();
+        if (!v.isZero()) {
+          const maxDistance = this.speed * 0.5 * (dt / 1000);
+          v.scale(maxDistance);
+          const position = this.position.add(v);
+          this.stage.clampPosition(position);
+          this.modelMatrix = Matrix4.fromTranslation(position);
+          this.lastPosition = position;
+          needNotify = true;
+        }
+
+        if (!this.entranceV.isZero()) {
+          const v = this.entranceV.clone().scale(dt / 200);
+          const position = this.position.add(v);
+          this.stage.clampPosition(position);
+          this.modelMatrix = Matrix4.fromTranslation(position);
+          if (!position.equals(this.lastPosition)) {
+            this.lastPosition = position;
+            needNotify = true;
+          } else {
+            this.entranceV.assign(0, 0, 0);
+          }
+        }
       }
     }
 
