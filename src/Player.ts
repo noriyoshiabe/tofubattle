@@ -33,6 +33,8 @@ export default class Player extends Tofu implements SettingObserver {
     this.info.nickname = this.ge.setting.nickname;
     this.hue = this.ge.setting.color;
     this.speed = this.ge.setting.playerSpeed;
+    this.autoRecovery = this.ge.setting.autoRecovery;
+    this.autoRecoveryInterval = this.ge.setting.autoRecoveryInterval;
 
     this.ge.setting.addObserver(this);
   }
@@ -49,6 +51,12 @@ export default class Player extends Tofu implements SettingObserver {
       break;
     case "playerSpeed":
       this.speed = setting.playerSpeed;
+      break;
+    case "autoRecovery":
+      this.autoRecovery = setting.autoRecovery;
+      break;
+    case "autoRecoveryInterval":
+      this.autoRecoveryInterval = setting.autoRecoveryInterval;
       break;
     }
   }

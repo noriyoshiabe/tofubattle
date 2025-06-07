@@ -61,9 +61,9 @@ export default class SettingModal {
     this.shotSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.shotSpeed.addEventListener("input", this.onShotSpeedInput.bind(this));
 
-    const autoFireValue = this.ge.setting.autoFire ? "1" : "0";
+    const autoFireValue = this.ge.setting.autoFire;
     this.autoFire = this.el.querySelector("#setting__autoFire") as HTMLInputElement;
-    this.autoFire.checked = autoFireValue == "1";
+    this.autoFire.checked = autoFireValue;
     this.autoFire.addEventListener("change", this.onAutoFireChange.bind(this));
 
     const autoFireIntervalValue = String(this.ge.setting.autoFireInterval);
@@ -74,9 +74,9 @@ export default class SettingModal {
     this.autoFireInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
     this.autoFireInterval.addEventListener("input", this.onAutoFireIntervalInput.bind(this));
 
-    const autoRecoveryValue = this.ge.setting.autoRecovery ? "1" : "0";
+    const autoRecoveryValue = this.ge.setting.autoRecovery;
     this.autoRecovery = this.el.querySelector("#setting__autoRecovery") as HTMLInputElement;
-    this.autoRecovery.checked = autoRecoveryValue == "1";
+    this.autoRecovery.checked = autoRecoveryValue;
     this.autoRecovery.addEventListener("change", this.onAutoRecoveryChange.bind(this));
 
     const autoRecoveryIntervalValue = String(this.ge.setting.autoRecoveryInterval);
@@ -132,7 +132,7 @@ export default class SettingModal {
   }
 
   onAutoFireChange(_: Event) {
-    this.ge.setting.autoFire = this.autoFire.value == "1";
+    this.ge.setting.autoFire = this.autoFire.checked;
   }
 
   onAutoFireIntervalInput(_: Event) {
@@ -145,7 +145,7 @@ export default class SettingModal {
   }
 
   onAutoRecoveryChange(_: Event) {
-    this.ge.setting.autoRecovery = this.autoRecovery.value == "1";
+    this.ge.setting.autoRecovery = this.autoRecovery.checked;
   }
 
   onAutoRecoveryIntervalInput(_: Event) {
