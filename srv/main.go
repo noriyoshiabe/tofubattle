@@ -70,6 +70,9 @@ func handleConnection(conn *websocket.Conn) {
 		case "enter":
 			client.ID = message.From
 			room := FindOrCreateRoom(message.RoomID)
+			if old := room.FindClient(client.ID); old != nil {
+				room.Leave(old)
+			}
 			room.Enter(client)
 		default:
 			if client.Room == nil {
