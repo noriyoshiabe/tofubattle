@@ -10,10 +10,10 @@ const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 export default class InfoTip extends Model {
   target: Tofu;
   el: HTMLElement;
-  nameLabel: HTMLElement;
+  nicknameLabel: HTMLElement;
   lifeMeter: HTMLMeterElement;
   hidden: boolean = false;
-  _name: string = "";
+  _nickname: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
   _opacity: string = "1";
@@ -30,20 +30,20 @@ export default class InfoTip extends Model {
     this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
     this.ge.uiView.el.appendChild(this.el);
 
-    this.nameLabel = this.el.querySelector(".nameLabel") as HTMLElement;
+    this.nicknameLabel = this.el.querySelector(".nicknameLabel") as HTMLElement;
     this.lifeMeter = this.el.querySelector(".lifeMeter") as HTMLMeterElement;
 
     this._textShadow = this.textShadowForColor(this.target.hue);
     this._meterBackground = this.meterBackgroundForColor(this.target.hue);
   }
 
-  set name(t: string) {
-    this._name = t;
-    this.nameLabel.innerText = t;
+  set nickname(t: string) {
+    this._nickname = t;
+    this.nicknameLabel.innerText = t;
   }
 
-  get name() {
-    return this._name;
+  get nickname() {
+    return this._nickname;
   }
 
   textShadowForColor(c: number) {
@@ -122,7 +122,7 @@ export default class InfoTip extends Model {
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
     this.el.style.opacity = this._opacity;
-    this.nameLabel.style.textShadow = this._textShadow;
+    this.nicknameLabel.style.textShadow = this._textShadow;
     this.lifeMeter.value = this.target.life;
     this.lifeMeter.style.display = this._display;
     this.lifeMeter.style.setProperty("--meter-optimum-background", this._meterBackground);

@@ -119,7 +119,7 @@ export default class Enemy extends Tofu {
     if (this.profileMessage) {
       this.profileReceived = true;
       const profile = ProfilePacket.decode(this.profileMessage.data);
-      this.info.name = profile.name;
+      this.info.nickname = profile.nickname;
       this.hue = profile.hue;
       this.profileMessage = null;
     }

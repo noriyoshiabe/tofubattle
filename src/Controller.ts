@@ -2,8 +2,10 @@ import { Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
 import Pad from './Pad';
 import { PlaneAtInfinity } from "./Geometry";
+import { Setting } from "./Setting";
+import type { SettingAttribute, SettingObserver } from "./Setting";
 
-export default class Controller {
+export default class Controller implements SettingObserver {
   ge: Engine;
   keys: Record<string, number | undefined> = {};
   keySequence: Record<string, number | undefined> = {};
@@ -29,6 +31,22 @@ export default class Controller {
 
     this.padL = new Pad({location: "left"});
     this.padR = new Pad({location: "right", normalize: true});
+
+    this.autoFire = this.ge.setting.autoFire;
+    this.autoFireInterval = this.ge.setting.autoFireInterval;
+
+    this.ge.setting.addObserver(this);
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    switch (attribute) {
+    case "autoFire":
+      this.autoFire = setting.autoFire;
+      break;
+    case "autoFireInterval":
+      this.autoFireInterval = setting.autoFireInterval;
+      break;
+    }
   }
 
   onKeyDown(e: KeyboardEvent) {

@@ -6,6 +6,7 @@ import type { ServerObserver } from "./Server";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import UIView from "./UIView";
+import { Setting } from './Setting';
 
 export type NetworkEventType = "ServerConnected" | "ServerDisconnected" | "PeerConnected" | "PeerDisconnected";
 
@@ -28,6 +29,8 @@ export default class Engine implements ServerObserver, PeerObserver {
   now: number = 0;
   dt: number = 0;
   colliders: Record<string, Array<Collider> | undefined> = {};
+
+  setting: Setting = new Setting();
 
   srv: Server;
   srvConnected: boolean = false;

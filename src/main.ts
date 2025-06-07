@@ -37,9 +37,6 @@ const shot = new Shot(ge, stage);
 const player = new Player(ge, shot, stage);
 const enemies = new Enemies(ge);
 
-ge.uiView.setting.player = player;
-ge.uiView.setting.shot = shot;
-
 ge.run((ge: Engine) => {
   stage.update(ge);
   shot.update(ge);

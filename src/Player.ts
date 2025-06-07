@@ -4,8 +4,10 @@ import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket } from './Packet';
 import Stage from './Stage';
+import { Setting } from "./Setting";
+import type { SettingAttribute, SettingObserver } from "./Setting";
 
-export default class Player extends Tofu {
+export default class Player extends Tofu implements SettingObserver {
   shot: Shot;
   stage: Stage;
   recoveryTime: number = 0;
@@ -19,7 +21,30 @@ export default class Player extends Tofu {
     super(ge);
     this.shot = shot;
     this.stage = stage;
-    ge.camera.follow(this);
+
+    this.ge.camera.follow(this);
+
+    this.info.nickname = this.ge.setting.nickname;
+    this.hue = this.ge.setting.color;
+    this.speed = this.ge.setting.playerSpeed;
+
+    this.ge.setting.addObserver(this);
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    switch (attribute) {
+    case "nickname":
+      this.info.nickname = setting.nickname;
+      this.ge.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      break;
+    case "color":
+      this.hue = setting.color;
+      this.ge.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      break;
+    case "playerSpeed":
+      this.speed = setting.playerSpeed;
+      break;
+    }
   }
 
   endamage(damage: number) {
@@ -151,7 +176,7 @@ export default class Player extends Tofu {
     }
 
     for (const m of this.ge.queryMessages(PacketType.ProfileInquiry)) {
-      this.ge.unicast(m.peer.id, ProfilePacket.encode(this.info.name, this.hue));
+      this.ge.unicast(m.peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
     };
 
     for (const m of this.ge.queryMessages(PacketType.CollideV)) {
@@ -163,9 +188,5 @@ export default class Player extends Tofu {
 
   render(ge: Engine) {
     super.render(ge);
-  }
-
-  notifyProfileChange() {
-    this.ge.broadcast(ProfilePacket.encode(this.info.name, this.hue));
   }
 }

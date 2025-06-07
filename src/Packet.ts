@@ -66,23 +66,23 @@ export class StatusInquiryPacket {
 };
 
 export class ProfilePacket {
-  static encode(name: string, hue: number) {
+  static encode(nickname: string, hue: number) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Profile);
     const hueBuffer = new ArrayBuffer(2);
     const hueView = new DataView(hueBuffer);
     hueView.setUint16(0, hue);
-    const namebuffer = new TextEncoder().encode(name).buffer;
-    return concatBuffers(header, hueBuffer, namebuffer);
+    const nicknameBuffer = new TextEncoder().encode(nickname).buffer;
+    return concatBuffers(header, hueBuffer, nicknameBuffer);
   }
 
-  static decode(data: ArrayBuffer): {name: string, hue: number} {
+  static decode(data: ArrayBuffer): {nickname: string, hue: number} {
     const hueBuffer = data.slice(0, 2);
-    const nameBuffer = data.slice(2);
+    const nicknameBuffer = data.slice(2);
     const hueView = new DataView(hueBuffer);
     return {
-      name: new TextDecoder().decode(nameBuffer),
+      nickname: new TextDecoder().decode(nicknameBuffer),
       hue: hueView.getUint16(0),
     };
   }

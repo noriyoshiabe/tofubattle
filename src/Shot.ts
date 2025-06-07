@@ -9,6 +9,8 @@ import Player from './Player';
 import Stage from './Stage';
 import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
+import { Setting } from "./Setting";
+import type { SettingAttribute, SettingObserver } from "./Setting";
 
 const Attributes = [
   "vertexPosition",
@@ -64,7 +66,7 @@ class Bullet {
   }
 }
 
-export default class Shot extends Model {
+export default class Shot extends Model implements SettingObserver {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
   stage: Stage;
@@ -100,6 +102,17 @@ export default class Shot extends Model {
 
     this.stage = stage;
     this.bullets = [];
+
+    this.speed = this.ge.setting.shotSpeed;
+    this.ge.setting.addObserver(this);
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    switch (attribute) {
+    case "shotSpeed":
+      this.speed = setting.shotSpeed;
+      break;
+    }
   }
 
   fire(from: Vector3, to: Vector3, speed: number = this.speed, options = {remote: false}) {
