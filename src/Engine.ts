@@ -125,6 +125,13 @@ export default class Engine implements ServerObserver, PeerObserver {
   onServerConnected(_: Server) {
     this.srvConnected = true;
     this.networkEvents.push({type: "ServerConnected"});
+
+    this.srv.send({
+      type: "enter",
+      user_info: {
+        nickname: this.setting.nickname,
+      },
+    });
   }
 
   onServerDisonnected(_: Server) {

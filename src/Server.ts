@@ -141,8 +141,6 @@ export default class Server implements PeerObserver {
 
     this._state = "connected";
     this._observers.forEach((o) => o.onServerConnected?.(this));
-
-    this.send({type: "enter"});
   }
 
   private onWebSocketClose(e: Event) {
