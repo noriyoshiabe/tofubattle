@@ -5,11 +5,16 @@ import CommTest from './CommTest';
 
 const RECONNECT_INTERVAL = 5000;
 
+export type ServerResponse = {
+  type: string;
+};
+
 export interface ServerObserver {
   onServerConnectedPeer?(server: Server, peer: Peer): void;
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerConnected?(server: Server): void;
   onServerDisonnected?(server: Server): void;
+  onServerResponse?(server: Server, response: ServerResponse): void;
 };
 
 export default class Server implements PeerObserver {
@@ -181,6 +186,9 @@ export default class Server implements PeerObserver {
         this._peers[peer.id] = peer;
         break;
       }
+    case "client_ids":
+      this._observers.forEach((o) => o.onServerResponse?.(this, message));
+      break;
     }
 
     const peer = this._peers[message.from];

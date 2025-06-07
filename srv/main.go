@@ -71,10 +71,19 @@ func handleConnection(conn *websocket.Conn) {
 		case "enter":
 			client.ID = message.From
 			client.UpdateUserInfo(message.UserInfo)
+
 			room := FindOrCreateRoom(message.RoomID)
 			if old := room.FindClient(client.ID); old != nil {
 				room.Leave(old)
 			}
+
+			clientIDs := room.AllClientIDs()
+			msg := ClientIDsResponse(room.ID, clientIDs)
+			err := websocket.Message.Send(client.Conn, msg)
+			if err != nil {
+				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
+			}
+
 			room.Enter(client)
 		case "user_info":
 			client.UpdateUserInfo(message.UserInfo)

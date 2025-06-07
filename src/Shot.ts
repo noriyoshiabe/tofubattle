@@ -146,7 +146,7 @@ export default class Shot extends Model implements SettingObserver {
     for (const pc of playerColliders) {
       const player = (pc.target as Player);
       this.bullets = this.bullets.filter((b) => {
-        const collided = player.state != "dead" && b.collider.collideTo(pc);
+        const collided = player.ready && player.state != "dead" && b.collider.collideTo(pc);
         if (collided) {
           const length = b.lengthFromV(player.collider.transformedCenter)
           const damage = Math.ceil((1 - length) * 10);
@@ -161,7 +161,7 @@ export default class Shot extends Model implements SettingObserver {
     for (const ec of enemyColliders) {
       const enemy = (ec.target as Enemy);
       this.bullets = this.bullets.filter((b) => {
-        const collided = enemy.state != "dead" && b.collider.collideTo(ec);
+        const collided = enemy.ready && enemy.state != "dead" && b.collider.collideTo(ec);
         if (collided) {
           this.ge.unregisterCollider(b.collider);
         }

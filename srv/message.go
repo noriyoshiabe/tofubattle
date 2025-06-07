@@ -25,3 +25,12 @@ func ParseMessage(raw string) (*Message, error) {
 func (m *Message) IsValid() bool {
 	return m.From != "" || m.Type != "" || m.RoomID != ""
 }
+
+func ClientIDsResponse(roomID string, clientIDs []string) string {
+	res := make(map[string]interface{})
+	res["type"] = "client_ids"
+	res["room_id"] = roomID
+	res["ids"] = clientIDs
+	data, _ := json.Marshal(&res)
+	return string(data)
+}

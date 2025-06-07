@@ -1,4 +1,3 @@
-import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import type { Message } from './Engine';
 import Model from './Model';
@@ -80,8 +79,6 @@ export default class Enemy extends Tofu {
   constructor(ge: Engine, id: string) {
     super(ge);
     this.id = id;
-    this.info.hidden = true;
-    this.damageDisplay.hidden = true;
   }
 
   update(ge: Engine) {
@@ -110,7 +107,7 @@ export default class Enemy extends Tofu {
     }
 
     if (!this.statusReceived) {
-      if (1000 < ge.now - this.statusInquiriedAt) {
+      if (200 < ge.now - this.statusInquiriedAt) {
         ge.unicast(this.id, StatusInquiryPacket.encode());
         this.statusInquiriedAt = ge.now;
       }
@@ -125,37 +122,28 @@ export default class Enemy extends Tofu {
     }
 
     if (!this.profileReceived) {
-      if (1000 < ge.now - this.profileInquiriedAt) {
+      if (200 < ge.now - this.profileInquiriedAt) {
         ge.unicast(this.id, ProfileInquiryPacket.encode());
         this.profileInquiriedAt = ge.now;
       }
     }
 
-    if (this.statusReceived && this.profileReceived) {
-      this.info.hidden = false;
-      this.damageDisplay.hidden = false;
+    if (!this.ready) {
+      if (this.statusReceived && this.profileReceived) {
+        this.ready = true;
+      }
     }
 
     this.collider.transform = this.modelMatrix;
 
-    if (this.state != "dead") {
+    if (this.ready && this.state != "dead") {
       const playerColliders = this.ge.queryrColliders(Player);
       for (const pc of playerColliders) {
         const player = (pc.target as Player);
-        const collided = this.statusReceived && player.state != "dead" && this.collider.collideTo(pc);
+        const collided = player.ready && player.state != "dead" && this.collider.collideTo(pc);
         if (collided) {
-          let v = player.position.subtract(this.position);
-          if (v.isZero()) {
-            v = Vector3.random(1.5);
-            v.y = 0;
-          } else {
-            v.normalize();
-            v.scale(1.5);
-            v.rotateY([0, 0, 0], Math.random() * 30 - 15);
-          }
-          player.collideV = v;
-
-          const oppositeV = v.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
+          player.collide(this.position)
+          const oppositeV = player.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
           ge.unicast(this.id, CollideVPacket.encode(oppositeV));
         }
       }
@@ -169,9 +157,6 @@ export default class Enemy extends Tofu {
   }
 
   render(ge: Engine) {
-    if (!this.statusReceived) {
-      return;
-    }
     super.render(ge);
   }
 }

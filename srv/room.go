@@ -101,3 +101,13 @@ func (r *Room) AllClients() []*Client {
 	r.mu.Unlock()
 	return ret
 }
+
+func (r *Room) AllClientIDs() []string {
+	r.mu.Lock()
+	ret := slices.Collect(maps.Keys(r.clients))
+	r.mu.Unlock()
+	if ret == nil {
+		ret = []string{}
+	}
+	return ret
+}

@@ -2,35 +2,25 @@ import { Vector3, Matrix4 } from "./Matrix";
 import { concatBuffers } from "./Util";
 
 export const PacketType = {
-  Shot: 0,
+  InitialConfirmation: 0,
   Status: 1,
   StatusInquiry: 2,
   Profile: 3,
   ProfileInquiry: 4,
-  CollideV: 5,
-  Damage: 6,
+  EntryConfirmed: 5,
+  Shot: 6,
+  Damage: 7,
+  CollideV: 8,
 } as const;
 
 export type PacketType = typeof PacketType;
 
-export class ShotPacket {
-  static encode(from: Vector3, to: Vector3, speed: number) {
+export class InitialConfirmationPacket {
+  static encode() {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint8(0, PacketType.Shot);
-    const speedBuffer = new Uint8Array([speed]);
-    return concatBuffers(header, from.buffer, to.buffer, speedBuffer);
-  }
-
-  static decode(data: ArrayBuffer) {
-    const fromBuffer = data.slice(0, 12);
-    const toBuffer = data.slice(12, 24);
-    const speedBuffer = data.slice(24);
-    return {
-      from: new Vector3(fromBuffer),
-      to: new Vector3(toBuffer),
-      speed: new Uint8Array(speedBuffer)[0],
-    };
+    headerView.setUint8(0, PacketType.InitialConfirmation);
+    return header;
   }
 };
 
@@ -97,16 +87,24 @@ export class ProfileInquiryPacket {
   }
 };
 
-export class CollideVPacket {
-  static encode(v: Vector3) {
+export class ShotPacket {
+  static encode(from: Vector3, to: Vector3, speed: number) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
-    headerView.setUint8(0, PacketType.CollideV);
-    return concatBuffers(header, v.buffer);
+    headerView.setUint8(0, PacketType.Shot);
+    const speedBuffer = new Uint8Array([speed]);
+    return concatBuffers(header, from.buffer, to.buffer, speedBuffer);
   }
 
   static decode(data: ArrayBuffer) {
-    return new Vector3(data);
+    const fromBuffer = data.slice(0, 12);
+    const toBuffer = data.slice(12, 24);
+    const speedBuffer = data.slice(24);
+    return {
+      from: new Vector3(fromBuffer),
+      to: new Vector3(toBuffer),
+      speed: new Uint8Array(speedBuffer)[0],
+    };
   }
 };
 
@@ -124,5 +122,18 @@ export class DamagePacket {
   static decode(data: ArrayBuffer) {
     const damageView = new DataView(data);
     return damageView.getUint8(0);
+  }
+};
+
+export class CollideVPacket {
+  static encode(v: Vector3) {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.CollideV);
+    return concatBuffers(header, v.buffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    return new Vector3(data);
   }
 };

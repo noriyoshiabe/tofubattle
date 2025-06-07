@@ -2,13 +2,17 @@ import Camera from './Camera';
 import Controller from './Controller';
 import { Collider } from './Collider';
 import Server from "./Server";
-import type { ServerObserver } from "./Server";
+import type { ServerObserver, ServerResponse } from "./Server";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import UIView from "./UIView";
 import { Setting } from './Setting';
+import { PacketType, InitialConfirmationPacket } from './Packet';
 
-export type NetworkEventType = "ServerConnected" | "ServerDisconnected" | "PeerConnected" | "PeerDisconnected";
+export type NetworkEventType =
+  "ServerConnected" | "ServerDisconnected" |
+  "PeerConnected" | "PeerDisconnected" |
+  "PeerConnectionsConfirmed";
 
 export type NetworkEvent = {
   type: NetworkEventType;
@@ -19,6 +23,11 @@ export type Message = {
   type: number;
   peer: Peer;
   data: ArrayBuffer;
+};
+
+export type ServerClientIdsResponse = ServerResponse & {
+  type: string;
+  ids: string[];
 };
 
 export default class Engine implements ServerObserver, PeerObserver {
@@ -35,6 +44,9 @@ export default class Engine implements ServerObserver, PeerObserver {
   srv: Server;
   srvConnected: boolean = false;
   peers: Record<string, Peer> = {};
+  unconfirmedPeerIds: Set<string> = new Set();
+  connectingToPeers: boolean = false;
+  confirmPeerConnectionTimer: number | null = null;
   networkEvents: Array<NetworkEvent> = [];
   messages: Record<number, Array<Message> | undefined> = {};
 
@@ -70,6 +82,13 @@ export default class Engine implements ServerObserver, PeerObserver {
       this.controller.update(this);
 
       update(this);
+
+      for (const evt of this.networkEvents) {
+        if (evt.type == "PeerConnected") {
+          const id = (evt.data as Peer).id;
+          this.unicast(id, InitialConfirmationPacket.encode());
+        }
+      }
 
       this.networkEvents = [];
       this.messages = {};
@@ -126,6 +145,8 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.srvConnected = true;
     this.networkEvents.push({type: "ServerConnected"});
 
+    this.connectingToPeers = true;
+
     this.srv.send({
       type: "enter",
       user_info: {
@@ -139,6 +160,24 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.networkEvents.push({type: "ServerDisconnected"});
   }
 
+  onServerResponse(_: Server, data: ServerResponse) {
+    if (data.type == "client_ids") {
+      this.unconfirmedPeerIds = new Set((data as ServerClientIdsResponse).ids);
+
+      if (!this.unconfirmedPeerIds.size) {
+        this.connectingToPeers = false;
+        this.networkEvents.push({type: "PeerConnectionsConfirmed"});
+      } else {
+        this.confirmPeerConnectionTimer = setTimeout(() => {
+          this.unconfirmedPeerIds = new Set();
+          this.networkEvents.push({type: "PeerConnectionsConfirmed"});
+          this.confirmPeerConnectionTimer = null;
+          this.connectingToPeers = false;
+        }, 3000);
+      }
+    }
+  }
+
   onPeerMessage(peer: Peer, data: object) {
     if (data instanceof ArrayBuffer) {
       const view = new DataView(data);
@@ -146,6 +185,22 @@ export default class Engine implements ServerObserver, PeerObserver {
 
       this.messages[type] ||= [];
       this.messages[type].push({type, peer, data: data.slice(1)});
+
+      if (type == PacketType.InitialConfirmation) {
+        if (this.connectingToPeers) {
+          this.unconfirmedPeerIds.delete(peer.id);
+
+          if (!this.unconfirmedPeerIds.size) {
+            this.connectingToPeers = false;
+            this.networkEvents.push({type: "PeerConnectionsConfirmed"});
+
+            if (this.confirmPeerConnectionTimer) {
+              clearTimeout(this.confirmPeerConnectionTimer);
+              this.confirmPeerConnectionTimer = null;
+            }
+          }
+        }
+      }
     }
   }
 }

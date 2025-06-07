@@ -60,6 +60,7 @@ export default abstract class Tofu extends Model {
   info: InfoTip;
   damage: number = 0;
   damageDisplay: DamageDisplay;
+  ready: boolean = false;
 
   constructor(ge: Engine) {
     super(ge);
@@ -139,6 +140,10 @@ export default abstract class Tofu extends Model {
     case "dead":
       this.alpha = 0.0;
       break;
+    }
+
+    if (!this.ready) {
+      this.alpha = 0.0;
     }
 
     super.update(this.ge);

@@ -6,6 +6,7 @@ import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket }
 import Stage from './Stage';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
+import Peer from "./Peer";
 
 export default class Player extends Tofu implements SettingObserver {
   shot: Shot;
@@ -48,7 +49,7 @@ export default class Player extends Tofu implements SettingObserver {
   }
 
   endamage(damage: number) {
-    if (this.state == "dead" || this.state == "dying") {
+    if (!this.ready || this.state == "dead" || this.state == "dying") {
       return;
     }
 
@@ -68,6 +69,19 @@ export default class Player extends Tofu implements SettingObserver {
 
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     this.ge.broadcast(DamagePacket.encode(damage));
+  }
+
+  collide(from: Vector3) {
+    let v = this.position.subtract(from);
+    if (v.isZero()) {
+      v = Vector3.random(1.5);
+      v.y = 0;
+    } else {
+      v.normalize();
+      v.scale(1.5);
+      v.rotateY([0, 0, 0], Math.random() * 30 - 15);
+    }
+    this.collideV = v;
   }
 
   update({dt, now}: Engine) {
@@ -167,12 +181,12 @@ export default class Player extends Tofu implements SettingObserver {
       this.collider.transform = this.modelMatrix;
     }
 
-    if (this.ge.queryMessages(PacketType.StatusInquiry).length) {
-      needNotify = true;
-    };
-
     if (needNotify) {
       this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    } else {
+      for (const m of this.ge.queryMessages(PacketType.StatusInquiry)) {
+        this.ge.unicast(m.peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+      };
     }
 
     for (const m of this.ge.queryMessages(PacketType.ProfileInquiry)) {
@@ -184,6 +198,21 @@ export default class Player extends Tofu implements SettingObserver {
         this.collideV = CollideVPacket.decode(m.data);
       }
     };
+
+    for (const evt of this.ge.networkEvents) {
+      switch (evt.type) {
+      case "PeerConnected":
+        {
+          const id = (evt.data as Peer).id;
+          this.ge.unicast(id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+          this.ge.unicast(id, ProfilePacket.encode(this.info.nickname, this.hue));
+        }
+        break;
+      case "PeerConnectionsConfirmed":
+        this.ready = true;
+        break;
+      }
+    }
   }
 
   render(ge: Engine) {

@@ -12,7 +12,6 @@ export default class DamageDisplay extends Model {
   el: HTMLElement;
   damage: HTMLElement;
   scream: HTMLElement;
-  hidden: boolean = false;
   _value: number = 0;
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
@@ -73,7 +72,7 @@ export default class DamageDisplay extends Model {
       this._display = "initial";
     }
 
-    if (this.hidden) {
+    if (!this.target.ready) {
       this._display = "none";
     }
 

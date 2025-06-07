@@ -27,26 +27,28 @@ if (!gl) {
   throw new Error("Unable to initialize WebGL. Your browser or machine may not support it.");
 }
 
-const srv = new Server();
-const ge = new Engine(gl, srv);
+(async () => {
+  const srv = new Server();
+  const ge = new Engine(gl, srv);
 
-document.body.appendChild(ge.uiView.el);
+  document.body.appendChild(ge.uiView.el);
 
-const stage = new Stage(ge);
-const shot = new Shot(ge, stage);
-const player = new Player(ge, shot, stage);
-const enemies = new Enemies(ge);
+  const stage = new Stage(ge);
+  const shot = new Shot(ge, stage);
+  const player = new Player(ge, shot, stage);
+  const enemies = new Enemies(ge);
 
-ge.run((ge: Engine) => {
-  stage.update(ge);
-  shot.update(ge);
-  player.update(ge);
-  enemies.update(ge);
+  ge.run((ge: Engine) => {
+    stage.update(ge);
+    shot.update(ge);
+    player.update(ge);
+    enemies.update(ge);
 
-  stage.render(ge);
-  shot.render(ge);
-  player.render(ge);
-  enemies.render(ge);
-});
+    stage.render(ge);
+    shot.render(ge);
+    player.render(ge);
+    enemies.render(ge);
+  });
 
-srv.connect();
+  srv.connect();
+})();

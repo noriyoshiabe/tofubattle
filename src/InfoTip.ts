@@ -12,7 +12,6 @@ export default class InfoTip extends Model {
   el: HTMLElement;
   nicknameLabel: HTMLElement;
   lifeMeter: HTMLMeterElement;
-  hidden: boolean = false;
   _nickname: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
@@ -110,7 +109,7 @@ export default class InfoTip extends Model {
       break;
     }
 
-    if (this.hidden) {
+    if (!this.target.ready) {
       this._display = "none";
     }
 
