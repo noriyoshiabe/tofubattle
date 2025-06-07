@@ -21,6 +21,7 @@ const Uniforms = [
   "modelMatrix",
   "normalMatrix",
   "state",
+  "damage",
   "alpha",
   "hue",
 ] as const;
@@ -57,6 +58,7 @@ export default abstract class Tofu extends Model {
   lastPosition: Vector3 = new Vector3(0, 0.5, 0);
   hue: number = 0;
   info: InfoTip;
+  damage: number = 0;
   damageDisplay: DamageDisplay;
 
   constructor(ge: Engine) {
@@ -122,10 +124,14 @@ export default abstract class Tofu extends Model {
   update({now}: Engine) {
     switch (this.state) {
     case "alive":
-      this.alpha = (LIFE_MAX + this.life) / (LIFE_MAX * 2);
+      this.alpha = 1.0;
       break;
     case "damage":
-      this.alpha = 1.0
+      if (this.damage < 5) {
+        this.alpha = 0.5;
+      } else {
+        this.alpha = 1.0
+      }
       break;
     case "dying":
       this.alpha = 100 > now % 200 ? 1.0 : 0.0;
@@ -151,6 +157,7 @@ export default abstract class Tofu extends Model {
     gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, this.modelMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
     gl.uniform1i(this.programInfo.uniforms.state, State2Number[this.state]);
+    gl.uniform1i(this.programInfo.uniforms.damage, this.damage);
     gl.uniform1f(this.programInfo.uniforms.alpha, this.alpha);
     gl.uniform1i(this.programInfo.uniforms.hue, this.hue);
 

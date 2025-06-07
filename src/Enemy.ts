@@ -103,7 +103,9 @@ export default class Enemy extends Tofu {
     }
 
     if (this.damageMessage) {
-      this.damageDisplay.value = DamagePacket.decode(this.damageMessage.data);
+      const damage = DamagePacket.decode(this.damageMessage.data)
+      this.damageDisplay.value = damage;
+      this.damage = damage;
       this.damageMessage = null
     }
 

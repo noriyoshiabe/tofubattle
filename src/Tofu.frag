@@ -1,6 +1,7 @@
 varying lowp vec4 color;
 varying highp vec3 lighting;
 uniform int state;
+uniform int damage;
 uniform lowp float alpha;
 uniform int hue;
 
@@ -32,7 +33,11 @@ vec3 hsvToRgb(int h, float s, float v) {
 
 void main() {
   if (1 == state) {
-    gl_FragColor = vec4(vec3(1, 0, 0) * lighting, color.a);
+    if (damage < 5) {
+      gl_FragColor = vec4(color.rgb * lighting, color.a * alpha);
+    } else {
+      gl_FragColor = vec4(vec3(1, 0, 0) * lighting, color.a * alpha);
+    }
   } else {
     if (0 == hue) {
       gl_FragColor = vec4(color.rgb * lighting, color.a * alpha);

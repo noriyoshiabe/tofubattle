@@ -43,10 +43,8 @@ export default class DamageDisplay extends Model {
   }
 
   damageColor(v: number) {
-    if (v < 8) {
+    if (v < 10) {
       return "rgb(255, 255, 255)";
-    } else if (v < 10) {
-      return "rgb(255, 255, 0)";
     } else {
       return "rgb(255, 0, 0)";
     }

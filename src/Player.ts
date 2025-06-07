@@ -22,7 +22,7 @@ export default class Player extends Tofu {
     ge.camera.follow(this);
   }
 
-  damage(damage: number) {
+  endamage(damage: number) {
     if (this.state == "dead" || this.state == "dying") {
       return;
     }
@@ -39,6 +39,7 @@ export default class Player extends Tofu {
     }
 
     this.damageDisplay.value = damage;
+    this.damage = damage;
 
     this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     this.ge.broadcast(DamagePacket.encode(damage));
