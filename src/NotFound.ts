@@ -8,4 +8,6 @@ export default class NotFound implements ViewController {
   constructor() {
     this.el = elementFromHTML(notFoundHtml);
   }
+
+  render() {}
 }

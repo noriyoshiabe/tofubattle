@@ -2,7 +2,6 @@ import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import CommTest from './CommTest';
-import type { State } from './Router';
 
 const RECONNECT_INTERVAL = 5000;
 
@@ -43,14 +42,9 @@ export default class Server implements PeerObserver {
     if (location.hash.match(/^#.*/)) {
       this.roomId = location.hash.substring(1);
     } else {
-      if (import.meta.env.VITE_REDIRECT_ROOM_ID) {
-        this.roomId = import.meta.env.VITE_REDIRECT_ROOM_ID;
-      } else {
-        this.roomId = ulid();
-      }
+      this.roomId = ulid();
       const pathname = location.pathname + "#" + this.roomId;
-      const state: State = { href: new URL(pathname, document.baseURI).href };
-      history.replaceState(state, "", pathname);
+      history.replaceState(null, "", pathname);
     }
   }
 

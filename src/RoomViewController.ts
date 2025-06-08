@@ -20,7 +20,7 @@ export default class RoomViewController implements ViewController {
     window.addEventListener("resize", this.onWindowResize.bind(this));
   }
 
-  async viewWillAppear() {
+  render() {
     this.canvas = document.createElement("canvas") as HTMLCanvasElement;
     if (!this.canvas) {
       throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
@@ -64,26 +64,6 @@ export default class RoomViewController implements ViewController {
     });
 
     ge.srv.connect();
-  }
-
-  async viewDidAppear() {
-    // Suppress viewport collapsing after transtion from top to room view with software keyboard is left open.
-    [...Array(14)].forEach((_, i) => setTimeout(this.onWindowResize.bind(this), Math.min(Math.pow(2, i), 1000)));
-  }
-
-  async viewDidDisappear() {
-    if (this.canvas) {
-      this.el.removeChild(this.canvas);
-      this.canvas = null;
-    }
-    if (this.ge) {
-      this.el.removeChild(this.ge.uiView.el);
-      this.ge.destroy();
-      this.ge = null;
-    }
-    if (import.meta.env.VITE_DEBUG_VIEW) {
-      this.el.removeChild(debugView.el);
-    }
   }
 
   onWindowResize() {

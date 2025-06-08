@@ -32,8 +32,10 @@ export default class TopViewController implements ViewController {
     this.enterRoom.classList.add("--hidden");
   }
 
-  async viewWillAppear() {
-    await this.update(++this.requestSeq);
+  render() {
+    (async () => {
+      await this.update(++this.requestSeq);
+    })();
   }
 
   async update(seq: number) {
