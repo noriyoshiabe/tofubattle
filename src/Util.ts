@@ -124,12 +124,14 @@ export function isPC() {
   return !isMobile();
 }
 
-export function debounce(callback, delay) {
-  let timer;
-  return function() {
-    clearTimeout(timer);
+export function debounce(callback: (...args: any[]) => void, delay: number) {
+  let timer: number | null = null;
+  return function(...args: any[]) {
+    if (timer) {
+      clearTimeout(timer);
+    }
     timer = setTimeout(() => {
-      callback();
+      callback(...args);
     }, delay);
   }
 }

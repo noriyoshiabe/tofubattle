@@ -25,7 +25,7 @@ export default class TopViewController implements ViewController {
     bindAttributes(this, this.el);
 
     this.version.innerText = "Version " + __VERSION__;
-    this.roomId.value = localStorage.getItem("lastRoomId");
+    this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.enterRoom.classList.add("--hidden");
   }
 

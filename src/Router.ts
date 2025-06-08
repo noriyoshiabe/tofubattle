@@ -7,6 +7,10 @@ type Route = {
   controller: ViewController;
 };
 
+export type State = {
+  href: string;
+};
+
 export default class Router {
   routeMap: Record<string, ViewController> = {};
   notFound: ViewController;
@@ -30,7 +34,8 @@ export default class Router {
     await controller.viewWillAppear?.();
 
     document.body.appendChild(controller.el);
-    window.history.pushState({href: location.href}, "", location.pathname + location.hash);
+    const state: State = { href: location.href };
+    window.history.pushState(state, "", location.pathname + location.hash);
 
     await controller.viewDidAppear?.();
 
@@ -46,7 +51,8 @@ export default class Router {
     }
 
     if (!opt.pop) {
-      window.history.pushState({href: url.href}, "", url.pathname + url.hash);
+      const state: State = { href: url.href };
+      window.history.pushState(state, "", url.pathname + url.hash);
     }
 
     await this.current.viewWillDisappear?.();
@@ -89,14 +95,14 @@ export default class Router {
     e.preventDefault();
 
     (async () => {
-      await this.transit(e.target.href);
+      await this.transit((e.target as HTMLAnchorElement).href);
     })();
   }
 
   onPopState(e: PopStateEvent) {
     if (e.state) {
       (async () => {
-        await this.transit(e.state.href, { pop: true });
+        await this.transit((e.state as State).href, { pop: true });
       })();
     }
   }
