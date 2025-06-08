@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="420px" height="420px" viewBox="0 0 420 420" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>Slice</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <polygon id="path-1" points="77.7324621 12.2675217 271.604406 12.2675217 193.871944 109.053029 0 109.053029"></polygon>
+        <polygon id="path-2" points="3.16632992 98.0546756 197.038273 98.0546756 199.981051 232.997701 6.10910709 232.997701"></polygon>
+        <polygon id="path-3" points="189.397976 106.853358 268.153701 0.243818287 269.349132 133.56862 190.593407 240.17816"></polygon>
+        <polygon id="path-4" points="71.4826159 12.5020876 249.766865 12.5020876 178.28425 101.222136 1.42108547e-14 101.222136"></polygon>
+        <polygon id="path-5" points="3.9784173 89.8059108 182.262667 89.8059108 184.968839 213.503684 6.68458926 213.503684"></polygon>
+        <polygon id="path-6" points="174.169998 97.8713697 246.593605 0.145958269 247.692921 122.36036 175.269314 220.085772"></polygon>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <ellipse id="Oval" stroke="#FFFFFF" stroke-width="10" fill="#000000" cx="209.5" cy="240.5" rx="202.5" ry="124.5"></ellipse>
+        <g id="Group-2" transform="translate(80.000000, 48.000000)">
+            <g id="Group">
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-1"></use>
+                    <path stroke="#FFFFFF" stroke-width="5" d="M78.9310824,14.7675217 L266.390077,14.7675217 L192.673323,106.553029 L5.21432814,106.553029 L78.9310824,14.7675217 Z"></path>
+                </g>
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-2"></use>
+                    <path stroke="#FFFFFF" stroke-width="5" d="M5.7214432,100.554676 L194.592198,100.554676 L197.425937,230.497701 L8.55518259,230.497701 L5.7214432,100.554676 Z"></path>
+                </g>
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-3"></use>
+                    <path stroke="#FFFFFF" stroke-width="5" d="M191.905368,107.666625 L265.720855,7.7445559 L266.84174,132.755353 L193.026253,232.677422 L191.905368,107.666625 Z"></path>
+                </g>
+            </g>
+            <g id="Group" transform="translate(9.599921, 8.065459)">
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-4"></use>
+                    <path stroke="#000000" stroke-width="10" d="M73.8750641,17.5020876 L239.317319,17.5020876 L175.891801,96.2221355 L10.4495467,96.2221355 L73.8750641,17.5020876 Z"></path>
+                </g>
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-5"></use>
+                    <path stroke="#000000" stroke-width="10" d="M9.08900014,94.8059108 L177.370857,94.8059108 L179.858256,208.503684 L11.5763992,208.503684 L9.08900014,94.8059108 Z"></path>
+                </g>
+                <g id="Rectangle">
+                    <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-6"></use>
+                    <path stroke="#000000" stroke-width="10" d="M179.184868,99.5020831 L241.727995,15.1089825 L242.67805,120.729647 L180.134924,205.122747 L179.184868,99.5020831 Z"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -3,6 +3,7 @@ import "./TopView.scss";
 import html from "./TopView.html?raw";
 import type { ViewController } from './ViewController';
 import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
+import logoImgUrl from "./assets/logo.svg";
 
 type User = {
   id: string;
@@ -11,6 +12,7 @@ type User = {
 
 export default class TopViewController implements ViewController {
   el: HTMLElement;
+  logo = nullAs<HTMLImageElement>();
   version = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
   status = nullAs<HTMLElement>();
@@ -24,6 +26,7 @@ export default class TopViewController implements ViewController {
 
     bindAttributes(this, this.el);
 
+    this.logo.src = logoImgUrl;
     this.version.innerText = "Version " + __VERSION__;
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.enterRoom.classList.add("--hidden");
