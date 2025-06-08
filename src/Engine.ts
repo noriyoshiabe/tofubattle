@@ -60,7 +60,17 @@ export default class Engine implements ServerObserver, PeerObserver {
 
     this.srv.addObserver(this);
 
-    document.addEventListener("visibilitychange", this.onVisibilityChange.bind(this));
+    this.onVisibilityChange = this.onVisibilityChange.bind(this)
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+  }
+
+  destroy() {
+    this.srv.send({type: "leave"});
+    this.srv.disconnectPeers();
+    this.srv.disconnect();
+
+    this.controller.destroy();
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
   }
 
   run(update: (ge: Engine) => void) {
@@ -209,16 +219,12 @@ export default class Engine implements ServerObserver, PeerObserver {
   onVisibilityChange() {
     switch (document.visibilityState) {
     case "visible":
-      if (!this.srvConnected) {
-        this.srv.connect();
-      }
+      this.srv.connect();
       break;
     case "hidden":
-      if (this.srvConnected) {
-        this.srv.send({type: "leave"});
-        this.srv.disconnectPeers();
-        this.srv.disconnect();
-      }
+      this.srv.send({type: "leave"});
+      this.srv.disconnectPeers();
+      this.srv.disconnect();
       break;
     }
   }

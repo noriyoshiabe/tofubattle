@@ -1,54 +1,7 @@
-import Engine from './Engine';
-import Stage from './Stage';
-import Player from './Player';
-import Shot from './Shot';
-import { Enemies }  from './Enemy';
-import Server from './Server';
-import { debugView } from './DebugView';
-
-const canvas = document.createElement("canvas") as HTMLCanvasElement;
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-window.addEventListener("resize", () => {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-});
+import RoomViewController from "./RoomViewController";
 
 document.body.style.margin = "0";
-document.body.appendChild(canvas)
 
-if (import.meta.env.VITE_DEBUG_VIEW) {
-  document.body.appendChild(debugView.el);
-}
-
-const gl = canvas.getContext("webgl2") as WebGL2RenderingContext;
-if (!gl) {
-  throw new Error("Unable to initialize WebGL. Your browser or machine may not support it.");
-}
-
-(async () => {
-  const srv = new Server();
-  const ge = new Engine(gl, srv);
-
-  document.body.appendChild(ge.uiView.el);
-
-  const stage = new Stage(ge);
-  const shot = new Shot(ge, stage);
-  const player = new Player(ge, shot, stage);
-  const enemies = new Enemies(ge);
-
-  ge.run((ge: Engine) => {
-    stage.update(ge);
-    shot.update(ge);
-    player.update(ge);
-    enemies.update(ge);
-
-    stage.render(ge);
-    shot.render(ge);
-    player.render(ge);
-    enemies.render(ge);
-  });
-
-  srv.connect();
-})();
+const roomViewController = new RoomViewController();
+roomViewController.viewWillAppear();
+document.body.appendChild(roomViewController.el);

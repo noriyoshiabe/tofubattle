@@ -20,7 +20,9 @@ export default class UIView {
     bindAttributes(this, this.el);
 
     this.roomId.innerText = location.hash;
-    window.addEventListener("hashchange", this.onHashChange.bind(this));
+
+    this.onHashChange = this.onHashChange.bind(this);
+    window.addEventListener("hashchange", this.onHashChange);
 
     this.setting = new SettingModal(ge, this);
     this.el.appendChild(this.setting.el);
@@ -42,5 +44,9 @@ export default class UIView {
 
   onHashChange(_: Event) {
     this.roomId.innerText = location.hash;
+  }
+
+  destroy() {
+    window.removeEventListener("hashchange", this.onHashChange);
   }
 }

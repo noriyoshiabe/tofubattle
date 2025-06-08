@@ -21,10 +21,12 @@ export default class Controller implements SettingObserver {
   constructor(ge: Engine) {
     this.ge = ge;
 
-    window.addEventListener("keydown", this.onKeyDown.bind(this));
-    window.addEventListener("keyup", this.onKeyUp.bind(this));
-    this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
+    this.onKeyDown = this.onKeyDown.bind(this);
+    this.onKeyUp = this.onKeyUp.bind(this);
+    window.addEventListener("keydown", this.onKeyDown);
+    window.addEventListener("keyup", this.onKeyUp);
 
+    this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove.bind(this) as EventListener);
     this.ge.gl.canvas.addEventListener("touchstart", (e) => e.preventDefault());
     this.ge.gl.canvas.addEventListener("touchmove", (e) => e.preventDefault());
     this.ge.gl.canvas.addEventListener("touchend", (e) => e.preventDefault());
@@ -36,6 +38,11 @@ export default class Controller implements SettingObserver {
     this.autoFireInterval = this.ge.setting.autoFireInterval;
 
     this.ge.setting.addObserver(this);
+  }
+
+  destroy() {
+    window.removeEventListener("keydown", this.onKeyDown);
+    window.removeEventListener("keyup", this.onKeyUp);
   }
 
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
