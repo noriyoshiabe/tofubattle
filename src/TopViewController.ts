@@ -74,8 +74,6 @@ export default class TopViewController implements ViewController {
   }
 
   onEnterRoomClick(_: Event) {
-    if (this.roomId.value) {
-      localStorage.setItem("lastRoomId", this.roomId.value);
-    }
+    localStorage.setItem("lastRoomId", this.roomId.value);
   }
 }
