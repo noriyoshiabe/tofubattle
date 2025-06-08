@@ -5,7 +5,7 @@ import RoomViewController from "./RoomViewController";
 import NotFoundViewController from "./NotFoundViewController";
 
 new Router([
-  { pathname: "/",     controller: new TopViewController(),      },
-  { pathname: "/room", controller: new RoomViewController(),     },
-  { pathname: "*",     controller: new NotFoundViewController(), },
+  { pathname: "/",     controllerClass: TopViewController,      },
+  { pathname: "/room", controllerClass: RoomViewController,     },
+  { pathname: "*",     controllerClass: NotFoundViewController, },
 ]).start();

@@ -1,20 +1,21 @@
-import type { ViewController } from './ViewController';
+import type { ViewControllerClass } from './ViewController';
 
 type Route = {
   pathname: string;
-  controller: ViewController;
+  controllerClass: ViewControllerClass;
 };
 
 export default class Router {
-  routeMap: Record<string, ViewController> = {};
+  routeMap: Record<string, ViewControllerClass> = {};
 
   constructor(routes: Route[]) {
-    routes.forEach((r) => this.routeMap[r.pathname] = r.controller);
+    routes.forEach((r) => this.routeMap[r.pathname] = r.controllerClass);
   }
 
   start() {
-    let controller = this.routeMap[location.pathname] || this.routeMap["*"];
-    if (controller) {
+    const controllerClass = this.routeMap[location.pathname] || this.routeMap["*"];
+    if (controllerClass) {
+      const controller = new controllerClass();
       controller.render();
       document.body.appendChild(controller.el);
     }
