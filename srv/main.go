@@ -22,7 +22,7 @@ func main() {
 	}
 
 	http.Handle("/ws", websocket.Handler(handleConnection))
-	http.Handle("/", http.FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
+	http.Handle("/", FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
 	http.Handle("/api/", apiHandler())
 	http.Handle("/admin/", adminHandler())
 
