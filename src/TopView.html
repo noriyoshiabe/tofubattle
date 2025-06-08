@@ -6,6 +6,6 @@
   <input type="text" class="roomId" v-prop="roomId" maxlength="36" pattern="^[a-zA-Z0-9_-]+$" v-evt="input:onRoomIdInput" />
   <div class="info">
     <p v-prop="status"></p>
-    <p><a v-prop="enterRoom">or create by random ID.</a></p>
+    <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">or create by random ID.</a></p>
   </div>
 </div>

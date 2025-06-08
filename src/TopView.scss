@@ -41,7 +41,7 @@
   a {
     cursor: pointer;
     text-decoration: underline;
-    text-decoration-color: rgba(180, 180, 255, 0.7);
+    text-decoration-color: var(--color-text);
     color: var(--color-text);
   }
 

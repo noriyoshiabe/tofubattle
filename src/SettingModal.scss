@@ -46,4 +46,14 @@
     height: 25px;
     border-radius: 50%;
   }
+
+  .exit {
+    display: block;
+    margin-top: 40px;
+    font-size: 10px;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-text);
+    text-shadow: none;
+  }
 }

@@ -4,6 +4,11 @@ import html from "./TopView.html?raw";
 import type { ViewController } from './ViewController';
 import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
 
+type User = {
+  id: string;
+  nickname: string;
+};
+
 export default class TopViewController implements ViewController {
   el: HTMLElement;
   version = nullAs<HTMLElement>();
@@ -20,7 +25,7 @@ export default class TopViewController implements ViewController {
     bindAttributes(this, this.el);
 
     this.version.innerText = "Version " + __VERSION__;
-    this.roomId.value = localStorage.getItem("recentRoomId");
+    this.roomId.value = localStorage.getItem("lastRoomId");
     this.enterRoom.classList.add("--hidden");
   }
 
@@ -32,7 +37,9 @@ export default class TopViewController implements ViewController {
     if (this.roomId.value) {
       const roomId = this.roomId.value;
 
-      const users = await fetch(`/api/rooms/${roomId}/users`).then((r) => r.json()).catch(() => []) as { nickname: string }[];
+      let users = await fetch(`/api/rooms/${roomId}/users`).then((r) => r.json()).catch(() => []) as User[];
+      const selfId = localStorage.getItem("id");
+      users = users.filter((u) => u.id != selfId);
       if (seq != this.requestSeq) {
         return;
       }
@@ -60,5 +67,11 @@ export default class TopViewController implements ViewController {
     (async () => {
       await this.update(++this.requestSeq);
     })();
+  }
+
+  onEnterRoomClick(_: Event) {
+    if (this.roomId.value) {
+      localStorage.setItem("lastRoomId", this.roomId.value);
+    }
   }
 }
