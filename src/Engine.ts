@@ -216,6 +216,7 @@ export default class Engine implements ServerObserver, PeerObserver {
     case "hidden":
       if (this.srvConnected) {
         this.srv.send({type: "leave"});
+        this.srv.disconnectPeers();
         this.srv.disconnect();
       }
       break;

@@ -91,6 +91,18 @@ export default class Server implements PeerObserver {
     this.stopReconnect();
   }
 
+  disconnectPeers() {
+    for (const key in this._peers) {
+      const peer = this._peers[key];
+      if (peer) {
+        peer.removeObserver(this);
+        peer.close();
+        this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
+      }
+    }
+    this._peers = {};
+  }
+
   send(data: object = {}): boolean {
     const messsage = {...data, from: this.id, room_id: this.roomId};
     this.debugLog("send. ", messsage);
@@ -230,12 +242,16 @@ export default class Server implements PeerObserver {
     peer.removeObserver(this);
     delete this._peers[peer.id];
     this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
-    this.send({type: "reconnect", to: peer.id});
+    if (this._state == "connected") {
+      this.send({type: "reconnect", to: peer.id});
+    }
   }
 
   onPeerConnectFailed(peer: Peer) {
     peer.removeObserver(this);
     delete this._peers[peer.id];
-    this.send({type: "reconnect", to: peer.id});
+    if (this._state == "connected") {
+      this.send({type: "reconnect", to: peer.id});
+    }
   }
 }

@@ -81,24 +81,22 @@ export default class Peer {
   close() {
     this.debugLog("close.");
 
-    if (this._peer.iceConnectionState != "closed") {
-      if (this._dataChannel) {
-        this._dataChannel.onopen = null;
-        this._dataChannel.onmessage = null;
-        this._dataChannel.onclose = null;
-        this._dataChannel.onerror = null;
-        this._dataChannel.close();
-      }
-
-      this._peer.onconnectionstatechange = null;
-      this._peer.ondatachannel = null;
-      this._peer.onicecandidate = null;
-      this._peer.onicecandidateerror = null;
-      this._peer.oniceconnectionstatechange = null;
-      this._peer.onicegatheringstatechange = null;
-      this._peer.onsignalingstatechange = null;
-      this._peer.close();
+    if (this._dataChannel) {
+      this._dataChannel.onopen = null;
+      this._dataChannel.onmessage = null;
+      this._dataChannel.onclose = null;
+      this._dataChannel.onerror = null;
+      this._dataChannel.close();
     }
+
+    this._peer.onconnectionstatechange = null;
+    this._peer.ondatachannel = null;
+    this._peer.onicecandidate = null;
+    this._peer.onicecandidateerror = null;
+    this._peer.oniceconnectionstatechange = null;
+    this._peer.onicegatheringstatechange = null;
+    this._peer.onsignalingstatechange = null;
+    this._peer.close();
   }
 
   sendText(data: string) {
