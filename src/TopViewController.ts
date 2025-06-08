@@ -45,7 +45,11 @@ export default class TopViewController implements ViewController {
       }
 
       if (users.length) {
-        this.status.innerText = users.length + " users are playing.";
+        if (users.length == 1) {
+          this.status.innerText = users.length + " user is playing.";
+        } else {
+          this.status.innerText = users.length + " users are playing.";
+        }
         this.enterRoom.innerText = "Join if it's okay.";
       } else {
         this.status.innerText = "This ID is not in use now.";
