@@ -73,8 +73,8 @@ export default class InfoTip extends Model {
 
     if (0.5 >= this.target.position.y) {
       const margin = 3;
-      const xMax = this.ge.gl.canvas.width - this.el.clientWidth - margin;
-      const yMax = this.ge.gl.canvas.height - this.el.clientHeight - margin;
+      const xMax = this.ge.camera.screenWidth - this.el.clientWidth - margin;
+      const yMax = this.ge.camera.screenHeight - this.el.clientHeight - margin;
 
       if (point.x < margin) {
         point.x = margin;

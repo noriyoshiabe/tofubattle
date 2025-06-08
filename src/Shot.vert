@@ -9,6 +9,6 @@ varying lowp vec4 color;
 
 void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(vertexPosition + instancePosition, 1.0);
-  gl_PointSize = 10.0;
+  gl_PointSize = 20.0;
   color = vertexColor;
 }

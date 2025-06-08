@@ -44,6 +44,14 @@ export default class Camera {
     this.viewMatrix.lookAt(this.eye, this.center, [0, 1, 0]);
   }
 
+  get screenWidth() {
+    return this.ge.gl.canvas.width / window.devicePixelRatio;
+  }
+
+  get screenHeight() {
+    return this.ge.gl.canvas.height / window.devicePixelRatio;
+  }
+
   projectUnit(worldPoint: Vector3) {
     let point = worldPoint.clone();
     point.transformMat4(this.viewMatrix);
@@ -53,14 +61,14 @@ export default class Camera {
 
   project(worldPoint: Vector3) {
     let point = this.projectUnit(worldPoint);
-    return new Vector2((point.x + 1) / 2 * this.ge.gl.canvas.width, (-point.y + 1) / 2 * this.ge.gl.canvas.height);
+    return new Vector2((point.x + 1) / 2 * this.screenWidth, (-point.y + 1) / 2 * this.screenHeight);
   }
 
   unproject(screenPoint: Vector2) {
     let inverseProjection = this.projectionMatrix.clone().invert();
     let inverseView = this.viewMatrix.clone().invert();
 
-    let point = new Vector3(screenPoint.x / this.ge.gl.canvas.width * 2 - 1, screenPoint.y * -1 / this.ge.gl.canvas.height * 2 + 1, 0);
+    let point = new Vector3(screenPoint.x / this.screenWidth * 2 - 1, screenPoint.y * -1 / this.screenHeight * 2 + 1, 0);
     point.transformMat4(inverseProjection);
     point.transformMat4(inverseView);
     return point.subtract(this.center);

@@ -25,8 +25,10 @@ export default class RoomViewController implements ViewController {
     if (!this.canvas) {
       throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
     }
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    this.canvas.width = window.innerWidth * window.devicePixelRatio;
+    this.canvas.height = window.innerHeight * window.devicePixelRatio;
+    this.canvas.style.width = window.innerWidth + "px";
+    this.canvas.style.height = window.innerHeight + "px";
 
     const gl = this.canvas.getContext("webgl2") as WebGL2RenderingContext;
     if (!gl) {
@@ -68,8 +70,10 @@ export default class RoomViewController implements ViewController {
 
   onWindowResize() {
     if (this.canvas) {
-      this.canvas.width = window.innerWidth;
-      this.canvas.height = window.innerHeight;
+      this.canvas.width = window.innerWidth * window.devicePixelRatio;
+      this.canvas.height = window.innerHeight * window.devicePixelRatio;
+      this.canvas.style.width = window.innerWidth + "px";
+      this.canvas.style.height = window.innerHeight + "px";
     }
   }
 }
