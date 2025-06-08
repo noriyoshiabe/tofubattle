@@ -169,6 +169,7 @@ export default class Server implements PeerObserver {
         const oldPeer = this._peers[message.from];
         if (oldPeer) {
           oldPeer.removeObserver(this);
+          oldPeer.close();
           this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
         }
 
@@ -188,6 +189,17 @@ export default class Server implements PeerObserver {
       }
     case "client_ids":
       this._observers.forEach((o) => o.onServerResponse?.(this, message));
+      break;
+    case "leave":
+      {
+        const oldPeer = this._peers[message.from];
+        if (oldPeer) {
+          oldPeer.removeObserver(this);
+          oldPeer.close();
+          this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
+        }
+        delete this._peers[message.from];
+      }
       break;
     }
 
@@ -222,6 +234,7 @@ export default class Server implements PeerObserver {
   }
 
   onPeerConnectFailed(peer: Peer) {
+    peer.removeObserver(this);
     delete this._peers[peer.id];
     this.send({type: "reconnect", to: peer.id});
   }

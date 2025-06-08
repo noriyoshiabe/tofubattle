@@ -59,6 +59,8 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.uiView = new UIView(this);
 
     this.srv.addObserver(this);
+
+    document.addEventListener("visibilitychange", this.onVisibilityChange.bind(this));
   }
 
   run(update: (ge: Engine) => void) {
@@ -201,6 +203,22 @@ export default class Engine implements ServerObserver, PeerObserver {
           }
         }
       }
+    }
+  }
+
+  onVisibilityChange() {
+    switch (document.visibilityState) {
+    case "visible":
+      if (!this.srvConnected) {
+        this.srv.connect();
+      }
+      break;
+    case "hidden":
+      if (this.srvConnected) {
+        this.srv.send({type: "leave"});
+        this.srv.disconnect();
+      }
+      break;
     }
   }
 }
