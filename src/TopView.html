@@ -1,5 +1,11 @@
-<div>
-  <a v-prop="roomLink">room enter</a>
-  <a href="https://nasequencer.com">external link</a>
-  <a href="/hoge" target="_blank">target blank</a>
+<div class="TopView">
+  <img src="/logo.svg" />
+  <h1>Tofu</h1>
+  <span v-prop="version" class="version"></span>
+  <p>Please enter your room ID</p>
+  <input type="text" class="roomId" v-prop="roomId" maxlength="36" pattern="^[a-zA-Z0-9_-]+$" v-evt="input:onRoomIdInput" />
+  <div class="info">
+    <p v-prop="status"></p>
+    <p><a v-prop="enterRoom">or create by random ID.</a></p>
+  </div>
 </div>

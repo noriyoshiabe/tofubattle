@@ -1,7 +1,7 @@
 export interface ViewController {
   readonly el: HTMLElement;
-  viewWillAppear?(): void;
-  viewDidAppear?(): void;
-  viewWillDisappear?(): void;
-  viewDidDisappear?(): void;
+  viewWillAppear?(): Promise<void>;
+  viewDidAppear?(): Promise<void>;
+  viewWillDisappear?(): Promise<void>;
+  viewDidDisappear?(): Promise<void>;
 }

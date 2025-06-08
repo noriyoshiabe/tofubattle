@@ -21,23 +21,23 @@ export default class Router {
     window.addEventListener("popstate", this.onPopState.bind(this), false);
   }
 
-  start() {
+  async start() {
     let controller = this.routeMap[location.pathname];
     if (!controller) {
       controller = this.notFound;
     }
 
-    controller.viewWillAppear?.();
+    await controller.viewWillAppear?.();
 
     document.body.appendChild(controller.el);
     window.history.pushState({href: location.href}, "", location.pathname + location.hash);
 
-    controller.viewDidAppear?.();
+    await controller.viewDidAppear?.();
 
     this.current = controller;
   }
 
-  transit(href: string, opt: { pop: boolean } = { pop: false }) {
+  async transit(href: string, opt: { pop: boolean } = { pop: false }) {
     const url = new URL(href);
 
     let next = this.routeMap[url.pathname];
@@ -49,14 +49,14 @@ export default class Router {
       window.history.pushState({href: url.href}, "", url.pathname + url.hash);
     }
 
-    this.current.viewWillDisappear?.();
-    next.viewWillAppear?.();
+    await this.current.viewWillDisappear?.();
+    await next.viewWillAppear?.();
 
     document.body.removeChild(this.current.el);
     document.body.appendChild(next.el);
 
-    this.current.viewDidDisappear?.();
-    next.viewDidAppear?.();
+    await this.current.viewDidDisappear?.();
+    await next.viewDidAppear?.();
 
     this.current = next;
   }
@@ -87,12 +87,17 @@ export default class Router {
     }
 
     e.preventDefault();
-    this.transit(e.target.href);
+
+    (async () => {
+      await this.transit(e.target.href);
+    })();
   }
 
   onPopState(e: PopStateEvent) {
     if (e.state) {
-      this.transit(e.state.href, { pop: true });
+      (async () => {
+        await this.transit(e.state.href, { pop: true });
+      })();
     }
   }
 }

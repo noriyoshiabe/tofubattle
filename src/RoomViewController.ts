@@ -20,7 +20,7 @@ export default class RoomViewController implements ViewController {
     window.addEventListener("resize", this.onWindowResize.bind(this));
   }
 
-  viewWillAppear() {
+  async viewWillAppear() {
     this.canvas = document.createElement("canvas") as HTMLCanvasElement;
     if (!this.canvas) {
       throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
@@ -66,7 +66,7 @@ export default class RoomViewController implements ViewController {
     ge.srv.connect();
   }
 
-  viewDidDisappear() {
+  async viewDidDisappear() {
     if (this.canvas) {
       this.el.removeChild(this.canvas);
       this.canvas = null;

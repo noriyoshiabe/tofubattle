@@ -12,8 +12,8 @@
         <polygon id="path-6" points="174.169998 97.8713697 246.593605 0.145958269 247.692921 122.36036 175.269314 220.085772"></polygon>
     </defs>
     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <ellipse id="Oval" fill="#000000" cx="209.5" cy="232.5" rx="198.5" ry="120.5"></ellipse>
-        <g id="Group-2" transform="translate(77.000000, 43.000000)">
+        <ellipse id="Oval" stroke="#FFFFFF" stroke-width="10" fill="#000000" cx="209.5" cy="240.5" rx="202.5" ry="124.5"></ellipse>
+        <g id="Group-2" transform="translate(80.000000, 48.000000)">
             <g id="Group">
                 <g id="Rectangle">
                     <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-1"></use>

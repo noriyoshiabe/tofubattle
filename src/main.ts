@@ -1,3 +1,4 @@
+import "./main.scss";
 import TopViewController from "./TopViewController";
 import RoomViewController from "./RoomViewController";
 import Router from "./Router";

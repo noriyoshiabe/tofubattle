@@ -1,14 +1,64 @@
+import { ulid } from "ulid";
+import "./TopView.scss";
+import html from "./TopView.html?raw";
 import type { ViewController } from './ViewController';
-import TopView from "./TopView";
+import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
 
 export default class TopViewController implements ViewController {
-  view: TopView;
+  el: HTMLElement;
+  version = nullAs<HTMLElement>();
+  roomId = nullAs<HTMLInputElement>();
+  status = nullAs<HTMLElement>();
+  enterRoom = nullAs<HTMLAnchorElement>();
+  requestSeq: number = 0;
 
   constructor() {
-    this.view = new TopView();
+    this.el = elementFromHTML<HTMLElement>(html);
+
+    this.onRoomIdInput = debounce(this.onRoomIdInput.bind(this), 500);
+
+    bindAttributes(this, this.el);
+
+    this.version.innerText = "Version " + __VERSION__;
+    this.roomId.value = localStorage.getItem("recentRoomId");
+    this.enterRoom.classList.add("--hidden");
   }
 
-  get el() {
-    return this.view.el;
+  async viewWillAppear() {
+    await this.update(++this.requestSeq);
+  }
+
+  async update(seq: number) {
+    if (this.roomId.value) {
+      const roomId = this.roomId.value;
+
+      const users = await fetch(`/api/rooms/${roomId}/users`).then((r) => r.json()).catch(() => []) as { nickname: string }[];
+      if (seq != this.requestSeq) {
+        return;
+      }
+
+      if (users.length) {
+        this.status.innerText = users.length + " users are playing.";
+        this.enterRoom.innerText = "Join if it's okay.";
+      } else {
+        this.status.innerText = "This ID is not in use now.";
+        this.enterRoom.innerText = "Create room.";
+      }
+
+      this.status.classList.remove("--hidden");
+      this.enterRoom.classList.remove("--hidden");
+      this.enterRoom.href = "/room#" + roomId;
+    } else {
+      this.status.classList.add("--hidden");
+      this.enterRoom.classList.remove("--hidden");
+      this.enterRoom.innerText = "Or create by random ID.";
+      this.enterRoom.href = "/room#" + ulid();
+    }
+  }
+
+  onRoomIdInput(_: Event) {
+    (async () => {
+      await this.update(++this.requestSeq);
+    })();
   }
 }

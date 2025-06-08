@@ -1,0 +1,67 @@
+.TopView {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+
+  text-align: center;
+  color: var(--color-text);
+  font-size: 10px;
+
+  img {
+    margin-top: 10px;
+    width: 100px;
+    height: 100px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 24px;
+    color: white;
+    text-shadow: 0 0 2px var(--color-text), 0 0 2px var(--color-text);
+  }
+
+  .version {
+    display: block;
+    margin: 5px 0 10px;
+    font-size: 8px;
+  }
+
+  p {
+    margin: 10px 0;
+  }
+
+  a, input {
+    pointer-events: auto;
+  }
+
+  a {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: rgba(180, 180, 255, 0.7);
+    color: var(--color-text);
+  }
+
+  .roomId {
+    width: 200px;
+  }
+
+  .roomId:invalid {
+    background-color: lightpink;
+  }
+
+  .info {
+    height: 30px;
+
+    *.--hidden {
+      display: none;
+    }
+  }
+
+  .enterRoom {
+    
+  }
+}
