@@ -10,7 +10,7 @@
     </div>
     <div>
       <label for="setting__playerSpeed" v-prop="playerSpeedLabel">Player speed:</label>
-      <input id="setting__playerSpeed" type="range" min="10" max="100" step="5" v-prop="playerSpeed" v-evt="input:onPlayerSpeedInput" />
+      <input id="setting__playerSpeed" type="range" min="10" max="100" step="5" v-prop="playerSpeed" v-evt="touchmove:stopTouchPropagation,input:onPlayerSpeedInput" />
     </div>
     <div>
       <label for="setting__shotSpeed" v-prop="shotSpeedLabel">Shot speed:</label>
