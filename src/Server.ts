@@ -47,7 +47,8 @@ export default class Server implements PeerObserver {
       } else {
         this.roomId = ulid();
       }
-      history.replaceState({}, "", "#" + this.roomId);
+      const pathname = location.pathname + "#" + this.roomId;
+      history.replaceState({ href: new URL(pathname, document.baseURI).href }, "", pathname);
     }
   }
 

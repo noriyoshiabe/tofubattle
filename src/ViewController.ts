@@ -1,5 +1,7 @@
 export interface ViewController {
-  el: HTMLElement;
-  viewWillAppear(): void;
-  destroy(): void;
+  readonly el: HTMLElement;
+  viewWillAppear?(): void;
+  viewDidAppear?(): void;
+  viewWillDisappear?(): void;
+  viewDidDisappear?(): void;
 }

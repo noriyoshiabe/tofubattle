@@ -9,20 +9,24 @@ import type { ViewController } from './ViewController';
 
 export default class RoomViewController implements ViewController {
   el: HTMLElement;
-  canvas: HTMLCanvasElement;
-  ge: Engine;
+  canvas: HTMLCanvasElement | null = null;
+  ge: Engine | null = null;
 
   constructor() {
     this.el = document.createElement("div");
     this.el.style.width = "100vw";
     this.el.style.height = "100vh";
 
+    window.addEventListener("resize", this.onWindowResize.bind(this));
+  }
+
+  viewWillAppear() {
     this.canvas = document.createElement("canvas") as HTMLCanvasElement;
+    if (!this.canvas) {
+      throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
+    }
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-
-    this.onWindowResize = this.onWindowResize.bind(this);
-    window.addEventListener("resize", this.onWindowResize);
 
     const gl = this.canvas.getContext("webgl2") as WebGL2RenderingContext;
     if (!gl) {
@@ -32,20 +36,14 @@ export default class RoomViewController implements ViewController {
     this.el.appendChild(this.canvas);
 
     if (import.meta.env.VITE_DEBUG_VIEW) {
-      document.body.appendChild(debugView.el);
+      this.el.appendChild(debugView.el);
     }
 
     const srv = new Server();
     this.ge = new Engine(gl, srv);
 
     this.el.appendChild(this.ge.uiView.el);
-  }
 
-  destroy() {
-    window.removeEventListener("resize", this.onWindowResize);
-  }
-
-  viewWillAppear() {
     const ge = this.ge;
 
     const stage = new Stage(ge);
@@ -68,8 +66,25 @@ export default class RoomViewController implements ViewController {
     ge.srv.connect();
   }
 
+  viewDidDisappear() {
+    if (this.canvas) {
+      this.el.removeChild(this.canvas);
+      this.canvas = null;
+    }
+    if (this.ge) {
+      this.el.removeChild(this.ge.uiView.el);
+      this.ge.destroy();
+      this.ge = null;
+    }
+    if (import.meta.env.VITE_DEBUG_VIEW) {
+      this.el.removeChild(debugView.el);
+    }
+  }
+
   onWindowResize() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    if (this.canvas) {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+    }
   }
 }

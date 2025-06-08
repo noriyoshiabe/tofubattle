@@ -45,9 +45,6 @@ export const Number2State: Record<string, State> = {
 
 export const LIFE_MAX = 100;
 
-let programInfo: ProgramInfo<Attribute, Uniform> | null = null;
-let bufferInfo: BufferInfo<VertexAttr> | null = null;
-
 export default abstract class Tofu extends Model {
   normalMatrix: Matrix4;
   state: State = "alive";
@@ -78,7 +75,7 @@ export default abstract class Tofu extends Model {
   }
 
   get programInfo(): ProgramInfo<Attribute, Uniform> {
-    return programInfo ||= this.initShader<Attribute, Uniform>({
+    return this.ge.programCache[Tofu.name] ||= this.initShader<Attribute, Uniform>({
       vertShaderSrc,
       fragShaderSrc,
       attributes: Attributes,
@@ -87,7 +84,7 @@ export default abstract class Tofu extends Model {
   }
 
   get bufferInfo(): BufferInfo<VertexAttr> {
-    return bufferInfo ||= this.initBuffer<VertexAttr>({
+    return this.ge.bufferCache[Tofu.name] ||= this.initBuffer<VertexAttr>({
       vertex: {
         position: [
           -0.5, -0.5,  0.5,  0.5, -0.5,  0.5,  0.5,  0.5,  0.5, -0.5,  0.5,  0.5,

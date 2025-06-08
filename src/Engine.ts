@@ -50,6 +50,9 @@ export default class Engine implements ServerObserver, PeerObserver {
   networkEvents: Array<NetworkEvent> = [];
   messages: Record<number, Array<Message> | undefined> = {};
 
+  programCache: Record<string, any> = {};
+  bufferCache: Record<string, any> = {};
+
   constructor(gl: WebGL2RenderingContext, srv: Server) {
     this.gl = gl;
     this.srv = srv;

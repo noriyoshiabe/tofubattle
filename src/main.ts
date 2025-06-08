@@ -1,7 +1,10 @@
+import TopViewController from "./TopViewController";
 import RoomViewController from "./RoomViewController";
+import Router from "./Router";
 
 document.body.style.margin = "0";
 
-const roomViewController = new RoomViewController();
-roomViewController.viewWillAppear();
-document.body.appendChild(roomViewController.el);
+new Router([
+  { pathname: "/",     controller: new TopViewController(),  },
+  { pathname: "/room", controller: new RoomViewController(), },
+]).start();
