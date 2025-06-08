@@ -66,6 +66,11 @@ export default class RoomViewController implements ViewController {
     ge.srv.connect();
   }
 
+  async viewDidAppear() {
+    // Suppress viewport collapsing after transtion from top to room view with software keyboard is left open.
+    [...Array(14)].forEach((_, i) => setTimeout(this.onWindowResize.bind(this), Math.min(Math.pow(2, i), 1000)));
+  }
+
   async viewDidDisappear() {
     if (this.canvas) {
       this.el.removeChild(this.canvas);
