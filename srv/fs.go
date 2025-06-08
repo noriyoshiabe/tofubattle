@@ -2,12 +2,8 @@ package main
 
 import (
 	"net/http"
-	"os"
 	"path"
-	"strings"
 )
-
-// Reffered to https://github.com/koron/go-spafs
 
 type fileHandler struct {
 	root http.FileSystem
@@ -22,33 +18,8 @@ func FileServer(root http.FileSystem) http.Handler {
 }
 
 func (fh *fileHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	urlPath := r.URL.Path
-	if !strings.HasPrefix(urlPath, "/") {
-		urlPath = "/" + urlPath
+	if path.Ext(r.URL.Path) == "" {
+		r.URL.Path = "/"
 	}
-
-	f, err := fh.root.Open(urlPath)
-	if err == nil {
-		f.Close()
-	}
-
-	if err != nil && os.IsNotExist(err) {
-		for urlPath != "/" {
-			urlPath = strings.TrimSuffix(urlPath, "/")
-			urlPath, _ := path.Split(urlPath)
-
-			f, err := fh.root.Open(path.Join(urlPath, "index.html"))
-			switch {
-			case err == nil:
-				f.Close()
-				fallthrough
-			case !os.IsNotExist(err):
-				r.URL.Path = urlPath
-				fh.fs.ServeHTTP(w, r)
-				return
-			}
-		}
-	}
-
 	fh.fs.ServeHTTP(w, r)
 }
