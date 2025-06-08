@@ -53,7 +53,7 @@ export function bindAttributes(view: any, el: HTMLElement) {
       }
 
       if (!view.hasOwnProperty(propertyName)) {
-        throw new Error(`property [${propertyName}] not exist view instance.`);
+        throw new Error(`property [${propertyName}] not exist view controller instance.`);
       }
 
       view[propertyName] = el;
@@ -75,7 +75,7 @@ export function bindAttributes(view: any, el: HTMLElement) {
         const [eventName, methodName] = pair;
 
         if (!view[methodName]) {
-          throw new Error(`method [${methodName}] not exist view instance.`);
+          throw new Error(`method [${methodName}] not exist view controller instance.`);
         }
 
         if (!(typeof view[methodName] === "function")) {

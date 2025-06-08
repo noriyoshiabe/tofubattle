@@ -29,19 +29,8 @@
     font-size: 8px;
   }
 
-  p {
-    margin: 10px 0;
-  }
-
   a, input {
     pointer-events: auto;
-  }
-
-  a {
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: var(--color-text);
-    color: var(--color-text);
   }
 
   .roomId {
@@ -58,9 +47,5 @@
     *.--hidden {
       display: none;
     }
-  }
-
-  .enterRoom {
-    
   }
 }

@@ -62,6 +62,10 @@ export default class SettingModal {
     this.autoRecoveryInterval.value = autoRecoveryIntervalValue;
   }
 
+  preventDefault(e: Event) {
+    e.preventDefault();
+  }
+
   stopTouchPropagation(e: TouchEvent) {
     e.stopPropagation();
   }
