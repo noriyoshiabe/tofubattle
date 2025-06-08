@@ -76,6 +76,12 @@ export default class TopViewController implements ViewController {
     })();
   }
 
+  onRoomIdKeyDown(e: KeyboardEvent) {
+    if (e.key === "Enter") {
+      this.roomId.blur();
+    }
+  }
+
   onEnterRoomClick(_: Event) {
     localStorage.setItem("lastRoomId", this.roomId.value);
   }
