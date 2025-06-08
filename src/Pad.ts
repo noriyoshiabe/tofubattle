@@ -3,6 +3,7 @@ import html from "./Pad.html?raw";
 import { Vector2 } from "./Matrix";
 import { elementFromHTML, isPC } from './Util';
 import Engine from './Engine';
+import { nullAs, bindAttributes } from "./Util";
 
 type PadOption = {
   location: "left" | "right";
@@ -11,8 +12,8 @@ type PadOption = {
 
 export default class Pad {
   el: HTMLElement;
-  outer: HTMLElement;
-  inner: HTMLElement;
+  outer = nullAs<HTMLElement>();
+  inner = nullAs<HTMLElement>();
   _translate: string = "translate(0, 0)";
   _normalize: boolean;
   seq: number = 0;
@@ -25,12 +26,8 @@ export default class Pad {
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
     this.el.classList.add(`--${location}`)
-    this.outer = this.el.querySelector("span") as HTMLElement;
-    this.inner = this.outer.querySelector("span") as HTMLElement;
 
-    this.el.addEventListener("touchstart", this.onTouchStart.bind(this) as EventListener);
-    this.el.addEventListener("touchend", this.onTouchEnd.bind(this) as EventListener);
-    this.el.addEventListener("touchmove", this.onTouchMove.bind(this) as EventListener);
+    bindAttributes(this, this.el);
 
     this._normalize = normalize ?? false;
   }

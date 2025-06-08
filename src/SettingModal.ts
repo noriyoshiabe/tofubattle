@@ -3,24 +3,25 @@ import html from "./SettingModal.html?raw";
 import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import UIView from "./UIView";
+import { nullAs, bindAttributes } from "./Util";
 
 export default class SettingModal {
   ge: Engine;
   uiView: UIView;
   el: HTMLElement;
 
-  nickname: HTMLInputElement;
-  color: HTMLInputElement;
-  playerSpeed: HTMLInputElement;
-  playerSpeedLabel: HTMLLabelElement;
-  shotSpeed: HTMLInputElement;
-  shotSpeedLabel: HTMLLabelElement;
-  autoFire: HTMLInputElement;
-  autoFireInterval: HTMLInputElement;
-  autoFireIntervalLabel: HTMLLabelElement;
-  autoRecovery: HTMLInputElement;
-  autoRecoveryInterval: HTMLInputElement;
-  autoRecoveryIntervalLabel: HTMLLabelElement;
+  nickname = nullAs<HTMLInputElement>();
+  color = nullAs<HTMLInputElement>();
+  playerSpeed = nullAs<HTMLInputElement>();
+  playerSpeedLabel = nullAs<HTMLLabelElement>();
+  shotSpeed = nullAs<HTMLInputElement>();
+  shotSpeedLabel = nullAs<HTMLLabelElement>();
+  autoFire = nullAs<HTMLInputElement>();
+  autoFireInterval = nullAs<HTMLInputElement>();
+  autoFireIntervalLabel = nullAs<HTMLLabelElement>();
+  autoRecovery = nullAs<HTMLInputElement>();
+  autoRecoveryInterval = nullAs<HTMLInputElement>();
+  autoRecoveryIntervalLabel = nullAs<HTMLLabelElement>();
 
   _shown: boolean = false;
 
@@ -29,63 +30,40 @@ export default class SettingModal {
     this.uiView = uiView;
     this.el = elementFromHTML<HTMLElement>(html);
 
-    this.el.addEventListener("touchmove", (e: TouchEvent) => e.preventDefault());
+    bindAttributes(this, this.el);
+
     this.el.classList.add("--hidden");
 
-    this.nickname = this.el.querySelector("#setting__nickname") as HTMLInputElement;
     this.nickname.value = this.ge.setting.nickname;
-    this.nickname.addEventListener("change", this.onNameChange.bind(this));
-    this.nickname.addEventListener("keydown", this.onNameKeyDown.bind(this));
 
     const colorValue = String(this.ge.setting.color);
-    this.color = this.el.querySelector("#setting__color") as HTMLInputElement;
     this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
     this.color.style.filter = this.filterForColor(colorValue);
     this.color.value = colorValue;
-    this.color.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.color.addEventListener("input", this.onColorInput.bind(this));
 
     const playerSpeedValue = String(this.ge.setting.playerSpeed);
-    this.playerSpeedLabel = this.el.querySelector("label[for=setting__playerSpeed]") as HTMLLabelElement;
     this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
-    this.playerSpeed = this.el.querySelector("#setting__playerSpeed") as HTMLInputElement;
     this.playerSpeed.value = playerSpeedValue;
-    this.playerSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.playerSpeed.addEventListener("input", this.onPlayerSpeedInput.bind(this));
 
     const shotSpeedValue = String(this.ge.setting.shotSpeed);
-    this.shotSpeedLabel = this.el.querySelector("label[for=setting__shotSpeed]") as HTMLLabelElement;
     this.shotSpeedLabel.innerText = this.shotSpeedLabelText(shotSpeedValue);
-    this.shotSpeed = this.el.querySelector("#setting__shotSpeed") as HTMLInputElement;
     this.shotSpeed.value = shotSpeedValue;
-    this.shotSpeed.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.shotSpeed.addEventListener("input", this.onShotSpeedInput.bind(this));
 
-    const autoFireValue = this.ge.setting.autoFire;
-    this.autoFire = this.el.querySelector("#setting__autoFire") as HTMLInputElement;
-    this.autoFire.checked = autoFireValue;
-    this.autoFire.addEventListener("change", this.onAutoFireChange.bind(this));
+    this.autoFire.checked = this.ge.setting.autoFire;
 
     const autoFireIntervalValue = String(this.ge.setting.autoFireInterval);
-    this.autoFireIntervalLabel = this.el.querySelector("label[for=setting__autoFireInterval]") as HTMLLabelElement;
     this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(autoFireIntervalValue);
-    this.autoFireInterval = this.el.querySelector("#setting__autoFireInterval") as HTMLInputElement;
     this.autoFireInterval.value = autoFireIntervalValue;
-    this.autoFireInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.autoFireInterval.addEventListener("input", this.onAutoFireIntervalInput.bind(this));
 
-    const autoRecoveryValue = this.ge.setting.autoRecovery;
-    this.autoRecovery = this.el.querySelector("#setting__autoRecovery") as HTMLInputElement;
-    this.autoRecovery.checked = autoRecoveryValue;
-    this.autoRecovery.addEventListener("change", this.onAutoRecoveryChange.bind(this));
+    this.autoRecovery.checked = this.ge.setting.autoRecovery;
 
     const autoRecoveryIntervalValue = String(this.ge.setting.autoRecoveryInterval);
-    this.autoRecoveryIntervalLabel = this.el.querySelector("label[for=setting__autoRecoveryInterval]") as HTMLLabelElement;
     this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
-    this.autoRecoveryInterval = this.el.querySelector("#setting__autoRecoveryInterval") as HTMLInputElement;
     this.autoRecoveryInterval.value = autoRecoveryIntervalValue;
-    this.autoRecoveryInterval.addEventListener("touchmove", (e: TouchEvent) => e.stopPropagation());
-    this.autoRecoveryInterval.addEventListener("input", this.onAutoRecoveryIntervalInput.bind(this));
+  }
+
+  stopTouchPropagation(e: TouchEvent) {
+    e.stopPropagation();
   }
 
   onNameChange(_: Event) {

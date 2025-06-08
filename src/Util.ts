@@ -37,6 +37,69 @@ export function elementFromHTML<T>(html: string): T {
   }
 }
 
+export function nullAs<T>(): T {
+  return null as unknown as T;
+}
+
+export function bindAttributes(view: any, el: HTMLElement) {
+  const bindedProperties = new Set<string>();
+
+  const bindProperty = (el: Element) => {
+    if (el.hasAttribute("v-prop")) {
+      let propertyName = el.getAttribute("v-prop")!;
+
+      if (bindedProperties.has(propertyName)) {
+        throw new Error(`v-prop [${propertyName}] conflicts.`);
+      }
+
+      if (!view.hasOwnProperty(propertyName)) {
+        throw new Error(`property [${propertyName}] not exist view instance.`);
+      }
+
+      view[propertyName] = el;
+      bindedProperties.add(propertyName);
+    }
+  }
+
+  const bindListenr = (el: Element) => {
+    if (el.hasAttribute("v-evt")) {
+      const definitions = el.getAttribute("v-evt")!.split(",");
+
+      for (const definition of  definitions) {
+        const pair = definition.split(":");
+
+        if (2 != pair.length) {
+          throw new Error(`v-evt format is invalid. Must be "<eventName>:<attributeName>[,<eventName>:<attributeName>]". [${el.getAttribute("v-evt")}]`);
+        }
+
+        const [eventName, methodName] = pair;
+
+        if (!view[methodName]) {
+          throw new Error(`method [${methodName}] not exist view instance.`);
+        }
+
+        if (!(typeof view[methodName] === "function")) {
+          throw new Error(`method [${methodName}] is not a function.`);
+        }
+
+        el.addEventListener(eventName, view[methodName].bind(view));
+      }
+    }
+  }
+
+  const bindRecursive = (el: Element) => {
+    bindProperty(el);
+    bindListenr(el);
+
+    for (let i = 0; i < el.children.length; ++i) {
+      let child = el.children[i];
+      bindRecursive(child);
+    }
+  }
+
+  bindRecursive(el);
+}
+
 let _isMobile: boolean | null = null;
 export function isMobile() {
   if (_isMobile != null) {

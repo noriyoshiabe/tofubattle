@@ -4,14 +4,15 @@ import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import Model from './Model';
 import Tofu from './Tofu';
+import { nullAs, bindAttributes } from "./Util";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
 export default class DamageDisplay extends Model {
   target: Tofu;
-  el: HTMLElement;
-  damage: HTMLElement;
-  scream: HTMLElement;
+  el = nullAs<HTMLElement>();
+  damage = nullAs<HTMLElement>();
+  scream = nullAs<HTMLElement>();
   _value: number = 0;
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
@@ -29,8 +30,7 @@ export default class DamageDisplay extends Model {
     this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
     this.ge.uiView.el.appendChild(this.el);
 
-    this.damage = this.el.querySelector(".damage") as HTMLElement;
-    this.scream = this.el.querySelector(".scream") as HTMLElement;
+    bindAttributes(this, this.el);
 
     this._damageColor = this.damageColor(0);
     this._damageShadow = this.damageShadow(0);

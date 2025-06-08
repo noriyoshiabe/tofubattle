@@ -3,24 +3,22 @@ import html from './UIView.html?raw';
 import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import SettingModal from "./SettingModal";
+import { nullAs, bindAttributes } from "./Util";
 
 export default class UIView {
   ge: Engine;
   el: HTMLElement;
 
-  roomId: HTMLElement;
-  gear: HTMLElement;
+  roomId = nullAs<HTMLElement>();
+  gear = nullAs<HTMLElement>();
   setting: SettingModal;
 
   constructor(ge: Engine) {
     this.ge = ge;
     this.el = elementFromHTML<HTMLElement>(html);
 
-    this.gear = this.el.querySelector(".gear") as HTMLElement;
-    this.gear.addEventListener("mousedown", this.toggleSettingModal.bind(this));
-    this.gear.addEventListener("touchstart", this.toggleSettingModal.bind(this));
+    bindAttributes(this, this.el);
 
-    this.roomId = this.el.querySelector(".roomId") as HTMLElement;
     this.roomId.innerText = location.hash;
     window.addEventListener("hashchange", this.onHashChange.bind(this));
 

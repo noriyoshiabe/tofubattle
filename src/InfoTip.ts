@@ -4,14 +4,15 @@ import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import Model from './Model';
 import Tofu from './Tofu';
+import { nullAs, bindAttributes } from "./Util";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
 export default class InfoTip extends Model {
   target: Tofu;
   el: HTMLElement;
-  nicknameLabel: HTMLElement;
-  lifeMeter: HTMLMeterElement;
+  nicknameLabel = nullAs<HTMLElement>();
+  lifeMeter = nullAs<HTMLMeterElement>();
   _nickname: string = "";
   _translate: string = "translate(0, 0)";
   _display: string = "initial";
@@ -29,8 +30,7 @@ export default class InfoTip extends Model {
     this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
     this.ge.uiView.el.appendChild(this.el);
 
-    this.nicknameLabel = this.el.querySelector(".nicknameLabel") as HTMLElement;
-    this.lifeMeter = this.el.querySelector(".lifeMeter") as HTMLMeterElement;
+    bindAttributes(this, this.el);
 
     this._textShadow = this.textShadowForColor(this.target.hue);
     this._meterBackground = this.meterBackgroundForColor(this.target.hue);
