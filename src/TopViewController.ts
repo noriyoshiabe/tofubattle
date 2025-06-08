@@ -30,10 +30,20 @@ export default class TopViewController implements ViewController {
     this.version.innerText = "Version " + __VERSION__;
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.enterRoom.classList.add("--hidden");
+
+    window.addEventListener("pageshow", this.updateRoomId.bind(this));
   }
 
   preventDefault(e: Event) {
     e.preventDefault();
+  }
+
+  updateRoomId(e: PageTransitionEvent) {
+    if (e.persisted) {
+      if (!this.roomId.value) {
+        this.enterRoom.href = "/room#" + ulid();
+      }
+    }
   }
 
   render() {
