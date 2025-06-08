@@ -200,7 +200,7 @@ export default class Player extends Tofu implements SettingObserver {
       }
     }
 
-    if (this.state != "dead") {
+    if (this.state != "dead" && this.entranceV.isZero()) {
       let seq = this.ge.controller.keys["Space"];
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
