@@ -39,10 +39,29 @@
   }
 
   .info {
-    height: 30px;
+    position: relative;
+    height: 0;
 
     *.--hidden {
       display: none;
+    }
+
+    .users {
+      list-style: none;
+      padding: 5px 8px;
+      margin: 0;
+      pointer-events: none;
+      position: absolute;
+      text-align: left;
+      left: calc(100% - 30px);
+      bottom: -5px;
+      background-color: rgba(0, 0, 16, 0.8);
+      border: 1px solid white;
+      border-radius: 8px;
+
+      li {
+        white-space: nowrap;
+      }
     }
   }
 }

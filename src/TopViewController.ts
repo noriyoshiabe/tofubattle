@@ -16,6 +16,7 @@ export default class TopViewController implements ViewController {
   version = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
   status = nullAs<HTMLElement>();
+  users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
   requestSeq: number = 0;
 
@@ -29,6 +30,7 @@ export default class TopViewController implements ViewController {
     this.logo.src = logoImgUrl;
     this.version.innerText = "Version " + __VERSION__;
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
+    this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
 
     window.addEventListener("pageshow", this.updateRoomId.bind(this));
@@ -69,9 +71,22 @@ export default class TopViewController implements ViewController {
         } else {
           this.status.innerText = users.length + " users are playing.";
         }
+
+        while (this.users.lastChild) {
+          this.users.removeChild(this.users.lastChild);
+        }
+
+        users.forEach((u) => {
+          const li = document.createElement("li");
+          li.innerText = u.nickname;
+          this.users.appendChild(li);
+        });
+
+        this.users.classList.remove("--hidden");
         this.enterRoom.innerText = "Join if it's okay.";
       } else {
         this.status.innerText = "This ID is not in use now.";
+        this.users.classList.add("--hidden");
         this.enterRoom.innerText = "Create room.";
       }
 
@@ -80,6 +95,7 @@ export default class TopViewController implements ViewController {
       this.enterRoom.href = "/room#" + roomId;
     } else {
       this.status.classList.add("--hidden");
+      this.users.classList.add("--hidden");
       this.enterRoom.classList.remove("--hidden");
       this.enterRoom.innerText = "Or create by random ID.";
       this.enterRoom.href = "/room#" + ulid();

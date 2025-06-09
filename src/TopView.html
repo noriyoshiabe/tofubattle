@@ -5,6 +5,7 @@
   <p>Please enter your room ID.</p>
   <input type="text" class="roomId" v-prop="roomId" maxlength="36" pattern="^[a-zA-Z0-9_-]+$" v-evt="input:onRoomIdInput,keydown:onRoomIdKeyDown" />
   <div class="info">
+    <ul v-prop="users" class="users"></ul>
     <p v-prop="status"></p>
     <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">or create by random ID.</a></p>
   </div>
