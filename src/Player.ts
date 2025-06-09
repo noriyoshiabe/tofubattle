@@ -44,6 +44,7 @@ export default class Player extends Tofu implements SettingObserver {
     case "nickname":
       this.info.nickname = setting.nickname;
       this.ge.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      this.ge.srv.send({ type: "enter", user_info: { nickname: setting.nickname } });
       break;
     case "color":
       this.hue = setting.color;
