@@ -8,6 +8,17 @@ export type SettingAttribute =
   "autoRecovery" |
   "autoRecoveryInterval";
 
+const defaultValues: Record<SettingAttribute, string> = {
+  nickname: "noname",
+  color: "0",
+  playerSpeed: "50",
+  shotSpeed: "50",
+  autoFire: "1",
+  autoFireInterval: "125",
+  autoRecovery: "1",
+  autoRecoveryInterval: "200",
+};
+
 export interface SettingObserver {
   onSettingChange(setting: Setting, attribute: SettingAttribute): void;
 }
@@ -43,12 +54,17 @@ export class Setting {
     this.notifyChange(key);
   }
 
+  reset() {
+    const keys = Object.keys(defaultValues).filter((k) => !["nickname", "color"].includes(k)) as SettingAttribute[];
+    keys.forEach((k) => this.setItem(k, defaultValues[k]));
+  }
+
   set nickname(nickname: string) {
     this.setItem("nickname", nickname);
   }
 
   get nickname() {
-    return this.getItem("nickname", "noname");
+    return this.getItem("nickname", defaultValues.nickname);
   }
 
   set color(color: number) {
@@ -56,7 +72,7 @@ export class Setting {
   }
 
   get color() {
-    const s = this.getItem("color", "0");
+    const s = this.getItem("color", defaultValues.color);
     return Number(s);
   }
 
@@ -65,7 +81,7 @@ export class Setting {
   }
 
   get playerSpeed() {
-    const s = this.getItem("playerSpeed", "50");
+    const s = this.getItem("playerSpeed", defaultValues.playerSpeed);
     return Number(s);
   }
 
@@ -74,7 +90,7 @@ export class Setting {
   }
 
   get shotSpeed() {
-    const s = this.getItem("shotSpeed", "50");
+    const s = this.getItem("shotSpeed", defaultValues.shotSpeed);
     return Number(s);
   }
 
@@ -83,7 +99,7 @@ export class Setting {
   }
 
   get autoFire() {
-    const s = this.getItem("autoFire", "1");
+    const s = this.getItem("autoFire", defaultValues.autoFire);
     return s == "1";
   }
 
@@ -92,7 +108,7 @@ export class Setting {
   }
 
   get autoFireInterval() {
-    const s = this.getItem("autoFireInterval", "125");
+    const s = this.getItem("autoFireInterval", defaultValues.autoFireInterval);
     return Number(s);
   }
 
@@ -101,7 +117,7 @@ export class Setting {
   }
 
   get autoRecovery() {
-    const s = this.getItem("autoRecovery", "1");
+    const s = this.getItem("autoRecovery", defaultValues.autoRecovery);
     return s == "1";
   }
 
@@ -110,7 +126,7 @@ export class Setting {
   }
 
   get autoRecoveryInterval() {
-    const s = this.getItem("autoRecoveryInterval", "200");
+    const s = this.getItem("autoRecoveryInterval", defaultValues.autoRecoveryInterval);
     return Number(s);
   }
 }

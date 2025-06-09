@@ -33,5 +33,8 @@
       <input id="setting__autoRecoveryInterval" type="range" min="50" max="1000" step="25" v-prop="autoRecoveryInterval" v-evt="touchmove:stopTouchPropagation,input:onAutoRecoveryIntervalInput" />
     </div>
   </div>
-  <a href="/" class="exit">Exit the room.</a>
+  <div class="links">
+    <a href="/">Exit the room</a>
+    <a v-evt="click:onResetLinkClick">Reset settings</a>
+  </div>
 </div>

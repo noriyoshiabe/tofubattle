@@ -34,32 +34,36 @@ export default class SettingModal {
 
     this.el.classList.add("--hidden");
 
+    this.loadSettings();
+  }
+
+  loadSettings() {
     this.nickname.value = this.ge.setting.nickname;
 
     const colorValue = String(this.ge.setting.color);
-    this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
-    this.color.style.filter = this.filterForColor(colorValue);
     this.color.value = colorValue;
+    this.color.style.filter = this.filterForColor(colorValue);
+    this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
 
     const playerSpeedValue = String(this.ge.setting.playerSpeed);
-    this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
     this.playerSpeed.value = playerSpeedValue;
+    this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
 
     const shotSpeedValue = String(this.ge.setting.shotSpeed);
-    this.shotSpeedLabel.innerText = this.shotSpeedLabelText(shotSpeedValue);
     this.shotSpeed.value = shotSpeedValue;
+    this.shotSpeedLabel.innerText = this.shotSpeedLabelText(shotSpeedValue);
 
     this.autoFire.checked = this.ge.setting.autoFire;
 
     const autoFireIntervalValue = String(this.ge.setting.autoFireInterval);
-    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(autoFireIntervalValue);
     this.autoFireInterval.value = autoFireIntervalValue;
+    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(autoFireIntervalValue);
 
     this.autoRecovery.checked = this.ge.setting.autoRecovery;
 
     const autoRecoveryIntervalValue = String(this.ge.setting.autoRecoveryInterval);
-    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
     this.autoRecoveryInterval.value = autoRecoveryIntervalValue;
+    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
   }
 
   preventDefault(e: Event) {
@@ -137,6 +141,12 @@ export default class SettingModal {
 
   autoRecoveryIntervalLabelText(autoRecoveryIntervalValue: string) {
     return "Auto recovery interval: " + autoRecoveryIntervalValue;
+  }
+
+  onResetLinkClick(e: Event) {
+    e.preventDefault();
+    this.ge.setting.reset();
+    this.loadSettings();
   }
 
   set shown(shown: boolean) {
