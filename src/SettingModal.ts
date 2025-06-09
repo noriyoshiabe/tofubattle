@@ -66,10 +66,6 @@ export default class SettingModal {
     this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
   }
 
-  preventDefault(e: Event) {
-    e.preventDefault();
-  }
-
   stopTouchPropagation(e: TouchEvent) {
     e.stopPropagation();
   }

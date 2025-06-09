@@ -8,6 +8,8 @@
   pointer-events: auto;
   z-index: 25;
   padding: 20px;
+  user-select: none;
+  -webkit-user-select: none;
 
   .items {
     display: grid;

@@ -11,10 +11,6 @@ export default class NotFoundViewController implements ViewController {
     bindAttributes(this, this.el);
   }
 
-  preventDefault(e: Event) {
-    e.preventDefault();
-  }
-
   render() {
   }
 }

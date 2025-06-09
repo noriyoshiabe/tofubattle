@@ -36,10 +36,6 @@ export default class TopViewController implements ViewController {
     window.addEventListener("pageshow", this.updateRoomId.bind(this));
   }
 
-  preventDefault(e: Event) {
-    e.preventDefault();
-  }
-
   updateRoomId(e: PageTransitionEvent) {
     if (e.persisted) {
       if (!this.roomId.value) {
