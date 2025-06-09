@@ -8,6 +8,7 @@
   text-align: center;
 
   img {
+    margin-top: -14px;
     width: 100px;
     height: 100px;
   }
@@ -40,7 +41,7 @@
 
   .info {
     position: relative;
-    height: 0;
+    height: 35px;
 
     *.--hidden {
       display: none;
@@ -54,7 +55,7 @@
       position: absolute;
       text-align: left;
       left: calc(100% - 30px);
-      bottom: -5px;
+      bottom: 30px;
       background-color: rgba(0, 0, 16, 0.8);
       border: 1px solid white;
       border-radius: 8px;
