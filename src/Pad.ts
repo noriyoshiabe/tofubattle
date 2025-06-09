@@ -65,11 +65,21 @@ export default class Pad {
     const max = rect.width / 2;
     const x = t.clientX - rect.left - max;
     const y = t.clientY - rect.top - max;
+
     let v = new Vector2(x, y);
-    if (!this._normalize && max > v.magnitude()) {
-      return v;
+
+    if (this._normalize) {
+      if (v.isZero()) {
+        return Vector2.random(max);
+      } else {
+        return v.normalize().scale(max);
+      }
     } else {
-      return v.normalize().scale(max);
+      if (max > v.magnitude()) {
+        return v;
+      } else {
+        return v.normalize().scale(max);
+      }
     }
   }
 

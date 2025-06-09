@@ -131,29 +131,21 @@ export default class Controller implements SettingObserver {
   }
 
   moveVectorForPad() {
-    if (this.padL.point.isZero()) {
-      return new Vector3();
-    } else {
-      const vFrom = this.ge.camera.raycast(this.padL.center, this.xzPlane)!;
-      let v = this.ge.camera.raycast(this.padL.point, this.xzPlane)!;
-      v.subtract(vFrom);
-      v.normalize();
-      v.scale(this.padL.velocity);
-      return v;
-    }
+    const vFrom = this.ge.camera.raycast(this.padL.center, this.xzPlane)!;
+    let v = this.ge.camera.raycast(this.padL.point, this.xzPlane)!;
+    v.subtract(vFrom);
+    v.normalize();
+    v.scale(this.padL.velocity);
+    return v;
   }
 
   shotVectorForPad() {
-    if (this.padR.point.isZero()) {
-      return new Vector3();
-    } else {
-      const vFrom = this.ge.camera.raycast(this.padR.center, this.xzPlane)!;
-      let v = this.ge.camera.raycast(this.padR.point, this.xzPlane)!;
-      v.subtract(vFrom);
-      v.normalize();
-      v.scale(this.padR.velocity);
-      return v;
-    }
+    const vFrom = this.ge.camera.raycast(this.padR.center, this.xzPlane)!;
+    let v = this.ge.camera.raycast(this.padR.point, this.xzPlane)!;
+    v.subtract(vFrom);
+    v.normalize();
+    v.scale(this.padR.velocity);
+    return v;
   }
 
   update(ge: Engine) {
