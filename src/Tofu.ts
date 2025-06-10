@@ -7,6 +7,7 @@ import type { BufferInfo, ProgramInfo } from './Model';
 import { SphereCollider } from './Collider';
 import InfoTip from './InfoTip';
 import DamageDisplay from './DamageDisplay';
+import TofuRenderer from './TofuRenderer';
 
 const Attributes = [
   "vertexPosition",
@@ -72,6 +73,8 @@ export default abstract class Tofu extends Model {
     this.appendChild(this.info);
     this.damageDisplay = new DamageDisplay(ge, this);
     this.appendChild(this.damageDisplay);
+
+    this.rendererClass = TofuRenderer;
   }
 
   get programInfo(): ProgramInfo<Attribute, Uniform> {
@@ -143,26 +146,6 @@ export default abstract class Tofu extends Model {
     super.update(this.ge);
   }
 
-  render({gl, camera}: Engine) {
-    gl.useProgram(this.programInfo.program);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
-    gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
-    gl.vertexAttribPointer(this.programInfo.attributes.vertexNormal, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.normal);
-    gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
-
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, this.modelMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
-    gl.uniform1i(this.programInfo.uniforms.state, State2Number[this.state]);
-    gl.uniform1i(this.programInfo.uniforms.damage, this.damage);
-    gl.uniform1f(this.programInfo.uniforms.alpha, this.alpha);
-    gl.uniform1i(this.programInfo.uniforms.hue, this.hue);
-
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
-    gl.drawElements(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
-
-    super.render(this.ge);
+  render(_: Engine) {
   }
 }

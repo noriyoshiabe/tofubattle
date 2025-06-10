@@ -72,7 +72,11 @@ export default class Axis extends Model {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.vertexPosition);
     gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.vertexColor);
     gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);

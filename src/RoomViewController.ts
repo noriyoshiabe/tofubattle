@@ -6,6 +6,7 @@ import { Enemies }  from './Enemy';
 import Server from './Server';
 import { debugView } from './DebugView';
 import type { ViewController } from './ViewController';
+import TofuRenderer from './TofuRenderer';
 
 export default class RoomViewController implements ViewController {
   el: HTMLElement;
@@ -53,16 +54,16 @@ export default class RoomViewController implements ViewController {
     const player = new Player(ge, shot, stage);
     const enemies = new Enemies(ge);
 
+    ge.registerRenderer(new TofuRenderer(ge));
+    ge.appendModel(player);
+    ge.appendModel(enemies);
+
     ge.run((ge: Engine) => {
       stage.update(ge);
       shot.update(ge);
-      player.update(ge);
-      enemies.update(ge);
 
       stage.render(ge);
       shot.render(ge);
-      player.render(ge);
-      enemies.render(ge);
     });
 
     ge.srv.connect();

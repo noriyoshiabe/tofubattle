@@ -1,6 +1,7 @@
 import Engine from './Engine';
 import { Matrix4 } from "./Matrix";
 import { loadShader } from './Util';
+import type { RendererClass } from './Renderer';
 
 export type ProgramInfo<Attribute extends string, Uniform extends string = string> = {
   program: WebGLProgram | null;
@@ -41,6 +42,7 @@ export default class Model {
   modelMatrix: Matrix4 = new Matrix4();
   children: Model[] = [];
   parent: Model | null = null;
+  rendererClass: RendererClass | null = null;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -85,7 +87,6 @@ export default class Model {
 
     for (let name of attributes) {
       info.attributes[name] = gl.getAttribLocation(shaderProgram, name);
-      gl.enableVertexAttribArray(info.attributes[name]);
     }
 
     for (let name of uniforms) {

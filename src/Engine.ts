@@ -8,6 +8,8 @@ import type { PeerObserver } from "./Peer";
 import UIView from "./UIView";
 import { Setting } from './Setting';
 import { PacketType, InitialConfirmationPacket } from './Packet';
+import Renderer from "./Renderer";
+import Model from "./Model";
 
 export type NetworkEventType =
   "ServerConnected" | "ServerDisconnected" |
@@ -38,6 +40,9 @@ export default class Engine implements ServerObserver, PeerObserver {
   now: number = 0;
   dt: number = 0;
   colliders: Record<string, Array<Collider> | undefined> = {};
+  renderers: Renderer[] = [];
+  models: Model[] = [];
+  modelsByRenderer: Record<string, Array<Model>> = {}
 
   setting: Setting = new Setting();
 
@@ -76,6 +81,25 @@ export default class Engine implements ServerObserver, PeerObserver {
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
   }
 
+  registerRenderer(renderer: Renderer) {
+    this.renderers.push(renderer);
+    this.modelsByRenderer[renderer.constructor.name] = [];
+  }
+
+  appendModel(model: Model) {
+    this.models.push(model);
+    if (model.rendererClass) {
+      this.modelsByRenderer[model.rendererClass.name].push(model);
+    }
+  }
+
+  removeModel(model: Model) {
+    this.models = this.models.filter((m) => m !== model);
+    if (model.rendererClass) {
+      this.modelsByRenderer[model.rendererClass.name] = this.modelsByRenderer[model.rendererClass.name].filter((m) => m !== model);
+    }
+  }
+
   run(update: (ge: Engine) => void) {
     const gl = this.gl;
 
@@ -97,6 +121,9 @@ export default class Engine implements ServerObserver, PeerObserver {
       this.controller.update(this);
 
       update(this);
+
+      this.models.forEach((m) => m.update(this));
+      this.renderers.forEach((r) => r.render(this, this.modelsByRenderer[r.constructor.name]));
 
       for (const evt of this.networkEvents) {
         if (evt.type == "PeerConnected") {

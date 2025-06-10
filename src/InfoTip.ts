@@ -117,9 +117,9 @@ export default class InfoTip extends Model {
 
     this._textShadow = this.textShadowForColor(this.target.hue);
     this._meterBackground = this.meterBackgroundForColor(this.target.hue);
-  }
 
-  render(_: Engine) {
+    ////
+
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
     this.el.style.opacity = this._opacity;
@@ -127,5 +127,8 @@ export default class InfoTip extends Model {
     this.lifeMeter.value = this.target.life;
     this.lifeMeter.style.display = this._display;
     this.lifeMeter.style.setProperty("--meter-optimum-background", this._meterBackground);
+  }
+
+  render(_: Engine) {
   }
 }

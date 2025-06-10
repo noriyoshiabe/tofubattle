@@ -1,9 +1,9 @@
 varying lowp vec4 color;
 varying highp vec3 lighting;
-uniform int state;
-uniform int damage;
-uniform lowp float alpha;
-uniform int hue;
+varying int state;
+varying int damage;
+varying lowp float alpha;
+varying int hue;
 
 precision mediump float;
 

@@ -53,16 +53,9 @@ export class Enemies extends Model {
         enemy.profileMessage = m;
       }
     }
-
-    for (const id in this.enemies) {
-      this.enemies[id]?.update(ge);
-    }
   }
 
-  render(ge: Engine) {
-    for (const id in this.enemies) {
-      this.enemies[id]?.render(ge);
-    }
+  render(_: Engine) {
   }
 }
 
@@ -79,6 +72,7 @@ export default class Enemy extends Tofu {
   constructor(ge: Engine, id: string) {
     super(ge);
     this.id = id;
+    this.ge.appendModel(this);
   }
 
   update(ge: Engine) {
@@ -152,6 +146,7 @@ export default class Enemy extends Tofu {
 
   destroy() {
     this.ge.unregisterCollider(this.collider);
+    this.ge.removeModel(this);
     this.info.destroy();
     this.damageDisplay.destroy();
   }

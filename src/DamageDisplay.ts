@@ -78,9 +78,9 @@ export default class DamageDisplay extends Model {
 
     this._damageColor = this.damageColor(this._value);
     this._damageShadow = this.damageShadow(this._value);
-  }
 
-  render(_: Engine) {
+    ////
+
     this.el.style.transform = this._translate;
     this.el.style.display = this._display;
     this.damage.innerText = String(this._value);
@@ -103,5 +103,8 @@ export default class DamageDisplay extends Model {
       this.damage.classList.remove("--active");
       this.scream.classList.remove("--active");
     }
+  }
+
+  render(_: Engine) {
   }
 }

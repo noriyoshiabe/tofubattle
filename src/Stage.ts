@@ -97,10 +97,16 @@ export default class Stage extends Model {
     gl.useProgram(this.programInfo.program);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.vertexPosition);
     gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.vertexColor);
     gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.instancePosition);
     gl.vertexAttribPointer(this.programInfo.attributes.instancePosition, 3, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.position);
     gl.vertexAttribDivisor(this.programInfo.attributes.instancePosition, 1);
 
