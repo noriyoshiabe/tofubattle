@@ -5,12 +5,12 @@ import Axis from "./Axis";
 import StageRenderer from "./StageRenderer"
 
 export default class Stage extends Model {
-  minX: number = StageRenderer.minX;
-  maxX: number = StageRenderer.maxX;
-  minY: number = StageRenderer.minY;
-  maxY: number = StageRenderer.maxY;
-  minZ: number = StageRenderer.minZ;
-  maxZ: number = StageRenderer.maxZ;
+  minX: number = StageRenderer.minX + 0.5;
+  maxX: number = StageRenderer.maxX - 0.5;
+  minY: number = 0.5;
+  maxY: number = Infinity;
+  minZ: number = StageRenderer.minZ + 0.5;
+  maxZ: number = StageRenderer.maxZ - 0.5;
 
   constructor(ge: Engine) {
     super(ge);

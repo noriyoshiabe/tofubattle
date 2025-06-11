@@ -10,7 +10,6 @@ import fragShaderSrc from './StageRenderer.frag?raw';
 const Attributes = [
   "position",
   "color",
-  "instancePosition",
 ] as const;
 type Attribute = typeof Attributes[number];
 
@@ -22,18 +21,15 @@ const Uniforms = [
 type Uniform = typeof Uniforms[number];
 
 type VertexAttr = "position" | "color";
-type InstanceAttr = "position";
 
 export default class StageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
-  bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
+  bufferInfo: BufferInfo<VertexAttr>;
 
-  static minX: number = -19.5;
-  static maxX: number = 19.5;
-  static minY: number = 0.5;
-  static maxY: number = Infinity;
-  static minZ: number = -19.5;
-  static maxZ: number = 19.5;
+  static minX: number = -20;
+  static maxX: number =  20;
+  static minZ: number = -20;
+  static maxZ: number =  20;
 
   tileCount: number;
 
@@ -47,35 +43,32 @@ export default class StageRenderer extends GLRenderer {
       uniforms: Uniforms,
     });
 
-    let instancePositions = [];
-    for (let x = StageRenderer.minX - 0.5; x <= StageRenderer.maxX - 0.5; x++) {
-      for (let z = StageRenderer.minZ - 0.5; z <= StageRenderer.maxZ - 0.5; z++) {
-        instancePositions.push(x, 0, z);
-      }
+    let lines = [];
+    let colors = [];
+
+    const cls = StageRenderer;
+
+    for (let x = cls.minX; x <= cls.maxX; x++) {
+      lines.push(x, 0, cls.minZ);
+      lines.push(x, 0, cls.maxZ);
+      colors.push(0.5, 0.5, 0.8, 1.0);
+      colors.push(0.5, 0.5, 0.8, 1.0);
     }
-    this.tileCount = instancePositions.length / 3;
+
+    for (let z = cls.minZ; z <= cls.maxZ; z++) {
+      lines.push(cls.minX, 0, z);
+      lines.push(cls.maxX, 0, z);
+      colors.push(0.5, 0.5, 0.8, 1.0);
+      colors.push(0.5, 0.5, 0.8, 1.0);
+    }
 
     this.bufferInfo = this.initBuffer<VertexAttr>({
       vertex: {
-        position: [
-          0.0, 0.0, 0.0,
-          0.0, 0.0, 1.0,
-          1.0, 0.0, 0.0,
-          1.0, 0.0, 1.0,
-        ],
-        color: [
-          0.5, 0.5, 0.8, 1.0,
-          0.5, 0.5, 0.8, 1.0,
-          0.5, 0.5, 0.8, 1.0,
-          0.5, 0.5, 0.8, 1.0,
-        ],
+        position: lines,
+        color: colors,
       },
-      index: [
-        0, 1, 3, 2,
-      ],
-      instance: {
-        position: instancePositions,
-      },
+      index: [...Array(lines.length / 3)].map((_, i) => i),
+      instance: {},
     });
   }
 
@@ -93,17 +86,11 @@ export default class StageRenderer extends GLRenderer {
     gl.enableVertexAttribArray(this.programInfo.attributes.color);
     gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.instancePosition);
-    gl.vertexAttribPointer(this.programInfo.attributes.instancePosition, 3, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.position);
-    gl.vertexAttribDivisor(this.programInfo.attributes.instancePosition, 1);
-
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, stage.modelMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
-    gl.drawElementsInstanced(gl.LINE_LOOP, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, this.tileCount);
+    gl.drawElements(gl.LINES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
   }
 }
