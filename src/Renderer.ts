@@ -2,6 +2,12 @@ import Engine from './Engine';
 import { loadShader } from './Util';
 import Model from './Model';
 
+export interface Renderer {
+  render(ge: Engine, models: Model[]): void;
+};
+
+export type RendererClass = (new (ge: Engine) => Renderer);
+
 export type ProgramInfo<Attribute extends string, Uniform extends string = string> = {
   program: WebGLProgram | null;
   attributes: Record<Attribute, number>;
@@ -36,9 +42,7 @@ export type InitBufferParams<VertexAttr extends string, InstanceAttr extends str
   instance: Record<InstanceAttr, number[]>;
 };
 
-export type RendererClass = (new (ge: Engine) => Renderder);
-
-export default abstract class Renderder {
+export abstract class GLRenderer implements Renderer {
   ge: Engine;
 
   constructor(ge: Engine) {
@@ -127,6 +131,16 @@ export default abstract class Renderder {
     }
 
     return info;
+  }
+
+  abstract render(ge: Engine, models: Model[]): void;
+}
+
+export abstract class HTMLRenderer implements Renderer {
+  ge: Engine;
+
+  constructor(ge: Engine) {
+    this.ge = ge;
   }
 
   abstract render(ge: Engine, models: Model[]): void;

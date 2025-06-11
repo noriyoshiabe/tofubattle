@@ -8,7 +8,7 @@ import type { PeerObserver } from "./Peer";
 import UIView from "./UIView";
 import { Setting } from './Setting';
 import { PacketType, InitialConfirmationPacket } from './Packet';
-import Renderer from "./Renderer";
+import type { Renderer } from "./Renderer";
 import Model from "./Model";
 
 export type NetworkEventType =
@@ -113,15 +113,20 @@ export default class Engine implements ServerObserver, PeerObserver {
       this.controller.update(this);
 
       update(this); // TODO 削除
-      this.models.forEach((m) => m.update(this));
 
       const modelsByRenderer: Record<string, Array<Model>> = {}
-      this.models.forEach((m) => {
+      const updateRecursively = (m: Model) => {
+        m.update(this);
+
         if (m.rendererClass) {
           modelsByRenderer[m.rendererClass.name] ||= [];
           modelsByRenderer[m.rendererClass.name].push(m);
         }
-      });
+
+        m.children.forEach((m) => updateRecursively(m));
+      };
+
+      this.models.forEach((m) => updateRecursively(m));
       this.renderers.forEach((r) => r.render(this, modelsByRenderer[r.constructor.name] || []));
 
       for (const evt of this.networkEvents) {

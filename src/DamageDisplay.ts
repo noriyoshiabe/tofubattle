@@ -1,44 +1,30 @@
-import "./DamageDisplay.scss";
-import html from "./DamageDisplay.html?raw";
-import { elementFromHTML } from './Util';
 import Engine from './Engine';
 import Model from './Model';
 import Tofu from './Tofu';
-import { nullAs, bindAttributes } from "./Util";
-
-const tmpl = elementFromHTML<HTMLTemplateElement>(html);
+import DamageDisplayRenderer from "./DamageDisplayRenderer";
 
 export default class DamageDisplay extends Model {
   target: Tofu;
-  el = nullAs<HTMLElement>();
-  damage = nullAs<HTMLElement>();
-  scream = nullAs<HTMLElement>();
   _value: number = 0;
-  _translate: string = "translate(0, 0)";
-  _display: string = "initial";
-  _damageColor: string;
-  _damageShadow: string;
+  trigger: boolean = false;
   _trigger: boolean = false;
 
   constructor(ge: Engine, target: Tofu) {
     super(ge);
 
     this.modelMatrix.translate([0, -0.5, 0]);
-
     this.target = target;
 
-    this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
-    this.ge.uiView.el.appendChild(this.el);
-
-    bindAttributes(this, this.el);
-
-    this._damageColor = this.damageColor(0);
-    this._damageShadow = this.damageShadow(0);
+    this.rendererClass = DamageDisplayRenderer;
   }
 
   set value(v: number) {
     this._value = v;
     this._trigger = true;
+  }
+
+  get value() {
+    return this._value;
   }
 
   damageColor(v: number) {
@@ -58,50 +44,16 @@ export default class DamageDisplay extends Model {
   }
 
   destroy() {
-    this.el.remove();
   }
 
   update(_: Engine) {
-    let point = this.ge.camera.project(this.position);
-
-    this._translate = `translate(${point.x}px, ${point.y}px)`;
-
-    if (this.target.state == "dead") {
-      this._display = "none";
-    } else {
-      this._display = "initial";
+    if (this.trigger) {
+      this.trigger = false;
     }
-
-    if (!this.target.ready) {
-      this._display = "none";
-    }
-
-    this._damageColor = this.damageColor(this._value);
-    this._damageShadow = this.damageShadow(this._value);
-
-    ////
-
-    this.el.style.transform = this._translate;
-    this.el.style.display = this._display;
-    this.damage.innerText = String(this._value);
-    this.damage.style.color = this._damageColor;
-    this.damage.style.textShadow = this._damageShadow;
 
     if (this._trigger) {
-      this.damage.classList.remove("--active");
-      setTimeout(() => this.damage.classList.add("--active"));
-
-      if (10 <= this._value) {
-        this.scream.classList.remove("--active");
-        setTimeout(() => this.scream.classList.add("--active"));
-      }
-
+      this.trigger = true;
       this._trigger = false;
-    }
-
-    if (this.target.state == "dead") {
-      this.damage.classList.remove("--active");
-      this.scream.classList.remove("--active");
     }
   }
 

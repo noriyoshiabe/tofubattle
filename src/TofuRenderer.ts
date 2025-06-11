@@ -1,6 +1,6 @@
 import { Matrix4 } from "./Matrix";
 import Engine from './Engine';
-import Renderer from "./Renderer";
+import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import { concatBuffers } from "./Util";
 
@@ -31,7 +31,7 @@ type Uniform = typeof Uniforms[number];
 type VertexAttr = "position" | "normal";
 type InstanceAttr = "modelMatrix" | "state" | "damage" | "alpha" | "hue";
 
-export default class TofuRenderer extends Renderer {
+export default class TofuRenderer extends GLRenderer {
   normalMatrix: Matrix4;
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
