@@ -61,10 +61,10 @@ export default class RoomViewController implements ViewController {
 
     ge.registerRenderer(new StageRenderer(ge));
     ge.registerRenderer(new AxisRenderer(ge));
+    ge.registerRenderer(new ShotRenderer(ge));
     ge.registerRenderer(new TofuRenderer(ge));
     ge.registerRenderer(new InfoTipRenderer(ge));
     ge.registerRenderer(new DamageDisplayRenderer(ge));
-    ge.registerRenderer(new ShotRenderer(ge));
 
     ge.appendModel(stage);
     ge.appendModel(player);
