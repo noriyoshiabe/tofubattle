@@ -12,6 +12,7 @@ import Tofu, { State2Number } from "./Tofu";
 
 const Attributes = [
   "position",
+  "color",
   "normal",
   "modelMatrix",
   "state",
@@ -28,7 +29,7 @@ const Uniforms = [
 ] as const;
 type Uniform = typeof Uniforms[number];
 
-type VertexAttr = "position" | "normal";
+type VertexAttr = "position" | "normal" | "color";
 type InstanceAttr = "modelMatrix" | "state" | "damage" | "alpha" | "hue";
 
 export default class TofuRenderer extends GLRenderer {
@@ -68,6 +69,7 @@ export default class TofuRenderer extends GLRenderer {
           1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
           -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0,
         ],
+        color: new Array(24 * 4).fill(1.0),
       },
       index: [
         0, 1, 2, 0, 2, 3,
@@ -106,6 +108,9 @@ export default class TofuRenderer extends GLRenderer {
 
     gl.enableVertexAttribArray(this.programInfo.attributes.normal);
     gl.vertexAttribPointer(this.programInfo.attributes.normal, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.normal);
+
+    gl.enableVertexAttribArray(this.programInfo.attributes.color);
+    gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
 
