@@ -5,8 +5,8 @@ import Model from "./Model";
 import { concatBuffers } from "./Util";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './TofuRenderer.vert?raw';
-import fragShaderSrc from './TofuRenderer.frag?raw';
+import vertShaderSrc from './Tofu.vert?raw';
+import fragShaderSrc from './Tofu.frag?raw';
 
 import Tofu, { State2Number } from "./Tofu";
 

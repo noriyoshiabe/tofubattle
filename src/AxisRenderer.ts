@@ -4,8 +4,8 @@ import Model from "./Model";
 import Axis from "./Axis";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './AxisRenderer.vert?raw';
-import fragShaderSrc from './AxisRenderer.frag?raw';
+import vertShaderSrc from './Axis.vert?raw';
+import fragShaderSrc from './Axis.frag?raw';
 
 const Attributes = [
   "position",

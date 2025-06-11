@@ -4,8 +4,8 @@ import Model from "./Model";
 import Stage from "./Stage";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './StageRenderer.vert?raw';
-import fragShaderSrc from './StageRenderer.frag?raw';
+import vertShaderSrc from './Stage.vert?raw';
+import fragShaderSrc from './Stage.frag?raw';
 
 const Attributes = [
   "position",

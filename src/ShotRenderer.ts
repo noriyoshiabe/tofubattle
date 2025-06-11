@@ -4,8 +4,8 @@ import Model from "./Model";
 import Shot from "./Shot";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './ShotRenderer.vert?raw';
-import fragShaderSrc from './ShotRenderer.frag?raw';
+import vertShaderSrc from './Shot.vert?raw';
+import fragShaderSrc from './Shot.frag?raw';
 
 const Attributes = [
   "position",
