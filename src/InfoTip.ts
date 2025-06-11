@@ -15,13 +15,4 @@ export default class InfoTip extends Model {
 
     this.rendererClass = InfoTipRenderer;
   }
-
-  destroy() {
-  }
-
-  update(_: Engine) {
-  }
-
-  render(_: Engine) {
-  }
 }

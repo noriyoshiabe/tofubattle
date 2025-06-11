@@ -54,9 +54,6 @@ export class Enemies extends Model {
       }
     }
   }
-
-  render(_: Engine) {
-  }
 }
 
 export default class Enemy extends Tofu {
@@ -149,9 +146,5 @@ export default class Enemy extends Tofu {
     this.ge.removeModel(this);
     this.info.destroy();
     this.damageDisplay.destroy();
-  }
-
-  render(ge: Engine) {
-    super.render(ge);
   }
 }

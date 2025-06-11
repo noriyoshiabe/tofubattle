@@ -43,9 +43,6 @@ export default class DamageDisplay extends Model {
     }
   }
 
-  destroy() {
-  }
-
   update(_: Engine) {
     if (this.trigger) {
       this.trigger = false;
@@ -55,8 +52,5 @@ export default class DamageDisplay extends Model {
       this.trigger = true;
       this._trigger = false;
     }
-  }
-
-  render(_: Engine) {
   }
 }

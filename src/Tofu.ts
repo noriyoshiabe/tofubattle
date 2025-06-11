@@ -1,34 +1,10 @@
 import { Vector3, Matrix4 } from "./Matrix";
-import vertShaderSrc from './Tofu.vert?raw';
-import fragShaderSrc from './Tofu.frag?raw';
 import Engine from './Engine';
 import Model from './Model';
-import type { BufferInfo, ProgramInfo } from './Model';
 import { SphereCollider } from './Collider';
 import InfoTip from './InfoTip';
 import DamageDisplay from './DamageDisplay';
 import TofuRenderer from './TofuRenderer';
-
-const Attributes = [
-  "vertexPosition",
-  "vertexNormal",
-  "vertexColor",
-] as const;
-type Attribute = typeof Attributes[number];
-
-const Uniforms = [
-  "projectionMatrix",
-  "viewMatrix",
-  "modelMatrix",
-  "normalMatrix",
-  "state",
-  "damage",
-  "alpha",
-  "hue",
-] as const;
-type Uniform = typeof Uniforms[number];
-
-type VertexAttr = "position" | "normal" | "color";
 
 type State = "alive" | "damage" | "dying" | "dead";
 export const State2Number: Record<State, number> = {
@@ -77,48 +53,6 @@ export default abstract class Tofu extends Model {
     this.rendererClass = TofuRenderer;
   }
 
-  get programInfo(): ProgramInfo<Attribute, Uniform> {
-    return this.ge.programCache[Tofu.name] ||= this.initShader<Attribute, Uniform>({
-      vertShaderSrc,
-      fragShaderSrc,
-      attributes: Attributes,
-      uniforms: Uniforms,
-    });
-  }
-
-  get bufferInfo(): BufferInfo<VertexAttr> {
-    return this.ge.bufferCache[Tofu.name] ||= this.initBuffer<VertexAttr>({
-      vertex: {
-        position: [
-          -0.5, -0.5,  0.5,  0.5, -0.5,  0.5,  0.5,  0.5,  0.5, -0.5,  0.5,  0.5,
-          -0.5, -0.5, -0.5, -0.5,  0.5, -0.5,  0.5,  0.5, -0.5,  0.5, -0.5, -0.5,
-          -0.5,  0.5, -0.5, -0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5, -0.5,
-          -0.5, -0.5, -0.5,  0.5, -0.5, -0.5,  0.5, -0.5,  0.5, -0.5, -0.5,  0.5,
-           0.5, -0.5, -0.5,  0.5,  0.5, -0.5,  0.5,  0.5,  0.5,  0.5, -0.5,  0.5,
-          -0.5, -0.5, -0.5, -0.5, -0.5,  0.5, -0.5,  0.5,  0.5, -0.5,  0.5, -0.5
-        ],
-        normal: [
-          0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0,
-          0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0,
-          0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0,
-          0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0,
-          1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
-          -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0,
-        ],
-        color: new Array(24 * 4).fill(1.0),
-      },
-      index: [
-        0, 1, 2, 0, 2, 3,
-        4, 5, 6, 4, 6, 7,
-        8, 9, 10, 8, 10, 11,
-        12, 13, 14, 12, 14, 15,
-        16, 17, 18, 16, 18, 19,
-        20, 21, 22, 20, 22, 23,
-      ],
-      instance: {}
-    });
-  }
-
   update({now}: Engine) {
     switch (this.state) {
     case "alive":
@@ -142,10 +76,5 @@ export default abstract class Tofu extends Model {
     if (!this.ready) {
       this.alpha = 0.0;
     }
-
-    super.update(this.ge);
-  }
-
-  render(_: Engine) {
   }
 }

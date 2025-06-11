@@ -125,7 +125,4 @@ export default class Shot extends Model implements SettingObserver {
       });
     }
   }
-
-  render(_: Engine) {
-  }
 }

@@ -252,8 +252,4 @@ export default class Player extends Tofu implements SettingObserver {
       }
     }
   }
-
-  render(ge: Engine) {
-    super.render(ge);
-  }
 }

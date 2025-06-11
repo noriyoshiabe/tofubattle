@@ -7,10 +7,4 @@ export default class Axis extends Model {
     super(ge);
     this.rendererClass = AxisRenderer;
   }
-
-  update(_: Engine) {
-  }
-
-  render(_: Engine) {
-  }
 }
