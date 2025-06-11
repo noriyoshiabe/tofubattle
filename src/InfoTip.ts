@@ -15,8 +15,8 @@ export default class InfoTip extends Model {
   lifeMeter = nullAs<HTMLMeterElement>();
   _nickname: string = "";
   _translate: string = "translate(0, 0)";
-  _display: string = "initial";
-  _opacity: string = "1";
+  _display: string = "none";
+  _opacity: string = "0";
   _textShadow: string;
   _meterBackground: string;
 
@@ -113,6 +113,7 @@ export default class InfoTip extends Model {
 
     if (!this.target.ready) {
       this._display = "none";
+      this._opacity = "0";
     }
 
     this._textShadow = this.textShadowForColor(this.target.hue);

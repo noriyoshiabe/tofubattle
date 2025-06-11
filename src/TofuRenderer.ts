@@ -13,7 +13,6 @@ import Tofu, { State2Number } from "./Tofu";
 const Attributes = [
   "position",
   "normal",
-  "color",
   "modelMatrix",
   "state",
   "damage",
@@ -29,7 +28,7 @@ const Uniforms = [
 ] as const;
 type Uniform = typeof Uniforms[number];
 
-type VertexAttr = "position" | "normal" | "color";
+type VertexAttr = "position" | "normal";
 type InstanceAttr = "modelMatrix" | "state" | "damage" | "alpha" | "hue";
 
 export default class TofuRenderer extends Renderer {
@@ -69,7 +68,6 @@ export default class TofuRenderer extends Renderer {
           1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
           -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0,
         ],
-        color: new Array(24 * 4).fill(1.0),
       },
       index: [
         0, 1, 2, 0, 2, 3,
@@ -94,8 +92,8 @@ export default class TofuRenderer extends Renderer {
     const tofus = models as Tofu[];
 
     const modelMatrix = concatBuffers(...tofus.map((t) => t.modelMatrix.buffer));
-    const state = new Uint16Array(tofus.map((t) => State2Number[t.state]));
-    const damage = new Uint16Array(tofus.map((t) => t.damage));
+    const state = new Float32Array(tofus.map((t) => State2Number[t.state]));
+    const damage = new Float32Array(tofus.map((t) => t.damage));
     const alpha = new Float32Array(tofus.map((t) => t.alpha));
     const hue = new Float32Array(tofus.map((t) => t.hue));
 
@@ -108,9 +106,6 @@ export default class TofuRenderer extends Renderer {
 
     gl.enableVertexAttribArray(this.programInfo.attributes.normal);
     gl.vertexAttribPointer(this.programInfo.attributes.normal, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.normal);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.color);
-    gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
 

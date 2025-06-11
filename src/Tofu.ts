@@ -51,7 +51,7 @@ export default abstract class Tofu extends Model {
   state: State = "alive";
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
-  alpha: number = 1.0;
+  alpha: number = 0.0;
   collider: SphereCollider;
   hue: number = 0;
   info: InfoTip;

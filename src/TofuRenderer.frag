@@ -1,4 +1,3 @@
-varying lowp vec4 _color;
 varying highp vec3 _lighting;
 varying lowp float _state;
 varying lowp float _damage;
@@ -32,17 +31,19 @@ vec3 hsvToRgb(int h, float s, float v) {
 }
 
 void main() {
+  vec4 color = vec4(1.0, 1.0, 1.0, 1.0);
+
   if (1 == int(_state)) {
     if (int(_damage) < 5) {
-      gl_FragColor = vec4(_color.rgb * _lighting, _color.a * _alpha);
+      gl_FragColor = vec4(color.rgb * _lighting, color.a * _alpha);
     } else {
-      gl_FragColor = vec4(vec3(1, 0, 0) * _lighting, _color.a * _alpha);
+      gl_FragColor = vec4(vec3(1, 0, 0) * _lighting, color.a * _alpha);
     }
   } else {
     if (0 == int(_hue)) {
-      gl_FragColor = vec4(_color.rgb * _lighting, _color.a * _alpha);
+      gl_FragColor = vec4(color.rgb * _lighting, color.a * _alpha);
     } else {
-      gl_FragColor = vec4(hsvToRgb(int(_hue), 0.15, 1.0) * _lighting, _color.a * _alpha);
+      gl_FragColor = vec4(hsvToRgb(int(_hue), 0.15, 1.0) * _lighting, color.a * _alpha);
     }
   }
 }

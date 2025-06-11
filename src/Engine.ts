@@ -42,7 +42,6 @@ export default class Engine implements ServerObserver, PeerObserver {
   colliders: Record<string, Array<Collider> | undefined> = {};
   renderers: Renderer[] = [];
   models: Model[] = [];
-  modelsByRenderer: Record<string, Array<Model>> = {}
 
   setting: Setting = new Setting();
 
@@ -83,21 +82,14 @@ export default class Engine implements ServerObserver, PeerObserver {
 
   registerRenderer(renderer: Renderer) {
     this.renderers.push(renderer);
-    this.modelsByRenderer[renderer.constructor.name] = [];
   }
 
   appendModel(model: Model) {
     this.models.push(model);
-    if (model.rendererClass) {
-      this.modelsByRenderer[model.rendererClass.name].push(model);
-    }
   }
 
   removeModel(model: Model) {
     this.models = this.models.filter((m) => m !== model);
-    if (model.rendererClass) {
-      this.modelsByRenderer[model.rendererClass.name] = this.modelsByRenderer[model.rendererClass.name].filter((m) => m !== model);
-    }
   }
 
   run(update: (ge: Engine) => void) {
@@ -120,10 +112,17 @@ export default class Engine implements ServerObserver, PeerObserver {
       this.camera.update(this);
       this.controller.update(this);
 
-      update(this);
-
+      update(this); // TODO 削除
       this.models.forEach((m) => m.update(this));
-      this.renderers.forEach((r) => r.render(this, this.modelsByRenderer[r.constructor.name]));
+
+      const modelsByRenderer: Record<string, Array<Model>> = {}
+      this.models.forEach((m) => {
+        if (m.rendererClass) {
+          modelsByRenderer[m.rendererClass.name] ||= [];
+          modelsByRenderer[m.rendererClass.name].push(m);
+        }
+      });
+      this.renderers.forEach((r) => r.render(this, modelsByRenderer[r.constructor.name] || []));
 
       for (const evt of this.networkEvents) {
         if (evt.type == "PeerConnected") {
