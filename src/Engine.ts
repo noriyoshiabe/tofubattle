@@ -92,7 +92,7 @@ export default class Engine implements ServerObserver, PeerObserver {
     this.models = this.models.filter((m) => m !== model);
   }
 
-  run(update: (ge: Engine) => void) {
+  run() {
     const gl = this.gl;
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
@@ -111,8 +111,6 @@ export default class Engine implements ServerObserver, PeerObserver {
 
       this.camera.update(this);
       this.controller.update(this);
-
-      update(this); // TODO 削除
 
       const modelsByRenderer: Record<string, Array<Model>> = {}
       const updateRecursively = (m: Model) => {

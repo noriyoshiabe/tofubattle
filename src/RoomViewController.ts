@@ -11,6 +11,7 @@ import AxisRenderer from './AxisRenderer';
 import TofuRenderer from './TofuRenderer';
 import InfoTipRenderer from './InfoTipRenderer';
 import DamageDisplayRenderer from './DamageDisplayRenderer';
+import ShotRenderer from './ShotRenderer';
 
 export default class RoomViewController implements ViewController {
   el: HTMLElement;
@@ -63,17 +64,14 @@ export default class RoomViewController implements ViewController {
     ge.registerRenderer(new TofuRenderer(ge));
     ge.registerRenderer(new InfoTipRenderer(ge));
     ge.registerRenderer(new DamageDisplayRenderer(ge));
+    ge.registerRenderer(new ShotRenderer(ge));
 
     ge.appendModel(stage);
     ge.appendModel(player);
     ge.appendModel(enemies);
+    ge.appendModel(shot);
 
-    ge.run((ge: Engine) => {
-      shot.update(ge);
-
-      shot.render(ge);
-    });
-
+    ge.run();
     ge.srv.connect();
   }
 

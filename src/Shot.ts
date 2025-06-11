@@ -1,9 +1,6 @@
 import { Vector3 } from "./Matrix";
-import vertShaderSrc from './Shot.vert?raw';
-import fragShaderSrc from './Shot.frag?raw';
 import Engine from './Engine';
 import Model from './Model';
-import type { BufferInfo, ProgramInfo } from './Model';
 import { PointCollider } from './Collider';
 import Player from './Player';
 import Stage from './Stage';
@@ -11,24 +8,7 @@ import Enemy from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
-
-const Attributes = [
-  "vertexPosition",
-  "vertexColor",
-  "instancePosition",
-] as const;
-type Attribute = typeof Attributes[number];
-
-const Uniforms = [
-  "projectionMatrix",
-  "viewMatrix",
-] as const;
-type Uniform = typeof Uniforms[number];
-
-type VertexAttr = "position" | "color";
-type InstanceAttr = "position";
-
-const MAX_BULLET = 2048;
+import ShotRenderer from './ShotRenderer';
 
 class Bullet {
   position: Vector3;
@@ -67,8 +47,6 @@ class Bullet {
 }
 
 export default class Shot extends Model implements SettingObserver {
-  programInfo: ProgramInfo<Attribute, Uniform>;
-  bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
   stage: Stage;
   bullets: Array<Bullet>;
   speed: number = 50;
@@ -76,35 +54,13 @@ export default class Shot extends Model implements SettingObserver {
   constructor(ge: Engine, stage: Stage) {
     super(ge);
 
-    this.programInfo = this.initShader<Attribute, Uniform>({
-      vertShaderSrc,
-      fragShaderSrc,
-      attributes: Attributes,
-      uniforms: Uniforms,
-    });
-
-    this.bufferInfo = this.initBuffer<VertexAttr, InstanceAttr>({
-      vertex: {
-        position: [
-          0.0, 0.0, 0.0,
-        ],
-        color: [
-          1.0, 1.0, 0.0, 1.0,
-        ],
-      },
-      index: [
-        0
-      ],
-      instance: {
-        position: new Array(MAX_BULLET * 3),
-      }
-    });
-
     this.stage = stage;
     this.bullets = [];
 
     this.speed = this.ge.setting.shotSpeed;
     this.ge.setting.addObserver(this);
+
+    this.rendererClass = ShotRenderer;
   }
 
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
@@ -170,28 +126,6 @@ export default class Shot extends Model implements SettingObserver {
     }
   }
 
-  render({gl, camera}: Engine) {
-    gl.useProgram(this.programInfo.program);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.vertexPosition);
-    gl.vertexAttribPointer(this.programInfo.attributes.vertexPosition, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.vertexColor);
-    gl.vertexAttribPointer(this.programInfo.attributes.vertexColor, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
-
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.bullets.slice(0, MAX_BULLET).map((b) => [...b.position]).flat()));
-    gl.enableVertexAttribArray(this.programInfo.attributes.instancePosition);
-    gl.vertexAttribPointer(this.programInfo.attributes.instancePosition, 3, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.position);
-    gl.vertexAttribDivisor(this.programInfo.attributes.instancePosition, 1);
-
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
-
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
-    gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, Math.min(this.bullets.length, MAX_BULLET));
+  render(_: Engine) {
   }
 }
