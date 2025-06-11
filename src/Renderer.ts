@@ -136,12 +136,42 @@ export abstract class GLRenderer implements Renderer {
   abstract render(ge: Engine, models: Model[]): void;
 }
 
-export abstract class HTMLRenderer implements Renderer {
+export interface HTMLRenderView<M extends Model> {
+  el: HTMLElement;
+  reset(): void;
+  render(ge: Engine, model: M): void;
+}
+
+export abstract class HTMLRenderer<M extends Model, V extends HTMLRenderView<M>> implements Renderer {
   ge: Engine;
+  views: Map<M, V> = new Map();
+
+  abstract viewFactory(): new () => V;
 
   constructor(ge: Engine) {
     this.ge = ge;
   }
 
-  abstract render(ge: Engine, models: Model[]): void;
+  render(ge: Engine, models: Model[]) {
+    const modelsRemoved = new Set<M>(Array.from(this.views.keys()));
+
+    (models as M[]).forEach((m) => {
+      let view = this.views.get(m);
+      if (!view) {
+        view = new (this.viewFactory())();
+        view.reset();
+        ge.uiView.el.appendChild(view.el);
+        this.views.set(m, view);
+      }
+
+      view.render(ge, m as M);
+      modelsRemoved.delete(m);
+    });
+
+    modelsRemoved.forEach((m) => {
+      let view = this.views.get(m);
+      view && ge.uiView.el.removeChild(view.el);
+      this.views.delete(m);
+    });
+  }
 }

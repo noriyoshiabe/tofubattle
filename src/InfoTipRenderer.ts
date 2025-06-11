@@ -1,14 +1,13 @@
 import "./InfoTip.scss";
 import html from "./InfoTip.html?raw";
 import Engine from './Engine';
-import { HTMLRenderer } from "./Renderer";
-import Model from "./Model";
+import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import InfoTip from "./InfoTip";
 import { nullAs, elementFromHTML, bindAttributes } from './Util';
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
-class View {
+class View implements HTMLRenderView<InfoTip> {
   el: HTMLElement;
   nicknameLabel = nullAs<HTMLElement>();
   lifeMeter = nullAs<HTMLMeterElement>();
@@ -101,33 +100,8 @@ class View {
   }
 }
 
-export default class InfoTipRenderer extends HTMLRenderer {
-  views: Map<Model, View> = new Map();
-
-  constructor(ge: Engine) {
-    super(ge);
+export default class InfoTipRenderer extends HTMLRenderer<InfoTip, View> {
+  viewFactory() {
+    return View;
   }
-
-  render(ge: Engine, models: Model[]) {
-    const modelsRemoved = new Set<Model>(Array.from(this.views.keys()));
-
-    models.forEach((m) => {
-      let view = this.views.get(m);
-      if (!view) {
-        view = new View();
-        view.reset();
-        ge.uiView.el.appendChild(view.el);
-        this.views.set(m, view);
-      }
-
-      view.render(ge, m as InfoTip);
-      modelsRemoved.delete(m);
-    });
-
-    modelsRemoved.forEach((m) => {
-      let view = this.views.get(m);
-      view && ge.uiView.el.removeChild(view.el);
-      this.views.delete(m);
-    });
-  }
-}
+};
