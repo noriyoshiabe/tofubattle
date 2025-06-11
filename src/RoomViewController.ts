@@ -6,6 +6,7 @@ import { Enemies }  from './Enemy';
 import Server from './Server';
 import { debugView } from './DebugView';
 import type { ViewController } from './ViewController';
+import StageRenderer from './StageRenderer';
 import TofuRenderer from './TofuRenderer';
 import InfoTipRenderer from './InfoTipRenderer';
 import DamageDisplayRenderer from './DamageDisplayRenderer';
@@ -56,18 +57,18 @@ export default class RoomViewController implements ViewController {
     const player = new Player(ge, shot, stage);
     const enemies = new Enemies(ge);
 
+    ge.registerRenderer(new StageRenderer(ge));
     ge.registerRenderer(new TofuRenderer(ge));
     ge.registerRenderer(new InfoTipRenderer(ge));
     ge.registerRenderer(new DamageDisplayRenderer(ge));
 
+    ge.appendModel(stage);
     ge.appendModel(player);
     ge.appendModel(enemies);
 
     ge.run((ge: Engine) => {
-      stage.update(ge);
       shot.update(ge);
 
-      stage.render(ge);
       shot.render(ge);
     });
 
