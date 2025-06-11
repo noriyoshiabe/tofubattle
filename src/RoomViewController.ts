@@ -7,6 +7,7 @@ import Server from './Server';
 import { debugView } from './DebugView';
 import type { ViewController } from './ViewController';
 import StageRenderer from './StageRenderer';
+import AxisRenderer from './AxisRenderer';
 import TofuRenderer from './TofuRenderer';
 import InfoTipRenderer from './InfoTipRenderer';
 import DamageDisplayRenderer from './DamageDisplayRenderer';
@@ -58,6 +59,7 @@ export default class RoomViewController implements ViewController {
     const enemies = new Enemies(ge);
 
     ge.registerRenderer(new StageRenderer(ge));
+    ge.registerRenderer(new AxisRenderer(ge));
     ge.registerRenderer(new TofuRenderer(ge));
     ge.registerRenderer(new InfoTipRenderer(ge));
     ge.registerRenderer(new DamageDisplayRenderer(ge));

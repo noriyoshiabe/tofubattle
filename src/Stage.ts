@@ -27,11 +27,9 @@ export default class Stage extends Model {
     p.z = Math.min(p.z, this.maxZ);
   }
 
-  update(ge: Engine) {
-    super.update(ge);
+  update(_: Engine) {
   }
 
-  render(ge: Engine) {
-    super.render(ge);
+  render(_: Engine) {
   }
 }
