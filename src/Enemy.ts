@@ -1,62 +1,61 @@
-import Engine from './Engine';
-import type { Message } from './Engine';
-import Model from './Model';
-import Tofu, { State2Number, Number2State } from './Tofu';
-import Peer from './Peer';
-import Player from './Player';
+import Engine from "./Engine";
+import Model from "./Model";
+import Tofu, { State2Number, Number2State } from "./Tofu";
+import Peer from "./Peer";
+import Player from "./Player";
+import Server from "./Server";
+import type { ServerObserver, Message } from "./Server";
 import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket, DamagePacket } from './Packet';
 
-export class Enemies extends Model {
+export class Enemies extends Model implements ServerObserver {
+  srv: Server;
   enemies: Record<string, Enemy | undefined> = {};
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, srv: Server) {
     super(ge);
+    this.srv = srv;
+    this.srv.addObserver(this);
   }
 
-  update(ge: Engine) {
-    for (const evt of ge.networkEvents) {
-      switch (evt.type) {
-        case "PeerConnected":
-          {
-            const id = (evt.data as Peer).id;
-            this.enemies[id]?.destroy();
-            this.enemies[id] = new Enemy(ge, id);
-          }
-          break;
-        case "PeerDisconnected":
-          {
-            const id = (evt.data as Peer).id;
-            this.enemies[id]?.destroy();
-            delete this.enemies[id];
-          }
-          break;
-      }
+  destroy() {
+    this.srv.removeObserver(this);
+  }
+
+  onServerConnectedPeer(_: Server, peer: Peer) {
+    this.enemies[peer.id]?.destroy();
+    this.enemies[peer.id] = new Enemy(this.ge, this.srv, peer.id);
+  }
+
+  onServerDisonnectedPeer(_: Server, peer: Peer) {
+    this.enemies[peer.id]?.destroy();
+    delete this.enemies[peer.id];
+  }
+
+  onServerPeerMessage(_: Server, peer: Peer, message: Message) {
+    const enemy = this.enemies[peer.id];
+    if (!enemy) {
+      return;
     }
 
-    for (const m of ge.queryMessages(PacketType.Status)) {
-      const enemy = this.enemies[m.peer.id];
-      if (enemy) {
-        enemy.statusMessage = m;
-      }
+    switch (message.type) {
+    case PacketType.Status:
+      enemy.statusMessage = message;
+      break;
+    case PacketType.Damage:
+      enemy.damageMessage = message;
+      break;
+    case PacketType.Profile:
+      enemy.profileMessage = message;
+      break;
     }
+  }
 
-    for (const m of ge.queryMessages(PacketType.Damage)) {
-      const enemy = this.enemies[m.peer.id];
-      if (enemy) {
-        enemy.damageMessage = m;
-      }
-    }
-
-    for (const m of ge.queryMessages(PacketType.Profile)) {
-      const enemy = this.enemies[m.peer.id];
-      if (enemy) {
-        enemy.profileMessage = m;
-      }
-    }
+  update(_: Engine) {
   }
 }
 
 export default class Enemy extends Tofu {
+  srv: Server;
   id: string;
   statusMessage: Message | null = null; 
   damageMessage: Message | null = null; 
@@ -66,8 +65,10 @@ export default class Enemy extends Tofu {
   profileReceived: boolean = false;
   profileInquiriedAt: number = 0;
 
-  constructor(ge: Engine, id: string) {
+  constructor(ge: Engine, srv: Server, id: string) {
     super(ge);
+    this.srv = srv;
+
     this.id = id;
     this.ge.appendModel(this);
   }
@@ -99,7 +100,7 @@ export default class Enemy extends Tofu {
 
     if (!this.statusReceived) {
       if (200 < ge.now - this.statusInquiriedAt) {
-        ge.unicast(this.id, StatusInquiryPacket.encode());
+        this.srv.unicast(this.id, StatusInquiryPacket.encode());
         this.statusInquiriedAt = ge.now;
       }
     }
@@ -114,7 +115,7 @@ export default class Enemy extends Tofu {
 
     if (!this.profileReceived) {
       if (200 < ge.now - this.profileInquiriedAt) {
-        ge.unicast(this.id, ProfileInquiryPacket.encode());
+        this.srv.unicast(this.id, ProfileInquiryPacket.encode());
         this.profileInquiriedAt = ge.now;
       }
     }
@@ -135,7 +136,7 @@ export default class Enemy extends Tofu {
         if (collided) {
           player.collide(this.position)
           const oppositeV = player.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
-          ge.unicast(this.id, CollideVPacket.encode(oppositeV));
+          this.srv.unicast(this.id, CollideVPacket.encode(oppositeV));
         }
       }
     }

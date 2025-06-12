@@ -9,6 +9,9 @@ import { PacketType, ShotPacket } from './Packet';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import ShotRenderer from './ShotRenderer';
+import Server from "./Server";
+import type { ServerObserver, Message } from "./Server";
+import Peer from "./Peer";
 
 class Bullet {
   position: Vector3;
@@ -46,13 +49,17 @@ class Bullet {
   }
 }
 
-export default class Shot extends Model implements SettingObserver {
+export default class Shot extends Model implements SettingObserver, ServerObserver {
+  srv: Server;
   stage: Stage;
   bullets: Array<Bullet>;
   speed: number = 50;
 
-  constructor(ge: Engine, stage: Stage) {
+  constructor(ge: Engine, srv: Server, stage: Stage) {
     super(ge);
+
+    this.srv = srv;
+    this.srv.addObserver(this);
 
     this.stage = stage;
     this.bullets = [];
@@ -61,6 +68,11 @@ export default class Shot extends Model implements SettingObserver {
     this.ge.setting.addObserver(this);
 
     this.rendererClass = ShotRenderer;
+  }
+
+  destroy() {
+    this.srv.removeObserver(this);
+    this.ge.setting.removeObserver(this);
   }
 
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
@@ -78,16 +90,11 @@ export default class Shot extends Model implements SettingObserver {
     this.ge.registerCollider(bullet.collider);
 
     if (!options.remote) {
-      this.ge.broadcast(ShotPacket.encode(from, to, speed));
+      this.srv.broadcast(ShotPacket.encode(from, to, speed));
     }
   }
 
   update({dt}: Engine) {
-    this.ge.queryMessages(PacketType.Shot).forEach((m) => {
-      const {from, to, speed} = ShotPacket.decode(m.data);
-      this.fire(from, to, speed, {remote: true});
-    });
-
     this.bullets.forEach((b) => b.update(dt));
 
     this.bullets = this.bullets.filter((b) => {
@@ -123,6 +130,13 @@ export default class Shot extends Model implements SettingObserver {
         }
         return !collided;
       });
+    }
+  }
+
+  onServerPeerMessage(_srv: Server, _peer: Peer, message: Message) {
+    if (message.type == PacketType.Shot) {
+      const {from, to, speed} = ShotPacket.decode(message.data);
+      this.fire(from, to, speed, {remote: true});
     }
   }
 }

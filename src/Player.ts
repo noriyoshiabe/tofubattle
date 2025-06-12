@@ -7,10 +7,13 @@ import Stage from './Stage';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";
+import Server from "./Server";
+import type { ServerObserver, Message } from "./Server";
 
-export default class Player extends Tofu implements SettingObserver {
+export default class Player extends Tofu implements SettingObserver, ServerObserver {
   shot: Shot;
   stage: Stage;
+  srv: Server;
   recoveryTime: number = 0;
   autoRecovery: boolean = true;
   autoRecoveryInterval: number = 200;
@@ -20,10 +23,14 @@ export default class Player extends Tofu implements SettingObserver {
   entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
 
-  constructor(ge: Engine, shot: Shot, stage: Stage) {
+  constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
     super(ge);
-    this.shot = shot;
+
     this.stage = stage;
+    this.shot = shot;
+
+    this.srv = srv;
+    this.srv.addObserver(this);
 
     this.modelMatrix.translate([0, 15, 0]);
     this.lastPosition = this.modelMatrix.translation();
@@ -39,16 +46,20 @@ export default class Player extends Tofu implements SettingObserver {
     this.ge.setting.addObserver(this);
   }
 
+  destroy() {
+    this.srv.removeObserver(this);
+    this.ge.setting.removeObserver(this);
+  }
+
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
     switch (attribute) {
     case "nickname":
       this.info.nickname = setting.nickname;
-      this.ge.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
-      this.ge.srv.send({ type: "enter", user_info: { nickname: setting.nickname } });
+      this.srv.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
       break;
     case "color":
       this.hue = setting.color;
-      this.ge.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      this.srv.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
       break;
     case "playerSpeed":
       this.speed = setting.playerSpeed;
@@ -87,8 +98,8 @@ export default class Player extends Tofu implements SettingObserver {
     this.damageDisplay.value = damage;
     this.damage = damage;
 
-    this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-    this.ge.broadcast(DamagePacket.encode(damage));
+    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.srv.broadcast(DamagePacket.encode(damage));
   }
 
   collide(from: Vector3) {
@@ -220,36 +231,32 @@ export default class Player extends Tofu implements SettingObserver {
     }
 
     if (needNotify) {
-      this.ge.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-    } else {
-      for (const m of this.ge.queryMessages(PacketType.StatusInquiry)) {
-        this.ge.unicast(m.peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-      };
+      this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     }
+  }
 
-    for (const m of this.ge.queryMessages(PacketType.ProfileInquiry)) {
-      this.ge.unicast(m.peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
-    };
-
-    for (const m of this.ge.queryMessages(PacketType.CollideV)) {
+  onServerPeerMessage(_: Server, peer: Peer, message: Message) {
+    switch (message.type) {
+    case PacketType.StatusInquiry:
+      this.srv.unicast(peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+      break;
+    case PacketType.ProfileInquiry:
+      this.srv.unicast(peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
+      break;
+    case PacketType.CollideV:
       if (this.collideV.isZero()) {
-        this.collideV = CollideVPacket.decode(m.data);
+        this.collideV = CollideVPacket.decode(message.data);
       }
-    };
-
-    for (const evt of this.ge.networkEvents) {
-      switch (evt.type) {
-      case "PeerConnected":
-        {
-          const id = (evt.data as Peer).id;
-          this.ge.unicast(id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-          this.ge.unicast(id, ProfilePacket.encode(this.info.nickname, this.hue));
-        }
-        break;
-      case "PeerConnectionsConfirmed":
-        this.ready = true;
-        break;
-      }
+      break;
     }
+  }
+
+  onServerConnectedPeer(_: Server, peer: Peer) {
+    this.srv.unicast(peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.srv.unicast(peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
+  }
+
+  onServerPeerConnectionsConfirmed(_: Server) {
+    this.ready = true;
   }
 }

@@ -2,22 +2,32 @@ import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import CommTest from './CommTest';
+import { PacketType, InitialConfirmationPacket } from './Packet';
+import { Setting } from "./Setting";
+import type { SettingAttribute, SettingObserver } from "./Setting";
 
 const RECONNECT_INTERVAL = 5000;
 
-export type ServerResponse = {
+export type ServerClientIdsResponse = {
   type: string;
+  ids: string[];
+};
+
+export type Message = {
+  type: number;
+  data: ArrayBuffer;
 };
 
 export interface ServerObserver {
-  onServerConnectedPeer?(server: Server, peer: Peer): void;
-  onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerConnected?(server: Server): void;
   onServerDisonnected?(server: Server): void;
-  onServerResponse?(server: Server, response: ServerResponse): void;
+  onServerConnectedPeer?(server: Server, peer: Peer): void;
+  onServerDisonnectedPeer?(server: Server, peer: Peer): void;
+  onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
+  onServerPeerConnectionsConfirmed?(server: Server): void;
 };
 
-export default class Server implements PeerObserver {
+export default class Server implements PeerObserver, SettingObserver {
   id: string;
   roomId: string
 
@@ -27,7 +37,13 @@ export default class Server implements PeerObserver {
   _peers: Record<string, Peer | undefined> = {};
   _observers: Array<ServerObserver> = [];
 
-  constructor() {
+  unconfirmedPeerIds: Set<string> = new Set();
+  connectingToPeers: boolean = false;
+  confirmPeerConnectionTimer: number | null = null;
+
+  setting: Setting;
+
+  constructor(setting: Setting) {
     let id = this.idStorage.getItem("id");
     if (!id) {
       id = ulid();
@@ -46,6 +62,17 @@ export default class Server implements PeerObserver {
       const pathname = location.pathname + "#" + this.roomId;
       history.replaceState(null, "", pathname);
     }
+
+    this.onVisibilityChange = this.onVisibilityChange.bind(this)
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+
+    this.setting = setting;
+    this.setting.addObserver(this);
+  }
+
+  destroy() {
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.setting.removeObserver(this);
   }
 
   get idStorage() {
@@ -155,6 +182,15 @@ export default class Server implements PeerObserver {
 
     this._state = "connected";
     this._observers.forEach((o) => o.onServerConnected?.(this));
+
+    this.connectingToPeers = true;
+
+    this.send({
+      type: "enter",
+      user_info: {
+        nickname: this.setting.nickname,
+      },
+    });
   }
 
   private onWebSocketClose(e: Event) {
@@ -197,7 +233,19 @@ export default class Server implements PeerObserver {
         break;
       }
     case "client_ids":
-      this._observers.forEach((o) => o.onServerResponse?.(this, message));
+      this.unconfirmedPeerIds = new Set((message as ServerClientIdsResponse).ids);
+
+      if (!this.unconfirmedPeerIds.size) {
+        this.connectingToPeers = false;
+        this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+      } else {
+        this.confirmPeerConnectionTimer = setTimeout(() => {
+          this.unconfirmedPeerIds = new Set();
+          this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+          this.confirmPeerConnectionTimer = null;
+          this.connectingToPeers = false;
+        }, 1500);
+      }
       break;
     case "leave":
       {
@@ -232,6 +280,7 @@ export default class Server implements PeerObserver {
   }
 
   onPeerConnected(peer: Peer) {
+    this.unicast(peer.id, InitialConfirmationPacket.encode());
     this._observers.forEach((o) => o.onServerConnectedPeer?.(this, peer));
   }
 
@@ -249,6 +298,64 @@ export default class Server implements PeerObserver {
     delete this._peers[peer.id];
     if (this._state == "connected") {
       this.send({type: "reconnect", to: peer.id});
+    }
+  }
+
+  onPeerMessage(peer: Peer, data: object) {
+    if (data instanceof ArrayBuffer) {
+      const view = new DataView(data);
+      const type = view.getUint8(0);
+      const message = {type, data: data.slice(1)};
+      this._observers.forEach((o) => o.onServerPeerMessage?.(this, peer, message));
+
+      if (type == PacketType.InitialConfirmation) {
+        if (this.connectingToPeers) {
+          this.unconfirmedPeerIds.delete(peer.id);
+
+          if (!this.unconfirmedPeerIds.size) {
+            this.connectingToPeers = false;
+            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+
+            if (this.confirmPeerConnectionTimer) {
+              clearTimeout(this.confirmPeerConnectionTimer);
+              this.confirmPeerConnectionTimer = null;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  unicast(id: string, data: ArrayBuffer) {
+    if (this._peers[id]) {
+      this._peers[id]?.sendBinary(data);
+    }
+  }
+
+  broadcast(data: ArrayBuffer) {
+    for (const id in this._peers) {
+      this._peers[id]?.sendBinary(data);
+    }
+  }
+
+  onVisibilityChange() {
+    switch (document.visibilityState) {
+    case "visible":
+      this.connect();
+      break;
+    case "hidden":
+      this.send({type: "leave"});
+      this.disconnectPeers();
+      this.disconnect();
+      break;
+    }
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    switch (attribute) {
+    case "nickname":
+      this.send({ type: "user_info", user_info: { nickname: setting.nickname } });
+      break;
     }
   }
 }

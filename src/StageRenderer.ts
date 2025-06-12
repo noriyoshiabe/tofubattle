@@ -31,8 +31,6 @@ export default class StageRenderer extends GLRenderer {
   static minZ: number = -20;
   static maxZ: number =  20;
 
-  tileCount: number;
-
   constructor(ge: Engine) {
     super(ge);
 

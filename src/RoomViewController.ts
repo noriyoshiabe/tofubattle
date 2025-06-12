@@ -4,6 +4,7 @@ import Player from './Player';
 import Shot from './Shot';
 import { Enemies }  from './Enemy';
 import Server from './Server';
+import { Setting } from './Setting';
 import { debugView } from './DebugView';
 import type { ViewController } from './ViewController';
 import StageRenderer from './StageRenderer';
@@ -47,17 +48,18 @@ export default class RoomViewController implements ViewController {
       this.el.appendChild(debugView.el);
     }
 
-    const srv = new Server();
-    this.ge = new Engine(gl, srv);
+    const setting = new Setting();
+    const srv = new Server(setting);
+    this.ge = new Engine(gl, setting);
 
     this.el.appendChild(this.ge.uiView.el);
 
     const ge = this.ge;
 
     const stage = new Stage(ge);
-    const shot = new Shot(ge, stage);
-    const player = new Player(ge, shot, stage);
-    const enemies = new Enemies(ge);
+    const shot = new Shot(ge, srv, stage);
+    const player = new Player(ge, srv, stage, shot);
+    const enemies = new Enemies(ge, srv);
 
     ge.registerRenderer(new StageRenderer(ge));
     ge.registerRenderer(new AxisRenderer(ge));
@@ -72,7 +74,7 @@ export default class RoomViewController implements ViewController {
     ge.appendModel(shot);
 
     ge.run();
-    ge.srv.connect();
+    srv.connect();
   }
 
   onWindowResize() {
