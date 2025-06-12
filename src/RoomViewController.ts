@@ -11,11 +11,11 @@ export default class RoomViewController implements ViewController {
   ctx: Context;
 
   constructor(ctx: Context) {
+    this.ctx = ctx;
+
     this.el = document.createElement("div");
     this.el.style.width = "100%";
     this.el.style.height = "100%";
-
-    this.ctx = ctx;
 
     this.el.appendChild(this.ctx.ge.canvas);
     this.el.appendChild(this.ctx.ge.uiView.el);
@@ -40,6 +40,12 @@ export default class RoomViewController implements ViewController {
 
     ge.run();
     srv.connect();
+  }
+
+  async viewDidAppear() {
+    this.ctx.settingModal.inRoom = true;
+    this.ctx.settingModal.hidden = true;
+    this.el.appendChild(this.ctx.settingModal.el);
   }
 
   async viewDidDisappear() {

@@ -29,7 +29,7 @@ export interface ServerObserver {
 
 export default class Server implements PeerObserver, SettingObserver {
   id: string;
-  roomId: string
+  roomId: string = "";
 
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
@@ -53,14 +53,6 @@ export default class Server implements PeerObserver, SettingObserver {
 
     if (import.meta.env.VITE_COMM_TEST) {
       this.addObserver(new CommTest(this));
-    }
-
-    if (location.hash.match(/^#.*/)) {
-      this.roomId = location.hash.substring(1);
-    } else {
-      this.roomId = ulid();
-      const pathname = location.pathname + "#" + this.roomId;
-      history.replaceState(null, "", pathname);
     }
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
@@ -92,6 +84,14 @@ export default class Server implements PeerObserver, SettingObserver {
   }
 
   connect() {
+    if (location.hash.match(/^#.*/)) {
+      this.roomId = location.hash.substring(1);
+    } else {
+      this.roomId = ulid();
+      const pathname = location.pathname + "#" + this.roomId;
+      history.replaceState(null, "", pathname);
+    }
+
     this.debugLog("connect.");
 
     this.disposeSocket();

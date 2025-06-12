@@ -43,6 +43,8 @@ export default class Engine {
 
     this.onWindowResize = this.onWindowResize.bind(this);
     window.addEventListener("resize", this.onWindowResize);
+
+    this.controller.ignoreKeyEvent = true;
   }
 
   destroy() {
@@ -65,6 +67,10 @@ export default class Engine {
   run() {
     this._exit = false;
 
+    this.uiView.reset();
+    this.camera.reset();
+    this.controller.ignoreKeyEvent = false;
+
     const gl = this.gl;
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
@@ -79,7 +85,7 @@ export default class Engine {
         return;
       }
 
-      this.dt = timestamp - this.now || timestamp;
+      this.dt = timestamp - this.now;
       this.now = timestamp;
 
       gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
@@ -105,6 +111,8 @@ export default class Engine {
 
       requestAnimationFrame(render);
     }
+
+    this.now = performance.now();
     requestAnimationFrame(render);
   }
 
@@ -119,6 +127,8 @@ export default class Engine {
     this.colliders = {};
 
     this._exit = true;
+
+    this.controller.ignoreKeyEvent = true;
   }
 
   registerCollider(collider: Collider) {

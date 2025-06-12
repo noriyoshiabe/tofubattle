@@ -2,13 +2,14 @@ import "./SettingModal.scss";
 import html from "./SettingModal.html?raw";
 import { elementFromHTML } from './Util';
 import Engine from './Engine';
-import UIView from "./UIView";
 import { nullAs, bindAttributes } from "./Util";
 
 export default class SettingModal {
   ge: Engine;
-  uiView: UIView;
   el: HTMLElement;
+  overlay = nullAs<HTMLElement>();
+  gear = nullAs<HTMLElement>();
+  exitLink = nullAs<HTMLAnchorElement>();
 
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
@@ -23,16 +24,17 @@ export default class SettingModal {
   autoRecoveryInterval = nullAs<HTMLInputElement>();
   autoRecoveryIntervalLabel = nullAs<HTMLLabelElement>();
 
-  _shown: boolean = false;
+  _hidden: boolean = true;
+  _inRoom: boolean = false;
 
-  constructor(ge: Engine, uiView: UIView) {
+  constructor(ge: Engine) {
     this.ge = ge;
-    this.uiView = uiView;
     this.el = elementFromHTML<HTMLElement>(html);
 
     bindAttributes(this, this.el);
 
     this.el.classList.add("--hidden");
+    this.overlay.classList.add("--hidden");
 
     this.loadSettings();
   }
@@ -145,19 +147,42 @@ export default class SettingModal {
     this.loadSettings();
   }
 
-  set shown(shown: boolean) {
-    this._shown = shown;
+  set hidden(hidden: boolean) {
+    this._hidden = hidden;
 
-    if (shown) {
-      this.el.classList.remove("--hidden");
-      this.ge.controller.ignoreKeyEvent = true;
+    if (hidden) {
+      this.overlay.classList.add("--hidden");
+      this.gear.classList.remove("--active");
+
+      if (this._inRoom) {
+        this.ge.controller.ignoreKeyEvent = false;
+      }
     } else {
-      this.el.classList.add("--hidden");
-      this.ge.controller.ignoreKeyEvent = false;
+      this.overlay.classList.remove("--hidden");
+      this.gear.classList.add("--active");
+
+      if (this._inRoom) {
+        this.ge.controller.ignoreKeyEvent = true;
+      }
     }
   }
 
-  get shown() {
-    return this._shown;
+  get hidden() {
+    return this._hidden;
+  }
+
+  set inRoom(inRoom: boolean) {
+    this._inRoom = inRoom;
+
+    if (this._inRoom) {
+      this.exitLink.classList.remove("--hidden");
+    } else {
+      this.exitLink.classList.add("--hidden");
+    }
+  }
+
+  toggleSettingModal(e: Event) {
+    e.preventDefault();
+    this.hidden = !this.hidden;
   }
 }

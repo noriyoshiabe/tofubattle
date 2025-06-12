@@ -19,9 +19,13 @@ export default class TopViewController implements ViewController {
   status = nullAs<HTMLElement>();
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
+
+  ctx: Context;
   requestSeq: number = 0;
 
-  constructor(_: Context) {
+  constructor(ctx: Context) {
+    this.ctx = ctx;
+
     this.el = elementFromHTML<HTMLElement>(html);
 
     this.onRoomIdInput = debounce(this.onRoomIdInput.bind(this), 500);
@@ -35,15 +39,18 @@ export default class TopViewController implements ViewController {
     this.enterRoom.classList.add("--hidden");
 
     this.updateRoomId = this.updateRoomId.bind(this);
+
+    window.addEventListener("pageshow", this.updateRoomId);
   }
 
   async viewWillAppear() {
-    window.addEventListener("pageshow", this.updateRoomId);
     await this.update(++this.requestSeq);
   }
 
-  async viewDidDisappear() {
-    window.removeEventListener("pageshow", this.updateRoomId);
+  async viewDidAppear() {
+    this.ctx.settingModal.inRoom = false;
+    this.ctx.settingModal.hidden = true;
+    this.el.appendChild(this.ctx.settingModal.el);
   }
 
   updateRoomId(e: PageTransitionEvent) {

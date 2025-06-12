@@ -41,7 +41,7 @@ export default class Router {
   async transit(href: string, opt: { pop: boolean } = { pop: false }) {
     const url = new URL(href);
 
-    const next = this.routeMap[location.pathname] || this.routeMap["*"];
+    const next = this.routeMap[url.pathname] || this.routeMap["*"];
     if (!next) {
       throw new Error("* is not defined in route map.");
     }

@@ -29,11 +29,6 @@ export default class Controller implements SettingObserver {
     this.onMouseMove = this.onMouseMove.bind(this);
     this.ge.gl.canvas.addEventListener("mousemove", this.onMouseMove as EventListener);
 
-    this.preventDefault = this.preventDefault.bind(this);
-    this.ge.gl.canvas.addEventListener("touchstart", this.preventDefault);
-    this.ge.gl.canvas.addEventListener("touchmove", this.preventDefault);
-    this.ge.gl.canvas.addEventListener("touchend", this.preventDefault);
-
     this.padL = new Pad({location: "left"});
     this.padR = new Pad({location: "right", normalize: true});
 
@@ -48,15 +43,8 @@ export default class Controller implements SettingObserver {
     window.removeEventListener("keyup", this.onKeyUp);
 
     this.ge.gl.canvas.removeEventListener("mousemove", this.onMouseMove as EventListener);
-    this.ge.gl.canvas.removeEventListener("touchstart", this.preventDefault);
-    this.ge.gl.canvas.removeEventListener("touchmove", this.preventDefault);
-    this.ge.gl.canvas.removeEventListener("touchend", this.preventDefault);
 
     this.ge.setting.removeObserver(this);
-  }
-
-  preventDefault(e: Event) {
-    e.preventDefault();
   }
 
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
