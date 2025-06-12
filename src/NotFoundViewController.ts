@@ -13,4 +13,7 @@ export default class NotFoundViewController implements ViewController {
 
   render() {
   }
+
+  destroy() {
+  }
 }

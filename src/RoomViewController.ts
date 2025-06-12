@@ -24,7 +24,12 @@ export default class RoomViewController implements ViewController {
     this.el.style.width = "100%";
     this.el.style.height = "100%";
 
-    window.addEventListener("resize", this.onWindowResize.bind(this));
+    this.onWindowResize = this.onWindowResize.bind(this);
+    window.addEventListener("resize", this.onWindowResize);
+  }
+
+  destroy() {
+    window.removeEventListener("resize", this.onWindowResize);
   }
 
   render() {

@@ -33,7 +33,12 @@ export default class TopViewController implements ViewController {
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
 
-    window.addEventListener("pageshow", this.updateRoomId.bind(this));
+    this.updateRoomId = this.updateRoomId.bind(this);
+    window.addEventListener("pageshow", this.updateRoomId);
+  }
+
+  destroy() {
+    window.removeEventListener("pageshow", this.updateRoomId);
   }
 
   updateRoomId(e: PageTransitionEvent) {
