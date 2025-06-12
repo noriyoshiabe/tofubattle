@@ -1,13 +1,14 @@
-import Camera from './Camera';
-import Controller from './Controller';
-import { Collider } from './Collider';
+import Camera from "./Camera";
+import Controller from "./Controller";
+import { Collider } from "./Collider";
 import UIView from "./UIView";
-import { Setting } from './Setting';
+import { Setting } from "./Setting";
 import type { Renderer } from "./Renderer";
 import Model from "./Model";
 
 export default class Engine {
   gl: WebGL2RenderingContext;
+  canvas: HTMLCanvasElement;
   setting: Setting;
   camera: Camera;
   controller: Controller;
@@ -17,17 +18,35 @@ export default class Engine {
   colliders: Record<string, Array<Collider> | undefined> = {};
   renderers: Renderer[] = [];
   models: Model[] = [];
+  _exit: boolean = true;
 
-  constructor(gl: WebGL2RenderingContext, setting: Setting) {
-    this.gl = gl;
+  constructor(setting: Setting) {
+    this.canvas = document.createElement("canvas") as HTMLCanvasElement;
+    if (!this.canvas) {
+      throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
+    }
+    this.canvas.width = window.innerWidth * window.devicePixelRatio;
+    this.canvas.height = window.innerHeight * window.devicePixelRatio;
+    this.canvas.style.width = window.innerWidth + "px";
+    this.canvas.style.height = window.innerHeight + "px";
+
+    this.gl = this.canvas.getContext("webgl2") as WebGL2RenderingContext;
+    if (!this.gl) {
+      throw new Error("Unable to initialize WebGL. Your browser or machine may not support it.");
+    }
+
     this.setting = setting;
 
     this.camera = new Camera(this);
     this.controller = new Controller(this);
     this.uiView = new UIView(this);
+
+    this.onWindowResize = this.onWindowResize.bind(this);
+    window.addEventListener("resize", this.onWindowResize);
   }
 
   destroy() {
+    window.removeEventListener("resize", this.onWindowResize);
     this.controller.destroy();
   }
 
@@ -44,6 +63,8 @@ export default class Engine {
   }
 
   run() {
+    this._exit = false;
+
     const gl = this.gl;
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
@@ -54,6 +75,10 @@ export default class Engine {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     const render = (timestamp: number) => {
+      if (this._exit) {
+        return;
+      }
+
       this.dt = timestamp - this.now || timestamp;
       this.now = timestamp;
 
@@ -83,6 +108,19 @@ export default class Engine {
     requestAnimationFrame(render);
   }
 
+  exit() {
+    const destroyRecursively = (m: Model) => {
+      m.destroy();
+      m.children.forEach((m) => destroyRecursively(m));
+    };
+    this.models.forEach((m) => destroyRecursively(m));
+
+    this.models = [];
+    this.colliders = {};
+
+    this._exit = true;
+  }
+
   registerCollider(collider: Collider) {
     this.colliders[collider.target.constructor.name] ||= [];
     this.colliders[collider.target.constructor.name]?.push(collider);
@@ -96,5 +134,12 @@ export default class Engine {
 
   queryrColliders(targetClass: new (...args: any[]) => any) {
     return this.colliders[targetClass.name] ?? [];
+  }
+
+  onWindowResize() {
+    this.canvas.width = window.innerWidth * window.devicePixelRatio;
+    this.canvas.height = window.innerHeight * window.devicePixelRatio;
+    this.canvas.style.width = window.innerWidth + "px";
+    this.canvas.style.height = window.innerHeight + "px";
   }
 }

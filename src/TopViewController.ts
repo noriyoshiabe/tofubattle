@@ -1,9 +1,10 @@
 import { ulid } from "ulid";
 import "./TopView.scss";
 import html from "./TopView.html?raw";
-import type { ViewController } from './ViewController';
+import type { ViewController } from "./ViewController";
 import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
+import type { Context } from "./Context";
 
 type User = {
   id: string;
@@ -20,7 +21,7 @@ export default class TopViewController implements ViewController {
   enterRoom = nullAs<HTMLAnchorElement>();
   requestSeq: number = 0;
 
-  constructor() {
+  constructor(_: Context) {
     this.el = elementFromHTML<HTMLElement>(html);
 
     this.onRoomIdInput = debounce(this.onRoomIdInput.bind(this), 500);
@@ -34,10 +35,14 @@ export default class TopViewController implements ViewController {
     this.enterRoom.classList.add("--hidden");
 
     this.updateRoomId = this.updateRoomId.bind(this);
-    window.addEventListener("pageshow", this.updateRoomId);
   }
 
-  destroy() {
+  async viewWillAppear() {
+    window.addEventListener("pageshow", this.updateRoomId);
+    await this.update(++this.requestSeq);
+  }
+
+  async viewDidDisappear() {
     window.removeEventListener("pageshow", this.updateRoomId);
   }
 
@@ -47,12 +52,6 @@ export default class TopViewController implements ViewController {
         this.enterRoom.href = "/room#" + ulid();
       }
     }
-  }
-
-  render() {
-    (async () => {
-      await this.update(++this.requestSeq);
-    })();
   }
 
   async update(seq: number) {

@@ -1,7 +1,7 @@
 export interface ViewController {
   readonly el: HTMLElement;
-  render(): void;
-  destroy(): void;
+  viewWillAppear?(): Promise<void>;
+  viewDidAppear?(): Promise<void>;
+  viewWillDisappear?(): Promise<void>;
+  viewDidDisappear?(): Promise<void>;
 }
-
-export type ViewControllerClass = (new (...args: any[]) => ViewController);
