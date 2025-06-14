@@ -232,7 +232,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
-        if (!position.equals(this.lastPosition)) {
+        if (position.y != this.lastPosition.y) {
           needNotify = true;
         } else {
           this.entranceV.assign(0, 0, 0);
