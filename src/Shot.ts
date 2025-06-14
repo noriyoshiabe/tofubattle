@@ -87,7 +87,6 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
     const bullet = new Bullet(from, to, speed);
 
     this.bullets.push(bullet);
-    this.ge.registerCollider(bullet.collider);
 
     if (!options.remote) {
       this.srv.broadcast(ShotPacket.encode(from, to, speed));
@@ -97,37 +96,23 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
   update({dt}: Engine) {
     this.bullets.forEach((b) => b.update(dt));
 
+    this.bullets = this.bullets.filter((b) => !b.isOutOfStage(this.stage));
+
+    const player = this.ge.queryModel(Player);
     this.bullets = this.bullets.filter((b) => {
-      const isOutOfStage = b.isOutOfStage(this.stage);
-      if (isOutOfStage) {
-        this.ge.unregisterCollider(b.collider);
+      const collided = player.ready && player.state != "dead" && b.collider.collideTo(player.collider);
+      if (collided) {
+        const length = b.lengthFromV(player.collider.transformedCenter)
+        const damage = Math.ceil((1 - length) * 10);
+        player.endamage(damage);
       }
-      return !isOutOfStage;
+      return !collided;
     });
 
-    const playerColliders = this.ge.queryrColliders(Player);
-    for (const pc of playerColliders) {
-      const player = (pc.target as Player);
+    const enemies = this.ge.queryModels(Enemy);
+    for (const enemy of enemies) {
       this.bullets = this.bullets.filter((b) => {
-        const collided = player.ready && player.state != "dead" && b.collider.collideTo(pc);
-        if (collided) {
-          const length = b.lengthFromV(player.collider.transformedCenter)
-          const damage = Math.ceil((1 - length) * 10);
-          player.endamage(damage);
-          this.ge.unregisterCollider(b.collider);
-        }
-        return !collided;
-      });
-    }
-
-    const enemyColliders = this.ge.queryrColliders(Enemy);
-    for (const ec of enemyColliders) {
-      const enemy = (ec.target as Enemy);
-      this.bullets = this.bullets.filter((b) => {
-        const collided = enemy.ready && enemy.state != "dead" && b.collider.collideTo(ec);
-        if (collided) {
-          this.ge.unregisterCollider(b.collider);
-        }
+        const collided = enemy.ready && enemy.state != "dead" && b.collider.collideTo(enemy.collider);
         return !collided;
       });
     }

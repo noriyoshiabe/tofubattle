@@ -1,6 +1,5 @@
 import Camera from "./Camera";
 import Controller from "./Controller";
-import { Collider } from "./Collider";
 import UIView from "./UIView";
 import { Setting } from "./Setting";
 import type { Renderer } from "./Renderer";
@@ -15,9 +14,9 @@ export default class Engine {
   uiView: UIView;
   now: number = 0;
   dt: number = 0;
-  colliders: Record<string, Array<Collider> | undefined> = {};
   renderers: Renderer[] = [];
   models: Model[] = [];
+  modelsByClassName: Record<string, Model[] | undefined> = {};
   _exit: boolean = true;
 
   constructor(setting: Setting) {
@@ -58,10 +57,23 @@ export default class Engine {
 
   appendModel(model: Model) {
     this.models.push(model);
+
+    this.modelsByClassName[model.constructor.name] ||= [];
+    this.modelsByClassName[model.constructor.name]?.push(model);
   }
 
   removeModel(model: Model) {
     this.models = this.models.filter((m) => m !== model);
+
+    this.modelsByClassName[model.constructor.name] = (this.modelsByClassName[model.constructor.name] ?? []).filter((m) => m !== model);
+  }
+
+  queryModels<T extends any>(targetClass: new (...args: any[]) => T): T[] {
+    return (this.modelsByClassName[targetClass.name] ?? []) as T[];
+  }
+
+  queryModel<T extends any>(targetClass: new (...args: any[]) => T): T {
+    return this.queryModels(targetClass)[0] as unknown as T;
   }
 
   run() {
@@ -124,26 +136,11 @@ export default class Engine {
     this.models.forEach((m) => destroyRecursively(m));
 
     this.models = [];
-    this.colliders = {};
+    this.modelsByClassName = {};
 
     this._exit = true;
 
     this.controller.ignoreKeyEvent = true;
-  }
-
-  registerCollider(collider: Collider) {
-    this.colliders[collider.target.constructor.name] ||= [];
-    this.colliders[collider.target.constructor.name]?.push(collider);
-  }
-
-  unregisterCollider(collider: Collider) {
-    this.colliders[collider.target.constructor.name] = (this.colliders[collider.target.constructor.name] ?? []).filter((c) => {
-      return c !== collider;
-    });;
-  }
-
-  queryrColliders(targetClass: new (...args: any[]) => any) {
-    return this.colliders[targetClass.name] ?? [];
   }
 
   onWindowResize() {

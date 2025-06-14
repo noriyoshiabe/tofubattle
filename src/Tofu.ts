@@ -43,7 +43,6 @@ export default abstract class Tofu extends Model {
     this.normalMatrix.rotate(10, [0, 1, 0]);
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 1);
-    ge.registerCollider(this.collider);
 
     this.info = new InfoTip(ge, this);
     this.appendChild(this.info);

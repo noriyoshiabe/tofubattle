@@ -129,21 +129,17 @@ export default class Enemy extends Tofu {
     this.collider.transform = this.modelMatrix;
 
     if (this.ready && this.state != "dead") {
-      const playerColliders = this.ge.queryrColliders(Player);
-      for (const pc of playerColliders) {
-        const player = (pc.target as Player);
-        const collided = player.ready && player.state != "dead" && this.collider.collideTo(pc);
-        if (collided) {
-          player.collide(this.position)
-          const oppositeV = player.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
-          this.srv.unicast(this.id, CollideVPacket.encode(oppositeV));
-        }
+      const player = this.ge.queryModel(Player);
+      const collided = player.ready && player.state != "dead" && this.collider.collideTo(player.collider);
+      if (collided) {
+        player.collide(this.position)
+        const oppositeV = player.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
+        this.srv.unicast(this.id, CollideVPacket.encode(oppositeV));
       }
     }
   }
 
   destroy() {
-    this.ge.unregisterCollider(this.collider);
     this.ge.removeModel(this);
     this.info.destroy();
     this.damageDisplay.destroy();
