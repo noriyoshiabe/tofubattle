@@ -88,13 +88,6 @@ export default class RoomViewController implements ViewController, ServerObserve
 
       if (player.killer) {
         this.ctx.ge.camera.follow(player.killer);
-
-        setTimeout(() => {
-          if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player) {
-            player.moveTo(this.ctx.ge.camera.subject.position);
-            this.ctx.ge.camera.follow(player);
-          }
-        }, 3000);
       }
     }
   }
@@ -106,6 +99,14 @@ export default class RoomViewController implements ViewController, ServerObserve
           player.moveTo(this.ctx.ge.camera.subject.position);
           this.ctx.ge.camera.follow(player);
         }
+      }
+    }
+  }
+
+  onPlayerStop(player: Player) {
+    if (player.state == "dead" && player.killer) {
+      if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player.killer) {
+        this.ctx.ge.camera.follow(player.killer);
       }
     }
   }

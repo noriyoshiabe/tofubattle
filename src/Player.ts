@@ -14,6 +14,7 @@ import type { ServerObserver, Message } from "./Server";
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
   onPlayerMove?(player: Player): void;
+  onPlayerStop?(player: Player): void;
 };
 
 export default class Player extends Tofu implements SettingObserver, ServerObserver {
@@ -30,6 +31,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   collideV: Vector3 = new Vector3();
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
+  stopped: boolean = false;
 
   constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
     super(ge);
@@ -255,6 +257,12 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     if (!position.equals(this.lastPosition)) {
       this.lastPosition = position;
       this._observers.forEach((o) => o.onPlayerMove?.(this));
+      this.stopped = false;
+    } else {
+      if (!this.stopped) {
+        this._observers.forEach((o) => o.onPlayerStop?.(this));
+        this.stopped = true;
+      }
     }
 
     this.collider.transform = this.modelMatrix;
