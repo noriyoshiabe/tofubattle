@@ -1,6 +1,7 @@
 import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
+import type { State } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket } from './Packet';
 import Stage from './Stage';
@@ -9,6 +10,10 @@ import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
+
+export interface PlayerObserver {
+  onPlayerStateChange(player: Player): void;
+};
 
 export default class Player extends Tofu implements SettingObserver, ServerObserver {
   shot: Shot;
@@ -22,6 +27,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   lastPosition: Vector3;
   entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
+  _respawn: boolean = false;
+  _observers: Array<PlayerObserver> = [];
 
   constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
     super(ge);
@@ -49,6 +56,14 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   destroy() {
     this.srv.removeObserver(this);
     this.ge.setting.removeObserver(this);
+  }
+
+  addObserver(ob: PlayerObserver) {
+    this._observers.push(ob);
+  }
+
+  removeObserver(ob: PlayerObserver) {
+    this._observers = this._observers.filter((o) => o !== ob);
   }
 
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
@@ -79,6 +94,20 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     return p;
   }
 
+  start() {
+    this.ready = true;
+  }
+
+  respawn() {
+    this._respawn = true;
+  }
+
+  changeState(next: State) {
+    this.state = next;
+    this.stateChangedAt = this.ge.now;
+    this._observers.forEach((o) => o.onPlayerStateChange(this));
+  }
+
   endamage(damage: number) {
     if (!this.ready || this.state == "dead" || this.state == "dying") {
       return;
@@ -87,12 +116,10 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.life -= damage;
 
     if (0 >= this.life) {
-      this.state = "dying";
-      this.stateChangedAt = this.ge.now;
+      this.changeState("dying");
     }
     else if (this.state == "alive") {
-      this.state = "damage";
-      this.stateChangedAt = this.ge.now;
+      this.changeState("damage");
     }
 
     this.damageDisplay.value = damage;
@@ -138,76 +165,75 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       break;
     case "damage":
       if (50 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
+        this.changeState("alive");
         needNotify = true;
       }
       break;
     case "dying":
       if (1500 < now - this.stateChangedAt) {
-        this.state = "dead";
-        this.stateChangedAt = this.ge.now;
+        this.changeState("dead");
         needNotify = true;
       }
       break;
     case "dead":
-      if (1500 < now - this.stateChangedAt) {
-        this.state = "alive";
-        this.stateChangedAt = this.ge.now;
+      if (this._respawn) {
+        this._respawn = false;
+
         this.life = LIFE_MAX;
         this.entranceV = new Vector3([0, -15, 0]);
         this.modelMatrix.translate([0, 15, 0]);
+
+        this.changeState("alive");
+
         needNotify = true;
       }
       break;
     }
 
-    if (this.ready) {
-      if (!this.collideV.isZero()) {
-        const position = this.position.add(this.collideV);
+    if (!this.collideV.isZero()) {
+      const position = this.position.add(this.collideV);
+      this.stage.clampPosition(position);
+      this.modelMatrix = Matrix4.fromTranslation(position);
+      this.lastPosition = position;
+      needNotify = true;
+
+      const sub = this.collideV.clone().scale(dt / 200);
+      this.collideV.subtract(sub);
+      if (1 > this.collideV.magnitude()) {
+        this.collideV = new Vector3();
+      }
+    } else {
+      let v = this.ge.controller.moveVectorForKeyboard();
+      if (!v.isZero()) {
+        v.scale(this.speed * 0.5 * (dt / 1000));
+        const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         this.lastPosition = position;
         needNotify = true;
+      }
 
-        const sub = this.collideV.clone().scale(dt / 200);
-        this.collideV.subtract(sub);
-        if (1 > this.collideV.magnitude()) {
-          this.collideV = new Vector3();
-        }
-      } else {
-        let v = this.ge.controller.moveVectorForKeyboard();
-        if (!v.isZero()) {
-          v.scale(this.speed * 0.5 * (dt / 1000));
-          const position = this.position.add(v);
-          this.stage.clampPosition(position);
-          this.modelMatrix = Matrix4.fromTranslation(position);
+      v = this.ge.controller.moveVectorForPad();
+      if (!v.isZero()) {
+        const maxDistance = this.speed * 0.5 * (dt / 1000);
+        v.scale(maxDistance);
+        const position = this.position.add(v);
+        this.stage.clampPosition(position);
+        this.modelMatrix = Matrix4.fromTranslation(position);
+        this.lastPosition = position;
+        needNotify = true;
+      }
+
+      if (this.ready && !this.entranceV.isZero()) {
+        const v = this.entranceV.clone().scale(dt / 200);
+        const position = this.position.add(v);
+        this.stage.clampPosition(position);
+        this.modelMatrix = Matrix4.fromTranslation(position);
+        if (!position.equals(this.lastPosition)) {
           this.lastPosition = position;
           needNotify = true;
-        }
-
-        v = this.ge.controller.moveVectorForPad();
-        if (!v.isZero()) {
-          const maxDistance = this.speed * 0.5 * (dt / 1000);
-          v.scale(maxDistance);
-          const position = this.position.add(v);
-          this.stage.clampPosition(position);
-          this.modelMatrix = Matrix4.fromTranslation(position);
-          this.lastPosition = position;
-          needNotify = true;
-        }
-
-        if (!this.entranceV.isZero()) {
-          const v = this.entranceV.clone().scale(dt / 200);
-          const position = this.position.add(v);
-          this.stage.clampPosition(position);
-          this.modelMatrix = Matrix4.fromTranslation(position);
-          if (!position.equals(this.lastPosition)) {
-            this.lastPosition = position;
-            needNotify = true;
-          } else {
-            this.entranceV.assign(0, 0, 0);
-          }
+        } else {
+          this.entranceV.assign(0, 0, 0);
         }
       }
     }
@@ -226,9 +252,9 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const v = this.ge.controller.shotVectorForPad();
         this.shot.fire(this.lastPosition, v.add(this.lastPosition));
       }
-
-      this.collider.transform = this.modelMatrix;
     }
+
+    this.collider.transform = this.modelMatrix;
 
     if (needNotify) {
       this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
@@ -254,9 +280,5 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   onServerConnectedPeer(_: Server, peer: Peer) {
     this.srv.unicast(peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
     this.srv.unicast(peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
-  }
-
-  onServerPeerConnectionsConfirmed(_: Server) {
-    this.ready = true;
   }
 }

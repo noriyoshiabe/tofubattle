@@ -45,4 +45,8 @@ void main() {
       gl_FragColor = vec4(hsvToRgb(int(_hue), 0.15, 1.0) * _lighting, _color.a * _alpha);
     }
   }
+
+  if (gl_FragColor.a == 0.0) {
+    discard;
+  }
 }

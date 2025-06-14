@@ -244,7 +244,7 @@ export default class Server implements PeerObserver, SettingObserver {
           this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
           this.confirmPeerConnectionTimer = null;
           this.connectingToPeers = false;
-        }, 1500);
+        }, 3000);
       }
       break;
     case "leave":

@@ -6,7 +6,7 @@ import InfoTip from './InfoTip';
 import DamageDisplay from './DamageDisplay';
 import TofuRenderer from './TofuRenderer';
 
-type State = "alive" | "damage" | "dying" | "dead";
+export type State = "alive" | "damage" | "dying" | "dead";
 export const State2Number: Record<State, number> = {
   "alive": 0,
   "damage": 1,
@@ -53,27 +53,27 @@ export default abstract class Tofu extends Model {
   }
 
   update({now}: Engine) {
-    switch (this.state) {
-    case "alive":
-      this.alpha = 1.0;
-      break;
-    case "damage":
-      if (this.damage < 5) {
-        this.alpha = 0.5;
-      } else {
-        this.alpha = 1.0
-      }
-      break;
-    case "dying":
-      this.alpha = 100 > now % 200 ? 1.0 : 0.0;
-      break;
-    case "dead":
-      this.alpha = 0.0;
-      break;
-    }
-
     if (!this.ready) {
       this.alpha = 0.0;
+    } else {
+      switch (this.state) {
+      case "alive":
+        this.alpha = 1.0;
+        break;
+      case "damage":
+        if (this.damage < 5) {
+          this.alpha = 0.5;
+        } else {
+          this.alpha = 1.0
+        }
+        break;
+      case "dying":
+        this.alpha = 100 > now % 200 ? 1.0 : 0.0;
+        break;
+      case "dead":
+        this.alpha = 0.0;
+        break;
+      }
     }
   }
 }
