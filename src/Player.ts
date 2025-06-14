@@ -28,7 +28,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   lastPosition: Vector3;
   entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
-  _respawn: boolean = false;
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
 
@@ -96,10 +95,16 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   start() {
     this.ready = true;
+    this.changeState("alive");
+    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
   respawn() {
-    this._respawn = true;
+    this.life = LIFE_MAX;
+    this.entranceV = new Vector3([0, -15, 0]);
+    this.modelMatrix.translate([0, 15, 0]);
+    this.changeState("alive");
+    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
   }
 
   changeState(next: State) {
@@ -182,17 +187,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       }
       break;
     case "dead":
-      if (this._respawn) {
-        this._respawn = false;
-
-        this.life = LIFE_MAX;
-        this.entranceV = new Vector3([0, -15, 0]);
-        this.modelMatrix.translate([0, 15, 0]);
-
-        this.changeState("alive");
-
-        needNotify = true;
-      }
       break;
     }
 

@@ -24,7 +24,7 @@ export const LIFE_MAX = 100;
 
 export default abstract class Tofu extends Model {
   normalMatrix: Matrix4;
-  state: State = "alive";
+  state: State = "dead";
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
   alpha: number = 0.0;
