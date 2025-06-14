@@ -140,6 +140,7 @@ export default class Engine {
 
     this._exit = true;
 
+    this.camera.subject = null;
     this.controller.ignoreKeyEvent = true;
   }
 

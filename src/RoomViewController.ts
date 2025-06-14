@@ -85,6 +85,28 @@ export default class RoomViewController implements ViewController, ServerObserve
     if (player.state == "dead") {
       this.entryView.killer = player.killer;
       this.entryView.state = "killed";
+
+      if (player.killer) {
+        this.ctx.ge.camera.follow(player.killer);
+
+        setTimeout(() => {
+          if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player) {
+            player.moveTo(this.ctx.ge.camera.subject.position);
+            this.ctx.ge.camera.follow(player);
+          }
+        }, 3000);
+      }
+    }
+  }
+
+  onPlayerMove(player: Player) {
+    if (player.state == "dead") {
+      if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player) {
+        if (this.ctx.ge.now - player.stateChangedAt > 1000) {
+          player.moveTo(this.ctx.ge.camera.subject.position);
+          this.ctx.ge.camera.follow(player);
+        }
+      }
     }
   }
 
@@ -95,6 +117,12 @@ export default class RoomViewController implements ViewController, ServerObserve
 
   onClickReplay() {
     this.entryView.state = "playing";
-    this.ctx.ge.queryModel(Player).respawn();
+
+    const player = this.ctx.ge.queryModel(Player);
+    if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player) {
+      player.moveTo(this.ctx.ge.camera.subject.position);
+      this.ctx.ge.camera.follow(player);
+    }
+    player.respawn();
   }
 }

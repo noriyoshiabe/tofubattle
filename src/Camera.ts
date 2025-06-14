@@ -10,7 +10,7 @@ export default class Camera {
   eyeVector: Vector3;
   eye: Vector3;
   center: Vector3;
-  subject?: Model;
+  subject: Model | null = null;
   speed: number;
 
   constructor(ge: Engine) {
@@ -32,7 +32,7 @@ export default class Camera {
     if (this.subject) {
       const focusPoint = this.subject.focusPoint;
       const point = this.projectUnit(focusPoint);
-      const scaleToNearestScreenEdge = Math.max(Math.abs(point.x), Math.abs(point.y));
+      const scaleToNearestScreenEdge = Math.min(1.0, Math.max(Math.abs(point.x), Math.abs(point.y)));
       const currentSpeed = this.speed * 0.08 * scaleToNearestScreenEdge;
 
       this.center.lerp(focusPoint, currentSpeed * (dt / 1000));

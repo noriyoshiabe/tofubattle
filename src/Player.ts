@@ -12,7 +12,8 @@ import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 
 export interface PlayerObserver {
-  onPlayerStateChange(player: Player): void;
+  onPlayerStateChange?(player: Player): void;
+  onPlayerMove?(player: Player): void;
 };
 
 export default class Player extends Tofu implements SettingObserver, ServerObserver {
@@ -93,12 +94,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     return this.srv.id;
   }
 
-  get focusPoint() {
-    let p = this.position;
-    p.y = 0.5;
-    return p;
-  }
-
   start() {
     this.ready = true;
   }
@@ -110,7 +105,12 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   changeState(next: State) {
     this.state = next;
     this.stateChangedAt = this.ge.now;
-    this._observers.forEach((o) => o.onPlayerStateChange(this));
+    this._observers.forEach((o) => o.onPlayerStateChange?.(this));
+  }
+
+  moveTo(position: Vector3) {
+    this.modelMatrix = Matrix4.fromTranslation(position);
+    this.lastPosition = this.modelMatrix.translation();
   }
 
   endamage(damage: number, shooter: Tofu | null) {
@@ -200,7 +200,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       const position = this.position.add(this.collideV);
       this.stage.clampPosition(position);
       this.modelMatrix = Matrix4.fromTranslation(position);
-      this.lastPosition = position;
       needNotify = true;
 
       const sub = this.collideV.clone().scale(dt / 200);
@@ -215,7 +214,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
-        this.lastPosition = position;
         needNotify = true;
       }
 
@@ -226,7 +224,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const position = this.position.add(v);
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
-        this.lastPosition = position;
         needNotify = true;
       }
 
@@ -236,7 +233,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.stage.clampPosition(position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         if (!position.equals(this.lastPosition)) {
-          this.lastPosition = position;
           needNotify = true;
         } else {
           this.entranceV.assign(0, 0, 0);
@@ -244,20 +240,27 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       }
     }
 
+    const position = this.position;
+
     if (this.state != "dead" && this.entranceV.isZero()) {
       let seq = this.ge.controller.keys["Space"];
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
-        let v = this.ge.controller.shotVectorForMouse(this.lastPosition);
-        this.shot.fire(this.lastPosition, v.add(this.lastPosition), this.id);
+        let v = this.ge.controller.shotVectorForMouse(position);
+        this.shot.fire(position, v.add(position), this.id);
       }
 
       seq = this.ge.controller.padR.seq;
       if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
         this.fireSequence = seq;
         const v = this.ge.controller.shotVectorForPad();
-        this.shot.fire(this.lastPosition, v.add(this.lastPosition), this.id);
+        this.shot.fire(position, v.add(position), this.id);
       }
+    }
+
+    if (!position.equals(this.lastPosition)) {
+      this.lastPosition = position;
+      this._observers.forEach((o) => o.onPlayerMove?.(this));
     }
 
     this.collider.transform = this.modelMatrix;

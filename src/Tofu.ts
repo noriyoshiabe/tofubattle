@@ -52,6 +52,12 @@ export default abstract class Tofu extends Model {
     this.rendererClass = TofuRenderer;
   }
 
+  get focusPoint() {
+    let p = this.position;
+    p.y = 0.5;
+    return p;
+  }
+
   update({now}: Engine) {
     if (!this.ready) {
       this.alpha = 0.0;

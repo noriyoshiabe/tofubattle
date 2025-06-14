@@ -56,13 +56,11 @@ export default class EntryView {
     return this._state;
   }
 
-  _onClickStart(e: Event) {
-    e.preventDefault();
+  _onClickStart(_: Event) {
     this.onClickStart();
   }
 
-  _onClickReplay(e: Event) {
-    e.preventDefault();
+  _onClickReplay(_: Event) {
     this.onClickReplay();
   }
 }
