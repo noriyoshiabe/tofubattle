@@ -47,12 +47,6 @@ export default class TopViewController implements ViewController {
     await this.update(++this.requestSeq);
   }
 
-  async viewDidAppear() {
-    this.ctx.settingModal.inRoom = false;
-    this.ctx.settingModal.hidden = true;
-    this.el.appendChild(this.ctx.settingModal.el);
-  }
-
   updateRoomId(e: PageTransitionEvent) {
     if (e.persisted) {
       if (!this.roomId.value) {

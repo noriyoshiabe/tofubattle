@@ -25,7 +25,6 @@ export default class SettingModal {
   autoRecoveryIntervalLabel = nullAs<HTMLLabelElement>();
 
   _hidden: boolean = true;
-  _inRoom: boolean = false;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -154,31 +153,17 @@ export default class SettingModal {
       this.overlay.classList.add("--hidden");
       this.gear.classList.remove("--active");
 
-      if (this._inRoom) {
-        this.ge.controller.ignoreKeyEvent = false;
-      }
+      this.ge.controller.ignoreKeyEvent = false;
     } else {
       this.overlay.classList.remove("--hidden");
       this.gear.classList.add("--active");
 
-      if (this._inRoom) {
-        this.ge.controller.ignoreKeyEvent = true;
-      }
+      this.ge.controller.ignoreKeyEvent = true;
     }
   }
 
   get hidden() {
     return this._hidden;
-  }
-
-  set inRoom(inRoom: boolean) {
-    this._inRoom = inRoom;
-
-    if (this._inRoom) {
-      this.exitLink.classList.remove("--hidden");
-    } else {
-      this.exitLink.classList.add("--hidden");
-    }
   }
 
   toggleSettingModal(e: Event) {

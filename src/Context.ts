@@ -1,7 +1,6 @@
 import Engine from "./Engine";
 import Server from "./Server";
 import { Setting } from "./Setting";
-import SettingModal from "./SettingModal";
 
 import StageRenderer from "./StageRenderer";
 import AxisRenderer from "./AxisRenderer";
@@ -14,14 +13,12 @@ export type Context = {
   ge: Engine;
   srv: Server;
   setting: Setting;
-  settingModal: SettingModal;
 };
 
 export function createContext(): Context {
   const setting = new Setting();
   const srv = new Server(setting);
   const ge = new Engine(setting);
-  const settingModal = new SettingModal(ge);
 
   ge.registerRenderer(new StageRenderer(ge));
   ge.registerRenderer(new AxisRenderer(ge));
@@ -34,6 +31,5 @@ export function createContext(): Context {
     ge,
     srv,
     setting,
-    settingModal,
   };
 };

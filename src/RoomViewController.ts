@@ -4,12 +4,10 @@ import Shot from "./Shot";
 import { Enemies }  from "./Enemy";
 import { debugView } from "./DebugView";
 import type { ViewController } from "./ViewController";
+import SettingModal from "./SettingModal";
+import EntryView from "./EntryView";
+
 import type { Context } from "./Context";
-
-import "./RoomView.scss";
-import html from "./RoomView.html?raw";
-import { elementFromHTML, nullAs, bindAttributes } from './Util';
-
 import Server from "./Server";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
@@ -17,17 +15,15 @@ import type { PlayerObserver } from "./Player";
 export default class RoomViewController implements ViewController, ServerObserver, PlayerObserver {
   el: HTMLElement;
   ctx: Context;
-
-  overlay = nullAs<HTMLElement>();
-  message = nullAs<HTMLElement>();
-  start = nullAs<HTMLAnchorElement>();
-  replay = nullAs<HTMLAnchorElement>();
+  settingModal: SettingModal;
+  entryView: EntryView;
 
   constructor(ctx: Context) {
     this.ctx = ctx;
 
-    this.el = elementFromHTML<HTMLElement>(html);
-    bindAttributes(this, this.el);
+    this.el = document.createElement("div");
+    this.el.style.width = "100%";
+    this.el.style.height = "100%";
 
     this.el.appendChild(this.ctx.ge.canvas);
     this.el.appendChild(this.ctx.ge.uiView.el);
@@ -35,6 +31,14 @@ export default class RoomViewController implements ViewController, ServerObserve
     if (import.meta.env.VITE_DEBUG_VIEW) {
       this.el.appendChild(debugView.el);
     }
+
+    this.settingModal = new SettingModal(this.ctx.ge);
+    this.el.appendChild(this.settingModal.el);
+
+    this.entryView = new EntryView();
+    this.entryView.onClickStart = this.onClickStart.bind(this);
+    this.entryView.onClickReplay = this.onClickReplay.bind(this);
+    this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
   async viewWillAppear() {
@@ -50,24 +54,14 @@ export default class RoomViewController implements ViewController, ServerObserve
     ge.appendModel(enemies);
     ge.appendModel(shot);
 
+    srv.addObserver(this);
+    player.addObserver(this);
+
     ge.run();
     srv.connect();
 
-    this.overlay.classList.remove("--hidden");
-    this.message.classList.remove("--hidden");
-    this.start.classList.add("--hidden");
-    this.replay.classList.add("--hidden");
-
-    this.message.innerText = "Connectiong...";
-
-    srv.addObserver(this);
-    player.addObserver(this);
-  }
-
-  async viewDidAppear() {
-    this.ctx.settingModal.inRoom = true;
-    this.ctx.settingModal.hidden = true;
-    this.el.appendChild(this.ctx.settingModal.el);
+    this.settingModal.hidden = true;
+    this.entryView.state = "connecting";
   }
 
   async viewDidDisappear() {
@@ -82,41 +76,22 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {
-    this.message.innerText = "Are you ready?";
-    this.overlay.classList.remove("--hidden");
-    this.start.classList.remove("--hidden");
+    this.entryView.state = "ready";
   }
 
   onPlayerStateChange(player: Player) {
     if (player.state == "dead") {
-      this.overlay.classList.remove("--hidden");
-      this.start.classList.add("--hidden");
-      this.replay.classList.add("--hidden");
-
-      const message = (n: Number) => `You can replay in ${n} seconds.`;
-
-      this.message.innerText = message(3);
-      setTimeout(() => this.message.innerText = message(2), 1000);
-      setTimeout(() => this.message.innerText = message(1), 2000);
-
-      setTimeout(() => {
-        this.message.innerText = "Are you ready?";
-        this.replay.classList.remove("--hidden");
-      }, 3000);
+      this.entryView.state = "killed";
     }
   }
 
-  onClickStart(e: Event) {
-    e.preventDefault();
-
-    this.overlay.classList.add("--hidden");
+  onClickStart() {
+    this.entryView.state = "playing";
     this.ctx.ge.queryModel(Player).start();
   }
 
-  onClickReplay(e: Event) {
-    e.preventDefault();
-
-    this.overlay.classList.add("--hidden");
+  onClickReplay() {
+    this.entryView.state = "playing";
     this.ctx.ge.queryModel(Player).respawn();
   }
 }
