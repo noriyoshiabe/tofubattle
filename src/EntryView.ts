@@ -13,6 +13,7 @@ export default class EntryView {
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
   killer: Tofu | null = null;
+  _state: State = "connecting";
 
   constructor() {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -47,6 +48,12 @@ export default class EntryView {
       }
       break;
     }
+
+    this._state = state;
+  }
+
+  get state() {
+    return this._state;
   }
 
   _onClickStart(e: Event) {

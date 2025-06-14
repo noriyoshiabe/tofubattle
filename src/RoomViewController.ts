@@ -76,7 +76,9 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {
-    this.entryView.state = "ready";
+    if (this.entryView.state == "connecting") {
+      this.entryView.state = "ready";
+    }
   }
 
   onPlayerStateChange(player: Player) {
