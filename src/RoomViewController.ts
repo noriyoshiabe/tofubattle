@@ -81,6 +81,7 @@ export default class RoomViewController implements ViewController, ServerObserve
 
   onPlayerStateChange(player: Player) {
     if (player.state == "dead") {
+      this.entryView.killer = player.killer;
       this.entryView.state = "killed";
     }
   }

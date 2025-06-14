@@ -29,6 +29,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   collideV: Vector3 = new Vector3();
   _respawn: boolean = false;
   _observers: Array<PlayerObserver> = [];
+  killer: Tofu | null = null;
 
   constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
     super(ge);
@@ -88,6 +89,10 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     }
   }
 
+  get id() {
+    return this.srv.id;
+  }
+
   get focusPoint() {
     let p = this.position;
     p.y = 0.5;
@@ -108,7 +113,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this._observers.forEach((o) => o.onPlayerStateChange(this));
   }
 
-  endamage(damage: number) {
+  endamage(damage: number, shooter: Tofu | null) {
     if (!this.ready || this.state == "dead" || this.state == "dying") {
       return;
     }
@@ -117,6 +122,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     if (0 >= this.life) {
       this.changeState("dying");
+      this.killer = shooter;
     }
     else if (this.state == "alive") {
       this.changeState("damage");
@@ -243,14 +249,14 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
         let v = this.ge.controller.shotVectorForMouse(this.lastPosition);
-        this.shot.fire(this.lastPosition, v.add(this.lastPosition));
+        this.shot.fire(this.lastPosition, v.add(this.lastPosition), this.id);
       }
 
       seq = this.ge.controller.padR.seq;
       if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
         this.fireSequence = seq;
         const v = this.ge.controller.shotVectorForPad();
-        this.shot.fire(this.lastPosition, v.add(this.lastPosition));
+        this.shot.fire(this.lastPosition, v.add(this.lastPosition), this.id);
       }
     }
 

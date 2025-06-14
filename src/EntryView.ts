@@ -1,6 +1,7 @@
 import "./EntryView.scss";
 import html from "./EntryView.html?raw";
 import { elementFromHTML, nullAs, bindAttributes } from './Util';
+import Tofu from './Tofu';
 
 export type State = "connecting" | "ready" | "playing" | "killed";
 
@@ -11,6 +12,7 @@ export default class EntryView {
   replay = nullAs<HTMLAnchorElement>();
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
+  killer: Tofu | null = null;
 
   constructor() {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -38,7 +40,11 @@ export default class EntryView {
       this.el.classList.remove("--hidden");
       this.start.classList.add("--hidden");
       this.replay.classList.remove("--hidden");
-      this.message.innerText = "You are killed.";
+      if (this.killer) {
+        this.message.innerText = this.killer.info.nickname + " killed you.";
+      } else {
+        this.message.innerText = "Someone killed you.";
+      }
       break;
     }
   }

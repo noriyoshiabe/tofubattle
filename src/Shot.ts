@@ -4,7 +4,7 @@ import Model from './Model';
 import { PointCollider } from './Collider';
 import Player from './Player';
 import Stage from './Stage';
-import Enemy from './Enemy';
+import Enemy, { Enemies } from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
@@ -17,12 +17,14 @@ class Bullet {
   position: Vector3;
   direction: Vector3;
   speed: number;
+  shooterId: string;
   collider: PointCollider;
 
-  constructor(from: Vector3, to: Vector3, speed: number) {
+  constructor(from: Vector3, to: Vector3, speed: number, shooterId: string) {
     this.direction = to.clone().subtract(from).normalize();
     this.position = from.clone().add(this.direction);
     this.speed = speed;
+    this.shooterId = shooterId;
     this.collider = new PointCollider(this, this.position);
   }
 
@@ -83,8 +85,8 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
     }
   }
 
-  fire(from: Vector3, to: Vector3, speed: number = this.speed, options = {remote: false}) {
-    const bullet = new Bullet(from, to, speed);
+  fire(from: Vector3, to: Vector3, shooterId: string, speed: number = this.speed, options = {remote: false}) {
+    const bullet = new Bullet(from, to, speed, shooterId);
 
     this.bullets.push(bullet);
 
@@ -102,9 +104,11 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
     this.bullets = this.bullets.filter((b) => {
       const collided = player.ready && player.state != "dead" && b.collider.collideTo(player.collider);
       if (collided) {
+        const enemies = this.ge.queryModel(Enemies);
+        const shooter = b.shooterId == player.id ? player : enemies.enemies[b.shooterId] ?? null;
         const length = b.lengthFromV(player.collider.transformedCenter)
         const damage = Math.ceil((1 - length) * 10);
-        player.endamage(damage);
+        player.endamage(damage, shooter);
       }
       return !collided;
     });
@@ -118,10 +122,10 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
     }
   }
 
-  onServerPeerMessage(_srv: Server, _peer: Peer, message: Message) {
+  onServerPeerMessage(_srv: Server, peer: Peer, message: Message) {
     if (message.type == PacketType.Shot) {
       const {from, to, speed} = ShotPacket.decode(message.data);
-      this.fire(from, to, speed, {remote: true});
+      this.fire(from, to, peer.id, speed, {remote: true});
     }
   }
 }
