@@ -22,6 +22,7 @@ const Uniforms = [
   "projectionMatrix",
   "viewMatrix",
   "normalMatrix",
+  "color",
 ] as const;
 type Uniform = typeof Uniforms[number];
 
@@ -89,6 +90,17 @@ export default class ItemRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
+
+    const colors = [
+      [1.0, 1.0, 0.5, 1.0],
+      [1.0, 0.5, 0.5, 1.0],
+      [0.5, 1.0, 1.0, 1.0],
+      [0.5, 1.0, 0.5, 1.0],
+      [1.0, 0.5, 1.0, 1.0],
+      [0.5, 0.5, 1.0, 1.0],
+    ];
+    const index = Math.round(ge.now / 50) % colors.length;
+    gl.uniform4fv(this.programInfo.uniforms.color, colors[index]);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
     gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, items.length);
