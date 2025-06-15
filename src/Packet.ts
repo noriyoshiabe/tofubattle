@@ -11,6 +11,8 @@ export const PacketType = {
   Shot: 6,
   Damage: 7,
   CollideV: 8,
+  Item: 9,
+  ItemObtain: 10,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -137,3 +139,39 @@ export class CollideVPacket {
     return new Vector3(data);
   }
 };
+
+export class ItemPacket {
+  static encode(id: string, position: Vector3, horizontalV: Vector3) {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.Item);
+    const idBuffer = new TextEncoder().encode(id).buffer;
+    return concatBuffers(header, idBuffer, position.buffer, horizontalV.buffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    const idBuffer = data.slice(0, 26);
+    const positionBuffer = data.slice(26, 38);
+    const horizontalVBuffer = data.slice(38, 50);
+    return {
+      id: new TextDecoder().decode(idBuffer),
+      position: new Vector3(positionBuffer),
+      horizontalV: new Vector3(horizontalVBuffer),
+    };
+  }
+};
+
+export class ItemObtainPacket {
+  static encode(id: string) {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.ItemObtain);
+    const idBuffer = new TextEncoder().encode(id).buffer;
+    return concatBuffers(header, idBuffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    const idBuffer = data.slice(0, 26);
+    return new TextDecoder().decode(idBuffer);
+  }
+}

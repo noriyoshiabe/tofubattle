@@ -10,6 +10,7 @@ import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
+import { Items } from "./Item";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -186,6 +187,9 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (1500 < now - this.stateChangedAt) {
         this.changeState("dead");
         needNotify = true;
+
+        const items = this.ge.queryModel(Items);
+        items.feed(this.position);
       }
       break;
     case "dead":

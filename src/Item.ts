@@ -1,26 +1,37 @@
-import { Vector3 } from "./Matrix";
+import { ulid } from "ulid";
+import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';
 import ItemRenderer from './ItemRenderer';
+import Stage from './Stage';
+import Server from "./Server";
+import Peer from "./Peer";
+import type { ServerObserver, Message } from "./Server";
+import { PacketType, ItemPacket, ItemObtainPacket } from './Packet';
+import Player from "./Player";
 
 type State = "up" | "down" | "bound" | "stop";
 
 export default class Item extends Model {
-  collider: SphereCollider;
+  id: string;
   verticalV: number = 1;
   horizontalV: Vector3;
   state: State = "up";
+  collider: SphereCollider;
+  stage: Stage;
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3) {
     super(ge);
+
+    this.id = id;
+    this.modelMatrix = Matrix4.fromTranslation(position);
+    this.horizontalV = horizontalV;
+
+    this.stage = stage;
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 0.5);
     this.rendererClass = ItemRenderer;
-
-    this.modelMatrix.translate([0, 0.5, 0]);
-    this.horizontalV = Vector3.random(10);
-    this.horizontalV.y = 0;
   }
 
   update(ge: Engine) {
@@ -45,6 +56,94 @@ export default class Item extends Model {
           this.state = "stop";
         }
       }
+
+      const position = this.position;
+      this.stage.clampPosition(position);
+      this.modelMatrix = Matrix4.fromTranslation(position);
+
+      this.collider.transform = this.modelMatrix;
+    }
+  }
+}
+
+export class Items extends Model implements ServerObserver {
+  srv: Server;
+  stage: Stage;
+  items: Record<string, Item>;
+
+  constructor(ge: Engine, srv: Server, stage: Stage) {
+    super(ge);
+
+    this.srv = srv;
+    this.srv.addObserver(this);
+
+    this.stage = stage;
+    this.items = {};
+  }
+
+  destroy() {
+    this.srv.removeObserver(this);
+  }
+
+  feed(position: Vector3, options: {
+    remote: boolean;
+    id: string | null,
+    horizontalV: Vector3 | null,
+  } = {
+    remote: false,
+    id: null,
+    horizontalV: null,
+  }) {
+    const id = options.id || ulid();
+    const horizontalV = options.horizontalV || (() => {
+      const v =  Vector3.random(10)
+      v.y = 0;
+      return v;
+    })();
+
+    const item = new Item(this.ge, this.stage, id, position, horizontalV);
+    this.ge.appendModel(item);
+    this.items[item.id] = item;
+
+    if (!options.remote) {
+      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV));
+    }
+  }
+
+  update(ge: Engine) {
+    const player = ge.queryModel(Player);
+
+    Object.values(this.items).forEach((item) => {
+      const collided = player.ready && player.state != "dead" && item.state != "up" && item.collider.collideTo(player.collider);
+      if (collided) {
+        this.ge.removeModel(item);
+        delete this.items[item.id];
+
+        this.srv.broadcast(ItemObtainPacket.encode(item.id));
+
+        // TODO Apply item to player.
+      }
+    });
+  }
+
+  onServerPeerMessage(_srv: Server, _peer: Peer, message: Message) {
+    switch (message.type) {
+    case PacketType.Item:
+      {
+        const { id, position, horizontalV } = ItemPacket.decode(message.data);
+        this.feed(position, { remote: true, id, horizontalV });
+      }
+      break;
+    case PacketType.ItemObtain:
+      {
+        const id = ItemObtainPacket.decode(message.data);
+        const item = this.items[id];
+        if (item) {
+          this.ge.removeModel(item);
+          delete this.items[item.id];
+        }
+      }
+      break;
     }
   }
 }
