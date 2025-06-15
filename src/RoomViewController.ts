@@ -50,9 +50,9 @@ export default class RoomViewController implements ViewController, ServerObserve
     const enemies = new Enemies(ge, srv);
 
     ge.appendModel(stage);
+    ge.appendModel(shot);
     ge.appendModel(player);
     ge.appendModel(enemies);
-    ge.appendModel(shot);
 
     srv.addObserver(this);
     player.addObserver(this);
