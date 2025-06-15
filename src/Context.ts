@@ -4,10 +4,11 @@ import { Setting } from "./Setting";
 
 import StageRenderer from "./StageRenderer";
 import AxisRenderer from "./AxisRenderer";
+import ShotRenderer from "./ShotRenderer";
 import TofuRenderer from "./TofuRenderer";
 import InfoTipRenderer from "./InfoTipRenderer";
 import DamageDisplayRenderer from "./DamageDisplayRenderer";
-import ShotRenderer from "./ShotRenderer";
+import ItemRenderer from "./ItemRenderer";
 
 export type Context = {
   ge: Engine;
@@ -26,6 +27,7 @@ export function createContext(): Context {
   ge.registerRenderer(new TofuRenderer(ge));
   ge.registerRenderer(new InfoTipRenderer(ge));
   ge.registerRenderer(new DamageDisplayRenderer(ge));
+  ge.registerRenderer(new ItemRenderer(ge));
 
   return {
     ge,

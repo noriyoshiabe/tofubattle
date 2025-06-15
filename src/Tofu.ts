@@ -1,4 +1,4 @@
-import { Vector3, Matrix4 } from "./Matrix";
+import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';
@@ -23,7 +23,6 @@ export const Number2State: Record<string, State> = {
 export const LIFE_MAX = 100;
 
 export default abstract class Tofu extends Model {
-  normalMatrix: Matrix4;
   state: State = "dead";
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
@@ -37,10 +36,6 @@ export default abstract class Tofu extends Model {
 
   constructor(ge: Engine) {
     super(ge);
-
-    this.normalMatrix = new Matrix4();
-    this.normalMatrix.translate([5, 1, -5]);
-    this.normalMatrix.rotate(10, [0, 1, 0]);
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 1);
 
