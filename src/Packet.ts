@@ -151,22 +151,28 @@ export class CollideVPacket {
 };
 
 export class ItemPacket {
-  static encode(id: string, position: Vector3, horizontalV: Vector3) {
+  static encode(id: string, position: Vector3, horizontalV: Vector3, abilityType: number) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Item);
     const idBuffer = new TextEncoder().encode(id).buffer;
-    return concatBuffers(header, idBuffer, position.buffer, horizontalV.buffer);
+    const paramater = new ArrayBuffer(1);
+    const paramaterView = new DataView(paramater);
+    paramaterView.setUint8(0, abilityType);
+    return concatBuffers(header, idBuffer, position.buffer, horizontalV.buffer, paramater);
   }
 
   static decode(data: ArrayBuffer) {
     const idBuffer = data.slice(0, 26);
     const positionBuffer = data.slice(26, 38);
     const horizontalVBuffer = data.slice(38, 50);
+    const paramaterBuffer = data.slice(50);
+    const paramaterView = new DataView(paramaterBuffer);
     return {
       id: new TextDecoder().decode(idBuffer),
       position: new Vector3(positionBuffer),
       horizontalV: new Vector3(horizontalVBuffer),
+      abilityType: paramaterView.getUint8(0),
     };
   }
 };

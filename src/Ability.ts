@@ -6,6 +6,7 @@ import AbilityRenderer from "./AbilityRenderer";
 export const AbilityType = {
   None: 0,
   SpeedDown: 1,
+  SpeedUp: 2,
 } as const;
 
 export type AbilityType = typeof AbilityType;

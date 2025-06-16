@@ -171,17 +171,23 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   }
 
   get speed() {
-    if (this.ability.type == AbilityType.SpeedDown) {
+    switch (this.ability.type) {
+    case AbilityType.SpeedDown:
       return this._speed * 0.3;
-    } else {
+    case AbilityType.SpeedUp:
+      return this._speed * 1.5;
+    default:
       return this._speed;
     }
   }
 
   get shotSpeed() {
-    if (this.ability.type == AbilityType.SpeedDown) {
+    switch (this.ability.type) {
+    case AbilityType.SpeedDown:
       return this._shotSpeed * 0.3;
-    } else {
+    case AbilityType.SpeedUp:
+      return this._shotSpeed * 1.5;
+    default:
       return this._shotSpeed;
     }
   }

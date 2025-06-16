@@ -21,14 +21,15 @@ export default class Item extends Model {
   state: State = "up";
   collider: SphereCollider;
   stage: Stage;
-  abilityType: number = AbilityType.SpeedDown;
+  abilityType: number;
 
-  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3) {
+  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3, abilityType: number) {
     super(ge);
 
     this.id = id;
     this.modelMatrix = Matrix4.fromTranslation(position);
     this.horizontalV = horizontalV;
+    this.abilityType = abilityType;
 
     this.stage = stage;
 
@@ -91,10 +92,12 @@ export class Items extends Model implements ServerObserver {
     remote: boolean;
     id: string | null,
     horizontalV: Vector3 | null,
+    abilityType: number | null;
   } = {
     remote: false,
     id: null,
     horizontalV: null,
+    abilityType: null,
   }) {
     const id = options.id || ulid();
     const horizontalV = options.horizontalV || (() => {
@@ -103,12 +106,18 @@ export class Items extends Model implements ServerObserver {
       return v;
     })();
 
-    const item = new Item(this.ge, this.stage, id, position, horizontalV);
+    const lot = [
+      AbilityType.SpeedDown,
+      AbilityType.SpeedUp,
+    ];
+    const abilityType = options.abilityType || lot[Math.floor(Math.random() * lot.length)];
+
+    const item = new Item(this.ge, this.stage, id, position, horizontalV, abilityType);
     this.ge.appendModel(item);
     this.items[item.id] = item;
 
     if (!options.remote) {
-      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV));
+      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV, abilityType));
     }
   }
 
@@ -132,8 +141,8 @@ export class Items extends Model implements ServerObserver {
     switch (message.type) {
     case PacketType.Item:
       {
-        const { id, position, horizontalV } = ItemPacket.decode(message.data);
-        this.feed(position, { remote: true, id, horizontalV });
+        const { id, position, horizontalV, abilityType } = ItemPacket.decode(message.data);
+        this.feed(position, { remote: true, id, horizontalV, abilityType });
       }
       break;
     case PacketType.ItemObtain:
