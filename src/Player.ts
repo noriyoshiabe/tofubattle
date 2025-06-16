@@ -161,13 +161,27 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       v.rotateY([0, 0, 0], Math.random() * 30 - 15);
     }
     this.collideV = v;
+    this.dropAbility();
   }
 
   applyAbility(type: number) {
+    this.dropAbility();
+
     this.ability.type = type;
     this.ability.resetTimeLeft();
     this.ability.obtained = true;
     this.srv.broadcast(this.makeAbilityPacket(true));
+  }
+
+  dropAbility() {
+    if (this.ability.type != AbilityType.None) {
+      const items = this.ge.queryModel(Items);
+      items.feed(this.position, { abilityType: this.ability.type });
+
+      this.ability.type = AbilityType.None;
+      this.ability.timeLeft = 0;
+      this.srv.broadcast(this.makeAbilityPacket());
+    }
   }
 
   get speed() {
@@ -245,7 +259,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         needNotify = true;
 
         const items = this.ge.queryModel(Items);
-        items.feed(this.position);
+        items.feed(this.position, { abilityType: this.ability.type });
 
         this.ability.type = AbilityType.None;
         this.ability.timeLeft = 0;
@@ -357,6 +371,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     case PacketType.CollideV:
       if (this.collideV.isZero()) {
         this.collideV = CollideVPacket.decode(message.data);
+        this.dropAbility();
       }
       break;
     }

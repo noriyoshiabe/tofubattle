@@ -1,4 +1,4 @@
-import { Vector3 } from "./Matrix";
+import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';
@@ -45,7 +45,9 @@ export default abstract class Tofu extends Model {
     this.appendChild(this.info);
     this.damageDisplay = new DamageDisplay(ge, this);
     this.appendChild(this.damageDisplay);
-    this.ability = new Ability(ge, this);
+
+    this.ability = new Ability(ge);
+    this.ability.modelMatrix = Matrix4.fromTranslation([0, 0.75, 0]);
     this.appendChild(this.ability);
 
     this.rendererClass = TofuRenderer;

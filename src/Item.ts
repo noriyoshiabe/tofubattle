@@ -3,14 +3,13 @@ import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';
-import ItemRenderer from './ItemRenderer';
 import Stage from './Stage';
 import Server from "./Server";
 import Peer from "./Peer";
 import type { ServerObserver, Message } from "./Server";
 import { PacketType, ItemPacket, ItemObtainPacket } from './Packet';
 import Player from "./Player";
-import { AbilityType } from "./Ability";
+import Ability, { AbilityType } from "./Ability";
 
 type State = "up" | "down" | "bound" | "stop";
 
@@ -21,7 +20,7 @@ export default class Item extends Model {
   state: State = "up";
   collider: SphereCollider;
   stage: Stage;
-  abilityType: number;
+  ability: Ability;
 
   constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3, abilityType: number) {
     super(ge);
@@ -29,12 +28,14 @@ export default class Item extends Model {
     this.id = id;
     this.modelMatrix = Matrix4.fromTranslation(position);
     this.horizontalV = horizontalV;
-    this.abilityType = abilityType;
+
+    this.ability = new Ability(ge);
+    this.ability.type = abilityType;
+    this.appendChild(this.ability);
 
     this.stage = stage;
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 0.5);
-    this.rendererClass = ItemRenderer;
   }
 
   update(ge: Engine) {
@@ -133,7 +134,15 @@ export class Items extends Model implements ServerObserver {
 
         this.srv.broadcast(ItemObtainPacket.encode(item.id));
 
-        player.applyAbility(item.abilityType);
+        player.applyAbility(item.ability.type);
+      }
+    });
+
+    Object.values(this.items).forEach((item) => {
+      item.ability.decrementTimeLeft(ge.dt);
+      if (0 == item.ability.timeLeft) {
+        this.ge.removeModel(item);
+        delete this.items[item.id];
       }
     });
   }

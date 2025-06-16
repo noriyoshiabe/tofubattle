@@ -8,7 +8,6 @@ import ShotRenderer from "./ShotRenderer";
 import TofuRenderer from "./TofuRenderer";
 import InfoTipRenderer from "./InfoTipRenderer";
 import DamageDisplayRenderer from "./DamageDisplayRenderer";
-import ItemRenderer from "./ItemRenderer";
 import AbilityRenderer from "./AbilityRenderer";
 
 export type Context = {
@@ -28,7 +27,6 @@ export function createContext(): Context {
   ge.registerRenderer(new TofuRenderer(ge));
   ge.registerRenderer(new InfoTipRenderer(ge));
   ge.registerRenderer(new DamageDisplayRenderer(ge));
-  ge.registerRenderer(new ItemRenderer(ge));
   ge.registerRenderer(new AbilityRenderer(ge));
 
   return {

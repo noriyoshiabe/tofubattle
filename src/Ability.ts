@@ -1,6 +1,5 @@
 import Engine from './Engine';
 import Model from './Model';
-import Tofu from './Tofu';
 import AbilityRenderer from "./AbilityRenderer";
 
 export const AbilityType = {
@@ -13,17 +12,12 @@ export const AbilityType = {
 export type AbilityType = typeof AbilityType;
 
 export default class Ability extends Model {
-  target: Tofu;
   type: number = AbilityType.None;
-  timeLeft: number = 0;
+  timeLeft: number = 15000;
   obtained: boolean = false;
 
-  constructor(ge: Engine, target: Tofu) {
+  constructor(ge: Engine) {
     super(ge);
-
-    this.modelMatrix.translate([0, 0.75, 0]);
-    this.target = target;
-
     this.rendererClass = AbilityRenderer;
   }
 
@@ -44,6 +38,6 @@ export default class Ability extends Model {
   }
 
   resetTimeLeft() {
-    this.timeLeft = 10000;
+    this.timeLeft = 15000;
   }
 }
