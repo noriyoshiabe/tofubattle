@@ -249,6 +249,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
         this.ability.type = AbilityType.None;
         this.ability.timeLeft = 0;
+        this.srv.broadcast(this.makeAbilityPacket());
       }
       break;
     case "dead":
