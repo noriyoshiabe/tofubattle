@@ -165,7 +165,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   applyAbility(type: number) {
     this.ability.type = type;
-    this.ability.timeLeft = 10000;
+    this.ability.resetTimeLeft();
     this.ability.obtained = true;
     this.srv.broadcast(this.makeAbilityPacket(true));
   }
@@ -189,6 +189,15 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       return this._shotSpeed * 1.5;
     default:
       return this._shotSpeed;
+    }
+  }
+
+  fire(from: Vector3, to: Vector3) {
+    this.shot.fire(from, to, this.id, this.shotSpeed);
+
+    if (this.ability.type == AbilityType.ShotGun) {
+      this.shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed);
+      this.shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed);
     }
   }
 
@@ -297,14 +306,14 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
         let v = this.ge.controller.shotVectorForMouse(position);
-        this.shot.fire(position, v.add(position), this.id, this.shotSpeed);
+        this.fire(position, v.add(position));
       }
 
       seq = this.ge.controller.padR.seq;
       if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
         this.fireSequence = seq;
         const v = this.ge.controller.shotVectorForPad();
-        this.shot.fire(position, v.add(position), this.id, this.shotSpeed);
+        this.fire(position, v.add(position));
       }
     }
 

@@ -7,6 +7,7 @@ export const AbilityType = {
   None: 0,
   SpeedDown: 1,
   SpeedUp: 2,
+  ShotGun: 3,
 } as const;
 
 export type AbilityType = typeof AbilityType;
@@ -40,5 +41,17 @@ export default class Ability extends Model {
     const timeLeftInSec = Math.ceil(this.timeLeft / 1000);
 
     return prevTimeLeftInSec != timeLeftInSec;
+  }
+
+  resetTimeLeft() {
+    switch (this.type) {
+    case AbilityType.SpeedDown:
+    case AbilityType.SpeedUp:
+      this.timeLeft = 10000;
+      break;
+    default:
+      this.timeLeft = 0;
+      break;
+    }
   }
 }

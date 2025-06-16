@@ -109,6 +109,7 @@ export class Items extends Model implements ServerObserver {
     const lot = [
       AbilityType.SpeedDown,
       AbilityType.SpeedUp,
+      AbilityType.ShotGun,
     ];
     const abilityType = options.abilityType || lot[Math.floor(Math.random() * lot.length)];
 

@@ -52,6 +52,11 @@ class View implements HTMLRenderView<Ability> {
         this.el.classList.remove("--blinking");
       }
       break;
+    case AbilityType.ShotGun:
+      this.el.style.display = "initial";
+      this.image.style.backgroundImage = "var(--image-shot-gun)";
+      this.el.classList.remove("--blinking");
+      break;
     }
 
     if (model.obtained) {
