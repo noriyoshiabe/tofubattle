@@ -44,14 +44,6 @@ export default class Ability extends Model {
   }
 
   resetTimeLeft() {
-    switch (this.type) {
-    case AbilityType.SpeedDown:
-    case AbilityType.SpeedUp:
-      this.timeLeft = 10000;
-      break;
-    default:
-      this.timeLeft = 0;
-      break;
-    }
+    this.timeLeft = 10000;
   }
 }

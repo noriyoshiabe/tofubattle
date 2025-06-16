@@ -37,26 +37,21 @@ class View implements HTMLRenderView<Ability> {
     case AbilityType.SpeedDown:
       this.el.style.display = "initial";
       this.image.style.backgroundImage = "var(--image-speed-down)";
-      if (3 >= Math.ceil(model.timeLeft / 1000)) {
-        this.el.classList.add("--blinking");
-      } else {
-        this.el.classList.remove("--blinking");
-      }
       break;
     case AbilityType.SpeedUp:
       this.el.style.display = "initial";
       this.image.style.backgroundImage = "var(--image-speed-up)";
-      if (3 >= Math.ceil(model.timeLeft / 1000)) {
-        this.el.classList.add("--blinking");
-      } else {
-        this.el.classList.remove("--blinking");
-      }
       break;
     case AbilityType.ShotGun:
       this.el.style.display = "initial";
       this.image.style.backgroundImage = "var(--image-shot-gun)";
-      this.el.classList.remove("--blinking");
       break;
+    }
+
+    if (3 >= Math.ceil(model.timeLeft / 1000)) {
+      this.el.classList.add("--blinking");
+    } else {
+      this.el.classList.remove("--blinking");
     }
 
     if (model.obtained) {
