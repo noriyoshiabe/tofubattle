@@ -22,7 +22,7 @@ export default class Item extends Model {
   stage: Stage;
   ability: Ability;
 
-  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3, abilityType: number) {
+  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3, abilityType: number, question: boolean) {
     super(ge);
 
     this.id = id;
@@ -31,6 +31,7 @@ export default class Item extends Model {
 
     this.ability = new Ability(ge);
     this.ability.type = abilityType;
+    this.ability.question = question;
     this.appendChild(this.ability);
 
     this.stage = stage;
@@ -90,16 +91,12 @@ export class Items extends Model implements ServerObserver {
   }
 
   feed(position: Vector3, options: {
-    remote: boolean;
-    id: string | null,
-    horizontalV: Vector3 | null,
-    abilityType: number | null;
-  } = {
-    remote: false,
-    id: null,
-    horizontalV: null,
-    abilityType: null,
-  }) {
+    remote?: boolean;
+    id?: string,
+    horizontalV?: Vector3,
+    abilityType?: number;
+    question?: boolean;
+  } = {}) {
     const id = options.id || ulid();
     const horizontalV = options.horizontalV || (() => {
       const v =  Vector3.random(10)
@@ -113,13 +110,14 @@ export class Items extends Model implements ServerObserver {
       AbilityType.ShotGun,
     ];
     const abilityType = options.abilityType || lot[Math.floor(Math.random() * lot.length)];
+    const question = options.question != undefined ? options.question : !options.abilityType;
 
-    const item = new Item(this.ge, this.stage, id, position, horizontalV, abilityType);
+    const item = new Item(this.ge, this.stage, id, position, horizontalV, abilityType, question);
     this.ge.appendModel(item);
     this.items[item.id] = item;
 
     if (!options.remote) {
-      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV, abilityType));
+      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV, abilityType, question));
     }
   }
 
@@ -151,8 +149,8 @@ export class Items extends Model implements ServerObserver {
     switch (message.type) {
     case PacketType.Item:
       {
-        const { id, position, horizontalV, abilityType } = ItemPacket.decode(message.data);
-        this.feed(position, { remote: true, id, horizontalV, abilityType });
+        const { id, position, horizontalV, abilityType, question } = ItemPacket.decode(message.data);
+        this.feed(position, { remote: true, id, horizontalV, abilityType, question });
       }
       break;
     case PacketType.ItemObtain:

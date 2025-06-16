@@ -15,6 +15,7 @@ export default class Ability extends Model {
   type: number = AbilityType.None;
   timeLeft: number = 15000;
   obtained: boolean = false;
+  question: boolean = false;
 
   constructor(ge: Engine) {
     super(ge);

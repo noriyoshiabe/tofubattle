@@ -29,23 +29,28 @@ class View implements HTMLRenderView<Ability> {
 
     this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
 
-    switch (model.type) {
-    case AbilityType.None:
-      this.el.style.display = "none";
-      this.image.style.backgroundImage = "var(--image-none)";
-      break;
-    case AbilityType.SpeedDown:
+    if (model.question) {
       this.el.style.display = "initial";
-      this.image.style.backgroundImage = "var(--image-speed-down)";
-      break;
-    case AbilityType.SpeedUp:
-      this.el.style.display = "initial";
-      this.image.style.backgroundImage = "var(--image-speed-up)";
-      break;
-    case AbilityType.ShotGun:
-      this.el.style.display = "initial";
-      this.image.style.backgroundImage = "var(--image-shot-gun)";
-      break;
+      this.image.style.backgroundImage = "var(--image-question)";
+    } else {
+      switch (model.type) {
+      case AbilityType.None:
+        this.el.style.display = "none";
+        this.image.style.backgroundImage = "var(--image-none)";
+        break;
+      case AbilityType.SpeedDown:
+        this.el.style.display = "initial";
+        this.image.style.backgroundImage = "var(--image-speed-down)";
+        break;
+      case AbilityType.SpeedUp:
+        this.el.style.display = "initial";
+        this.image.style.backgroundImage = "var(--image-speed-up)";
+        break;
+      case AbilityType.ShotGun:
+        this.el.style.display = "initial";
+        this.image.style.backgroundImage = "var(--image-shot-gun)";
+        break;
+      }
     }
 
     if (3 >= Math.ceil(model.timeLeft / 1000)) {
