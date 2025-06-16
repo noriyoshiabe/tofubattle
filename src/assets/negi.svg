@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120px" height="120px" viewBox="0 0 120 120" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>negi</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <rect id="path-1" x="23.8431458" y="41.491378" width="29" height="77"></rect>
+        <rect id="path-2" x="63.7946789" y="10.0398449" width="29" height="60"></rect>
+        <polygon id="path-3" points="46.6606185 2.66567434 75.6606185 2.66567434 75.6606185 66.6138127 69.3531972 77.6189931 46.6606185 66.6138127"></polygon>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group" transform="translate(4.000000, 1.000000)">
+            <g id="Rectangle" transform="translate(38.343146, 79.991378) rotate(45.000000) translate(-38.343146, -79.991378) ">
+                <use fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-1"></use>
+                <rect stroke="#000000" stroke-width="5" x="26.3431458" y="43.991378" width="24" height="72"></rect>
+            </g>
+            <g id="Rectangle" transform="translate(78.294679, 40.039845) rotate(45.000000) translate(-78.294679, -40.039845) ">
+                <use fill="#7ED321" fill-rule="evenodd" xlink:href="#path-2"></use>
+                <rect stroke="#000000" stroke-width="5" x="66.2946789" y="12.5398449" width="24" height="55"></rect>
+            </g>
+            <g id="Rectangle" transform="translate(61.160618, 40.142334) rotate(15.000000) translate(-61.160618, -40.142334) ">
+                <use fill="#7ED321" fill-rule="evenodd" xlink:href="#path-3"></use>
+                <path stroke="#000000" stroke-width="5" d="M49.1606185,5.16567434 L73.1606185,5.16567434 L73.1606185,65.9481842 L68.3445075,74.3513284 L49.1606185,65.047751 L49.1606185,5.16567434 Z"></path>
+            </g>
+        </g>
+    </g>
+</svg>

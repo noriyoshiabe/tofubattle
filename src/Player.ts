@@ -3,7 +3,7 @@ import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import type { State } from './Tofu';
 import Shot from './Shot';
-import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket, AbilityPacket } from './Packet';
 import Stage from './Stage';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
@@ -11,6 +11,7 @@ import Peer from "./Peer";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import { Items } from "./Item";
+import { AbilityType } from "./Ability";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -26,7 +27,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   autoRecovery: boolean = true;
   autoRecoveryInterval: number = 200;
   fireSequence: number = 0;
-  speed: number = 100;
+  _speed: number = 50;
+  _shotSpeed: number = 50;
   lastPosition: Vector3;
   entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
@@ -50,7 +52,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     this.info.nickname = this.ge.setting.nickname;
     this.hue = this.ge.setting.color;
-    this.speed = this.ge.setting.playerSpeed;
+    this._speed = this.ge.setting.playerSpeed;
+    this._shotSpeed = this.ge.setting.shotSpeed;
     this.autoRecovery = this.ge.setting.autoRecovery;
     this.autoRecoveryInterval = this.ge.setting.autoRecoveryInterval;
 
@@ -74,14 +77,17 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     switch (attribute) {
     case "nickname":
       this.info.nickname = setting.nickname;
-      this.srv.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      this.srv.broadcast(this.makeProfilePacket());
       break;
     case "color":
       this.hue = setting.color;
-      this.srv.broadcast(ProfilePacket.encode(this.info.nickname, this.hue));
+      this.srv.broadcast(this.makeProfilePacket());
       break;
     case "playerSpeed":
-      this.speed = setting.playerSpeed;
+      this._speed = setting.playerSpeed;
+      break;
+    case "shotSpeed":
+      this._shotSpeed = setting.shotSpeed;
       break;
     case "autoRecovery":
       this.autoRecovery = setting.autoRecovery;
@@ -99,7 +105,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   start() {
     this.ready = true;
     this.changeState("alive");
-    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.srv.broadcast(this.makeStatusPacket());
   }
 
   respawn() {
@@ -107,7 +113,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.entranceV = new Vector3([0, -15, 0]);
     this.modelMatrix.translate([0, 15, 0]);
     this.changeState("alive");
-    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.srv.broadcast(this.makeStatusPacket());
   }
 
   changeState(next: State) {
@@ -139,7 +145,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.damageDisplay.value = damage;
     this.damage = damage;
 
-    this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+    this.srv.broadcast(this.makeStatusPacket());
     this.srv.broadcast(DamagePacket.encode(damage));
   }
 
@@ -155,6 +161,41 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       v.rotateY([0, 0, 0], Math.random() * 30 - 15);
     }
     this.collideV = v;
+  }
+
+  applyAbility(type: number) {
+    this.ability.type = type;
+    this.ability.timeLeft = 10000;
+    this.ability.obtained = true;
+    this.srv.broadcast(this.makeAbilityPacket(true));
+  }
+
+  get speed() {
+    if (this.ability.type == AbilityType.SpeedDown) {
+      return this._speed * 0.3;
+    } else {
+      return this._speed;
+    }
+  }
+
+  get shotSpeed() {
+    if (this.ability.type == AbilityType.SpeedDown) {
+      return this._shotSpeed * 0.3;
+    } else {
+      return this._shotSpeed;
+    }
+  }
+
+  makeStatusPacket() {
+    return StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]);
+  }
+
+  makeProfilePacket() {
+    return ProfilePacket.encode(this.info.nickname, this.hue);
+  }
+
+  makeAbilityPacket(obtained: boolean = false) {
+    return AbilityPacket.encode(this.ability.type, this.ability.timeLeft, obtained);
   }
 
   update({dt, now}: Engine) {
@@ -190,6 +231,9 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
         const items = this.ge.queryModel(Items);
         items.feed(this.position);
+
+        this.ability.type = AbilityType.None;
+        this.ability.timeLeft = 0;
       }
       break;
     case "dead":
@@ -247,14 +291,14 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;
         let v = this.ge.controller.shotVectorForMouse(position);
-        this.shot.fire(position, v.add(position), this.id);
+        this.shot.fire(position, v.add(position), this.id, this.shotSpeed);
       }
 
       seq = this.ge.controller.padR.seq;
       if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
         this.fireSequence = seq;
         const v = this.ge.controller.shotVectorForPad();
-        this.shot.fire(position, v.add(position), this.id);
+        this.shot.fire(position, v.add(position), this.id, this.shotSpeed);
       }
     }
 
@@ -272,17 +316,27 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.collider.transform = this.modelMatrix;
 
     if (needNotify) {
-      this.srv.broadcast(StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+      this.srv.broadcast(this.makeStatusPacket());
+    }
+
+    if (this.ability.type != AbilityType.None) {
+      const needAbilityNotyfy = this.ability.decrementTimeLeft(dt);
+      if (needAbilityNotyfy) {
+        this.srv.broadcast(this.makeAbilityPacket());
+      }
     }
   }
 
   onServerPeerMessage(_: Server, peer: Peer, message: Message) {
     switch (message.type) {
     case PacketType.StatusInquiry:
-      this.srv.unicast(peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
+      this.srv.unicast(peer.id, this.makeStatusPacket());
       break;
     case PacketType.ProfileInquiry:
-      this.srv.unicast(peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
+      this.srv.unicast(peer.id, this.makeProfilePacket());
+      break;
+    case PacketType.AbilityInquiry:
+      this.srv.unicast(peer.id, this.makeAbilityPacket());
       break;
     case PacketType.CollideV:
       if (this.collideV.isZero()) {
@@ -293,7 +347,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   }
 
   onServerConnectedPeer(_: Server, peer: Peer) {
-    this.srv.unicast(peer.id, StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]));
-    this.srv.unicast(peer.id, ProfilePacket.encode(this.info.nickname, this.hue));
+    this.srv.unicast(peer.id, this.makeStatusPacket());
+    this.srv.unicast(peer.id, this.makeProfilePacket());
+    this.srv.unicast(peer.id, this.makeAbilityPacket());
   }
 }

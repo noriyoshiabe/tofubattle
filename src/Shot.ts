@@ -6,8 +6,6 @@ import Player from './Player';
 import Stage from './Stage';
 import Enemy, { Enemies } from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
-import { Setting } from "./Setting";
-import type { SettingAttribute, SettingObserver } from "./Setting";
 import ShotRenderer from './ShotRenderer';
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
@@ -51,11 +49,10 @@ class Bullet {
   }
 }
 
-export default class Shot extends Model implements SettingObserver, ServerObserver {
+export default class Shot extends Model implements ServerObserver {
   srv: Server;
   stage: Stage;
   bullets: Array<Bullet>;
-  speed: number = 50;
 
   constructor(ge: Engine, srv: Server, stage: Stage) {
     super(ge);
@@ -66,26 +63,14 @@ export default class Shot extends Model implements SettingObserver, ServerObserv
     this.stage = stage;
     this.bullets = [];
 
-    this.speed = this.ge.setting.shotSpeed;
-    this.ge.setting.addObserver(this);
-
     this.rendererClass = ShotRenderer;
   }
 
   destroy() {
     this.srv.removeObserver(this);
-    this.ge.setting.removeObserver(this);
   }
 
-  onSettingChange(setting: Setting, attribute: SettingAttribute) {
-    switch (attribute) {
-    case "shotSpeed":
-      this.speed = setting.shotSpeed;
-      break;
-    }
-  }
-
-  fire(from: Vector3, to: Vector3, shooterId: string, speed: number = this.speed, options = {remote: false}) {
+  fire(from: Vector3, to: Vector3, shooterId: string, speed: number, options = {remote: false}) {
     const bullet = new Bullet(from, to, speed, shooterId);
 
     this.bullets.push(bullet);

@@ -1,0 +1,55 @@
+.Ability {
+  display: block;
+  top: 0;
+  left: 0;
+  position: fixed;
+  z-index: 1;
+  opacity: 1;
+
+  @keyframes blinking {
+      0.00% { opacity: 0; }
+     25.00% { opacity: 0; }
+     25.01% { opacity: 1; }
+     50.00% { opacity: 1; }
+     50.01% { opacity: 0; }
+     75.00% { opacity: 0; }
+     75.01% { opacity: 1; }
+    100.00% { opacity: 1; }
+  }
+
+  &.--blinking {
+    animation-duration: 0.5s;
+    animation-name: blinking;
+    animation-iteration-count: infinite;
+  }
+
+  .image {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    top: -18px;
+    left: -18px;
+
+    --image-none: none;
+    --image-speed-down: url(./assets/negi.svg);
+
+    background-image: var(--image-none);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+
+  @keyframes bound {
+      0.00% { opacity: 1; transform: translateY(0); }
+     50.00% { opacity: 1; transform: translateY(-25px); }
+    100.00% { opacity: 1; transform: translateY(0); }
+  }
+
+  &.--active {
+    .image {
+      animation-duration: 0.25s;
+      animation-name: bound;
+      animation-fill-mode: none;
+    }
+  }
+}

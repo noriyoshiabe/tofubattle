@@ -5,6 +5,7 @@ import { SphereCollider } from './Collider';
 import InfoTip from './InfoTip';
 import DamageDisplay from './DamageDisplay';
 import TofuRenderer from './TofuRenderer';
+import Ability from "./Ability";
 
 export type State = "alive" | "damage" | "dying" | "dead";
 export const State2Number: Record<State, number> = {
@@ -33,6 +34,7 @@ export default abstract class Tofu extends Model {
   damage: number = 0;
   damageDisplay: DamageDisplay;
   ready: boolean = false;
+  ability: Ability;
 
   constructor(ge: Engine) {
     super(ge);
@@ -43,6 +45,8 @@ export default abstract class Tofu extends Model {
     this.appendChild(this.info);
     this.damageDisplay = new DamageDisplay(ge, this);
     this.appendChild(this.damageDisplay);
+    this.ability = new Ability(ge, this);
+    this.appendChild(this.ability);
 
     this.rendererClass = TofuRenderer;
   }

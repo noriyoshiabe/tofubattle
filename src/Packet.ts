@@ -13,6 +13,8 @@ export const PacketType = {
   CollideV: 8,
   Item: 9,
   ItemObtain: 10,
+  Ability: 11,
+  AbilityInquiry: 12,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -40,11 +42,19 @@ export class StatusPacket {
     return concatBuffers(header, modelMatrix.buffer, paramater);
   }
 
-  static decode(data: ArrayBuffer): [Matrix4, number, number] {
+  static decode(data: ArrayBuffer): {
+    modelMatrix: Matrix4;
+    life: number;
+    stateNumber: number;
+  } {
     const matrixBuffer = data.slice(0, 64);
     const paramaterBuffer = data.slice(64);
     const paramaterView = new DataView(paramaterBuffer);
-    return [new Matrix4(matrixBuffer), paramaterView.getInt16(0), paramaterView.getUint8(2)];
+    return {
+      modelMatrix: new Matrix4(matrixBuffer),
+      life: paramaterView.getInt16(0),
+      stateNumber: paramaterView.getUint8(2),
+    };
   }
 };
 
@@ -175,3 +185,41 @@ export class ItemObtainPacket {
     return new TextDecoder().decode(idBuffer);
   }
 }
+
+export class AbilityPacket {
+  static encode(type: number, timeLeft: number, obtained: boolean) {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.Ability);
+
+    const paramater = new ArrayBuffer(4);
+    const paramaterView = new DataView(paramater);
+    paramaterView.setUint8(0, type);
+    paramaterView.setInt16(1, timeLeft);
+    paramaterView.setUint8(3, Number(obtained));
+
+    return concatBuffers(header, paramater);
+  }
+
+  static decode(data: ArrayBuffer): {
+    type: number;
+    timeLeft: number;
+    obtained: boolean;
+  } {
+    const paramaterView = new DataView(data);
+    return {
+      type: paramaterView.getUint8(0),
+      timeLeft: paramaterView.getInt16(1),
+      obtained: Boolean(paramaterView.getUint8(3)),
+    };
+  }
+};
+
+export class AbilityInquiryPacket {
+  static encode() {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.AbilityInquiry);
+    return header;
+  }
+};

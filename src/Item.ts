@@ -10,6 +10,7 @@ import Peer from "./Peer";
 import type { ServerObserver, Message } from "./Server";
 import { PacketType, ItemPacket, ItemObtainPacket } from './Packet';
 import Player from "./Player";
+import { AbilityType } from "./Ability";
 
 type State = "up" | "down" | "bound" | "stop";
 
@@ -20,6 +21,7 @@ export default class Item extends Model {
   state: State = "up";
   collider: SphereCollider;
   stage: Stage;
+  abilityType: number = AbilityType.SpeedDown;
 
   constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3) {
     super(ge);
@@ -121,7 +123,7 @@ export class Items extends Model implements ServerObserver {
 
         this.srv.broadcast(ItemObtainPacket.encode(item.id));
 
-        // TODO Apply item to player.
+        player.applyAbility(item.abilityType);
       }
     });
   }

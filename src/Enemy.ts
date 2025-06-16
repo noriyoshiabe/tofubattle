@@ -5,7 +5,8 @@ import Peer from "./Peer";
 import Player from "./Player";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
-import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket, CollideVPacket, DamagePacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket,
+  CollideVPacket, DamagePacket, AbilityPacket, AbilityInquiryPacket } from './Packet';
 
 export class Enemies extends Model implements ServerObserver {
   srv: Server;
@@ -47,6 +48,9 @@ export class Enemies extends Model implements ServerObserver {
     case PacketType.Profile:
       enemy.profileMessage = message;
       break;
+    case PacketType.Ability:
+      enemy.abilityMessage = message;
+      break;
     }
   }
 
@@ -58,12 +62,15 @@ export default class Enemy extends Tofu {
   srv: Server;
   id: string;
   statusMessage: Message | null = null; 
-  damageMessage: Message | null = null; 
   statusReceived: boolean = false;
   statusInquiriedAt: number = 0;
+  damageMessage: Message | null = null; 
   profileMessage: Message | null = null; 
   profileReceived: boolean = false;
   profileInquiriedAt: number = 0;
+  abilityMessage: Message | null = null; 
+  abilityReceived: boolean = false;
+  abilityInquiriedAt: number = 0;
 
   constructor(ge: Engine, srv: Server, id: string) {
     super(ge);
@@ -79,8 +86,9 @@ export default class Enemy extends Tofu {
     if (this.statusMessage) {
       this.statusReceived = true;
 
-      const [matrix, life, stateNumber] = StatusPacket.decode(this.statusMessage.data);
-      this.modelMatrix = matrix;
+      const { modelMatrix, life, stateNumber } = StatusPacket.decode(this.statusMessage.data);
+      
+      this.modelMatrix = modelMatrix;
       this.life = life;
 
       if (State2Number[this.state] != stateNumber) {
@@ -91,18 +99,18 @@ export default class Enemy extends Tofu {
       this.statusMessage = null;
     }
 
-    if (this.damageMessage) {
-      const damage = DamagePacket.decode(this.damageMessage.data)
-      this.damageDisplay.value = damage;
-      this.damage = damage;
-      this.damageMessage = null
-    }
-
     if (!this.statusReceived) {
       if (200 < ge.now - this.statusInquiriedAt) {
         this.srv.unicast(this.id, StatusInquiryPacket.encode());
         this.statusInquiriedAt = ge.now;
       }
+    }
+
+    if (this.damageMessage) {
+      const damage = DamagePacket.decode(this.damageMessage.data)
+      this.damageDisplay.value = damage;
+      this.damage = damage;
+      this.damageMessage = null
     }
 
     if (this.profileMessage) {
@@ -120,8 +128,24 @@ export default class Enemy extends Tofu {
       }
     }
 
+    if (this.abilityMessage) {
+      this.abilityReceived = true;
+      const ability = AbilityPacket.decode(this.abilityMessage.data);
+      this.ability.type = ability.type;
+      this.ability.timeLeft = ability.timeLeft;
+      this.ability.obtained = ability.obtained;
+      this.abilityMessage = null;
+    }
+
+    if (!this.abilityReceived) {
+      if (200 < ge.now - this.abilityInquiriedAt) {
+        this.srv.unicast(this.id, AbilityInquiryPacket.encode());
+        this.abilityInquiriedAt = ge.now;
+      }
+    }
+
     if (!this.ready) {
-      if (this.statusReceived && this.profileReceived) {
+      if (this.statusReceived && this.profileReceived && this.abilityReceived) {
         this.ready = true;
       }
     }
