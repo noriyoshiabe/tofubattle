@@ -12,31 +12,99 @@ import Ability, { AbilityType } from "./Ability";
 import { randomBase62 } from "./Util";
 
 type State = "up" | "down" | "bound" | "stop";
+const State2Number: Record<State, number> = {
+  "up": 0,
+  "down": 1,
+  "bound": 2,
+  "stop": 3,
+};
+const Number2State: Record<string, State> = {
+  "0": "up",
+  "1": "down",
+  "2": "bound",
+  "3": "stop",
+};
 
 export default class Item extends Model {
   id: string;
-  verticalV: number = 1;
+  verticalV: number;
   horizontalV: Vector3;
-  state: State = "up";
-  collider: SphereCollider;
-  stage: Stage;
+  state: State;
   ability: Ability;
 
-  constructor(ge: Engine, stage: Stage, id: string, position: Vector3, horizontalV: Vector3, abilityType: number, question: boolean) {
+  stage: Stage;
+  collider: SphereCollider;
+
+  static local(
+    ge: Engine,
+    stage: Stage,
+    position: Vector3,
+    abilityType: number
+  ) {
+    const id = randomBase62(8);
+
+    const verticalV = 1;
+    const horizontalV = Vector3.random(10)
+    horizontalV.y = 0;
+
+    const state = "up";
+
+    const question = !abilityType;
+
+    const lot = [
+      AbilityType.SpeedDown,
+      AbilityType.SpeedUp,
+      AbilityType.ShotGun,
+    ];
+    
+    abilityType = abilityType || lot[Math.floor(Math.random() * lot.length)];
+    const abilityTimeLeft = Ability.timeLeftFor(abilityType);
+
+    return new Item(
+      ge,
+      stage,
+      id,
+      position,
+      verticalV,
+      horizontalV,
+      state,
+      abilityType,
+      abilityTimeLeft,
+      question
+    );
+  }
+
+  constructor(
+    ge: Engine,
+    stage: Stage,
+    id: string,
+    position: Vector3,
+    verticalV: number,
+    horizontalV: Vector3,
+    state: State,
+    abilityType: number,
+    abilityTimeLeft: number,
+    question: boolean,
+  ) {
     super(ge);
 
     this.id = id;
     this.modelMatrix = Matrix4.fromTranslation(position);
+    this.verticalV = verticalV;
     this.horizontalV = horizontalV;
+    this.state = state;
 
     this.ability = new Ability(ge);
     this.ability.type = abilityType;
+    this.ability.timeLeft = abilityTimeLeft;
     this.ability.question = question;
+
     this.appendChild(this.ability);
 
     this.stage = stage;
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 0.5);
+    this.collider.transform = this.modelMatrix;
   }
 
   update(ge: Engine) {
@@ -90,35 +158,50 @@ export class Items extends Model implements ServerObserver {
     this.srv.removeObserver(this);
   }
 
-  feed(position: Vector3, options: {
-    remote?: boolean;
-    id?: string,
-    horizontalV?: Vector3,
-    abilityType?: number;
-    question?: boolean;
-  } = {}) {
-    const id = options.id || randomBase62(8);
-    const horizontalV = options.horizontalV || (() => {
-      const v =  Vector3.random(10)
-      v.y = 0;
-      return v;
-    })();
+  feed(
+    position: Vector3,
+    abilityType: number,
+    remote?: {
+      id: string,
+      verticalV: number;
+      horizontalV: Vector3,
+      state: State,
+      abilityTimeLeft: number;
+      question: boolean;
+    }
+  ) {
+    const item = remote ? new Item(
+      this.ge,
+      this.stage,
+      remote.id,
+      position,
+      remote.verticalV,
+      remote.horizontalV,
+      remote.state,
+      abilityType,
+      remote.abilityTimeLeft,
+      remote.question
+    ) : Item.local(this.ge, this.stage, position, abilityType);
 
-    const lot = [
-      AbilityType.SpeedDown,
-      AbilityType.SpeedUp,
-      AbilityType.ShotGun,
-    ];
-    const abilityType = options.abilityType || lot[Math.floor(Math.random() * lot.length)];
-    const question = options.question != undefined ? options.question : !options.abilityType;
-
-    const item = new Item(this.ge, this.stage, id, position, horizontalV, abilityType, question);
     this.ge.appendModel(item);
     this.items[item.id] = item;
 
-    if (!options.remote) {
-      this.srv.broadcast(ItemPacket.encode(item.id, position, horizontalV, abilityType, question));
+    if (!remote) {
+      this.srv.broadcast(this.makeItemPacket(item));
     }
+  }
+
+  makeItemPacket(item: Item) {
+    return ItemPacket.encode(
+      item.id,
+      item.modelMatrix.translation(),
+      item.verticalV,
+      item.horizontalV,
+      State2Number[item.state],
+      item.ability.type,
+      item.ability.timeLeft,
+      item.ability.question
+    );
   }
 
   update(ge: Engine) {
@@ -149,8 +232,17 @@ export class Items extends Model implements ServerObserver {
     switch (message.type) {
     case PacketType.Item:
       {
-        const { id, position, horizontalV, abilityType, question } = ItemPacket.decode(message.data);
-        this.feed(position, { remote: true, id, horizontalV, abilityType, question });
+        const { id, position, verticalV, horizontalV, state, abilityType, abilityTimeLeft, question } = ItemPacket.decode(message.data);
+        if (!this.items[id]) {
+          this.feed(position, abilityType, {
+            id,
+            verticalV,
+            horizontalV,
+            state: Number2State[state],
+            abilityTimeLeft,
+            question,
+          });
+        }
       }
       break;
     case PacketType.ItemObtain:
@@ -164,5 +256,11 @@ export class Items extends Model implements ServerObserver {
       }
       break;
     }
+  }
+
+  onServerConnectedPeer(_: Server, peer: Peer) {
+    Object.values(this.items).forEach((item) => {
+      this.srv.unicast(peer.id, this.makeItemPacket(item));
+    });
   }
 }

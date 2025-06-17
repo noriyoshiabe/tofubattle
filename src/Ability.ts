@@ -39,6 +39,10 @@ export default class Ability extends Model {
   }
 
   resetTimeLeft() {
-    this.timeLeft = 15000;
+    this.timeLeft = Ability.timeLeftFor(this.type);;
+  }
+
+  static timeLeftFor(_: number) {
+    return 15000;
   }
 }

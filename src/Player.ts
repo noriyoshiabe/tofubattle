@@ -182,7 +182,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   dropAbility() {
     if (this.ability.type != AbilityType.None) {
       const items = this.ge.queryModel(Items);
-      items.feed(this.position, { abilityType: this.ability.type });
+      items.feed(this.position, this.ability.type);
 
       this.ability.type = AbilityType.None;
       this.ability.timeLeft = 0;
@@ -273,7 +273,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         needNotify = true;
 
         const items = this.ge.queryModel(Items);
-        items.feed(this.position, { abilityType: this.ability.type });
+        items.feed(this.position, this.ability.type);
 
         this.ability.type = AbilityType.None;
         this.ability.timeLeft = 0;

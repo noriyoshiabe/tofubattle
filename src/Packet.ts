@@ -151,15 +151,27 @@ export class CollideVPacket {
 };
 
 export class ItemPacket {
-  static encode(id: string, position: Vector3, horizontalV: Vector3, abilityType: number, question: boolean) {
+  static encode(
+    id: string,
+    position: Vector3,
+    verticalV: number,
+    horizontalV: Vector3,
+    state: number,
+    abilityType: number,
+    abilityTimeLeft: number,
+    question: boolean
+  ) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Item);
     const idBuffer = new TextEncoder().encode(id).buffer;
-    const paramater = new ArrayBuffer(2);
+    const paramater = new ArrayBuffer(9);
     const paramaterView = new DataView(paramater);
-    paramaterView.setUint8(0, abilityType);
-    paramaterView.setUint8(1, Number(question));
+    paramaterView.setFloat32(0, verticalV);
+    paramaterView.setUint8(4, state);
+    paramaterView.setUint8(5, abilityType);
+    paramaterView.setInt16(6, abilityTimeLeft);
+    paramaterView.setUint8(8, Number(question));
     return concatBuffers(header, idBuffer, position.buffer, horizontalV.buffer, paramater);
   }
 
@@ -172,9 +184,12 @@ export class ItemPacket {
     return {
       id: new TextDecoder().decode(idBuffer),
       position: new Vector3(positionBuffer),
+      verticalV: paramaterView.getFloat32(0),
       horizontalV: new Vector3(horizontalVBuffer),
-      abilityType: paramaterView.getUint8(0),
-      question: Boolean(paramaterView.getUint8(1)),
+      state: paramaterView.getUint8(4),
+      abilityType: paramaterView.getUint8(5),
+      abilityTimeLeft: paramaterView.getInt16(6),
+      question: Boolean(paramaterView.getUint8(8)),
     };
   }
 };
