@@ -1,0 +1,51 @@
+.KillCountDisplay {
+  display: block;
+  top: 0;
+  left: 0;
+  position: fixed;
+  z-index: 3;
+
+  .container {
+    opacity: 0;
+
+    @keyframes fade {
+        0.00% { opacity: 1; transform: translateY(0); }
+       50.00% { opacity: 1; transform: translateY(-30px); }
+      100.00% { opacity: 0; transform: translateY(-30px); }
+    }
+
+    &.--active {
+      animation-duration: 0.5s;
+      animation-name: fade;
+      animation-fill-mode: none;
+    }
+
+    .star {
+      text-indent: -1.5px;
+      line-height: 20px;
+      position: absolute;
+      display: block;
+      width: 20px;
+      height: 20px;
+      left: -10px;
+      top: -10px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .count {
+      position: absolute;
+      display: block;
+      left: -25px;
+      top: -23px;
+      width: 50px;
+      height: 12px;
+      font-size: 12px;
+      line-height: 12px;
+      font-weight: bold;
+      text-align: center;
+      color: white;
+      text-shadow: 0 0 2px black, 0 0 2px black;
+    }
+  }
+}

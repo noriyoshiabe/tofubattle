@@ -3,7 +3,8 @@ import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import type { State } from './Tofu';
 import Shot from './Shot';
-import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket, AbilityPacket } from './Packet';
+import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
+  AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
 import Stage from './Stage';
 import { Setting } from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
@@ -13,6 +14,7 @@ import type { ServerObserver, Message } from "./Server";
 import { Items } from "./Item";
 import { AbilityType } from "./Ability";
 import Session from "./Session";
+import Enemy from "./Enemy";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -62,6 +64,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     this.ability.type = Session.current.ability.type;
     this.ability.timeLeft = Session.current.ability.timeLeft;
+    this.killCount = Session.current.killCount;
   }
 
   destroy() {
@@ -195,6 +198,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   saveSesstion() {
     Session.current.ability.type = this.ability.type;
     Session.current.ability.timeLeft = this.ability.timeLeft;
+    Session.current.killCount = this.killCount;
     Session.save();
   }
 
@@ -280,6 +284,10 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.srv.broadcast(this.makeAbilityPacket());
 
         this.saveSesstion()
+
+        if (this.killer instanceof Enemy) {
+          this.srv.unicast(this.killer.id, KilledPacket.encode());
+        }
       }
       break;
     case "dead":
@@ -390,6 +398,12 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.collideV = CollideVPacket.decode(message.data);
         this.dropAbility();
       }
+      break;
+    case PacketType.Killed:
+      this.killCount++;
+      this.killCountDisplay.value = this.killCount;
+      this.saveSesstion();
+      this.srv.broadcast(KillCountPacket.encode(this.killCount));
       break;
     }
   }

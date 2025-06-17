@@ -6,6 +6,7 @@ import InfoTip from './InfoTip';
 import DamageDisplay from './DamageDisplay';
 import TofuRenderer from './TofuRenderer';
 import Ability from "./Ability";
+import KillCountDisplay from './KillCountDisplay';
 
 export type State = "alive" | "damage" | "dying" | "dead";
 export const State2Number: Record<State, number> = {
@@ -35,6 +36,8 @@ export default abstract class Tofu extends Model {
   damageDisplay: DamageDisplay;
   ready: boolean = false;
   ability: Ability;
+  killCount: number = 0;
+  killCountDisplay: KillCountDisplay;
 
   constructor(ge: Engine) {
     super(ge);
@@ -45,6 +48,8 @@ export default abstract class Tofu extends Model {
     this.appendChild(this.info);
     this.damageDisplay = new DamageDisplay(ge, this);
     this.appendChild(this.damageDisplay);
+    this.killCountDisplay = new KillCountDisplay(ge, this);
+    this.appendChild(this.killCountDisplay);
 
     this.ability = new Ability(ge);
     this.ability.modelMatrix = Matrix4.fromTranslation([0, 0.75, 0]);

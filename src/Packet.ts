@@ -15,6 +15,8 @@ export const PacketType = {
   ItemObtain: 10,
   Ability: 11,
   AbilityInquiry: 12,
+  Killed: 13,
+  KillCount: 14,
 } as const;
 
 export type PacketType = typeof PacketType;
@@ -244,5 +246,31 @@ export class AbilityInquiryPacket {
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.AbilityInquiry);
     return header;
+  }
+};
+
+export class KilledPacket {
+  static encode() {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.Killed);
+    return header;
+  }
+};
+
+export class KillCountPacket {
+  static encode(count: number) {
+    const header = new ArrayBuffer(1);
+    const headerView = new DataView(header);
+    headerView.setUint8(0, PacketType.KillCount);
+    const countBuffer = new ArrayBuffer(2);
+    const countView = new DataView(countBuffer);
+    countView.setUint16(0, count);
+    return concatBuffers(header, countBuffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    const countView = new DataView(data);
+    return countView.getUint16(0);
   }
 };

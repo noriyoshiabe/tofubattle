@@ -9,6 +9,7 @@ import TofuRenderer from "./TofuRenderer";
 import InfoTipRenderer from "./InfoTipRenderer";
 import DamageDisplayRenderer from "./DamageDisplayRenderer";
 import AbilityRenderer from "./AbilityRenderer";
+import KillCountDisplayRenderer from "./KillCountDisplayRenderer";
 
 export type Context = {
   ge: Engine;
@@ -28,6 +29,7 @@ export function createContext(): Context {
   ge.registerRenderer(new InfoTipRenderer(ge));
   ge.registerRenderer(new DamageDisplayRenderer(ge));
   ge.registerRenderer(new AbilityRenderer(ge));
+  ge.registerRenderer(new KillCountDisplayRenderer(ge));
 
   return {
     ge,

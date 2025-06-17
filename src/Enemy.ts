@@ -6,7 +6,7 @@ import Player from "./Player";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket,
-  CollideVPacket, DamagePacket, AbilityPacket, AbilityInquiryPacket } from './Packet';
+  CollideVPacket, DamagePacket, AbilityPacket, AbilityInquiryPacket, KillCountPacket } from './Packet';
 
 export class Enemies extends Model implements ServerObserver {
   srv: Server;
@@ -51,6 +51,9 @@ export class Enemies extends Model implements ServerObserver {
     case PacketType.Ability:
       enemy.abilityMessage = message;
       break;
+    case PacketType.KillCount:
+      enemy.killCountMessage = message;
+      break;
     }
   }
 
@@ -71,6 +74,7 @@ export default class Enemy extends Tofu {
   abilityMessage: Message | null = null; 
   abilityReceived: boolean = false;
   abilityInquiriedAt: number = 0;
+  killCountMessage: Message | null = null; 
 
   constructor(ge: Engine, srv: Server, id: string) {
     super(ge);
@@ -142,6 +146,12 @@ export default class Enemy extends Tofu {
         this.srv.unicast(this.id, AbilityInquiryPacket.encode());
         this.abilityInquiriedAt = ge.now;
       }
+    }
+
+    if (this.killCountMessage) {
+      this.killCount = KillCountPacket.decode(this.killCountMessage.data);
+      this.killCountDisplay.value = this.killCount;
+      this.killCountMessage = null;
     }
 
     if (!this.ready) {
