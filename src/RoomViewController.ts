@@ -13,6 +13,7 @@ import type { Context } from "./Context";
 import Server from "./Server";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
+import Session from "./Session";
 
 export default class RoomViewController implements ViewController, ServerObserver, PlayerObserver {
   el: HTMLElement;
@@ -51,6 +52,8 @@ export default class RoomViewController implements ViewController, ServerObserve
     } else {
       throw new RedirectError("/");
     }
+
+    Session.load(srv.roomId);
 
     const stage = new Stage(ge);
     const shot = new Shot(ge, srv, stage);

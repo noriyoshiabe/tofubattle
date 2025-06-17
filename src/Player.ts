@@ -12,6 +12,7 @@ import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import { Items } from "./Item";
 import { AbilityType } from "./Ability";
+import Session from "./Session";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -58,6 +59,9 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.autoRecoveryInterval = this.ge.setting.autoRecoveryInterval;
 
     this.ge.setting.addObserver(this);
+
+    this.ability.type = Session.current.ability.type;
+    this.ability.timeLeft = Session.current.ability.timeLeft;
   }
 
   destroy() {
@@ -171,6 +175,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.ability.resetTimeLeft();
     this.ability.obtained = true;
     this.srv.broadcast(this.makeAbilityPacket(true));
+
+    this.saveSesstion();
   }
 
   dropAbility() {
@@ -181,7 +187,15 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       this.ability.type = AbilityType.None;
       this.ability.timeLeft = 0;
       this.srv.broadcast(this.makeAbilityPacket());
+
+      this.saveSesstion();
     }
+  }
+
+  saveSesstion() {
+    Session.current.ability.type = this.ability.type;
+    Session.current.ability.timeLeft = this.ability.timeLeft;
+    Session.save();
   }
 
   get speed() {
@@ -264,6 +278,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.ability.type = AbilityType.None;
         this.ability.timeLeft = 0;
         this.srv.broadcast(this.makeAbilityPacket());
+
+        this.saveSesstion()
       }
       break;
     case "dead":
@@ -353,6 +369,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       const needAbilityNotyfy = this.ability.decrementTimeLeft(dt);
       if (needAbilityNotyfy) {
         this.srv.broadcast(this.makeAbilityPacket());
+        this.saveSesstion();
       }
     }
   }
