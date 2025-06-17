@@ -84,14 +84,6 @@ export default class Server implements PeerObserver, SettingObserver {
   }
 
   connect() {
-    if (location.hash.match(/^#.*/)) {
-      this.roomId = location.hash.substring(1);
-    } else {
-      this.roomId = ulid();
-      const pathname = location.pathname + "#" + this.roomId;
-      history.replaceState(null, "", pathname);
-    }
-
     this.debugLog("connect.");
 
     this.disposeSocket();

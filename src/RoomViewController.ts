@@ -7,6 +7,7 @@ import { debugView } from "./DebugView";
 import type { ViewController } from "./ViewController";
 import SettingModal from "./SettingModal";
 import EntryView from "./EntryView";
+import { RedirectError } from "./Router";
 
 import type { Context } from "./Context";
 import Server from "./Server";
@@ -44,6 +45,12 @@ export default class RoomViewController implements ViewController, ServerObserve
 
   async viewWillAppear() {
     const { ge, srv } = this.ctx;
+
+    if (location.hash.match(/^#.*/)) {
+      srv.roomId = location.hash.substring(1);
+    } else {
+      throw new RedirectError("/");
+    }
 
     const stage = new Stage(ge);
     const shot = new Shot(ge, srv, stage);

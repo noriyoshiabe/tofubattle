@@ -1,5 +1,4 @@
 import type { ViewController } from "./ViewController";
-import { nullAs } from "./Util";
 
 type Route = {
   pathname: string;
@@ -10,9 +9,17 @@ export type State = {
   href: string;
 };
 
+export class RedirectError extends Error {
+  href: string;
+  constructor(href: string) {
+    super("redirect to " + href);
+    this.href = href;
+  }
+}
+
 export default class Router {
   routeMap: Record<string, ViewController> = {};
-  current = nullAs<ViewController>();
+  current: ViewController | null = null;
 
   constructor(routes: Route[]) {
     routes.forEach((r) => this.routeMap[r.pathname] = r.controller);
@@ -27,18 +34,22 @@ export default class Router {
       throw new Error("* is not defined in route map.");
     }
 
-    await controller.viewWillAppear?.();
+    try {
+      await controller.viewWillAppear?.();
 
-    document.body.appendChild(controller.el);
-    const state: State = { href: location.href };
-    window.history.pushState(state, "", location.pathname + location.hash);
+      document.body.appendChild(controller.el);
+      const state: State = { href: location.href };
+      window.history.pushState(state, "", location.pathname + location.hash);
 
-    await controller.viewDidAppear?.();
+      await controller.viewDidAppear?.();
 
-    this.current = controller;
+      this.current = controller;
+    } catch (e: unknown) {
+      this.onRouteError(e);
+    }
   }
 
-  async transit(href: string, opt: { pop: boolean } = { pop: false }) {
+  async transit(href: string, opt: { pop?: boolean, redirect?: boolean } = {}) {
     const url = new URL(href);
 
     const next = this.routeMap[url.pathname] || this.routeMap["*"];
@@ -46,21 +57,30 @@ export default class Router {
       throw new Error("* is not defined in route map.");
     }
 
-    if (!opt.pop) {
+    try {
       const state: State = { href: url.href };
-      window.history.pushState(state, "", url.pathname + url.hash);
+
+      if (!opt.pop) {
+        if (opt.redirect) {
+          window.history.replaceState(state, "", url.pathname + url.hash);
+        } else {
+          window.history.pushState(state, "", url.pathname + url.hash);
+        }
+      }
+
+      await next.viewWillAppear?.();
+      await this.current?.viewWillDisappear?.();
+
+      this.current && document.body.removeChild(this.current.el);
+      document.body.appendChild(next.el);
+
+      await next.viewDidAppear?.();
+      await this.current?.viewDidDisappear?.();
+
+      this.current = next;
+    } catch (e: unknown) {
+      this.onRouteError(e);
     }
-
-    await this.current.viewWillDisappear?.();
-    await next.viewWillAppear?.();
-
-    document.body.removeChild(this.current.el);
-    document.body.appendChild(next.el);
-
-    await this.current.viewDidDisappear?.();
-    await next.viewDidAppear?.();
-
-    this.current = next;
   }
 
   onClickLink(e: MouseEvent) {
@@ -100,6 +120,16 @@ export default class Router {
       (async () => {
         await this.transit((e.state as State).href, { pop: true });
       })();
+    }
+  }
+
+  onRouteError(e: unknown) {
+    if (e instanceof RedirectError) {
+      (async () => {
+        await this.transit(location.origin + e.href, { redirect: true });
+      })();
+    } else {
+      console.error(e);
     }
   }
 }
