@@ -135,3 +135,12 @@ export function debounce(callback: (...args: any[]) => void, delay: number) {
     }, delay);
   }
 }
+
+export function randomBase62(length: number) {
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  let result = "";
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}

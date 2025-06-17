@@ -1,4 +1,3 @@
-import { ulid } from "ulid";
 import { Vector3, Matrix4 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
@@ -10,6 +9,7 @@ import type { ServerObserver, Message } from "./Server";
 import { PacketType, ItemPacket, ItemObtainPacket } from './Packet';
 import Player from "./Player";
 import Ability, { AbilityType } from "./Ability";
+import { randomBase62 } from "./Util";
 
 type State = "up" | "down" | "bound" | "stop";
 
@@ -97,7 +97,7 @@ export class Items extends Model implements ServerObserver {
     abilityType?: number;
     question?: boolean;
   } = {}) {
-    const id = options.id || ulid();
+    const id = options.id || randomBase62(8);
     const horizontalV = options.horizontalV || (() => {
       const v =  Vector3.random(10)
       v.y = 0;

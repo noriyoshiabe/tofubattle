@@ -164,10 +164,10 @@ export class ItemPacket {
   }
 
   static decode(data: ArrayBuffer) {
-    const idBuffer = data.slice(0, 26);
-    const positionBuffer = data.slice(26, 38);
-    const horizontalVBuffer = data.slice(38, 50);
-    const paramaterBuffer = data.slice(50);
+    const idBuffer = data.slice(0, 8);
+    const positionBuffer = data.slice(8, 20);
+    const horizontalVBuffer = data.slice(20, 32);
+    const paramaterBuffer = data.slice(32);
     const paramaterView = new DataView(paramaterBuffer);
     return {
       id: new TextDecoder().decode(idBuffer),
@@ -189,7 +189,7 @@ export class ItemObtainPacket {
   }
 
   static decode(data: ArrayBuffer) {
-    const idBuffer = data.slice(0, 26);
+    const idBuffer = data.slice(0, 8);
     return new TextDecoder().decode(idBuffer);
   }
 }
