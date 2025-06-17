@@ -160,7 +160,7 @@ export default class Enemy extends Tofu {
     }
 
     if (!this.ready) {
-      if (this.statusReceived && this.profileReceived && this.abilityReceived) {
+      if (this.statusReceived && this.profileReceived && this.abilityReceived && this.state == "alive") {
         this.ready = true;
         this.ranking.updateRank();
       }
