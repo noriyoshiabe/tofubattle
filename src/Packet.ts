@@ -259,18 +259,22 @@ export class KilledPacket {
 };
 
 export class KillCountPacket {
-  static encode(count: number) {
+  static encode(count: number, silent: boolean) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.KillCount);
-    const countBuffer = new ArrayBuffer(2);
-    const countView = new DataView(countBuffer);
-    countView.setUint16(0, count);
-    return concatBuffers(header, countBuffer);
+    const paramater = new ArrayBuffer(3);
+    const paramaterView = new DataView(paramater);
+    paramaterView.setUint16(0, count);
+    paramaterView.setUint8(2, Number(silent));
+    return concatBuffers(header, paramater);
   }
 
   static decode(data: ArrayBuffer) {
-    const countView = new DataView(data);
-    return countView.getUint16(0);
+    const paramaterView = new DataView(data);
+    return {
+      count: paramaterView.getUint16(0),
+      silent: Boolean(paramaterView.getUint8(2)),
+    };
   }
 };

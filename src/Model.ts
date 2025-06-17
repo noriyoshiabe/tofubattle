@@ -8,6 +8,7 @@ export default abstract class Model {
   children: Model[] = [];
   parent: Model | null = null;
   rendererClass: RendererClass | null = null;
+  tag: string = "";
 
   constructor(ge: Engine) {
     this.ge = ge;

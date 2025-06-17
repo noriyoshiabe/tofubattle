@@ -10,6 +10,7 @@ import InfoTipRenderer from "./InfoTipRenderer";
 import DamageDisplayRenderer from "./DamageDisplayRenderer";
 import AbilityRenderer from "./AbilityRenderer";
 import KillCountDisplayRenderer from "./KillCountDisplayRenderer";
+import RankingRenderer from "./RankingRenderer";
 
 export type Context = {
   ge: Engine;
@@ -30,6 +31,7 @@ export function createContext(): Context {
   ge.registerRenderer(new DamageDisplayRenderer(ge));
   ge.registerRenderer(new AbilityRenderer(ge));
   ge.registerRenderer(new KillCountDisplayRenderer(ge));
+  ge.registerRenderer(new RankingRenderer(ge));
 
   return {
     ge,

@@ -149,14 +149,20 @@ export default class Enemy extends Tofu {
     }
 
     if (this.killCountMessage) {
-      this.killCount = KillCountPacket.decode(this.killCountMessage.data);
-      this.killCountDisplay.value = this.killCount;
+      const { count, silent } = KillCountPacket.decode(this.killCountMessage.data);
+      this.killCount = count;
+      this.killCountUpdatedAt = this.ge.now;
+      if (!silent) {
+        this.killCountDisplay.value = this.killCount;
+      }
+      this.ranking.updateRank();
       this.killCountMessage = null;
     }
 
     if (!this.ready) {
       if (this.statusReceived && this.profileReceived && this.abilityReceived) {
         this.ready = true;
+        this.ranking.updateRank();
       }
     }
 
@@ -177,5 +183,6 @@ export default class Enemy extends Tofu {
     this.ge.removeModel(this);
     this.info.destroy();
     this.damageDisplay.destroy();
+    this.ranking.updateRank();
   }
 }

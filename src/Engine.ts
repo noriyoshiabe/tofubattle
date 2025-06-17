@@ -17,6 +17,7 @@ export default class Engine {
   renderers: Renderer[] = [];
   models: Model[] = [];
   modelsByClassName: Record<string, Model[] | undefined> = {};
+  modelsByTagName: Record<string, Model[] | undefined> = {};
   _exit: boolean = true;
 
   constructor(setting: Setting) {
@@ -60,12 +61,21 @@ export default class Engine {
 
     this.modelsByClassName[model.constructor.name] ||= [];
     this.modelsByClassName[model.constructor.name]?.push(model);
+
+    if (model.tag) {
+      this.modelsByTagName[model.tag] ||= [];
+      this.modelsByTagName[model.tag]?.push(model);
+    }
   }
 
   removeModel(model: Model) {
     this.models = this.models.filter((m) => m !== model);
 
     this.modelsByClassName[model.constructor.name] = (this.modelsByClassName[model.constructor.name] ?? []).filter((m) => m !== model);
+
+    if (model.tag) {
+      this.modelsByTagName[model.tag] = (this.modelsByTagName[model.tag] ?? []).filter((m) => m !== model);
+    }
   }
 
   queryModels<T extends any>(targetClass: new (...args: any[]) => T): T[] {
@@ -74,6 +84,14 @@ export default class Engine {
 
   queryModel<T extends any>(targetClass: new (...args: any[]) => T): T {
     return this.queryModels(targetClass)[0] as unknown as T;
+  }
+
+  queryModelsByTag<T extends any>(tagName: string): T[] {
+    return (this.modelsByTagName[tagName] ?? []) as T[];
+  }
+
+  queryModelByTag<T extends any>(tagName: string): T {
+    return this.queryModelsByTag(tagName)[0] as unknown as T;
   }
 
   run() {
@@ -137,6 +155,7 @@ export default class Engine {
 
     this.models = [];
     this.modelsByClassName = {};
+    this.modelsByTagName = {};
 
     this._exit = true;
 

@@ -1,0 +1,70 @@
+.Ranking {
+  position: fixed;
+  right: 5px;
+  top: 5px;
+  white-space: nowrap;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 1);
+  font-weight: bold;
+  opacity: 0.5;
+  line-height: 9px;
+
+  .killCount {
+    text-shadow: 0 0 2px var(--color-text), 0 0 2px var(--color-text);
+  }
+
+  --ranking-offset: 12px;
+
+  transition: transform 0.5s;
+  transform: translateY(calc(var(--ranking-offset) * -2));
+
+  &[data-rank="1"] {
+    transform: translateY(calc(var(--ranking-offset) * 0));
+    z-index: 10;
+  }
+
+  &[data-rank="2"] {
+    transform: translateY(calc(var(--ranking-offset) * 1));
+    z-index: 9;
+  }
+
+  &[data-rank="3"] {
+    transform: translateY(calc(var(--ranking-offset) * 2));
+    z-index: 8;
+  }
+
+  &[data-rank="4"] {
+    transform: translateY(calc(var(--ranking-offset) * 3));
+    z-index: 7;
+  }
+
+  &[data-rank="5"] {
+    transform: translateY(calc(var(--ranking-offset) * 4));
+    z-index: 6;
+  }
+
+  &[data-rank="6"] {
+    transform: translateY(calc(var(--ranking-offset) * 5));
+    z-index: 5;
+  }
+
+  &[data-rank="7"] {
+    transform: translateY(calc(var(--ranking-offset) * 6));
+    z-index: 4;
+  }
+
+  &[data-rank="8"] {
+    transform: translateY(calc(var(--ranking-offset) * 7));
+    z-index: 3;
+  }
+
+  &[data-rank="9"] {
+    transform: translateY(calc(var(--ranking-offset) * 8));
+    z-index: 2;
+  }
+
+  &[data-rank="10"] {
+    transform: translateY(calc(var(--ranking-offset) * 9));
+    z-index: 1;
+  }
+}

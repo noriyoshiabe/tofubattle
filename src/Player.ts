@@ -113,6 +113,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.ready = true;
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
+    this.ranking.updateRank();
   }
 
   respawn() {
@@ -243,6 +244,10 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   makeAbilityPacket(obtained: boolean = false) {
     return AbilityPacket.encode(this.ability.type, this.ability.timeLeft, obtained);
+  }
+
+  makeKillCountPacket({silent} = { silent: false }) {
+    return KillCountPacket.encode(this.killCount, silent);
   }
 
   update({dt, now}: Engine) {
@@ -401,9 +406,11 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       break;
     case PacketType.Killed:
       this.killCount++;
+      this.killCountUpdatedAt = this.ge.now;
       this.killCountDisplay.value = this.killCount;
+      this.ranking.updateRank();
       this.saveSesstion();
-      this.srv.broadcast(KillCountPacket.encode(this.killCount));
+      this.srv.broadcast(this.makeKillCountPacket());
       break;
     }
   }
@@ -412,5 +419,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.srv.unicast(peer.id, this.makeStatusPacket());
     this.srv.unicast(peer.id, this.makeProfilePacket());
     this.srv.unicast(peer.id, this.makeAbilityPacket());
+    this.srv.unicast(peer.id, this.makeKillCountPacket({ silent: true }));
   }
 }
