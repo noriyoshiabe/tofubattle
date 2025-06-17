@@ -39,7 +39,7 @@ export default class Router {
 
       document.body.appendChild(controller.el);
       const state: State = { href: location.href };
-      window.history.pushState(state, "", location.pathname + location.hash);
+      window.history.replaceState(state, "", location.pathname + location.hash);
 
       await controller.viewDidAppear?.();
 
