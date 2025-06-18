@@ -35,19 +35,15 @@ func adminHandler() http.Handler {
 }
 
 func adminKillmyself(w http.ResponseWriter, req *http.Request) {
-	log.Info("called killmyself()")
-	fmt.Fprintf(w, "I will kill myself after this response.")
+	fmt.Fprintf(w, "I will kill myself after this response. Bye.")
 
 	go func() {
 		time.Sleep(1 * time.Second)
-		log.Info("bye.")
 		os.Exit(0)
 	}()
 }
 
 func adminStat(w http.ResponseWriter, _ *http.Request) {
-	log.Info("called adminStat()")
-
 	file, err := os.Open("/proc/meminfo")
 	if err != nil {
 		log.Error("/proc/meminfo open failed.", "err", err)
@@ -80,7 +76,6 @@ func adminStat(w http.ResponseWriter, _ *http.Request) {
 }
 
 func adminRooms(w http.ResponseWriter, _ *http.Request) {
-	log.Info("called adminRooms()")
 	rooms := AllRooms()
 	if rooms == nil {
 		rooms = []*Room{}
@@ -90,15 +85,12 @@ func adminRooms(w http.ResponseWriter, _ *http.Request) {
 }
 
 func adminRoom(w http.ResponseWriter, r *http.Request) {
-	log.Info("called adminRoom()")
 	room := FindRoom(r.PathValue("room_id"))
 	json, _ := json.MarshalIndent(room, "", "  ")
 	w.Write(json)
 }
 
 func adminRoomClients(w http.ResponseWriter, r *http.Request) {
-	log.Info("called adminRoomClients()")
-
 	room := FindRoom(r.PathValue("room_id"))
 	if room == nil {
 		json, _ := json.MarshalIndent([]*Client{}, "", "  ")
@@ -116,8 +108,6 @@ func adminRoomClients(w http.ResponseWriter, r *http.Request) {
 }
 
 func adminConfigEdit(w http.ResponseWriter, r *http.Request) {
-	log.Info("called adminConfigEdit()")
-
 	funcMap := template.FuncMap{
 		"ternary": func(vt interface{}, vf interface{}, v bool) interface{} {
 			if v {
@@ -141,8 +131,6 @@ func adminConfigEdit(w http.ResponseWriter, r *http.Request) {
 }
 
 func adminConfigUpdate(w http.ResponseWriter, r *http.Request) {
-	log.Info("called adminConfigUpdate()")
-
 	intValue := func(r *http.Request, name string) int {
 		v, _ := strconv.Atoi(r.FormValue(name))
 		return v
@@ -173,8 +161,6 @@ func adminConfigUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func adminConfigReset(w http.ResponseWriter, r *http.Request) {
-	log.Info("called adminConfigReset()")
-
 	config.Reset()
 	config.Save()
 
@@ -186,8 +172,6 @@ func adminConfigReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func broadcastConfig(msg string) {
-	log.Info("called broadcastConfig()", "msg", msg)
-
 	for _, room := range AllRooms() {
 		for _, client := range room.AllClients() {
 			err := websocket.Message.Send(client.Conn, msg)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"golang.org/x/net/websocket"
 	"log/slog"
 	"net/http"
@@ -28,9 +29,9 @@ func main() {
 	}
 
 	http.Handle("/ws", websocket.Handler(handleConnection))
-	http.Handle("/", FileServer(http.Dir(os.Getenv("STATIC_DIR"))))
-	http.Handle("/api/", apiHandler())
-	http.Handle("/admin/", adminHandler())
+	http.Handle("/", RequestLogging(FileServer(http.Dir(os.Getenv("STATIC_DIR")))))
+	http.Handle("/api/", RequestLogging(apiHandler()))
+	http.Handle("/admin/", RequestLogging(adminHandler()))
 
 	err := http.ListenAndServe(":"+port, nil)
 	if err != nil {
@@ -133,4 +134,22 @@ func handleConnection(conn *websocket.Conn) {
 			client.Room.Leave(client)
 		}
 	}
+}
+
+func RequestLogging(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ww := &responseWriterWrapper{ResponseWriter: w, statusCode: http.StatusOK}
+		next.ServeHTTP(ww, r)
+		log.Info(fmt.Sprintf("%s %d %s %s %s", r.Method, ww.statusCode, r.RequestURI, r.RemoteAddr, r.Header.Get("User-Agent")))
+	})
+}
+
+type responseWriterWrapper struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (w *responseWriterWrapper) WriteHeader(statusCode int) {
+	w.statusCode = statusCode
+	w.ResponseWriter.WriteHeader(statusCode)
 }
