@@ -1,0 +1,107 @@
+{{ define "main" }}
+<form method="post">
+  <table>
+    <tr>
+      <th><label>Player.Speed.Default:</label></th>
+      <td><input name="Player_Speed_Default" type="range" min="10" max="100" step="5" value="{{ .Player.Speed.Default }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>Player.Speed.Down:</label></th>
+      <td><input name="Player_Speed_Down" type="range" min="10" max="100" step="5" value="{{ .Player.Speed.Down }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>Player.Speed.Up:</label></th>
+      <td><input name="Player_Speed_Up" type="range" min="10" max="100" step="5" value="{{ .Player.Speed.Up }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>Shot.Speed.Default:</label></th>
+      <td><input name="Shot_Speed_Default" type="range" min="10" max="100" step="5" value="{{ .Shot.Speed.Default }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>Shot.Speed.Down:</label></th>
+      <td><input name="Shot_Speed_Down" type="range" min="10" max="100" step="5" value="{{ .Shot.Speed.Down }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>Shot.Speed.Up:</label></th>
+      <td><input name="Shot_Speed_Up" type="range" min="10" max="100" step="5" value="{{ .Shot.Speed.Up }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>AutoFire.Enable:</label></th>
+      <td><input name="AutoFire_Enable" type="checkbox" value="1" {{ .AutoFire.Enable | ternary "checked" "" }} /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>AutoFire.Interval:</label></th>
+      <td><input name="AutoFire_Interval" type="range" min="50" max="500" step="25" value="{{ .AutoFire.Interval }}" /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>AutoRecovery.Enable:</label></th>
+      <td><input name="AutoRecovery_Enable" type="checkbox" value="1" {{ .AutoRecovery.Enable | ternary "checked" "" }} /><span></span></td>
+    </tr>
+    <tr>
+      <th><label>AutoRecovery.Interval:</label></th>
+      <td><input name="AutoRecovery_Interval" type="range" min="50" max="1000" step="25" value="{{ .AutoRecovery.Interval }}" /><span></span></td>
+    </tr>
+  <table>
+  <br />
+  <input type="submit" name="submit" value="Update">
+</form>
+
+<script>
+  document.querySelectorAll("input[type=range]").forEach((el) => {
+    el.nextSibling.innerText = el.value;
+
+    el.addEventListener("input", (e) => {
+      el.nextSibling.innerText = el.value;
+    });
+  });
+
+  document.querySelectorAll("input[type=checkbox]").forEach((el) => {
+    el.nextSibling.innerText = el.checked ? "Enable" : "Disable";
+
+    el.addEventListener("change", (e) => {
+      el.nextSibling.innerText = el.checked ? "Enable" : "Disable";
+    });
+  });
+</script>
+
+<style>
+* {
+  touch-action: none;
+}
+
+th, td {
+  height: 30px;
+}
+
+input[type=range] {
+  margin: 5px 5px 0 0;
+  padding: 0;
+  height: 10px;
+  width: 155px;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  background-color: white;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+
+input[type=checkbox] {
+  margin-right: 5px;
+}
+
+</style>
+
+<br />
+<br />
+
+<hr />
+
+<br />
+
+<form method="post" action="/admin/config/reset">
+  <input type="submit" name="submit" value="Reset">
+</form>
+{{ end }}

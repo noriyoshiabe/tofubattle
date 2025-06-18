@@ -16,6 +16,12 @@ var port = func() string {
 	}
 }()
 
+var config = func() *Config {
+	c := Config{}
+	c.Load()
+	return &c
+}()
+
 func main() {
 	if os.Getenv("DEBUG") == "1" {
 		slog.SetLogLoggerLevel(slog.LevelDebug)
@@ -80,6 +86,12 @@ func handleConnection(conn *websocket.Conn) {
 			clientIDs := room.AllClientIDs()
 			msg := ClientIDsResponse(room.ID, clientIDs)
 			err := websocket.Message.Send(client.Conn, msg)
+			if err != nil {
+				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
+			}
+
+			msg = config.ToMessage()
+			err = websocket.Message.Send(client.Conn, msg)
 			if err != nil {
 				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
 			}
