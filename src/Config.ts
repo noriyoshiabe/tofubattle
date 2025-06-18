@@ -8,8 +8,8 @@ export default class Config {
   } = {
     speed: {
       default: 50,
-      down: 25,
-      up: 75,
+      down: 20,
+      up: 70,
     }
   };
 
@@ -22,8 +22,8 @@ export default class Config {
   } = {
     speed: {
       default: 50,
-      down: 25,
-      up: 75,
+      down: 10,
+      up: 70,
     }
   };
 

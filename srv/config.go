@@ -72,11 +72,11 @@ func (c *Config) Save() {
 
 func (c *Config) Reset() {
 	c.Player.Speed.Default = 50
-	c.Player.Speed.Down = 25
-	c.Player.Speed.Up = 75
+	c.Player.Speed.Down = 20
+	c.Player.Speed.Up = 70
 	c.Shot.Speed.Default = 50
-	c.Shot.Speed.Down = 25
-	c.Shot.Speed.Up = 75
+	c.Shot.Speed.Down = 10
+	c.Shot.Speed.Up = 70
 	c.AutoFire.Enable = true
 	c.AutoFire.Interval = 125
 	c.AutoRecovery.Enable = true
