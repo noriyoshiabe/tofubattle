@@ -28,13 +28,9 @@
       display: none;
     }
 
-    label:first-child {
+    label {
       margin: 12px 0 5px;
       display: block;
-    }
-
-    input[type=radio] {
-      vertical-align: middle;
     }
 
     input[type=range] {
@@ -56,20 +52,12 @@
 
     .links {
       display: flex;
-      margin-top: 40px;
+      margin-top: 30px;
       font-size: 10px;
       color: var(--color-text);
       text-decoration: underline;
       text-decoration-color: var(--color-text);
       text-shadow: none;
-
-      a:first-child {
-        margin-right: 30px;
-      }
-
-      a.--hidden {
-        display: none;
-      }
     }
   }
 

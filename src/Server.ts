@@ -3,8 +3,9 @@ import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import CommTest from './CommTest';
 import { PacketType, InitialConfirmationPacket } from './Packet';
-import { Setting } from "./Setting";
+import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
+import Config from "./Config";
 
 const RECONNECT_INTERVAL = 5000;
 
@@ -42,8 +43,9 @@ export default class Server implements PeerObserver, SettingObserver {
   confirmPeerConnectionTimer: number | null = null;
 
   setting: Setting;
+  config: Config;
 
-  constructor(setting: Setting) {
+  constructor(setting: Setting, config: Config) {
     let id = this.idStorage.getItem("id");
     if (!id) {
       id = ulid();
@@ -60,6 +62,8 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.setting = setting;
     this.setting.addObserver(this);
+
+    this.config = config;
   }
 
   destroy() {
@@ -238,6 +242,9 @@ export default class Server implements PeerObserver, SettingObserver {
           this.connectingToPeers = false;
         }, 3000);
       }
+      break;
+    case "config":
+      Object.assign(this.config, message.config);
       break;
     case "leave":
       {

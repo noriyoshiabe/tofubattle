@@ -6,7 +6,7 @@ import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
 import Stage from './Stage';
-import { Setting } from "./Setting";
+import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";
 import Server from "./Server";
@@ -27,11 +27,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   stage: Stage;
   srv: Server;
   recoveryTime: number = 0;
-  autoRecovery: boolean = true;
-  autoRecoveryInterval: number = 200;
   fireSequence: number = 0;
-  _speed: number = 50;
-  _shotSpeed: number = 50;
   lastPosition: Vector3;
   entranceV: Vector3 = new Vector3([0, -15, 0]);
   collideV: Vector3 = new Vector3();
@@ -55,10 +51,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     this.info.nickname = this.ge.setting.nickname;
     this.hue = this.ge.setting.color;
-    this._speed = this.ge.setting.playerSpeed;
-    this._shotSpeed = this.ge.setting.shotSpeed;
-    this.autoRecovery = this.ge.setting.autoRecovery;
-    this.autoRecoveryInterval = this.ge.setting.autoRecoveryInterval;
 
     this.ge.setting.addObserver(this);
 
@@ -89,18 +81,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     case "color":
       this.hue = setting.color;
       this.srv.broadcast(this.makeProfilePacket());
-      break;
-    case "playerSpeed":
-      this._speed = setting.playerSpeed;
-      break;
-    case "shotSpeed":
-      this._shotSpeed = setting.shotSpeed;
-      break;
-    case "autoRecovery":
-      this.autoRecovery = setting.autoRecovery;
-      break;
-    case "autoRecoveryInterval":
-      this.autoRecoveryInterval = setting.autoRecoveryInterval;
       break;
     }
   }
@@ -206,22 +186,22 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   get speed() {
     switch (this.ability.type) {
     case AbilityType.SpeedDown:
-      return this._speed * 0.3;
+      return this.ge.config.player.speed.down;
     case AbilityType.SpeedUp:
-      return this._speed * 1.5;
+      return this.ge.config.player.speed.up;
     default:
-      return this._speed;
+      return this.ge.config.player.speed.default;
     }
   }
 
   get shotSpeed() {
     switch (this.ability.type) {
     case AbilityType.SpeedDown:
-      return this._shotSpeed * 0.3;
+      return this.ge.config.shot.speed.down;
     case AbilityType.SpeedUp:
-      return this._shotSpeed * 1.5;
+      return this.ge.config.shot.speed.up;
     default:
-      return this._shotSpeed;
+      return this.ge.config.shot.speed.default;
     }
   }
 
@@ -257,13 +237,13 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     switch (this.state) {
     case "alive":
-      if (this.autoRecovery) {
+      if (this.ge.config.autoRecovery.enable) {
         this.recoveryTime += dt;
-        if (this.autoRecoveryInterval < this.recoveryTime) {
+        if (this.ge.config.autoRecovery.interval < this.recoveryTime) {
           const prevLife = this.life;
           this.life++;
           this.life = Math.min(this.life, LIFE_MAX);
-          this.recoveryTime = this.recoveryTime % this.autoRecoveryInterval;
+          this.recoveryTime = this.recoveryTime % this.ge.config.autoRecovery.interval;
           if (prevLife != this.life) {
             needNotify = true;
           }

@@ -13,16 +13,6 @@ export default class SettingModal {
 
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
-  playerSpeed = nullAs<HTMLInputElement>();
-  playerSpeedLabel = nullAs<HTMLLabelElement>();
-  shotSpeed = nullAs<HTMLInputElement>();
-  shotSpeedLabel = nullAs<HTMLLabelElement>();
-  autoFire = nullAs<HTMLInputElement>();
-  autoFireInterval = nullAs<HTMLInputElement>();
-  autoFireIntervalLabel = nullAs<HTMLLabelElement>();
-  autoRecovery = nullAs<HTMLInputElement>();
-  autoRecoveryInterval = nullAs<HTMLInputElement>();
-  autoRecoveryIntervalLabel = nullAs<HTMLLabelElement>();
 
   _hidden: boolean = true;
 
@@ -45,26 +35,6 @@ export default class SettingModal {
     this.color.value = colorValue;
     this.color.style.filter = this.filterForColor(colorValue);
     this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
-
-    const playerSpeedValue = String(this.ge.setting.playerSpeed);
-    this.playerSpeed.value = playerSpeedValue;
-    this.playerSpeedLabel.innerText = this.playerSpeedLabelText(playerSpeedValue);
-
-    const shotSpeedValue = String(this.ge.setting.shotSpeed);
-    this.shotSpeed.value = shotSpeedValue;
-    this.shotSpeedLabel.innerText = this.shotSpeedLabelText(shotSpeedValue);
-
-    this.autoFire.checked = this.ge.setting.autoFire;
-
-    const autoFireIntervalValue = String(this.ge.setting.autoFireInterval);
-    this.autoFireInterval.value = autoFireIntervalValue;
-    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(autoFireIntervalValue);
-
-    this.autoRecovery.checked = this.ge.setting.autoRecovery;
-
-    const autoRecoveryIntervalValue = String(this.ge.setting.autoRecoveryInterval);
-    this.autoRecoveryInterval.value = autoRecoveryIntervalValue;
-    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(autoRecoveryIntervalValue);
   }
 
   stopTouchPropagation(e: TouchEvent) {
@@ -94,56 +64,6 @@ export default class SettingModal {
 
   filterForColor(c: string) {
     return c == "0" ? "none" : `hue-rotate(${c}deg)`;
-  }
-
-  onPlayerSpeedInput(_: Event) {
-    this.ge.setting.playerSpeed = Number(this.playerSpeed.value);
-    this.playerSpeedLabel.innerText = this.playerSpeedLabelText(this.playerSpeed.value);
-  }
-
-  playerSpeedLabelText(playerSpeedValue: string) {
-    return "Player speed: " + playerSpeedValue;
-  }
-
-  onShotSpeedInput(_: Event) {
-    this.ge.setting.shotSpeed = Number(this.shotSpeed.value);
-    this.shotSpeedLabel.innerText = this.shotSpeedLabelText(this.shotSpeed.value);
-  }
-
-  shotSpeedLabelText(shotSpeedValue: string) {
-    return "Shot speed: " + shotSpeedValue;
-  }
-
-  onAutoFireChange(_: Event) {
-    this.ge.setting.autoFire = this.autoFire.checked;
-  }
-
-  onAutoFireIntervalInput(_: Event) {
-    this.ge.setting.autoFireInterval = Number(this.autoFireInterval.value);
-    this.autoFireIntervalLabel.innerText = this.autoFireIntervalLabelText(this.autoFireInterval.value);
-  }
-
-  autoFireIntervalLabelText(autoFireIntervalValue: string) {
-    return "Auto fire interval: " + autoFireIntervalValue;
-  }
-
-  onAutoRecoveryChange(_: Event) {
-    this.ge.setting.autoRecovery = this.autoRecovery.checked;
-  }
-
-  onAutoRecoveryIntervalInput(_: Event) {
-    this.ge.setting.autoRecoveryInterval = Number(this.autoRecoveryInterval.value);
-    this.autoRecoveryIntervalLabel.innerText = this.autoRecoveryIntervalLabelText(this.autoRecoveryInterval.value);
-  }
-
-  autoRecoveryIntervalLabelText(autoRecoveryIntervalValue: string) {
-    return "Auto recovery interval: " + autoRecoveryIntervalValue;
-  }
-
-  onResetLinkClick(e: Event) {
-    e.preventDefault();
-    this.ge.setting.reset();
-    this.loadSettings();
   }
 
   set hidden(hidden: boolean) {

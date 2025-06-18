@@ -9,34 +9,9 @@
         <label for="setting__color">Color:</label>
         <input id="setting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="touchmove:stopTouchPropagation,input:onColorInput" />
       </div>
-      <div>
-        <label for="setting__playerSpeed" v-prop="playerSpeedLabel">Player speed:</label>
-        <input id="setting__playerSpeed" type="range" min="10" max="100" step="5" v-prop="playerSpeed" v-evt="touchmove:stopTouchPropagation,input:onPlayerSpeedInput" />
-      </div>
-      <div>
-        <label for="setting__shotSpeed" v-prop="shotSpeedLabel">Shot speed:</label>
-        <input id="setting__shotSpeed" type="range" min="10" max="100" step="5" v-prop="shotSpeed" v-evt="touchmove:stopTouchPropagation,input:onShotSpeedInput" />
-      </div>
-      <div>
-        <label for="setting__autoFire">Auto fire:</label>
-        <input id="setting__autoFire" type="checkbox" v-prop="autoFire" v-evt="change:onAutoFireChange" />
-      </div>
-      <div>
-        <label for="setting__autoFireInterval" v-prop="autoFireIntervalLabel">Auto fire interval:</label>
-        <input id="setting__autoFireInterval" type="range" min="50" max="500" step="25" v-prop="autoFireInterval" v-evt="touchmove:stopTouchPropagation,input:onAutoFireIntervalInput" />
-      </div>
-      <div>
-        <label for="setting__autoRecovery">Auto recovery:</label>
-        <input id="setting__autoRecovery" type="checkbox" v-prop="autoRecovery" v-evt="change:onAutoRecoveryChange" />
-      </div>
-      <div>
-        <label for="setting__autoRecoveryInterval" v-prop="autoRecoveryIntervalLabel">Auto recovery interval:</label>
-        <input id="setting__autoRecoveryInterval" type="range" min="50" max="1000" step="25" v-prop="autoRecoveryInterval" v-evt="touchmove:stopTouchPropagation,input:onAutoRecoveryIntervalInput" />
-      </div>
     </div>
     <div class="links">
       <a v-prop="exitLink" href="/">Exit the room</a>
-      <a v-evt="click:onResetLinkClick">Reset settings</a>
     </div>
   </div>
   <button class="gear" v-prop="gear" v-evt="mousedown:toggleSettingModal,touchstart:toggleSettingModal"></button>

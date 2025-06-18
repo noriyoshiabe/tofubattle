@@ -2,10 +2,8 @@ import { Vector3, Vector2 } from "./Matrix";
 import Engine from './Engine';
 import Pad from './Pad';
 import { PlaneAtInfinity } from "./Geometry";
-import { Setting } from "./Setting";
-import type { SettingAttribute, SettingObserver } from "./Setting";
 
-export default class Controller implements SettingObserver {
+export default class Controller {
   ge: Engine;
   keys: Record<string, number | undefined> = {};
   keySequence: Record<string, number | undefined> = {};
@@ -13,9 +11,7 @@ export default class Controller implements SettingObserver {
   ignoreKeyEvent: boolean = false;
   padL: Pad;
   padR: Pad;
-  autoFire: boolean = false;
   autoFireElapsed: number = 0;
-  autoFireInterval: number = 125;
   xzPlane: PlaneAtInfinity = new PlaneAtInfinity([0, 0, 0], [0, 1, 0]);
 
   constructor(ge: Engine) {
@@ -31,11 +27,6 @@ export default class Controller implements SettingObserver {
 
     this.padL = new Pad({location: "left"});
     this.padR = new Pad({location: "right", normalize: true});
-
-    this.autoFire = this.ge.setting.autoFire;
-    this.autoFireInterval = this.ge.setting.autoFireInterval;
-
-    this.ge.setting.addObserver(this);
   }
 
   destroy() {
@@ -43,19 +34,6 @@ export default class Controller implements SettingObserver {
     window.removeEventListener("keyup", this.onKeyUp);
 
     this.ge.gl.canvas.removeEventListener("mousemove", this.onMouseMove as EventListener);
-
-    this.ge.setting.removeObserver(this);
-  }
-
-  onSettingChange(setting: Setting, attribute: SettingAttribute) {
-    switch (attribute) {
-    case "autoFire":
-      this.autoFire = setting.autoFire;
-      break;
-    case "autoFireInterval":
-      this.autoFireInterval = setting.autoFireInterval;
-      break;
-    }
   }
 
   onKeyDown(e: KeyboardEvent) {
@@ -154,16 +132,16 @@ export default class Controller implements SettingObserver {
     this.padL.update(ge);
     this.padR.update(ge);
 
-    if (this.autoFire) {
+    if (this.ge.config.autoFire.enable) {
       this.autoFireElapsed += ge.dt;
-      if (this.autoFireInterval < this.autoFireElapsed) {
+      if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
         if (this.keys["Space"]) {
           this.keys["Space"]++;
         }
         if (this.padR.inTouch) {
           this.padR.seq++;
         }
-        this.autoFireElapsed = this.autoFireElapsed % this.autoFireInterval;
+        this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
       }
     }
   }

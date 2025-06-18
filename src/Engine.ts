@@ -1,7 +1,8 @@
 import Camera from "./Camera";
 import Controller from "./Controller";
 import UIView from "./UIView";
-import { Setting } from "./Setting";
+import Setting from "./Setting";
+import Config from "./Config";
 import type { Renderer } from "./Renderer";
 import Model from "./Model";
 
@@ -9,6 +10,7 @@ export default class Engine {
   gl: WebGL2RenderingContext;
   canvas: HTMLCanvasElement;
   setting: Setting;
+  config: Config;
   camera: Camera;
   controller: Controller;
   uiView: UIView;
@@ -20,7 +22,7 @@ export default class Engine {
   modelsByTagName: Record<string, Model[] | undefined> = {};
   _exit: boolean = true;
 
-  constructor(setting: Setting) {
+  constructor(setting: Setting, config: Config) {
     this.canvas = document.createElement("canvas") as HTMLCanvasElement;
     if (!this.canvas) {
       throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
@@ -36,6 +38,7 @@ export default class Engine {
     }
 
     this.setting = setting;
+    this.config = config;
 
     this.camera = new Camera(this);
     this.controller = new Controller(this);
