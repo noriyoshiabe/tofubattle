@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"golang.org/x/net/websocket"
@@ -13,6 +14,12 @@ import (
 	"strconv"
 	"time"
 )
+
+//go:embed template/layout.html
+var templateLayout string
+
+//go:embed template/adminconfig.html
+var templateAdminConfig string
 
 func adminHandler() http.Handler {
 	mux := http.NewServeMux()
@@ -121,7 +128,10 @@ func adminConfigEdit(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
-	tmpl := template.Must(template.New("layout.html").Funcs(funcMap).ParseFiles("template/layout.html", "template/adminconfig.html"))
+	tmpl := template.New("tmpl").Funcs(funcMap)
+	tmpl = template.Must(tmpl.Parse(templateLayout))
+	tmpl = template.Must(tmpl.Parse(templateAdminConfig))
+
 	err := tmpl.Execute(w, config)
 	if err != nil {
 		log.Error("tmpl.Execute() failed.", "err", err)
