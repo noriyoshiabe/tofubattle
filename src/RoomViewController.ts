@@ -16,6 +16,8 @@ import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
 
+import "./RoomView.scss";
+
 export default class RoomViewController implements ViewController, ServerObserver, PlayerObserver {
   el: HTMLElement;
   ctx: Context;
@@ -26,8 +28,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx = ctx;
 
     this.el = document.createElement("div");
-    this.el.style.width = "100%";
-    this.el.style.height = "100%";
+    this.el.classList.add("RoomView");
 
     this.el.appendChild(this.ctx.ge.canvas);
     this.el.appendChild(this.ctx.ge.uiView.el);
