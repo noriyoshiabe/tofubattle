@@ -86,7 +86,7 @@ export default abstract class Tofu extends Model {
         }
         break;
       case "dying":
-        this.alpha = 100 > now % 200 ? 1.0 : 0.0;
+        this.alpha = 100 > now % 200 ? 0.0 : 1.0;
         break;
       case "dead":
         this.alpha = 0.0;

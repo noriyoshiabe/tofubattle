@@ -64,6 +64,12 @@ class View implements HTMLRenderView<FieldMap> {
       const point = this.project(user.position);
       el.style.transform = `translate(${point.x}px, ${point.y}px)`;
       el.style.backgroundColor = this.backgroundColorForUser(user);
+
+      if (user.state == "dying") {
+        el.classList.add("--blinking");
+      } else {
+        el.classList.remove("--blinking");
+      }
     });
 
     usersRemoved.forEach((user) => {
@@ -88,6 +94,12 @@ class View implements HTMLRenderView<FieldMap> {
       const point = this.project(item.position);
       el.style.transform = `translate(${point.x}px, ${point.y}px)`;
       el.style.backgroundColor = this.backgroundColorForItem(item);
+
+      if (3 >= Math.ceil(item.ability.timeLeft / 1000)) {
+        el.classList.add("--blinking");
+      } else {
+        el.classList.remove("--blinking");
+      }
     });
 
     itemsRemoved.forEach((item) => {
