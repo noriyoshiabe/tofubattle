@@ -12,6 +12,7 @@ import DamageDisplayRenderer from "./DamageDisplayRenderer";
 import AbilityRenderer from "./AbilityRenderer";
 import KillCountDisplayRenderer from "./KillCountDisplayRenderer";
 import RankingRenderer from "./RankingRenderer";
+import FieldMapRenderer from "./FieldMapRenderer";
 
 export type Context = {
   ge: Engine;
@@ -35,6 +36,7 @@ export function createContext(): Context {
   ge.registerRenderer(new AbilityRenderer(ge));
   ge.registerRenderer(new KillCountDisplayRenderer(ge));
   ge.registerRenderer(new RankingRenderer(ge));
+  ge.registerRenderer(new FieldMapRenderer(ge));
 
   return {
     ge,

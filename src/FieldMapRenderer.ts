@@ -1,0 +1,150 @@
+import "./FieldMap.scss";
+import Engine from './Engine';
+import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
+import FieldMap from "./FieldMap";
+import { Vector3, Vector2, Matrix4 } from "./Matrix";
+import { Path2D } from "./Path";
+import Tofu from "./Tofu";
+import Item from "./Item";
+import { AbilityType } from "./Ability";
+
+class View implements HTMLRenderView<FieldMap> {
+  el: HTMLElement;
+  field: HTMLElement;
+  projectionMatrix: Matrix4;
+  viewMatrix: Matrix4;
+
+  viewWidth: number = 0;
+  viewHeight: number = 0;
+
+  users: Map<Tofu, HTMLElement> = new Map();
+  items: Map<Item, HTMLElement> = new Map();
+
+  constructor() {
+    this.el = document.createElement("div");
+    this.el.classList.add("FieldMap");
+
+    this.field = document.createElement("div");
+    this.field.classList.add("field");
+    this.el.appendChild(this.field);
+
+    this.projectionMatrix = new Matrix4();
+    this.viewMatrix = new Matrix4();
+
+    const scale = 16.5;
+    const aspect = (Math.sqrt(3) / 2 * 2) / 1;
+
+    this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
+    this.viewMatrix.lookAt([-1, 1, -1], [0, 0, 0], [0, 1, 0]);
+  }
+
+  reset() {
+  }
+
+  render(ge: Engine, fieldMap: FieldMap) {
+    if (this.viewWidth != this.el.clientWidth || this.viewHeight != this.el.clientHeight) {
+      this.viewWidth =  this.el.clientWidth;
+      this.viewHeight =  this.el.clientHeight;
+      this.field.style.clipPath = this.makePath(fieldMap);
+    }
+
+    const users: Tofu[] = ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready && u.state != "dead");
+    const usersRemoved = new Set<Tofu>(Array.from(this.users.keys()));
+
+    users.forEach((user) => {
+      let el = this.users.get(user);
+      if (!el) {
+        el = document.createElement("span");
+        el.classList.add("user");
+        this.el.appendChild(el);
+        this.users.set(user, el);
+      }
+      usersRemoved.delete(user);
+
+      const point = this.project(user.position);
+      el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      el.style.backgroundColor = this.backgroundColorForUser(user);
+    });
+
+    usersRemoved.forEach((user) => {
+      const el = this.users.get(user);
+      el && this.el.removeChild(el);
+      this.users.delete(user);
+    });
+
+    const items: Item[] = ge.queryModels(Item);
+    const itemsRemoved = new Set<Item>(Array.from(this.items.keys()));
+
+    items.forEach((item) => {
+      let el = this.items.get(item);
+      if (!el) {
+        el = document.createElement("span");
+        el.classList.add("item");
+        this.el.appendChild(el);
+        this.items.set(item, el);
+      }
+      itemsRemoved.delete(item);
+
+      const point = this.project(item.position);
+      el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      el.style.backgroundColor = this.backgroundColorForItem(item);
+    });
+
+    itemsRemoved.forEach((item) => {
+      const el = this.items.get(item);
+      el && this.el.removeChild(el);
+      this.items.delete(item);
+    });
+  }
+
+  makePath(fieldMap: FieldMap) {
+    const svgPaths = fieldMap.stage.fieldPaths.map((path3) => {
+      const path2 = new Path2D([], { smooth: path3.smooth })
+      path2.points = path3.points.map((p) => {
+        return this.project(p);
+      });
+      return path2.toSVGPath();
+    });
+
+    return `path("${svgPaths.join(" ")}")`;
+  }
+
+  project(worldPoint: Vector3) {
+    let point = this.projectUnit(worldPoint);
+    return new Vector2((point.x + 1) / 2 * this.viewWidth, (-point.y + 1) / 2 * this.viewHeight);
+  }
+
+  projectUnit(worldPoint: Vector3) {
+    let point = worldPoint.clone();
+    point.transformMat4(this.viewMatrix);
+    point.transformMat4(this.projectionMatrix);
+    return new Vector2(point.x, point.y);
+  }
+
+  backgroundColorForUser(user: Tofu) {
+    return user.hue == 0 ? "rgb(255, 255, 255)" : `hsl(${user.hue}deg 100% 75%)`;
+  }
+
+  backgroundColorForItem(item: Item) {
+    if (item.ability.question) {
+      return "rgb(255, 255, 255)";
+    } else {
+      switch (item.ability.type) {
+      case AbilityType.SpeedDown:
+        return "rgb(0, 255, 0)";
+      case AbilityType.SpeedUp:
+        return "rgb(255, 0, 0)";
+      case AbilityType.ShotGun:
+        return "rgb(255, 255, 0)";
+      default:
+        return "rgb(255, 255, 255)";
+      }
+    }
+  }
+}
+
+export default class StageMapRenderer extends HTMLRenderer<FieldMap, View> {
+  viewFactory() {
+    return View;
+  }
+};

@@ -3,6 +3,7 @@ import Player from "./Player";
 import Shot from "./Shot";
 import { Enemies }  from "./Enemy";
 import { Items } from "./Item";
+import FieldMap from "./FieldMap";
 import { debugView } from "./DebugView";
 import type { ViewController } from "./ViewController";
 import SettingModal from "./SettingModal";
@@ -60,12 +61,14 @@ export default class RoomViewController implements ViewController, ServerObserve
     const player = new Player(ge, srv, stage, shot);
     const enemies = new Enemies(ge, srv);
     const items = new Items(ge, srv, stage);
+    const fieldMap = new FieldMap(ge, stage);
 
     ge.appendModel(stage);
     ge.appendModel(shot);
     ge.appendModel(player);
     ge.appendModel(enemies);
     ge.appendModel(items);
+    ge.appendModel(fieldMap);
 
     srv.addObserver(this);
     player.addObserver(this);
