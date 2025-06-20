@@ -36,6 +36,10 @@ export class Vector2 extends Float32Array {
     this[1] = y;
   }
 
+  get cssTranslate() {
+    return `translate(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px)`;
+  }
+
   clone() {
     return new Vector2(this);
   }

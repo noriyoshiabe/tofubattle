@@ -27,7 +27,7 @@ class View implements HTMLRenderView<Ability> {
   render({ camera }: Engine, model: Ability) {
     let point = camera.project(model.position);
 
-    this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    this.el.style.transform = point.cssTranslate;
 
     if (model.question) {
       this.el.style.display = "initial";

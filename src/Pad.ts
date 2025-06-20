@@ -36,7 +36,7 @@ export default class Pad {
     e.preventDefault();
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
-    this._translate = `translate(${point.x}px, ${point.y}px)`;
+    this._translate = point.cssTranslate;
     this.seq++;
     this.center = new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2);
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
@@ -48,7 +48,7 @@ export default class Pad {
     e.preventDefault();
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
-    this._translate = `translate(${point.x}px, ${point.y}px)`;
+    this._translate = point.cssTranslate;
     this.point = new Vector2(point.x + this.center.x, point.y + this.center.y);
     this.velocity = point.magnitude() / (rect.width / 2);
   }

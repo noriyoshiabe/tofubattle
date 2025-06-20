@@ -28,7 +28,7 @@ class View implements HTMLRenderView<KillCountDisplay> {
   render({ camera }: Engine, model: KillCountDisplay) {
     let point = camera.project(model.position);
 
-    this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    this.el.style.transform = point.cssTranslate;
 
     if (!model.target.ready) {
       this.el.style.display = "none";

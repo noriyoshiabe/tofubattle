@@ -62,7 +62,7 @@ class View implements HTMLRenderView<FieldMap> {
       usersRemoved.delete(user);
 
       const point = this.project(user.position);
-      el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForUser(user);
 
       if (user.state == "dying") {
@@ -92,7 +92,7 @@ class View implements HTMLRenderView<FieldMap> {
       itemsRemoved.delete(item);
 
       const point = this.project(item.position);
-      el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForItem(item);
 
       if (3 >= Math.ceil(item.ability.timeLeft / 1000)) {

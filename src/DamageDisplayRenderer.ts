@@ -47,7 +47,7 @@ class View implements HTMLRenderView<DamageDisplay> {
   render({ camera }: Engine, model: DamageDisplay) {
     let point = camera.project(model.position);
 
-    this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    this.el.style.transform = point.cssTranslate;
 
     if (!model.target.ready) {
       this.el.style.display = "none";

@@ -71,7 +71,7 @@ class View implements HTMLRenderView<InfoTip> {
       }
     }
 
-    this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    this.el.style.transform = point.cssTranslate;
 
     if (!model.target.ready) {
       this.el.style.display = "none";
