@@ -7,6 +7,7 @@ export default class Camera {
   ge: Engine;
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
+  projectViewMatrix: Matrix4;
   eyeVector: Vector3;
   eye: Vector3;
   center: Vector3;
@@ -17,6 +18,7 @@ export default class Camera {
     this.ge = ge;
     this.projectionMatrix = new Matrix4();
     this.viewMatrix = new Matrix4();
+    this.projectViewMatrix = new Matrix4();
     this.center = new Vector3(0, 0, 0);
     this.eyeVector = new Vector3(-20, 20, -20);
     this.eye = this.eyeVector.clone();
@@ -47,6 +49,7 @@ export default class Camera {
     }
     this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
     this.viewMatrix.lookAt(this.eye, this.center, [0, 1, 0]);
+    this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
   }
 
   get screenWidth() {
@@ -59,8 +62,7 @@ export default class Camera {
 
   projectUnit(worldPoint: Vector3) {
     let point = worldPoint.clone();
-    point.transformMat4(this.viewMatrix);
-    point.transformMat4(this.projectionMatrix);
+    point.transformMat4(this.projectViewMatrix);
     return new Vector2(point.x, point.y);
   }
 
@@ -70,12 +72,10 @@ export default class Camera {
   }
 
   unproject(screenPoint: Vector2) {
-    let inverseProjection = this.projectionMatrix.clone().invert();
-    let inverseView = this.viewMatrix.clone().invert();
+    let inverseProjectView = this.projectViewMatrix.clone().invert();
 
     let point = new Vector3(screenPoint.x / this.screenWidth * 2 - 1, screenPoint.y * -1 / this.screenHeight * 2 + 1, 0);
-    point.transformMat4(inverseProjection);
-    point.transformMat4(inverseView);
+    point.transformMat4(inverseProjectView);
     return point.subtract(this.center);
   }
 

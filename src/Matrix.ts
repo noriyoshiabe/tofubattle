@@ -230,6 +230,10 @@ export class Matrix4 extends Float32Array {
     return mat4.copy(new Matrix4(), this) as Matrix4;
   }
 
+  copy(m: Matrix4Type) {
+    return mat4.copy(this, m) as Matrix4;
+  }
+
   translation() {
     return new Vector3(this[12], this[13], this[14]);
   }
@@ -252,6 +256,10 @@ export class Matrix4 extends Float32Array {
 
   rotate(degree: number, axis: Vector3Type) {
     return mat4.rotate(this, this, glMatrix.toRadian(degree), axis) as Matrix4;
+  }
+
+  multiply(m: Matrix4Type) {
+    return mat4.multiply(this, this, m) as Matrix4;
   }
 
   static fromTranslation(v: Vector3Type) {

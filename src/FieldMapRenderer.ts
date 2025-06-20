@@ -13,6 +13,7 @@ class View implements HTMLRenderView<FieldMap> {
   field: HTMLElement;
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
+  projectViewMatrix: Matrix4;
 
   viewWidth: number = 0;
   viewHeight: number = 0;
@@ -30,12 +31,14 @@ class View implements HTMLRenderView<FieldMap> {
 
     this.projectionMatrix = new Matrix4();
     this.viewMatrix = new Matrix4();
+    this.projectViewMatrix = new Matrix4();
 
     const scale = 16.5;
     const aspect = (Math.sqrt(3) / 2 * 2) / 1;
 
     this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
     this.viewMatrix.lookAt([-1, 1, -1], [0, 0, 0], [0, 1, 0]);
+    this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
   }
 
   reset() {
@@ -128,8 +131,7 @@ class View implements HTMLRenderView<FieldMap> {
 
   projectUnit(worldPoint: Vector3) {
     let point = worldPoint.clone();
-    point.transformMat4(this.viewMatrix);
-    point.transformMat4(this.projectionMatrix);
+    point.transformMat4(this.projectViewMatrix);
     return new Vector2(point.x, point.y);
   }
 
