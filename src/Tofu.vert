@@ -8,8 +8,7 @@ attribute lowp float damage;
 attribute lowp float alpha;
 attribute lowp float hue;
 
-uniform mat4 viewMatrix;
-uniform mat4 projectionMatrix;
+uniform mat4 projectViewMatrix;
 uniform mat4 normalMatrix;
 
 varying lowp vec4 _color;
@@ -21,7 +20,7 @@ varying lowp float _alpha;
 varying lowp float _hue;
 
 void main() {
-  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  gl_Position = projectViewMatrix * modelMatrix * vec4(position, 1.0);
   _color = color;
 
   highp vec3 ambientLight = vec3(0.6, 0.6, 0.6);

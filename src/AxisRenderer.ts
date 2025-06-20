@@ -14,8 +14,7 @@ const Attributes = [
 type Attribute = typeof Attributes[number];
 
 const Uniforms = [
-  "projectionMatrix",
-  "viewMatrix",
+  "projectViewMatrix",
   "modelMatrix",
 ] as const;
 type Uniform = typeof Uniforms[number];
@@ -82,8 +81,7 @@ export default class StageRenderer extends GLRenderer {
     gl.enableVertexAttribArray(this.programInfo.attributes.color);
     gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
 
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, axis.modelMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);

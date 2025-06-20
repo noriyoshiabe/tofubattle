@@ -15,8 +15,7 @@ const Attributes = [
 type Attribute = typeof Attributes[number];
 
 const Uniforms = [
-  "projectionMatrix",
-  "viewMatrix",
+  "projectViewMatrix",
 ] as const;
 type Uniform = typeof Uniforms[number];
 
@@ -78,8 +77,7 @@ export default class ShotRenderer extends GLRenderer {
     gl.vertexAttribPointer(this.programInfo.attributes.instancePosition, 3, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.position);
     gl.vertexAttribDivisor(this.programInfo.attributes.instancePosition, 1);
 
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
     gl.drawElementsInstanced(gl.POINTS, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, Math.min(shot.bullets.length, MAX_BULLET));

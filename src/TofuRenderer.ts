@@ -23,8 +23,7 @@ const Attributes = [
 type Attribute = typeof Attributes[number];
 
 const Uniforms = [
-  "projectionMatrix",
-  "viewMatrix",
+  "projectViewMatrix",
   "normalMatrix",
 ] as const;
 type Uniform = typeof Uniforms[number];
@@ -141,8 +140,7 @@ export default class TofuRenderer extends GLRenderer {
     gl.vertexAttribPointer(this.programInfo.attributes.hue, 1, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.hue);
     gl.vertexAttribDivisor(this.programInfo.attributes.hue, 1);
 
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectionMatrix, false, camera.projectionMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.viewMatrix, false, camera.viewMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);

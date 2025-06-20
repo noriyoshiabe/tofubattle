@@ -3,14 +3,13 @@ attribute vec3 normal;
 
 attribute mat4 modelMatrix;
 
-uniform mat4 viewMatrix;
-uniform mat4 projectionMatrix;
+uniform mat4 projectViewMatrix;
 uniform mat4 normalMatrix;
 
 varying lowp vec3 _lighting;
 
 void main() {
-  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  gl_Position = projectViewMatrix * modelMatrix * vec4(position, 1.0);
 
   highp vec3 ambientLight = vec3(0.6, 0.6, 0.6);
   highp vec3 directionalLightColor = vec3(0.5, 0.5, 0.75);
