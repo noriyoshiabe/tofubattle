@@ -1,3 +1,5 @@
+@use "shared" as shared;
+
 .Ranking {
   position: fixed;
   right: 5px;
@@ -8,6 +10,10 @@
   font-weight: bold;
   opacity: 0.5;
   line-height: 9px;
+
+  .star {
+    @include shared.emoji-font;
+  }
 
   .killCount {
     text-shadow: 0 0 2px var(--color-text), 0 0 2px var(--color-text);
