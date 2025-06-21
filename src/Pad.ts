@@ -51,7 +51,7 @@ export default class Pad {
     this.velocity = point.magnitude() / (rect.width / 2);
   }
 
-  onTouchEnd(e: TouchEvent) {
+  onTouchEnd(_: TouchEvent) {
     this._translate = `translate(0, 0)`;
     this.point = new Vector2();
     this.velocity = 0;
