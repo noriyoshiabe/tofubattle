@@ -66,9 +66,11 @@ export default class ShotRenderer extends GLRenderer {
 
     gl.enableVertexAttribArray(this.programInfo.attributes.position);
     gl.vertexAttribPointer(this.programInfo.attributes.position, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
+    gl.vertexAttribDivisor(this.programInfo.attributes.position, 0);
 
     gl.enableVertexAttribArray(this.programInfo.attributes.color);
     gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
+    gl.vertexAttribDivisor(this.programInfo.attributes.color, 0);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
 
