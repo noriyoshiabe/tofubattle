@@ -346,7 +346,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       this._observers.forEach((o) => o.onPlayerMove?.(this));
       this.stopped = false;
     } else {
-      if (!this.stopped) {
+      if (!this.stopped && !this.ge.controller.padL.inTouch) {
         this._observers.forEach((o) => o.onPlayerStop?.(this));
         this.stopped = true;
       }
