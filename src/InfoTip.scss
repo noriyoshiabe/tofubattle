@@ -30,12 +30,17 @@
       width: 50px;
     }
 
+    &::-webkit-meter-inner-element {
+      height: 5px;
+    }
+
     &::-webkit-meter-optimum-value {
       position: absolute;
       background: var(--meter-optimum-background);
       top: 1px;
       left: 1px;
       height: 3px;
+      block-size: 3px !important; // For Android Chrome
       border-radius: 10px;
       box-shadow: 0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%);
     }
