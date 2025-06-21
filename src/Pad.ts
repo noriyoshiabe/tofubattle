@@ -33,7 +33,6 @@ export default class Pad {
   }
 
   onTouchStart(e: TouchEvent) {
-    e.preventDefault();
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = point.cssTranslate;
@@ -45,7 +44,6 @@ export default class Pad {
   }
 
   onTouchMove(e: TouchEvent) {
-    e.preventDefault();
     const rect = this.outer.getBoundingClientRect();
     const point = this.touchToPoinInRect(e.targetTouches[0], rect);
     this._translate = point.cssTranslate;
@@ -54,7 +52,6 @@ export default class Pad {
   }
 
   onTouchEnd(e: TouchEvent) {
-    e.preventDefault();
     this._translate = `translate(0, 0)`;
     this.point = new Vector2();
     this.velocity = 0;

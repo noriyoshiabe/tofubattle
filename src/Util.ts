@@ -82,7 +82,9 @@ export function bindAttributes(view: any, el: HTMLElement) {
           throw new Error(`method [${methodName}] is not a function.`);
         }
 
-        el.addEventListener(eventName, view[methodName].bind(view));
+        const passive = ["wheel", "mousewheel", "touchstart", "touchmove"].includes(eventName);
+
+        el.addEventListener(eventName, view[methodName].bind(view), { passive });
       }
     }
   }

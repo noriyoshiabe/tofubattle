@@ -22,6 +22,9 @@ export default class SettingModal {
 
     bindAttributes(this, this.el);
 
+    const buttonEvent = "ontouchstart" in window ? "touchstart" : "mousedown";
+    this.gear.addEventListener(buttonEvent, this.toggleSettingModal.bind(this), { passive: true });
+
     this.el.classList.add("--hidden");
     this.overlay.classList.add("--hidden");
 
@@ -86,8 +89,7 @@ export default class SettingModal {
     return this._hidden;
   }
 
-  toggleSettingModal(e: Event) {
-    e.preventDefault();
+  toggleSettingModal(_: Event) {
     this.hidden = !this.hidden;
   }
 }
