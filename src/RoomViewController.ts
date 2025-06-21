@@ -1,7 +1,7 @@
 import Stage from "./Stage";
 import Player from "./Player";
 import Shot from "./Shot";
-import { Enemies }  from "./Enemy";
+import Enemy, { Enemies }  from "./Enemy";
 import { Items } from "./Item";
 import FieldMap from "./FieldMap";
 import { debugView } from "./DebugView";
@@ -12,6 +12,7 @@ import { RedirectError } from "./Router";
 
 import type { Context } from "./Context";
 import Server from "./Server";
+import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
@@ -95,6 +96,19 @@ export default class RoomViewController implements ViewController, ServerObserve
   onServerPeerConnectionsConfirmed(_: Server) {
     if (this.entryView.state == "connecting") {
       this.entryView.state = "ready";
+    }
+  }
+
+  onServerDisonnectedPeer(_: Server, peer: Peer) {
+    const player = this.ctx.ge.queryModel(Player);
+    if (player.state == "dead") {
+      if (player.killer instanceof Enemy && player.killer.id == peer.id) {
+        if (this.ctx.ge.camera.subject == player.killer) {
+          player.moveTo(player.killer.position);
+        }
+        player.killer = null;
+        this.ctx.ge.camera.follow(player);
+      }
     }
   }
 
