@@ -87,11 +87,11 @@ export abstract class GLRenderer implements Renderer {
 
     let info: BufferInfo<VertexAttr, InstanceAttr> = {
       vertex: {
-        buffer: gl.createBuffer(),
+        buffer: null,
         offset: {} as Record<VertexAttr, number>,
       },
       index: {
-        buffer: gl.createBuffer(),
+        buffer: null,
         count: 0,
       },
       instance: {
