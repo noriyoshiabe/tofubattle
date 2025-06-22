@@ -34,13 +34,17 @@ export type BufferInfo<VertexAttr extends string, InstanceAttr extends string = 
     buffer: WebGLBuffer | null;
     offset: Record<InstanceAttr, number>;
   };
+  vertexArray: WebGLVertexArrayObject | null;
 };
 
 export type InitBufferParams<VertexAttr extends string, InstanceAttr extends string = string> = {
   vertex: Record<VertexAttr, number[]>;
   index: number[];
   instance: Record<InstanceAttr, number[]>;
+  attributeLocation: Record<VertexAttr | InstanceAttr, number>;
+  attributeSize: Record<VertexAttr | InstanceAttr, number>;
 };
+
 
 export abstract class GLRenderer implements Renderer {
   ge: Engine;
@@ -97,18 +101,32 @@ export abstract class GLRenderer implements Renderer {
       instance: {
         buffer: null,
         offset: {} as Record<InstanceAttr, number>,
-      }
+      },
+      vertexArray: null,
     };
+
+    info.vertexArray = gl.createVertexArray();
+    gl.bindVertexArray(info.vertexArray);
+
+    info.vertex.buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, info.vertex.buffer);
 
     let vertex: number[] = [];
     for (let name in params.vertex) {
       info.vertex.offset[name] = vertex.length * 4;
       vertex = vertex.concat(params.vertex[name]);
+
+      if (4 < params.attributeSize[name]) { 
+        for (let i = 0; i < params.attributeSize[name] / 4; ++i) {
+          gl.enableVertexAttribArray(params.attributeLocation[name] + i);
+          gl.vertexAttribPointer(params.attributeLocation[name] + i, params.attributeSize[name] / 4, gl.FLOAT, false, params.attributeSize[name] * 4, info.vertex.offset[name] + i * params.attributeSize[name]);
+        }
+      } else {
+        gl.enableVertexAttribArray(params.attributeLocation[name]);
+        gl.vertexAttribPointer(params.attributeLocation[name], params.attributeSize[name], gl.FLOAT, false, 0, info.vertex.offset[name]);
+      }
     }
 
-    info.vertex.buffer = gl.createBuffer();
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, info.vertex.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertex), gl.STATIC_DRAW);
 
     info.index.buffer = gl.createBuffer();
@@ -119,16 +137,30 @@ export abstract class GLRenderer implements Renderer {
 
     if (params.instance) {
       info.instance.buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, info.instance.buffer);
 
       let instanceVertex: number[] = [];
       for (let name in params.instance) {
         info.instance.offset[name] = instanceVertex.length * 4;
         instanceVertex = instanceVertex.concat(params.instance[name]);
+
+        if (4 < params.attributeSize[name]) { 
+          for (let i = 0; i < params.attributeSize[name] / 4; ++i) {
+            gl.enableVertexAttribArray(params.attributeLocation[name] + i);
+            gl.vertexAttribPointer(params.attributeLocation[name] + i, params.attributeSize[name] / 4, gl.FLOAT, false, params.attributeSize[name] * 4, info.instance.offset[name] + i * params.attributeSize[name]);
+            gl.vertexAttribDivisor(params.attributeLocation[name] + i, 1);
+          }
+        } else {
+          gl.enableVertexAttribArray(params.attributeLocation[name]);
+          gl.vertexAttribPointer(params.attributeLocation[name], params.attributeSize[name], gl.FLOAT, false, 0, info.instance.offset[name]);
+          gl.vertexAttribDivisor(params.attributeLocation[name], 1);
+        }
       }
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, info.instance.buffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(instanceVertex), gl.DYNAMIC_DRAW);
     }
+
+    gl.bindVertexArray(null);
 
     return info;
   }

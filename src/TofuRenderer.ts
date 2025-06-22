@@ -85,6 +85,26 @@ export default class TofuRenderer extends GLRenderer {
         alpha: new Array(10 * 4).fill(0),
         hue: new Array(10 * 2).fill(0),
       },
+      attributeLocation: {
+        position: this.programInfo.attributes.position,
+        normal: this.programInfo.attributes.normal,
+        color: this.programInfo.attributes.color,
+        modelMatrix: this.programInfo.attributes.modelMatrix,
+        state: this.programInfo.attributes.state,
+        damage: this.programInfo.attributes.damage,
+        alpha: this.programInfo.attributes.alpha,
+        hue: this.programInfo.attributes.hue,
+      },
+      attributeSize: {
+        position: 3,
+        normal: 3,
+        color: 4,
+        modelMatrix: 16,
+        state: 1,
+        damage: 1,
+        alpha: 1,
+        hue: 1,
+      }
     });
   }
 
@@ -98,55 +118,20 @@ export default class TofuRenderer extends GLRenderer {
     const alpha = new Float32Array(tofus.map((t) => t.alpha));
     const hue = new Float32Array(tofus.map((t) => t.hue));
 
-    gl.useProgram(this.programInfo.program);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.vertex.buffer);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.position);
-    gl.vertexAttribPointer(this.programInfo.attributes.position, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.position);
-    gl.vertexAttribDivisor(this.programInfo.attributes.position, 0);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.normal);
-    gl.vertexAttribPointer(this.programInfo.attributes.normal, 3, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.normal);
-    gl.vertexAttribDivisor(this.programInfo.attributes.normal, 0);
-
-    gl.enableVertexAttribArray(this.programInfo.attributes.color);
-    gl.vertexAttribPointer(this.programInfo.attributes.color, 4, gl.FLOAT, false, 0, this.bufferInfo.vertex.offset.color);
-    gl.vertexAttribDivisor(this.programInfo.attributes.color, 0);
-
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
-
     gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.modelMatrix, modelMatrix);
-    for (let i = 0; i < 4; ++i) {
-      gl.enableVertexAttribArray(this.programInfo.attributes.modelMatrix + i);
-      gl.vertexAttribPointer(this.programInfo.attributes.modelMatrix + i, 4, gl.FLOAT, false, 64, this.bufferInfo.instance.offset.modelMatrix + i * 16);
-      gl.vertexAttribDivisor(this.programInfo.attributes.modelMatrix + i, 1);
-    }
-
     gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.state, state);
-    gl.enableVertexAttribArray(this.programInfo.attributes.state);
-    gl.vertexAttribPointer(this.programInfo.attributes.state, 1, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.state);
-    gl.vertexAttribDivisor(this.programInfo.attributes.state, 1);
-
     gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.damage, damage);
-    gl.enableVertexAttribArray(this.programInfo.attributes.damage);
-    gl.vertexAttribPointer(this.programInfo.attributes.damage, 1, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.damage);
-    gl.vertexAttribDivisor(this.programInfo.attributes.damage, 1);
-
     gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.alpha, alpha);
-    gl.enableVertexAttribArray(this.programInfo.attributes.alpha);
-    gl.vertexAttribPointer(this.programInfo.attributes.alpha, 1, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.alpha);
-    gl.vertexAttribDivisor(this.programInfo.attributes.alpha, 1);
-
     gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.hue, hue);
-    gl.enableVertexAttribArray(this.programInfo.attributes.hue);
-    gl.vertexAttribPointer(this.programInfo.attributes.hue, 1, gl.FLOAT, false, 0, this.bufferInfo.instance.offset.hue);
-    gl.vertexAttribDivisor(this.programInfo.attributes.hue, 1);
+
+    gl.useProgram(this.programInfo.program);
 
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
 
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufferInfo.index.buffer);
+    gl.bindVertexArray(this.bufferInfo.vertexArray);
     gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, tofus.length);
+    gl.bindVertexArray(null);
   }
 }
