@@ -261,14 +261,10 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.changeState("dead");
         needNotify = true;
 
+        this.dropAbility();
+
         const items = this.ge.queryModel(Items);
-        items.feed(this.position, this.ability.type);
-
-        this.ability.type = AbilityType.None;
-        this.ability.timeLeft = 0;
-        this.srv.broadcast(this.makeAbilityPacket());
-
-        this.saveSesstion()
+        items.feed(this.position, AbilityType.None);
 
         if (this.killer instanceof Enemy) {
           this.srv.unicast(this.killer.id, KilledPacket.encode());
