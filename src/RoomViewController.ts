@@ -30,6 +30,7 @@ export default class RoomViewController implements ViewController, ServerObserve
 
     this.el = document.createElement("div");
     this.el.classList.add("RoomView");
+    this.el.addEventListener("touchend", this.onTouchEnd.bind(this));
 
     this.el.appendChild(this.ctx.ge.canvas);
     this.el.appendChild(this.ctx.ge.uiView.el);
@@ -156,5 +157,12 @@ export default class RoomViewController implements ViewController, ServerObserve
       this.ctx.ge.camera.follow(player);
     }
     player.respawn();
+  }
+
+  onTouchEnd(e: Event) {
+    // Suppress display selection magnifier popup on iOS mobile Safari.
+    if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
+      e.preventDefault();
+    }
   }
 }
