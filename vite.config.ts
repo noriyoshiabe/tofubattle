@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
+import GLTFLoader from "./plugin/GLTFLoader";
 
 export default defineConfig({
+  plugins: [
+    GLTFLoader(),
+  ],  
   server: {
     proxy: {
       "/api": {
