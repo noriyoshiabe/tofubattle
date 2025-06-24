@@ -98,7 +98,7 @@ class View implements HTMLRenderView<FieldMap> {
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForItem(item);
 
-      if (3 >= Math.ceil(item.ability.timeLeft / 1000)) {
+      if (3000 >= item.ability.timeLeft) {
         el.classList.add("--blinking");
       } else {
         el.classList.remove("--blinking");

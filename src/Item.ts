@@ -220,7 +220,6 @@ export class Items extends Model implements ServerObserver {
     });
 
     Object.values(this.items).forEach((item) => {
-      item.ability.decrementTimeLeft(ge.dt);
       if (0 == item.ability.timeLeft) {
         this.ge.removeModel(item);
         delete this.items[item.id];

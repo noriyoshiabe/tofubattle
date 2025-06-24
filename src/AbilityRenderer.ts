@@ -1,74 +1,158 @@
-import "./Ability.scss";
-import html from "./Ability.html?raw";
+import { Matrix4 } from "./Matrix";
 import Engine from './Engine';
-import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
+import { GLRenderer } from "./Renderer";
 import Ability, { AbilityType } from "./Ability";
-import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import Model from "./Model";
+import { concatBuffers } from "./Util";
 
-const tmpl = elementFromHTML<HTMLTemplateElement>(html);
+import type { BufferInfo, ProgramInfo } from './Renderer';
+import vertShaderSrc from './Ability.vert?raw';
+import fragShaderSrc from './Ability.frag?raw';
+import textureImgUrl from "./assets/ability.svg"
 
-class View implements HTMLRenderView<Ability> {
-  el: HTMLElement;
-  image = nullAs<HTMLElement>();
+const Attributes = [
+  "position",
+  "textureCoord",
+  "modelMatrix",
+  "textureOffset",
+  "alpha",
+] as const;
+type Attribute = typeof Attributes[number];
 
-  constructor() {
-    this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
-    bindAttributes(this, this.el);
+const Uniforms = [
+  "projectViewMatrix",
+  "texture",
+] as const;
+type Uniform = typeof Uniforms[number];
+
+type VertexAttr = "position" | "textureCoord";
+type InstanceAttr = "modelMatrix" | "textureOffset" | "alpha";
+
+const MAX_ITEM = 50;
+
+export default class AbilityRenderer extends GLRenderer {
+  programInfo: ProgramInfo<Attribute, Uniform>;
+  bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
+  texture: WebGLTexture;
+  billboardMatrix: Matrix4;
+
+  constructor(ge: Engine) {
+    super(ge);
+
+    this.billboardMatrix = new Matrix4();
+    this.billboardMatrix.lookAt([0, 0, 0], ge.camera.eyeVector, [0, 1, 0]);
+    this.billboardMatrix.invert();
+
+    this.programInfo = this.initShader({
+      vertShaderSrc,
+      fragShaderSrc,
+      attributes: Attributes,
+      uniforms: Uniforms,
+    });
+
+    this.bufferInfo = this.initBuffer<VertexAttr, InstanceAttr>({
+      vertex: {
+        position: [
+           0.5,  0.5, 0.0,
+           0.5, -0.5, 0.0,
+          -0.5, -0.5, 0.0,
+          -0.5,  0.5, 0.0,
+        ],
+        textureCoord: [
+           0.0, 0.0, 0.0, 0.25, 0.25, 0.25, 0.25, 0.0,
+        ],
+      },
+      index: [
+        0, 1, 2, 0, 2, 3,
+      ],
+      instance: {
+        modelMatrix: new Array(MAX_ITEM * 4 * 16).fill(0),
+        textureOffset: new Array(MAX_ITEM * 4 * 2).fill(0),
+        alpha: new Array(MAX_ITEM * 4).fill(0),
+      },
+      attributeLocation: {
+        position: this.programInfo.attributes.position,
+        textureCoord: this.programInfo.attributes.textureCoord,
+        modelMatrix: this.programInfo.attributes.modelMatrix,
+        textureOffset: this.programInfo.attributes.textureOffset,
+        alpha: this.programInfo.attributes.alpha,
+      },
+      attributeSize: {
+        position: 3,
+        textureCoord: 2,
+        modelMatrix: 16,
+        textureOffset: 2,
+        alpha: 1,
+      }
+    });
+
+    const gl = this.ge.gl;
+    this.texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0,gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+
+    const image = new Image();
+    image.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, this.texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    };
+    image.src = textureImgUrl;
   }
 
-  reset() {
-    this.el.style.transform = "translate(0, 9999px)";
-    this.el.style.display = "none";
-    this.image.style.backgroundImage = "var(--image-none)";
-    this.el.classList.remove("--active");
-    this.el.classList.remove("--blinking");
+  render(ge: Engine, models: Model[]) {
+    const { gl, camera } = ge; 
+    const abilities = models as Ability[];
+
+    const modelMatrix = concatBuffers(...abilities.map((a) => this.modelMatrixForAbility(a).buffer));
+    const textureOffset = new Float32Array(abilities.map((a) => this.textureOffsetForAbility(a)).flat());
+    const alpha = new Float32Array(abilities.map((a) => this.alphaForAbility(a)));
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufferInfo.instance.buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.modelMatrix, modelMatrix);
+    gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.textureOffset, textureOffset);
+    gl.bufferSubData(gl.ARRAY_BUFFER, this.bufferInfo.instance.offset.alpha, alpha);
+
+    gl.useProgram(this.programInfo.program);
+
+    gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    gl.uniform1i(this.programInfo.uniforms.texture, 0);
+
+    gl.bindVertexArray(this.bufferInfo.vertexArray);
+    gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, abilities.length);
+    gl.bindVertexArray(null);
   }
 
-  render({ camera }: Engine, model: Ability) {
-    let point = camera.project(model.position);
+  modelMatrixForAbility(ability: Ability) {
+    return ability.worldMatrix.clone().multiply(this.billboardMatrix);
+  }
 
-    this.el.style.transform = point.cssTranslate;
-
-    if (model.question) {
-      this.el.style.display = "initial";
-      this.image.style.backgroundImage = "var(--image-question)";
+  alphaForAbility(ability: Ability) {
+    if (ability.type == AbilityType.None) {
+      return 0;
     } else {
-      switch (model.type) {
-      case AbilityType.None:
-        this.el.style.display = "none";
-        this.image.style.backgroundImage = "var(--image-none)";
-        break;
-      case AbilityType.SpeedDown:
-        this.el.style.display = "initial";
-        this.image.style.backgroundImage = "var(--image-speed-down)";
-        break;
-      case AbilityType.SpeedUp:
-        this.el.style.display = "initial";
-        this.image.style.backgroundImage = "var(--image-speed-up)";
-        break;
-      case AbilityType.ShotGun:
-        this.el.style.display = "initial";
-        this.image.style.backgroundImage = "var(--image-shot-gun)";
-        break;
+      if (3000 >= ability.timeLeft) {
+        return 125 < ability.timeLeft % 250 ? 0 : 1;
+      } else {
+        return 1;
       }
     }
+  }
 
-    if (3 >= Math.ceil(model.timeLeft / 1000)) {
-      this.el.classList.add("--blinking");
-    } else {
-      this.el.classList.remove("--blinking");
+  textureOffsetForAbility(ability: Ability) {
+    if (!ability.question) {
+      switch (ability.type) {
+      case AbilityType.SpeedDown:
+        return [0.25, 0];
+      case AbilityType.SpeedUp:
+        return [0.5, 0];
+      case AbilityType.ShotGun:
+        return [0.75, 0];
+      }
     }
-
-    if (model.obtained) {
-      this.el.classList.remove("--active");
-      setTimeout(() => this.el.classList.add("--active"));
-      model.obtained = false;
-    }
+    return [0, 0];
   }
 }
-
-export default class AbilityRenderer extends HTMLRenderer<Ability, View> {
-  viewFactory() {
-    return View;
-  }
-};

@@ -355,8 +355,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     }
 
     if (this.ability.type != AbilityType.None) {
-      const needAbilityNotyfy = this.ability.decrementTimeLeft(dt);
-      if (needAbilityNotyfy) {
+      if (this.ability.syncTimeLeft) {
         this.srv.broadcast(this.makeAbilityPacket());
         this.saveSesstion();
       }

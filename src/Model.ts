@@ -22,13 +22,21 @@ export default abstract class Model {
   get position() {
     let position = this.modelMatrix.translation();
     if (this.parent) {
-      position.transformMat4(this.parent.modelMatrix);
+      position.transformMat4(this.parent.worldMatrix);
     } 
     return position;
   }
 
   get focusPoint() {
     return this.position;
+  }
+
+  get worldMatrix(): Matrix4 {
+    if (this.parent) {
+      return this.modelMatrix.clone().multiply(this.parent.worldMatrix);
+    } else {
+      return this.modelMatrix;
+    }
   }
 
   update(_: Engine) {
