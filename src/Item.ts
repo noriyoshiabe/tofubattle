@@ -55,6 +55,7 @@ export default class Item extends Model {
       AbilityType.SpeedDown,
       AbilityType.SpeedUp,
       AbilityType.ShotGun,
+      AbilityType.Shield,
     ];
     
     abilityType = abilityType || lot[Math.floor(Math.random() * lot.length)];

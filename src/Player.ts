@@ -14,7 +14,7 @@ import type { ServerObserver, Message } from "./Server";
 import { Items } from "./Item";
 import { AbilityType } from "./Ability";
 import Session from "./Session";
-import Enemy from "./Enemy";
+import Enemy, { Enemies } from "./Enemy";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -137,19 +137,28 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.srv.broadcast(DamagePacket.encode(damage));
   }
 
-  collide(from: Vector3) {
-    let v = this.position.subtract(from);
-    if (v.isZero()) {
-      v = Vector3.random(1.5);
-      v.y = 0;
-    } else {
-      v.y = 0;
-      v.normalize();
-      v.scale(1.5);
-      v.rotateY([0, 0, 0], Math.random() * 30 - 15);
+  collide(enemy: Enemy, option: { collideV?: Vector3 } = {}) {
+    if (this.ability.type != AbilityType.Shield || enemy.ability.type == AbilityType.Shield) {
+      if (option.collideV) {
+        this.collideV = option.collideV;
+      } else {
+        let v = this.position.subtract(enemy.position);
+        if (v.isZero()) {
+          v = Vector3.random(1.5);
+          v.y = 0;
+        } else {
+          v.y = 0;
+          v.normalize();
+          v.scale(1.5);
+          v.rotateY([0, 0, 0], Math.random() * 30 - 15);
+        }
+        this.collideV = v;
+      }
     }
-    this.collideV = v;
-    this.dropAbility();
+
+    if (this.ability.type != AbilityType.Shield) {
+      this.dropAbility();
+    }
   }
 
   applyAbility(type: number) {
@@ -375,8 +384,11 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       break;
     case PacketType.CollideV:
       if (this.collideV.isZero()) {
-        this.collideV = CollideVPacket.decode(message.data);
-        this.dropAbility();
+        const enemies = this.ge.queryModel(Enemies);
+        const enemy = enemies.enemies[peer.id];
+        if (enemy) {
+          this.collide(enemy, { collideV: CollideVPacket.decode(message.data) });
+        }
       }
       break;
     case PacketType.Killed:

@@ -36,6 +36,7 @@ export default class AbilityRenderer extends GLRenderer {
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
   texture: WebGLTexture;
   billboardMatrix: Matrix4;
+  shieldMatrix: Matrix4;
 
   constructor(ge: Engine) {
     super(ge);
@@ -43,6 +44,12 @@ export default class AbilityRenderer extends GLRenderer {
     this.billboardMatrix = new Matrix4();
     this.billboardMatrix.lookAt([0, 0, 0], ge.camera.eyeVector, [0, 1, 0]);
     this.billboardMatrix.invert();
+
+    this.shieldMatrix = new Matrix4();
+    this.shieldMatrix.lookAt([0, 0, 0], [0, 1, 0], [0, 0, 1]);
+    this.shieldMatrix.invert();
+    this.shieldMatrix = Matrix4.fromScaling([2, 1, 2]).multiply(this.shieldMatrix);
+    this.shieldMatrix[13] = -0.45;
 
     this.programInfo = this.initShader({
       vertShaderSrc,
@@ -128,11 +135,15 @@ export default class AbilityRenderer extends GLRenderer {
   }
 
   modelMatrixForAbility(ability: Ability) {
-    let t = new Vector3(0, ability.boundY, 0);
-    if (ability.parent instanceof Tofu) {
-      t.add([-1, 1.75, -1]);
+    if (!ability.question && ability.type == AbilityType.Shield) {
+      return ability.worldMatrix.clone().multiply(this.shieldMatrix);
+    } else {
+      let t = new Vector3(0, ability.boundY, 0);
+      if (ability.parent instanceof Tofu) {
+        t.add([-1, 1.75, -1]);
+      }
+      return ability.worldMatrix.clone().translate(t).multiply(this.billboardMatrix);
     }
-    return ability.worldMatrix.clone().translate(t).multiply(this.billboardMatrix);
   }
 
   alphaForAbility(ability: Ability) {
@@ -156,6 +167,8 @@ export default class AbilityRenderer extends GLRenderer {
         return [0.5, 0];
       case AbilityType.ShotGun:
         return [0.75, 0];
+      case AbilityType.Shield:
+        return [0, 0.25];
       }
     }
     return [0, 0];

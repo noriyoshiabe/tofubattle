@@ -1,4 +1,4 @@
-import { Vector3, Matrix4 } from "./Matrix";
+import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';

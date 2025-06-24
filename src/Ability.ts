@@ -1,4 +1,3 @@
-import { Vector3 } from "./Matrix";
 import Engine from './Engine';
 import Model from './Model';
 import AbilityRenderer from "./AbilityRenderer";
@@ -8,6 +7,7 @@ export const AbilityType = {
   SpeedDown: 1,
   SpeedUp: 2,
   ShotGun: 3,
+  Shield: 4,
 } as const;
 
 export type AbilityType = typeof AbilityType;

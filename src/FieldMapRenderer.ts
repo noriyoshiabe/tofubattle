@@ -150,6 +150,8 @@ class View implements HTMLRenderView<FieldMap> {
         return "rgb(255, 0, 0)";
       case AbilityType.ShotGun:
         return "rgb(255, 255, 0)";
+      case AbilityType.Shield:
+        return "rgb(0, 255, 255)";
       default:
         return "rgb(255, 255, 255)";
       }

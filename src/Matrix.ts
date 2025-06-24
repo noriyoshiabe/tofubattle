@@ -265,4 +265,8 @@ export class Matrix4 extends Float32Array {
   static fromTranslation(v: Vector3Type) {
     return mat4.fromTranslation(new Matrix4(), v) as Matrix4;
   }
+
+  static fromScaling(v: Vector3Type) {
+    return mat4.fromScaling(new Matrix4(), v) as Matrix4;
+  }
 }

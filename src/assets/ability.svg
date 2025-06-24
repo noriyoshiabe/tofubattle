@@ -7,6 +7,7 @@
         <rect id="path-1" x="23.8431458" y="41.491378" width="29" height="77"></rect>
         <rect id="path-2" x="63.7946789" y="10.0398449" width="29" height="60"></rect>
         <polygon id="path-3" points="46.6606185 2.66567434 75.6606185 2.66567434 75.6606185 66.6138127 69.3531972 77.6189931 46.6606185 66.6138127"></polygon>
+        <circle id="path-4" cx="62.5" cy="187.5" r="61.5"></circle>
     </defs>
     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="Question" transform="translate(21.000000, 5.000000)" fill="#FFFFFF">
@@ -44,5 +45,10 @@
             <path d="M68.9795918,31.3331129 C68.9795918,31.3331129 70.7904625,34.3875899 75.2046701,36.5089635 C79.6188776,38.6303372 84.6488505,39.1543784 84.6488505,39.1543784" id="Line" stroke-width="4" stroke-linecap="square"></path>
             <path d="M76.8142212,15.4472362 C76.8142212,15.4472362 79.5593163,21.6220673 86.2508043,25.910567 C92.9422923,30.1990667 100.567218,31.2584514 100.567218,31.2584514" id="Line" stroke-width="4" stroke-linecap="square"></path>
         </g>
+        <g id="Oval-3">
+            <use fill="#F0F0F0" fill-rule="evenodd" xlink:href="#path-4"></use>
+            <circle stroke="#000000" stroke-width="5" cx="62.5" cy="187.5" r="59"></circle>
+        </g>
+        <circle id="Oval-4" stroke="#000000" stroke-width="2" fill="#FFFFFF" cx="62.5" cy="187.5" r="35.5"></circle>
     </g>
 </svg>

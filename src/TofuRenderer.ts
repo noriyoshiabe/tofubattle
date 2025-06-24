@@ -1,7 +1,8 @@
-import { Matrix4 } from "./Matrix";
+import { Matrix4, Vector3 } from "./Matrix";
 import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
+import { AbilityType } from "./Ability";
 import { concatBuffers } from "./Util";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
@@ -112,7 +113,7 @@ export default class TofuRenderer extends GLRenderer {
     const { gl, camera } = ge; 
     const tofus = models as Tofu[];
 
-    const modelMatrix = concatBuffers(...tofus.map((t) => t.modelMatrix.buffer));
+    const modelMatrix = concatBuffers(...tofus.map((t) => this.modelMatrixForAbility(t).buffer));
     const state = new Float32Array(tofus.map((t) => State2Number[t.state]));
     const damage = new Float32Array(tofus.map((t) => t.damage));
     const alpha = new Float32Array(tofus.map((t) => t.alpha));
@@ -133,5 +134,14 @@ export default class TofuRenderer extends GLRenderer {
     gl.bindVertexArray(this.bufferInfo.vertexArray);
     gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, tofus.length);
     gl.bindVertexArray(null);
+  }
+
+  modelMatrixForAbility(tofu: Tofu) {
+    if (tofu.ability.type == AbilityType.Shield && 0 < tofu.ability.boundY) {
+      let t = new Vector3(0, tofu.ability.boundY, 0);
+      return tofu.worldMatrix.clone().translate(t);
+    } else {
+      return tofu.worldMatrix;
+    }
   }
 }
