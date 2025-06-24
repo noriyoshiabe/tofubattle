@@ -58,7 +58,6 @@ export default abstract class Tofu extends Model {
     this.appendChild(this.ranking);
 
     this.ability = new Ability(ge);
-    this.ability.modelMatrix = Matrix4.fromTranslation([-1, 1.75, -1]);
     this.appendChild(this.ability);
 
     this.rendererClass = TofuRenderer;

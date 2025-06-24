@@ -17,8 +17,8 @@ export default class Ability extends Model {
   timeLeft: number = 15000;
   obtained: boolean = false;
   question: boolean = false;
-  verticalV: number = 0;
-  originalY: number = 0;
+  boundV: number = 0;
+  boundY: number = 0;
   inBound: boolean = false;
   syncTimeLeft: boolean = false;
 
@@ -33,19 +33,17 @@ export default class Ability extends Model {
 
   update({dt}: Engine) {
     if (this.obtained) {
-      this.verticalV = 0.5;
-      this.originalY = this.modelMatrix[13];
       this.obtained = false;
+      this.boundV = 0.5;
       this.inBound = true;
     }
 
     if (this.inBound) {
-      const v = new Vector3(0, this.verticalV, 0);
-      this.modelMatrix.translate(v);
-      this.verticalV -= (dt / 1000 * 5);
+      this.boundY += this.boundV;
+      this.boundV -= (dt / 1000 * 5);
 
-      if (this.originalY > this.modelMatrix[13]) {
-        this.modelMatrix[13] = this.originalY;
+      if (0 >= this.boundY) {
+        this.boundY = 0;
         this.inBound = false;
       }
     }

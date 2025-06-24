@@ -1,8 +1,9 @@
-import { Matrix4 } from "./Matrix";
+import { Matrix4, Vector3 } from "./Matrix";
 import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Ability, { AbilityType } from "./Ability";
 import Model from "./Model";
+import Tofu from "./Tofu";
 import { concatBuffers } from "./Util";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
@@ -127,7 +128,11 @@ export default class AbilityRenderer extends GLRenderer {
   }
 
   modelMatrixForAbility(ability: Ability) {
-    return ability.worldMatrix.clone().multiply(this.billboardMatrix);
+    let t = new Vector3(0, ability.boundY, 0);
+    if (ability.parent instanceof Tofu) {
+      t.add([-1, 1.75, -1]);
+    }
+    return ability.worldMatrix.clone().translate(t).multiply(this.billboardMatrix);
   }
 
   alphaForAbility(ability: Ability) {
