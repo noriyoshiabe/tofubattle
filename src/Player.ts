@@ -6,6 +6,7 @@ import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
 import Stage from './Stage';
+import type { StageActor } from "./Stage";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";
@@ -22,14 +23,18 @@ export interface PlayerObserver {
   onPlayerStop?(player: Player): void;
 };
 
-export default class Player extends Tofu implements SettingObserver, ServerObserver {
+const ENTRANCE_Y = 15;
+const ENTRANCE_GRAVITY_V = -1;
+
+export default class Player extends Tofu implements SettingObserver, ServerObserver, StageActor {
   shot: Shot;
   stage: Stage;
   srv: Server;
   recoveryTime: number = 0;
   fireSequence: number = 0;
   lastPosition: Vector3;
-  entranceV: Vector3 = new Vector3([0, -15, 0]);
+  gravityV: number = 0;
+  clampBuffer: number = 0.5;
   collideV: Vector3 = new Vector3();
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
@@ -44,7 +49,6 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.srv = srv;
     this.srv.addObserver(this);
 
-    this.modelMatrix.translate([0, 15, 0]);
     this.lastPosition = this.modelMatrix.translation();
 
     this.ge.camera.follow(this);
@@ -91,6 +95,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   start() {
     this.ready = true;
+    this.gravityV = ENTRANCE_GRAVITY_V;
+    this.modelMatrix[13] = ENTRANCE_Y;
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
     this.ranking.updateRank();
@@ -98,8 +104,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   respawn() {
     this.life = LIFE_MAX;
-    this.entranceV = new Vector3([0, -15, 0]);
-    this.modelMatrix.translate([0, 15, 0]);
+    this.gravityV = ENTRANCE_GRAVITY_V;
+    this.modelMatrix[13] = ENTRANCE_Y;
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
   }
@@ -286,7 +292,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     if (!this.collideV.isZero()) {
       const position = this.position.add(this.collideV);
-      this.stage.clampPosition(position);
+      this.stage.clampPosition(this, position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       needNotify = true;
 
@@ -300,7 +306,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (!v.isZero()) {
         v.scale(this.speed * 0.5 * (dt / 1000));
         const position = this.position.add(v);
-        this.stage.clampPosition(position);
+        this.stage.clampPosition(this, position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
       }
@@ -310,27 +316,23 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         const position = this.position.add(v);
-        this.stage.clampPosition(position);
+        this.stage.clampPosition(this, position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
       }
 
-      if (this.ready && !this.entranceV.isZero()) {
-        const v = this.entranceV.clone().scale(dt / 200);
-        const position = this.position.add(v);
-        this.stage.clampPosition(position);
-        this.modelMatrix = Matrix4.fromTranslation(position);
+      if (this.ready && this.state != "dead") {
+        const position = this.stage.applyGravity(this, this.position);
         if (position.y != this.lastPosition.y) {
+          this.modelMatrix = Matrix4.fromTranslation(position);
           needNotify = true;
-        } else {
-          this.entranceV.assign(0, 0, 0);
         }
       }
     }
 
     const position = this.position;
 
-    if (this.state != "dead" && this.entranceV.isZero()) {
+    if (this.state != "dead") {
       let seq = this.ge.controller.keys["Space"];
       if (seq && seq != this.fireSequence) {
         this.fireSequence = seq;

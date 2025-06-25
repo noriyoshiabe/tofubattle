@@ -54,10 +54,13 @@ export default class Ability extends Model {
       if (0 >= this.timeLeft) {
         this.type = AbilityType.None;
         this.timeLeft = 0;
+        this.syncTimeLeft = true;
       }
       const timeLeftInSec = Math.ceil(this.timeLeft / 1000);
 
-      this.syncTimeLeft = prevTimeLeftInSec != timeLeftInSec;
+      if (prevTimeLeftInSec != timeLeftInSec) {
+        this.syncTimeLeft = true;
+      }
     } else {
       this.syncTimeLeft = false;
     }

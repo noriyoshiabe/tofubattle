@@ -1,7 +1,7 @@
 import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import Stage from "./Stage";
+import Stage, { Bounds } from "./Stage";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
 import vertShaderSrc from './Stage.vert?raw';
@@ -24,11 +24,6 @@ export default class StageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
 
-  static minX: number = -20;
-  static maxX: number =  20;
-  static minZ: number = -20;
-  static maxZ: number =  20;
-
   constructor(ge: Engine) {
     super(ge);
 
@@ -41,16 +36,14 @@ export default class StageRenderer extends GLRenderer {
 
     let lines = [];
 
-    const cls = StageRenderer;
-
-    for (let x = cls.minX; x <= cls.maxX; x++) {
-      lines.push(x, 0, cls.minZ);
-      lines.push(x, 0, cls.maxZ);
+    for (let x = Bounds.minX; x <= Bounds.maxX; x++) {
+      lines.push(x, 0, Bounds.minZ);
+      lines.push(x, 0, Bounds.maxZ);
     }
 
-    for (let z = cls.minZ; z <= cls.maxZ; z++) {
-      lines.push(cls.minX, 0, z);
-      lines.push(cls.maxX, 0, z);
+    for (let z = Bounds.minZ; z <= Bounds.maxZ; z++) {
+      lines.push(Bounds.minX, 0, z);
+      lines.push(Bounds.maxX, 0, z);
     }
 
     this.bufferInfo = this.initBuffer<VertexAttr>({

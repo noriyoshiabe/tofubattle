@@ -3,6 +3,7 @@ import Engine from './Engine';
 import Model from './Model';
 import { SphereCollider } from './Collider';
 import Stage from './Stage';
+import type { StageActor } from "./Stage";
 import Server from "./Server";
 import Peer from "./Peer";
 import type { ServerObserver, Message } from "./Server";
@@ -25,12 +26,14 @@ const Number2State: Record<string, State> = {
   "3": "stop",
 };
 
-export default class Item extends Model {
+export default class Item extends Model implements StageActor {
   id: string;
-  verticalV: number;
   horizontalV: Vector3;
   state: State;
   ability: Ability;
+
+  gravityV: number;
+  clampBuffer: number = 0.5;
 
   stage: Stage;
   collider: SphereCollider;
@@ -43,7 +46,7 @@ export default class Item extends Model {
   ) {
     const id = randomBase62(8);
 
-    const verticalV = 1;
+    const gravityV = 1;
     const horizontalV = Vector3.random(10)
     horizontalV.y = 0;
 
@@ -66,7 +69,7 @@ export default class Item extends Model {
       stage,
       id,
       position,
-      verticalV,
+      gravityV,
       horizontalV,
       state,
       abilityType,
@@ -80,7 +83,7 @@ export default class Item extends Model {
     stage: Stage,
     id: string,
     position: Vector3,
-    verticalV: number,
+    gravityV: number,
     horizontalV: Vector3,
     state: State,
     abilityType: number,
@@ -91,7 +94,7 @@ export default class Item extends Model {
 
     this.id = id;
     this.modelMatrix = Matrix4.fromTranslation(position);
-    this.verticalV = verticalV;
+    this.gravityV = gravityV;
     this.horizontalV = horizontalV;
     this.state = state;
 
@@ -110,30 +113,27 @@ export default class Item extends Model {
 
   update(ge: Engine) {
     if (this.state != "stop") {
-      const v = new Vector3(0, this.verticalV, 0);
-      v.add(this.horizontalV.clone().scale((ge.dt / 1000)));
+      const v = this.horizontalV.clone().scale((ge.dt / 1000));
       this.modelMatrix.translate(v);
 
-      this.verticalV -= (ge.dt / 1000 * 5);
+      const prevY = this.modelMatrix[13];
+      const position = this.stage.applyGravity(this, this.position);
+      if (prevY != position.y) {
+        this.modelMatrix = Matrix4.fromTranslation(position);
+      }
 
-      if (this.state == "up" && 0 >= this.verticalV) {
+      if (this.state == "up" && 0 >= this.gravityV) {
         this.state = "down";
       }
 
-      if (0.5 > this.modelMatrix[13]) {
-        this.modelMatrix[13] = 0.5;
-
-        if (this.state == "down") {
-          this.verticalV = 0.5;
-          this.state = "bound";
-        } else {
-          this.state = "stop";
-        }
+      if (this.state == "down" && 0 == this.gravityV) {
+        this.gravityV = 0.5;
+        this.state = "bound";
       }
 
-      const position = this.position;
-      this.stage.clampPosition(position);
-      this.modelMatrix = Matrix4.fromTranslation(position);
+      if (this.state == "bound" && 0 == this.gravityV) {
+        this.state = "stop";
+      }
 
       this.collider.transform = this.modelMatrix;
     }
@@ -164,7 +164,7 @@ export class Items extends Model implements ServerObserver {
     abilityType: number,
     remote?: {
       id: string,
-      verticalV: number;
+      gravityV: number;
       horizontalV: Vector3,
       state: State,
       abilityTimeLeft: number;
@@ -176,7 +176,7 @@ export class Items extends Model implements ServerObserver {
       this.stage,
       remote.id,
       position,
-      remote.verticalV,
+      remote.gravityV,
       remote.horizontalV,
       remote.state,
       abilityType,
@@ -196,7 +196,7 @@ export class Items extends Model implements ServerObserver {
     return ItemPacket.encode(
       item.id,
       item.modelMatrix.translation(),
-      item.verticalV,
+      item.gravityV,
       item.horizontalV,
       State2Number[item.state],
       item.ability.type,
@@ -232,11 +232,11 @@ export class Items extends Model implements ServerObserver {
     switch (message.type) {
     case PacketType.Item:
       {
-        const { id, position, verticalV, horizontalV, state, abilityType, abilityTimeLeft, question } = ItemPacket.decode(message.data);
+        const { id, position, gravityV, horizontalV, state, abilityType, abilityTimeLeft, question } = ItemPacket.decode(message.data);
         if (!this.items[id]) {
           this.feed(position, abilityType, {
             id,
-            verticalV,
+            gravityV,
             horizontalV,
             state: Number2State[state],
             abilityTimeLeft,

@@ -31,12 +31,6 @@ class Bullet {
     this.position.add(v);
   }
 
-  isOutOfStage(stage: Stage) {
-    const p = this.position;
-    return p.x < stage.minX - 10 || stage.maxX + 10 < p.x ||
-      p.z < stage.minZ - 10 || stage.maxZ + 10 < p.z;
-  }
-
   lengthFromV(point: Vector3) {
     // Refer to http://www.sousakuba.com/Programming/gs_dot_line_distance.html
     //   In this class, direction for L is normalized.
@@ -83,7 +77,7 @@ export default class Shot extends Model implements ServerObserver {
   update({dt}: Engine) {
     this.bullets.forEach((b) => b.update(dt));
 
-    this.bullets = this.bullets.filter((b) => !b.isOutOfStage(this.stage));
+    this.bullets = this.bullets.filter((b) => !this.stage.isOutOfStage(b.position));
 
     const player = this.ge.queryModel(Player);
     this.bullets = this.bullets.filter((b) => {

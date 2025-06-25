@@ -147,6 +147,10 @@ export default class AbilityRenderer extends GLRenderer {
   }
 
   alphaForAbility(ability: Ability) {
+    if (ability.parent instanceof Tofu && ability.parent.state == "dead") {
+      return 0;
+    }
+
     if (ability.type == AbilityType.None) {
       return 0;
     } else {

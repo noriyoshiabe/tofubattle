@@ -156,7 +156,7 @@ export class ItemPacket {
   static encode(
     id: string,
     position: Vector3,
-    verticalV: number,
+    gravityV: number,
     horizontalV: Vector3,
     state: number,
     abilityType: number,
@@ -169,7 +169,7 @@ export class ItemPacket {
     const idBuffer = new TextEncoder().encode(id).buffer;
     const paramater = new ArrayBuffer(9);
     const paramaterView = new DataView(paramater);
-    paramaterView.setFloat32(0, verticalV);
+    paramaterView.setFloat32(0, gravityV);
     paramaterView.setUint8(4, state);
     paramaterView.setUint8(5, abilityType);
     paramaterView.setInt16(6, abilityTimeLeft);
@@ -186,7 +186,7 @@ export class ItemPacket {
     return {
       id: new TextDecoder().decode(idBuffer),
       position: new Vector3(positionBuffer),
-      verticalV: paramaterView.getFloat32(0),
+      gravityV: paramaterView.getFloat32(0),
       horizontalV: new Vector3(horizontalVBuffer),
       state: paramaterView.getUint8(4),
       abilityType: paramaterView.getUint8(5),
