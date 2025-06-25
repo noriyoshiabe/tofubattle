@@ -9,7 +9,6 @@ import fragShaderSrc from './Stage.frag?raw';
 
 const Attributes = [
   "position",
-  "color",
 ] as const;
 type Attribute = typeof Attributes[number];
 
@@ -19,7 +18,7 @@ const Uniforms = [
 ] as const;
 type Uniform = typeof Uniforms[number];
 
-type VertexAttr = "position" | "color";
+type VertexAttr = "position";
 
 export default class StageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
@@ -41,38 +40,30 @@ export default class StageRenderer extends GLRenderer {
     });
 
     let lines = [];
-    let colors = [];
 
     const cls = StageRenderer;
 
     for (let x = cls.minX; x <= cls.maxX; x++) {
       lines.push(x, 0, cls.minZ);
       lines.push(x, 0, cls.maxZ);
-      colors.push(0.5, 0.5, 0.8, 1.0);
-      colors.push(0.5, 0.5, 0.8, 1.0);
     }
 
     for (let z = cls.minZ; z <= cls.maxZ; z++) {
       lines.push(cls.minX, 0, z);
       lines.push(cls.maxX, 0, z);
-      colors.push(0.5, 0.5, 0.8, 1.0);
-      colors.push(0.5, 0.5, 0.8, 1.0);
     }
 
     this.bufferInfo = this.initBuffer<VertexAttr>({
       vertex: {
         position: lines,
-        color: colors,
       },
       index: [...Array(lines.length / 3)].map((_, i) => i),
       instance: {},
       attributeLocation: {
         position: this.programInfo.attributes.position,
-        color: this.programInfo.attributes.color,
       },
       attributeSize: {
         position: 3,
-        color: 4,
       },
     });
   }

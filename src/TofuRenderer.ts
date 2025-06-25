@@ -13,7 +13,6 @@ import Tofu, { State2Number } from "./Tofu";
 
 const Attributes = [
   "position",
-  "color",
   "normal",
   "modelMatrix",
   "state",
@@ -29,7 +28,7 @@ const Uniforms = [
 ] as const;
 type Uniform = typeof Uniforms[number];
 
-type VertexAttr = "position" | "normal" | "color";
+type VertexAttr = "position" | "normal";
 type InstanceAttr = "modelMatrix" | "state" | "damage" | "alpha" | "hue";
 
 export default class TofuRenderer extends GLRenderer {
@@ -69,7 +68,6 @@ export default class TofuRenderer extends GLRenderer {
           1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
           -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0,
         ],
-        color: new Array(24 * 4).fill(1.0),
       },
       index: [
         0, 1, 2, 0, 2, 3,
@@ -89,7 +87,6 @@ export default class TofuRenderer extends GLRenderer {
       attributeLocation: {
         position: this.programInfo.attributes.position,
         normal: this.programInfo.attributes.normal,
-        color: this.programInfo.attributes.color,
         modelMatrix: this.programInfo.attributes.modelMatrix,
         state: this.programInfo.attributes.state,
         damage: this.programInfo.attributes.damage,
@@ -99,7 +96,6 @@ export default class TofuRenderer extends GLRenderer {
       attributeSize: {
         position: 3,
         normal: 3,
-        color: 4,
         modelMatrix: 16,
         state: 1,
         damage: 1,

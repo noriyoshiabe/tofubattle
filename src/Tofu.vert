@@ -1,6 +1,5 @@
 attribute vec3 position;
 attribute vec3 normal;
-attribute vec4 color;
 
 attribute mat4 modelMatrix;
 attribute lowp float state;
@@ -11,7 +10,6 @@ attribute lowp float hue;
 uniform mat4 projectViewMatrix;
 uniform mat4 normalMatrix;
 
-varying lowp vec4 _color;
 varying lowp vec3 _lighting;
 
 varying lowp float _state;
@@ -21,7 +19,6 @@ varying lowp float _hue;
 
 void main() {
   gl_Position = projectViewMatrix * modelMatrix * vec4(position, 1.0);
-  _color = color;
 
   highp vec3 ambientLight = vec3(0.6, 0.6, 0.6);
   highp vec3 directionalLightColor = vec3(0.5, 0.5, 0.75);

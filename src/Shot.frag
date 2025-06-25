@@ -1,5 +1,3 @@
-varying lowp vec4 _color;
-
 void main() {
-  gl_FragColor = _color;
+  gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0);
 }
