@@ -14,6 +14,7 @@ export type ClampTouch = {
 
 export interface Stage {
   fieldPaths: Path3D[];
+  fieldHorizontalRadius: number;
   clampPosition(actor: StageActor, p: Vector3): ClampTouch;
   isOutOfStage(p: Vector3): boolean;
   applyGravity(actor: StageActor, p: Vector3): Vector3;

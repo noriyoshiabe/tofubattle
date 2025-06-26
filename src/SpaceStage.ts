@@ -24,6 +24,7 @@ export default class SpaceStage extends Model implements Stage {
       [Bounds.maxX, 0, Bounds.minZ],
     ]),
   ];
+  fieldHorizontalRadius: number = new Vector3(Bounds.minX, 0, Bounds.minZ).magnitude();
 
   constructor(ge: Engine) {
     super(ge);

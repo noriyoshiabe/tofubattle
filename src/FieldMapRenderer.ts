@@ -2,6 +2,7 @@ import "./FieldMap.scss";
 import Engine from './Engine';
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import FieldMap from "./FieldMap";
+import type { Stage } from "./Stage";
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import { Path2D } from "./Path";
 import Tofu from "./Tofu";
@@ -14,6 +15,7 @@ class View implements HTMLRenderView<FieldMap> {
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
   projectViewMatrix: Matrix4;
+  stage: Stage = null as unknown as Stage;
 
   viewWidth: number = 0;
   viewHeight: number = 0;
@@ -33,12 +35,7 @@ class View implements HTMLRenderView<FieldMap> {
     this.viewMatrix = new Matrix4();
     this.projectViewMatrix = new Matrix4();
 
-    const scale = 16.5;
-    const aspect = (Math.sqrt(3) / 2 * 2) / 1;
-
-    this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
     this.viewMatrix.lookAt([-1, 1, -1], [0, 0, 0], [0, 1, 0]);
-    this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
   }
 
   reset() {
@@ -46,9 +43,19 @@ class View implements HTMLRenderView<FieldMap> {
 
   render(ge: Engine, fieldMap: FieldMap) {
     if (this.viewWidth != this.el.clientWidth || this.viewHeight != this.el.clientHeight) {
-      this.viewWidth =  this.el.clientWidth;
-      this.viewHeight =  this.el.clientHeight;
-      this.field.style.clipPath = this.makePath(fieldMap);
+      this.viewWidth = this.el.clientWidth;
+      this.viewHeight = this.el.clientHeight;
+    }
+
+    if (this.viewWidth && this.viewHeight && this.stage != fieldMap.stage) {
+      const aspect = (Math.sqrt(3) / 2 * 2) / 1;
+      const scale = fieldMap.stage.fieldHorizontalRadius / aspect;
+      this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
+      this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
+
+      this.field.style.clipPath = this.makePath(fieldMap.stage);
+
+      this.stage = fieldMap.stage;
     }
 
     const users: Tofu[] = ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready && u.state != "dead");
@@ -112,8 +119,8 @@ class View implements HTMLRenderView<FieldMap> {
     });
   }
 
-  makePath(fieldMap: FieldMap) {
-    const svgPaths = fieldMap.stage.fieldPaths.map((path3) => {
+  makePath(stage: Stage) {
+    const svgPaths = stage.fieldPaths.map((path3) => {
       const path2 = new Path2D([], { smooth: path3.smooth })
       path2.points = path3.points.map((p) => {
         return this.project(p);

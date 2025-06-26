@@ -62,7 +62,9 @@ export default class SpaceStageRenderer extends GLRenderer {
   }
 
   render(ge: Engine, models: Model[]) {
-    const { gl, camera } = ge; 
+    if (!models[0]) return;
+
+    const { gl, camera } = ge;
     const stage = models[0] as SpaceStage;
 
     gl.useProgram(this.programInfo.program);

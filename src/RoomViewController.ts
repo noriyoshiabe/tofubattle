@@ -1,4 +1,4 @@
-//import SpaceStage from "./SpaceStage";
+import SpaceStage from "./SpaceStage";
 import CircleStage from "./CircleStage";
 import Player from "./Player";
 import Shot from "./Shot";

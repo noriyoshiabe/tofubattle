@@ -75,6 +75,8 @@ export default class CircleStageRenderer extends GLRenderer {
   }
 
   render(ge: Engine, models: Model[]) {
+    if (!models[0]) return;
+
     const { gl, camera } = ge; 
     const stage = models[0] as CircleStage;
 

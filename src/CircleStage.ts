@@ -40,6 +40,7 @@ export default class CircleStage extends Model implements Stage {
   fieldPaths: Path3D[] = [
     createCirclePath({ radius: Bounds.radius, segments: Bounds.segments}),
   ];
+  fieldHorizontalRadius: number = Bounds.radius;
 
   constructor(ge: Engine) {
     super(ge);
