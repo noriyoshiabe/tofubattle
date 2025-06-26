@@ -85,10 +85,19 @@
 
     > div {
       margin-top: 100px;
+      padding: 5px;
       width: 130px;
       background-color: rgba(0, 0, 16, 0.5);
       border: 1px solid white;
       border-radius: 8px;
+    }
+
+    a {
+      font-size: 12px;
+    }
+
+    p:nth-child(n+2) {
+      margin: 20px;
     }
   }
 }
