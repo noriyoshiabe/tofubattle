@@ -26,6 +26,9 @@ export default class Pad {
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
     this.el.classList.add(`--${location}`)
+    if (this.hidden) {
+      this.el.classList.add("--hidden");
+    }
 
     bindAttributes(this, this.el);
 
