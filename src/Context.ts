@@ -3,7 +3,7 @@ import Server from "./Server";
 import Setting from "./Setting";
 import Config from "./Config";
 
-import StageRenderer from "./StageRenderer";
+import SpaceStageRenderer from "./SpaceStageRenderer";
 import AxisRenderer from "./AxisRenderer";
 import ShotRenderer from "./ShotRenderer";
 import TofuRenderer from "./TofuRenderer";
@@ -27,7 +27,7 @@ export function createContext(): Context {
   const srv = new Server(setting, config);
   const ge = new Engine(setting, config);
 
-  ge.registerRenderer(new StageRenderer(ge));
+  ge.registerRenderer(new SpaceStageRenderer(ge));
   ge.registerRenderer(new AxisRenderer(ge));
   ge.registerRenderer(new ShotRenderer(ge));
   ge.registerRenderer(new TofuRenderer(ge));

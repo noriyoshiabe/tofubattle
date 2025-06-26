@@ -1,11 +1,11 @@
 import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import Stage, { Bounds } from "./Stage";
+import SpaceStage, { Bounds } from "./SpaceStage";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './Stage.vert?raw';
-import fragShaderSrc from './Stage.frag?raw';
+import vertShaderSrc from './SpaceStage.vert?raw';
+import fragShaderSrc from './SpaceStage.frag?raw';
 
 const Attributes = [
   "position",
@@ -20,7 +20,7 @@ type Uniform = typeof Uniforms[number];
 
 type VertexAttr = "position";
 
-export default class StageRenderer extends GLRenderer {
+export default class SpaceStageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
 
@@ -63,7 +63,7 @@ export default class StageRenderer extends GLRenderer {
 
   render(ge: Engine, models: Model[]) {
     const { gl, camera } = ge; 
-    const stage = models[0] as Stage;
+    const stage = models[0] as SpaceStage;
 
     gl.useProgram(this.programInfo.program);
 
