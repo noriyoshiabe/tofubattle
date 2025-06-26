@@ -9,6 +9,7 @@ export default abstract class Model {
   parent: Model | null = null;
   rendererClass: RendererClass | null = null;
   tag: string = "";
+  extra: Record<string, any> = {};
 
   constructor(ge: Engine) {
     this.ge = ge;

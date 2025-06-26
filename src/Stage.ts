@@ -4,6 +4,7 @@ import { Path3D } from "./Path";
 export interface StageActor {
   gravityV: number;
   clampBuffer: number;
+  extra: Record<string, any>;
 };
 
 export type ClampTouch = {

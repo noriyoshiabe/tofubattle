@@ -49,22 +49,36 @@ export default class CircleStage extends Model implements Stage {
   }
 
   clampPosition(actor: StageActor, p: Vector3) {
-    const prevY = p.y;
+    const prevX = p.x, prevY = p.y, prevZ = p.z;
 
-    if (Bounds.radius + actor.clampBuffer > p.magnitude()) {
+    const pHorizontal = new Vector3([p.x, 0, p.z]);
+    const horizontalDistanceFromCenter = pHorizontal.magnitude();
+
+    const prevFrameY = actor.extra["CircleStagePrevFrameY"] ?? p.y;
+
+    if (Bounds.minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
       p.y = Math.max(p.y, Bounds.minY + actor.clampBuffer);
       p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
     }
 
+    if (Bounds.radius + 10 < horizontalDistanceFromCenter) {
+      pHorizontal.normalize().scale(Bounds.radius + 10);
+      p.x = pHorizontal.x;
+      p.z = pHorizontal.z;
+    }
+
+    actor.extra["CircleStagePrevFrameY"] = p.y;
+
     return {
-      x: false,
+      x: prevX != p.x,
       y: prevY != p.y,
-      z: false,
+      z: prevZ != p.z,
     };
   }
 
   isOutOfStage(p: Vector3) {
-    return p.magnitude() > Bounds.radius + 10;
+    const pHorizontal = new Vector3([p.x, 0, p.z]);
+    return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;
   }
 
   applyGravity(actor: StageActor, p: Vector3) {

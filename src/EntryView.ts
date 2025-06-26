@@ -44,7 +44,7 @@ export default class EntryView {
       if (this.killer) {
         this.message.innerText = this.killer.info.nickname + " killed you.";
       } else {
-        this.message.innerText = "Someone killed you.";
+        this.message.innerText = "You are died.";
       }
       break;
     }

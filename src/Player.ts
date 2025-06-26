@@ -103,6 +103,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
   respawn() {
     this.life = LIFE_MAX;
+    this.killer = null;
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y;
     this.changeState("alive");
@@ -325,6 +326,11 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         if (position.y != this.lastPosition.y) {
           this.modelMatrix = Matrix4.fromTranslation(position);
           needNotify = true;
+
+          if (this.stage.isOutOfStage(position)) {
+            this.dropAbility();
+            this.changeState("dead");
+          }
         }
       }
     }
