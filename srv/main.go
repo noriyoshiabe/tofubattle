@@ -84,8 +84,7 @@ func handleConnection(conn *websocket.Conn) {
 				room.Leave(old)
 			}
 
-			clientIDs := room.AllClientIDs()
-			msg := ClientIDsResponse(room.ID, clientIDs)
+			msg := RoomResponse(room)
 			err := websocket.Message.Send(client.Conn, msg)
 			if err != nil {
 				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)

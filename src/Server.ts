@@ -9,9 +9,13 @@ import Config from "./Config";
 
 const RECONNECT_INTERVAL = 5000;
 
-export type ServerClientIdsResponse = {
+export type ServerRoomResponse = {
   type: string;
-  ids: string[];
+  room: {
+    id: string;
+    stage_id: number;
+    client_ids: string[];
+  }
 };
 
 export type Message = {
@@ -26,6 +30,7 @@ export interface ServerObserver {
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
   onServerPeerConnectionsConfirmed?(server: Server): void;
+  onServerStageIdMismathed?(server: Server, stageId: number): void;
 };
 
 export default class Server implements PeerObserver, SettingObserver {
@@ -230,19 +235,25 @@ export default class Server implements PeerObserver, SettingObserver {
         this._peers[peer.id] = peer;
         break;
       }
-    case "client_ids":
-      this.unconfirmedPeerIds = new Set((message as ServerClientIdsResponse).ids);
+    case "room":
+      {
+        const response = message as ServerRoomResponse;
+        if (this.stageId != response.room.stage_id) {
+          this._observers.forEach((o) => o.onServerStageIdMismathed?.(this, response.room.stage_id));
+        }
 
-      if (!this.unconfirmedPeerIds.size) {
-        this.connectingToPeers = false;
-        this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
-      } else {
-        this.confirmPeerConnectionTimer = setTimeout(() => {
-          this.unconfirmedPeerIds = new Set();
+        this.unconfirmedPeerIds = new Set(response.room.client_ids);
+
+        if (!this.unconfirmedPeerIds.size) {
           this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
-          this.confirmPeerConnectionTimer = null;
-          this.connectingToPeers = false;
-        }, 3000);
+        } else {
+          this.confirmPeerConnectionTimer = setTimeout(() => {
+            this.unconfirmedPeerIds = new Set();
+            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+            this.confirmPeerConnectionTimer = null;
+            this.connectingToPeers = false;
+          }, 3000);
+        }
       }
       break;
     case "config":

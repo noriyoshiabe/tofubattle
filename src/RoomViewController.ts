@@ -67,11 +67,6 @@ export default class RoomViewController implements ViewController, ServerObserve
       throw new RedirectError(`/room?s=1#${roomId}`);
     }
 
-    const remoteStageId = await fetch(`/api/rooms/${roomId}/stage_id`).then((r) => r.text()).catch(() => "");
-    if (remoteStageId && remoteStageId != stageId) {
-      throw new RedirectError(`/room?s=${remoteStageId}#${roomId}`);
-    }
-
     srv.roomId = roomId;
     srv.stageId = Number(stageId);
 
@@ -120,6 +115,10 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.srv.send({type: "leave"});
     this.ctx.srv.disconnectPeers();
     this.ctx.srv.disconnect();
+  }
+
+  onServerStageIdMismathed(srv: Server, stageId: number) {
+    location.href = `/room?s=${stageId}#${srv.roomId}`;
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {

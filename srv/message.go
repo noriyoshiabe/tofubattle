@@ -27,11 +27,18 @@ func (m *Message) IsValid() bool {
 	return m.From != "" || m.Type != "" || m.RoomID != ""
 }
 
-func ClientIDsResponse(roomID string, clientIDs []string) string {
+func RoomResponse(room *Room) string {
+	clientIDs := room.AllClientIDs()
+
+	roomInfo := make(map[string]interface{})
+	roomInfo["id"] = room.ID
+	roomInfo["stage_id"] = room.StageID
+	roomInfo["client_ids"] = clientIDs
+
 	res := make(map[string]interface{})
-	res["type"] = "client_ids"
-	res["room_id"] = roomID
-	res["ids"] = clientIDs
+	res["type"] = "room"
+	res["room"] = roomInfo
+
 	data, _ := json.Marshal(&res)
 	return string(data)
 }
