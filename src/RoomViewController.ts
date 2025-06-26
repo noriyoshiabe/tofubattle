@@ -1,4 +1,5 @@
-import SpaceStage from "./SpaceStage";
+//import SpaceStage from "./SpaceStage";
+import CircleStage from "./CircleStage";
 import Player from "./Player";
 import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
@@ -59,7 +60,8 @@ export default class RoomViewController implements ViewController, ServerObserve
 
     Session.load(srv.roomId);
 
-    const stage = new SpaceStage(ge);
+    //const stage = new SpaceStage(ge);
+    const stage = new CircleStage(ge);
     const shot = new Shot(ge, srv, stage);
     const player = new Player(ge, srv, stage, shot);
     const enemies = new Enemies(ge, srv);
