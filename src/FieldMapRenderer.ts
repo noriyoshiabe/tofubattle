@@ -121,7 +121,7 @@ class View implements HTMLRenderView<FieldMap> {
 
   makePath(stage: Stage) {
     const svgPaths = stage.fieldPaths.map((path3) => {
-      const path2 = new Path2D([], { smooth: path3.smooth })
+      const path2 = new Path2D([]);
       path2.points = path3.points.map((p) => {
         return this.project(p);
       });
