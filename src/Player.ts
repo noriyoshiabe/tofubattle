@@ -36,6 +36,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   gravityV: number = 0;
   clampBuffer: number = 0.5;
   collideV: Vector3 = new Vector3();
+  collidedBy: Tofu | null = null;
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
   stopped: boolean = false;
@@ -166,6 +167,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     if (this.ability.type != AbilityType.Shield) {
       this.dropAbility();
     }
+
+    this.collidedBy = enemy;
   }
 
   applyAbility(type: number) {
@@ -321,17 +324,26 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
       }
+    }
 
-      if (this.ready && this.state != "dead") {
-        const position = this.stage.applyGravity(this, this.position);
-        if (position.y != this.lastPosition.y) {
-          this.modelMatrix = Matrix4.fromTranslation(position);
-          needNotify = true;
+    if (this.ready && this.state != "dead") {
+      const position = this.stage.applyGravity(this, this.position);
+      if (position.y != this.lastPosition.y) {
+        this.modelMatrix = Matrix4.fromTranslation(position);
+        needNotify = true;
 
-          if (this.stage.isOutOfStage(position)) {
-            this.dropAbility();
-            this.changeState("dead");
+        if (this.stage.isOutOfStage(position)) {
+          if (!this.killer && this.collidedBy) {
+            this.killer = this.collidedBy;
           }
+          this.collidedBy = null;
+
+          this.dropAbility();
+          this.changeState("dead");
+        }
+      } else {
+        if (this.collideV.isZero()) {
+          this.collidedBy = null;
         }
       }
     }
