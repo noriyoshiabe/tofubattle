@@ -10,7 +10,7 @@ export const Bounds = {
   minY: 0,
   maxY: Infinity,
   radius: 20,
-  segments: 32,
+  segments: 64,
 };
 
 export function createCirclePath({
@@ -33,7 +33,7 @@ export function createCirclePath({
     points.push([x, 0, z]);
   }
 
-  return new Path3D(points, { smooth: false });
+  return new Path3D(points);
 }
 
 export default class CircleStage extends Model implements Stage {
