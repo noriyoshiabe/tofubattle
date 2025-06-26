@@ -43,8 +43,10 @@ export default class EntryView {
       this.replay.classList.remove("--hidden");
       if (this.killer) {
         this.message.innerText = this.killer.info.nickname + " killed you.";
+        this.replay.innerText = "Revenge";
       } else {
         this.message.innerText = "You are died.";
+        this.replay.innerText = "Respawn";
       }
       break;
     }
