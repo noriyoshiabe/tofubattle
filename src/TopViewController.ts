@@ -11,6 +11,12 @@ type User = {
   nickname: string;
 };
 
+type Room = {
+  id: string;
+  stage_id: string;
+  users: User[];
+}
+
 export default class TopViewController implements ViewController {
   el: HTMLElement;
   logo = nullAs<HTMLImageElement>();
@@ -53,13 +59,10 @@ export default class TopViewController implements ViewController {
     if (this.roomId.value) {
       const roomId = this.roomId.value;
 
-      let [users, stageId] = await Promise.all([
-        fetch(`/api/rooms/${roomId}/users`).then((r) => r.json() as Promise<User[]>).catch(() => []),
-        fetch(`/api/rooms/${roomId}/stage_id`).then((r) => r.text()).catch(() => "1"),
-      ]);
+      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ users: [], stage_id: 1 })) as Room;
 
       const selfId = localStorage.getItem("id");
-      users = users.filter((u) => u.id != selfId);
+      const users = room.users.filter((u) => u.id != selfId);
 
       if (seq != this.requestSeq) {
         return;
@@ -85,7 +88,7 @@ export default class TopViewController implements ViewController {
         this.users.classList.remove("--hidden");
         this.enterRoom.classList.remove("--hidden");
         this.createRoom.classList.add("--hidden");
-        this.enterRoom.href = `/room?s=${stageId}#${roomId}`;
+        this.enterRoom.href = `/room?s=${room.stage_id}#${roomId}`;
       } else {
         this.status.innerText = "This ID is not in use now.";
         this.users.classList.add("--hidden");
