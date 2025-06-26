@@ -5,7 +5,8 @@ import type { State } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
-import type { Stage, StageActor } from "./Stage";
+import Stage from "./Stage";
+import type { StageActor } from "./Stage";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Peer from "./Peer";

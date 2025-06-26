@@ -31,6 +31,7 @@ export interface ServerObserver {
 export default class Server implements PeerObserver, SettingObserver {
   id: string;
   roomId: string = "";
+  stageId: number = 1;
 
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
@@ -183,6 +184,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.send({
       type: "enter",
+      stage_id: this.stageId,
       user_info: {
         nickname: this.setting.nickname,
       },

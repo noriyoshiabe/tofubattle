@@ -1,3 +1,4 @@
+import Stage from "./Stage";
 import SpaceStage from "./SpaceStage";
 import CircleStage from "./CircleStage";
 import Player from "./Player";
@@ -52,16 +53,41 @@ export default class RoomViewController implements ViewController, ServerObserve
   async viewWillAppear() {
     const { ge, srv } = this.ctx;
 
-    if (location.hash.match(/^#.*/)) {
-      srv.roomId = location.hash.substring(1);
+    let roomId;
+    if (location.hash.match(/^#./)) {
+      roomId = location.hash.substring(1);
     } else {
       throw new RedirectError("/");
     }
 
     Session.load(srv.roomId);
 
-    //const stage = new SpaceStage(ge);
-    const stage = new CircleStage(ge);
+    const stageId = new URL(location.href).searchParams.get("s");
+    if (!stageId) {
+      throw new RedirectError(`/room?s=1#${roomId}`);
+    }
+
+    const remoteStageId = await fetch(`/api/rooms/${roomId}/stage_id`).then((r) => r.text()).catch(() => "");
+    if (remoteStageId && remoteStageId != stageId) {
+      throw new RedirectError(`/room?s=${remoteStageId}#${roomId}`);
+    }
+
+    srv.roomId = roomId;
+    srv.stageId = Number(stageId);
+
+    let stage: Stage;
+
+    switch (srv.stageId) {
+    case 1:
+      stage = new SpaceStage(ge);
+      break;
+    case 2:
+      stage = new CircleStage(ge);
+      break;
+    default:
+      throw new RedirectError("/");
+    }
+
     const shot = new Shot(ge, srv, stage);
     const player = new Player(ge, srv, stage, shot);
     const enemies = new Enemies(ge, srv);

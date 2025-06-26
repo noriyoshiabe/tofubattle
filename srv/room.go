@@ -12,23 +12,24 @@ var muRooms sync.Mutex
 
 type Room struct {
 	ID          string
+	StageID     int
 	Created     time.Time
 	ClientCount int
 	clients     map[string]*Client
 	mu          sync.Mutex
 }
 
-func NewRoom(id string) *Room {
-	r := Room{ID: id, Created: time.Now()}
+func NewRoom(id string, stageID int) *Room {
+	r := Room{ID: id, StageID: stageID, Created: time.Now()}
 	r.clients = make(map[string]*Client)
 	return &r
 }
 
-func FindOrCreateRoom(id string) *Room {
+func FindOrCreateRoom(id string, stageID int) *Room {
 	muRooms.Lock()
 	room, ok := rooms[id]
 	if !ok {
-		room = NewRoom(id)
+		room = NewRoom(id, stageID)
 		rooms[id] = room
 	}
 	muRooms.Unlock()

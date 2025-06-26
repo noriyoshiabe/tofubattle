@@ -2,7 +2,7 @@ import "./FieldMap.scss";
 import Engine from './Engine';
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import FieldMap from "./FieldMap";
-import type { Stage } from "./Stage";
+import Stage from "./Stage";
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import { Path2D } from "./Path";
 import Tofu from "./Tofu";

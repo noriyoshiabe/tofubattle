@@ -39,7 +39,7 @@ export default class Router {
 
       document.body.appendChild(controller.el);
       const state: State = { href: location.href };
-      window.history.replaceState(state, "", location.pathname + location.hash);
+      window.history.replaceState(state, "", [location.pathname, location.search, location.hash].join(""));
 
       await controller.viewDidAppear?.();
 
@@ -62,9 +62,9 @@ export default class Router {
 
       if (!opt.pop) {
         if (opt.redirect) {
-          window.history.replaceState(state, "", url.pathname + url.hash);
+          window.history.replaceState(state, "", [url.pathname, url.search, url.hash].join(""));
         } else {
-          window.history.pushState(state, "", url.pathname + url.hash);
+          window.history.pushState(state, "", [url.pathname, url.search, url.hash].join(""));
         }
       }
 

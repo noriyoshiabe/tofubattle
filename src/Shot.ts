@@ -3,7 +3,7 @@ import Engine from './Engine';
 import Model from './Model';
 import { PointCollider } from './Collider';
 import Player from './Player';
-import type { Stage } from "./Stage";
+import Stage from "./Stage";
 import Enemy, { Enemies } from './Enemy';
 import { PacketType, ShotPacket } from './Packet';
 import ShotRenderer from './ShotRenderer';

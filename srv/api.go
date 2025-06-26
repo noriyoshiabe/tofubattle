@@ -5,11 +5,13 @@ import (
 	"maps"
 	"net/http"
 	"sort"
+	"strconv"
 )
 
 func apiHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/rooms/{room_id}/users", apiRoomUsers)
+	mux.HandleFunc("/api/rooms/{room_id}/stage_id", apiRoomStageID)
 	return mux
 }
 
@@ -35,4 +37,11 @@ func apiRoomUsers(w http.ResponseWriter, r *http.Request) {
 
 	json, _ := json.Marshal(users)
 	w.Write(json)
+}
+
+func apiRoomStageID(w http.ResponseWriter, r *http.Request) {
+	room := FindRoom(r.PathValue("room_id"))
+	if room != nil {
+		w.Write([]byte(strconv.Itoa(room.StageID)))
+	}
 }

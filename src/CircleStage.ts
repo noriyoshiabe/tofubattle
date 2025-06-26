@@ -4,7 +4,8 @@ import Model from "./Model";
 import Axis from "./Axis";
 import CircleStageRenderer from "./CircleStageRenderer"
 import { Path3D } from "./Path";
-import type { Stage, StageActor } from "./Stage";
+import Stage from "./Stage";
+import type { StageActor } from "./Stage";
 
 export const Bounds = {
   minY: 0,

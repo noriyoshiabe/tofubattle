@@ -11,6 +11,7 @@ type Message struct {
 	To     string `json:"to"`
 
 	UserInfo map[string]interface{} `json:"user_info"`
+	StageID  int                    `json:"stage_id"`
 }
 
 func ParseMessage(raw string) (*Message, error) {

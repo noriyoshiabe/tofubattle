@@ -19,6 +19,10 @@ export default class TopViewController implements ViewController {
   status = nullAs<HTMLElement>();
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
+  createRoom = nullAs<HTMLAnchorElement>();
+  stageSelection = nullAs<HTMLElement>();
+  stage1 = nullAs<HTMLAnchorElement>();
+  stage2 = nullAs<HTMLAnchorElement>();
 
   ctx: Context;
   requestSeq: number = 0;
@@ -37,31 +41,26 @@ export default class TopViewController implements ViewController {
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
-
-    this.updateRoomId = this.updateRoomId.bind(this);
-
-    window.addEventListener("pageshow", this.updateRoomId);
+    this.createRoom.classList.add("--hidden");
+    this.stageSelection.classList.add("--hidden");
   }
 
   async viewWillAppear() {
     await this.update(++this.requestSeq);
   }
 
-  updateRoomId(e: PageTransitionEvent) {
-    if (e.persisted) {
-      if (!this.roomId.value) {
-        this.enterRoom.href = "/room#" + ulid();
-      }
-    }
-  }
-
   async update(seq: number) {
     if (this.roomId.value) {
       const roomId = this.roomId.value;
 
-      let users = await fetch(`/api/rooms/${roomId}/users`).then((r) => r.json()).catch(() => []) as User[];
+      let [users, stageId] = await Promise.all([
+        fetch(`/api/rooms/${roomId}/users`).then((r) => r.json() as Promise<User[]>).catch(() => []),
+        fetch(`/api/rooms/${roomId}/stage_id`).then((r) => r.text()).catch(() => "1"),
+      ]);
+
       const selfId = localStorage.getItem("id");
       users = users.filter((u) => u.id != selfId);
+
       if (seq != this.requestSeq) {
         return;
       }
@@ -84,22 +83,23 @@ export default class TopViewController implements ViewController {
         });
 
         this.users.classList.remove("--hidden");
-        this.enterRoom.innerText = "Join if it's okay.";
+        this.enterRoom.classList.remove("--hidden");
+        this.createRoom.classList.add("--hidden");
+        this.enterRoom.href = `/room?s=${stageId}#${roomId}`;
       } else {
         this.status.innerText = "This ID is not in use now.";
         this.users.classList.add("--hidden");
-        this.enterRoom.innerText = "Create room.";
+        this.createRoom.innerText = "Create room.";
+        this.createRoom.classList.remove("--hidden");
+        this.enterRoom.classList.add("--hidden");
       }
 
       this.status.classList.remove("--hidden");
-      this.enterRoom.classList.remove("--hidden");
-      this.enterRoom.href = "/room#" + roomId;
     } else {
       this.status.classList.add("--hidden");
       this.users.classList.add("--hidden");
-      this.enterRoom.classList.remove("--hidden");
-      this.enterRoom.innerText = "Or create by random ID.";
-      this.enterRoom.href = "/room#" + ulid();
+      this.createRoom.classList.remove("--hidden");
+      this.createRoom.innerText = "Or create by random ID.";
     }
   }
 
@@ -117,5 +117,16 @@ export default class TopViewController implements ViewController {
 
   onEnterRoomClick(_: Event) {
     localStorage.setItem("lastRoomId", this.roomId.value);
+  }
+
+  onCreateRoomClick(_: Event) {
+    const roomId = this.roomId.value || ulid();
+    this.stage1.href = `/room?s=1#${roomId}`;
+    this.stage2.href = `/room?s=2#${roomId}`;
+    this.stageSelection.classList.remove("--hidden");
+  }
+
+  onCancelStageSelection(_: Event) {
+    this.stageSelection.classList.add("--hidden");
   }
 }

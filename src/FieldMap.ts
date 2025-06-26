@@ -1,6 +1,6 @@
 import Engine from './Engine';
 import Model from './Model';
-import type { Stage } from './Stage';
+import Stage from './Stage';
 import FieldMapRenderer from "./FieldMapRenderer";
 
 export default class FieldMap extends Model {

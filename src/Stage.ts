@@ -1,5 +1,6 @@
 import { Vector3 } from "./Matrix";
 import { Path3D } from "./Path";
+import Model from "./Model";
 
 export interface StageActor {
   gravityV: number;
@@ -13,10 +14,10 @@ export type ClampTouch = {
   z: boolean;
 };
 
-export interface Stage {
-  fieldPaths: Path3D[];
-  fieldHorizontalRadius: number;
-  clampPosition(actor: StageActor, p: Vector3): ClampTouch;
-  isOutOfStage(p: Vector3): boolean;
-  applyGravity(actor: StageActor, p: Vector3): Vector3;
+export default abstract class Stage extends Model {
+  abstract fieldPaths: Path3D[];
+  abstract fieldHorizontalRadius: number;
+  abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
+  abstract isOutOfStage(p: Vector3): boolean;
+  abstract applyGravity(actor: StageActor, p: Vector3): Vector3;
 };

@@ -79,7 +79,7 @@ func handleConnection(conn *websocket.Conn) {
 			client.ID = message.From
 			client.UpdateUserInfo(message.UserInfo)
 
-			room := FindOrCreateRoom(message.RoomID)
+			room := FindOrCreateRoom(message.RoomID, message.StageID)
 			if old := room.FindClient(client.ID); old != nil {
 				room.Leave(old)
 			}

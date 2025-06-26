@@ -68,4 +68,27 @@
       }
     }
   }
+
+  .stageSelection {
+    position: fixed;
+    display: flex;
+    flex-flow: column;
+    justify-content: center;
+    align-items: center;
+    width: 100dvw;
+    height: 100dvh;
+    background-color: rgba(0, 0, 16, 0.5);
+
+    &.--hidden {
+      display: none;
+    }
+
+    > div {
+      margin-top: 100px;
+      width: 130px;
+      background-color: rgba(0, 0, 16, 0.5);
+      border: 1px solid white;
+      border-radius: 8px;
+    }
+  }
 }
