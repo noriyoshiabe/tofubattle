@@ -38,8 +38,9 @@ export default class BowlStage extends Model implements Stage {
 
     const prevFrameY = actor.extra["BowlStagePrevFrameY"] ?? p.y;
 
-    if (Bounds.minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
-      p.y = Math.max(p.y, Bounds.minY + actor.clampBuffer);
+    const minY = (1 - Math.sin(Math.acos(0.7 / 20 * horizontalDistanceFromCenter))) * 20;
+    if (minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
+      p.y = Math.max(p.y, minY + actor.clampBuffer);
       p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
     }
 
