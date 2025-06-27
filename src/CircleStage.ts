@@ -62,8 +62,8 @@ export default class CircleStage extends Model implements Stage {
       p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
     }
 
-    if (Bounds.radius + 10 < horizontalDistanceFromCenter) {
-      pHorizontal.normalize().scale(Bounds.radius + 10);
+    if (Bounds.radius + 8 < horizontalDistanceFromCenter) {
+      pHorizontal.normalize().scale(Bounds.radius + 8);
       p.x = pHorizontal.x;
       p.z = pHorizontal.z;
     }
