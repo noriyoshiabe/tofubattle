@@ -54,6 +54,10 @@ export default class CircleStage extends Model implements Stage {
     };
   }
 
+  adjustFieldPosition(p: Vector3) {
+    return p;
+  }
+
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;

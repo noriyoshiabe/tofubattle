@@ -50,6 +50,10 @@ export default class SpaceStage extends Model implements Stage {
     };
   }
 
+  adjustFieldPosition(p: Vector3) {
+    return p;
+  }
+
   isOutOfStage(p: Vector3) {
     return p.x < Bounds.minX - 10 || Bounds.maxX + 10 < p.x ||
       p.z < Bounds.minZ - 10 || Bounds.maxZ + 10 < p.z;
