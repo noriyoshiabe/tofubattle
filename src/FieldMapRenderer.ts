@@ -71,7 +71,8 @@ class View implements HTMLRenderView<FieldMap> {
       }
       usersRemoved.delete(user);
 
-      const position = this.stage.adjustFieldPosition(user.position);
+      const position = user.position;
+      position.y -= this.stage.yOffsetAccordingToXZ(position);
       const point = this.project(position);
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForUser(user);
@@ -102,7 +103,8 @@ class View implements HTMLRenderView<FieldMap> {
       }
       itemsRemoved.delete(item);
 
-      const position = this.stage.adjustFieldPosition(item.position);
+      const position = item.position;
+      position.y -= this.stage.yOffsetAccordingToXZ(position);
       const point = this.project(position);
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForItem(item);

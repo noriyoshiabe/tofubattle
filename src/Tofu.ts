@@ -69,8 +69,7 @@ export default abstract class Tofu extends Model {
 
   get focusPoint() {
     let p = this.position;
-    p.y = 0.5;
-    p = this.stage.adjustFucusPoint(p);
+    p.y = 0.5 + this.stage.yOffsetAccordingToXZ(p);
     return p;
   }
 

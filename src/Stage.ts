@@ -20,12 +20,8 @@ export default abstract class Stage extends Model {
   abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
   abstract isOutOfStage(p: Vector3): boolean;
 
-  adjustFieldPosition(p: Vector3) {
-    return p;
-  }
-
-  adjustFucusPoint(p: Vector3) {
-    return p;
+  yOffsetAccordingToXZ(_: Vector3) {
+    return 0;
   }
 
   applyGravity(actor: StageActor, p: Vector3) {

@@ -95,7 +95,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   start() {
     this.ready = true;
     this.gravityV = ENTRANCE_GRAVITY_V;
-    this.modelMatrix[13] = ENTRANCE_Y;
+    this.modelMatrix[13] = ENTRANCE_Y + this.stage.yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
     this.ranking.updateRank();
@@ -105,7 +105,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.life = LIFE_MAX;
     this.killer = null;
     this.gravityV = ENTRANCE_GRAVITY_V;
-    this.modelMatrix[13] = ENTRANCE_Y;
+    this.modelMatrix[13] = ENTRANCE_Y + this.stage.yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
   }
