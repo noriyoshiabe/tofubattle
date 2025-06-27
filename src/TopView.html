@@ -11,11 +11,11 @@
     <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
   </div>
   <div v-prop="stageSelection" class="stageSelection" v-evt="click:onCancelStageSelection">
-    <div>
+    <div v-evt="click:onClickModalContainer">
       <p>Select a stage.</p>
-      <p><a v-prop="stage1">Square</a></p>
-      <p><a v-prop="stage2">Circle</a></p>
-      <p><a v-prop="stage3">Bowl</a></p>
+      <p><a v-prop="stage1" v-evt="click:onClickStageLink">Square</a></p>
+      <p><a v-prop="stage2" v-evt="click:onClickStageLink">Circle</a></p>
+      <p><a v-prop="stage3" v-evt="click:onClickStageLink">Bowl</a></p>
     </div>
   </div>
 </div>
