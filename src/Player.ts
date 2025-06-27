@@ -1,4 +1,4 @@
-import { Vector3, Matrix4 } from "./Matrix";
+import { Vector3, Matrix4, Vector2 } from "./Matrix";
 import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import type { State } from './Tofu';
@@ -225,12 +225,44 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   }
 
   fire(from: Vector3, to: Vector3) {
+    to = this.adjustFireYCoodinate(from, to);
+
     this.shot.fire(from, to, this.id, this.shotSpeed);
 
     if (this.ability.type == AbilityType.ShotGun) {
       this.shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed);
       this.shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed);
     }
+  }
+
+  adjustFireYCoodinate(from: Vector3, to: Vector3) {
+    const enemy = this.nearestSightEnemy(from, to);
+    if (enemy) {
+      const n = enemy.position.subtract(from).normalize();
+      to.y = n.add(from).y;
+    }
+    return to;
+  }
+
+  nearestSightEnemy(from: Vector3, to: Vector3) {
+    const vs = new Vector2(to.x, to.z).subtract([from.x, from.z]);
+    let target: Enemy | null = null;
+
+    const enemies = this.ge.queryModels(Enemy);
+    for (let enemy of enemies) {
+      const position = enemy.position;
+      const ve = new Vector2(position.x, position.z).subtract([from.x, from.z]);
+      enemy.extra["PlayerShotAngle"] = ve.angle(vs);
+      if (!target) {
+        target = enemy;
+      } else {
+        if (enemy.extra["PlayerShotAngle"] < target.extra["PlayerShotAngle"]) {
+          target = enemy;
+        }
+      }
+    }
+
+    return target;
   }
 
   makeStatusPacket() {
