@@ -38,8 +38,9 @@ export default class BowlStageRenderer extends GLRenderer {
     let vertices = [];
     let indices = [];
 
-    for (let r = Bounds.radius; 1 <= r; r--) {
-      const path = createCirclePath({ radius: r, segments: Bounds.segments, y: 0 });
+    for (let r = 1; r <= Bounds.radius; r++) {
+      const y = Bounds.yFromRadius.get(r) ?? 0;
+      const path = createCirclePath({ radius: r, segments: Bounds.segments, y: y });
       vertices.push(path.points.map((p) => Array.from(p)));
       indices.push([...Array(Bounds.segments)].map((_, i) => {
         const i1 = i;
@@ -52,17 +53,25 @@ export default class BowlStageRenderer extends GLRenderer {
       }));
     }
 
-    vertices = vertices.flat(2);
-    let indexCenter = vertices.length / 3;
+    let indexCenter = vertices.flat().length;
+    vertices.push([0, 0, 0]);
 
-    vertices.push(0, 0, 0);
-    for (let i = 0; i < Bounds.segments; i++) {
-      indices.push([i, indexCenter]);
+    for (let r = 1; r <= Bounds.radius; r++) {
+      for (let s = 0; s < Bounds.segments; s++) {
+        const offset1 = Bounds.segments * (r - 2);
+        const offset2 = Bounds.segments * (r - 1);
+        const r1 = r == 1 ? indexCenter : offset1 + s;
+        const r2 = offset2 + s;
+        indices.push([
+          r1,
+          r2,
+        ]);
+      }
     }
 
     this.bufferInfo = this.initBuffer<VertexAttr>({
       vertex: {
-        position: vertices,
+        position: vertices.flat(2),
       },
       index: indices.flat(2),
       instance: {},

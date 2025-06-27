@@ -12,6 +12,10 @@ export const Bounds = {
   maxY: Infinity,
   radius: 20,
   segments: 64,
+  yFromRadius: [...Array(21)].map((_, r) => {
+    const y = (1 - Math.sin(Math.acos(0.7 / 20 * r))) * 20;
+    return { r, y };
+  }).reduce((h, o) => h.set(o.r, o.y), new Map<number, number>),
 };
 
 export default class BowlStage extends Model implements Stage {
