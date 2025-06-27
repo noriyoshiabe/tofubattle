@@ -250,14 +250,16 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
     const enemies = this.ge.queryModels(Enemy);
     for (let enemy of enemies) {
-      const position = enemy.position;
-      const ve = new Vector2(position.x, position.z).subtract([from.x, from.z]);
-      enemy.extra["PlayerShotAngle"] = ve.angle(vs);
-      if (!target) {
-        target = enemy;
-      } else {
-        if (enemy.extra["PlayerShotAngle"] < target.extra["PlayerShotAngle"]) {
+      if (enemy.ready && enemy.state != "dead") {
+        const position = enemy.position;
+        const ve = new Vector2(position.x, position.z).subtract([from.x, from.z]);
+        enemy.extra["PlayerShotAngle"] = ve.angle(vs);
+        if (!target) {
           target = enemy;
+        } else {
+          if (enemy.extra["PlayerShotAngle"] < target.extra["PlayerShotAngle"]) {
+            target = enemy;
+          }
         }
       }
     }
