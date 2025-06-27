@@ -48,27 +48,25 @@ class View implements HTMLRenderView<InfoTip> {
     const center = camera.project(camera.center);
     const v = point.clone().subtract(center);
     
-    if (0.5 >= model.target.position.y) {
-      const margin = 3;
-      const xMax = camera.screenWidth - this.el.clientWidth - margin;
-      const yMax = camera.screenHeight - this.el.clientHeight - margin;
+    const margin = 3;
+    const xMax = camera.screenWidth - this.el.clientWidth - margin;
+    const yMax = camera.screenHeight - this.el.clientHeight - margin;
 
-      if (point.x < margin) {
-        point.x = margin;
-        point.y = center.y - v.y * (center.x - margin) / v.x;
-      }
-      if (xMax < point.x) {
-        point.x = xMax;
-        point.y = center.y + v.y * (xMax - center.x) / v.x;
-      }
-      if (point.y < margin) {
-        point.x = center.x - v.x * (center.y - margin) / v.y;
-        point.y = margin;
-      }
-      if (yMax < point.y) {
-        point.x = center.x + v.x * (yMax - center.y) / v.y;
-        point.y = yMax;
-      }
+    if (point.x < margin) {
+      point.x = margin;
+      point.y = center.y - v.y * (center.x - margin) / v.x;
+    }
+    if (xMax < point.x) {
+      point.x = xMax;
+      point.y = center.y + v.y * (xMax - center.x) / v.x;
+    }
+    if (point.y < margin) {
+      point.x = center.x - v.x * (center.y - margin) / v.y;
+      point.y = margin;
+    }
+    if (yMax < point.y) {
+      point.x = center.x + v.x * (yMax - center.y) / v.y;
+      point.y = yMax;
     }
 
     this.el.style.transform = point.cssTranslate;
