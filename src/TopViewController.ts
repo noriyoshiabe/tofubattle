@@ -29,6 +29,7 @@ export default class TopViewController implements ViewController {
   stageSelection = nullAs<HTMLElement>();
   stage1 = nullAs<HTMLAnchorElement>();
   stage2 = nullAs<HTMLAnchorElement>();
+  stage3 = nullAs<HTMLAnchorElement>();
 
   ctx: Context;
   requestSeq: number = 0;
@@ -126,6 +127,7 @@ export default class TopViewController implements ViewController {
     const roomId = this.roomId.value || ulid();
     this.stage1.href = `/room?s=1#${roomId}`;
     this.stage2.href = `/room?s=2#${roomId}`;
+    this.stage3.href = `/room?s=3#${roomId}`;
     this.stageSelection.classList.remove("--hidden");
   }
 

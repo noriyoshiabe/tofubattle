@@ -29,3 +29,28 @@ export class Path2D {
     }).flat().join(" ");
   }
 }
+
+export function createCirclePath({
+  radius,
+  segments,
+  y,
+}: {
+  radius: number;
+  segments: number;
+  y: number;
+}) {
+  const thetaStart = 0;
+  const thetaLength = Math.PI * 2;
+
+  const points: number[][] = [];
+
+  for (let i = 0; i < segments; i++) {
+    const u = i / segments;
+    const theta = thetaStart + u * thetaLength;
+    const x = - radius * Math.cos(theta);
+    const z = radius * Math.sin(theta);
+    points.push([x, y, z]);
+  }
+
+  return new Path3D(points);
+}

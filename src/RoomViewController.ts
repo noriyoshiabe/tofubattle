@@ -1,6 +1,7 @@
 import Stage from "./Stage";
 import SpaceStage from "./SpaceStage";
 import CircleStage from "./CircleStage";
+import BowlStage from "./BowlStage";
 import Player from "./Player";
 import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
@@ -78,6 +79,9 @@ export default class RoomViewController implements ViewController, ServerObserve
       break;
     case 2:
       stage = new CircleStage(ge);
+      break;
+    case 3:
+      stage = new BowlStage(ge);
       break;
     default:
       throw new RedirectError("/");

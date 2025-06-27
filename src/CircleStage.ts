@@ -3,7 +3,7 @@ import Engine from "./Engine";
 import Model from "./Model";
 import Axis from "./Axis";
 import CircleStageRenderer from "./CircleStageRenderer"
-import { Path3D } from "./Path";
+import { Path3D, createCirclePath } from "./Path";
 import Stage from "./Stage";
 import type { StageActor } from "./Stage";
 
@@ -14,32 +14,9 @@ export const Bounds = {
   segments: 64,
 };
 
-export function createCirclePath({
-  radius,
-  segments,
-}: {
-  radius: number,
-  segments: number,
-}) {
-  const thetaStart = 0;
-  const thetaLength = Math.PI * 2;
-
-  const points: number[][] = [];
-
-  for (let i = 0; i < segments; i++) {
-    const u = i / segments;
-    const theta = thetaStart + u * thetaLength;
-    const x = - radius * Math.cos(theta);
-    const z = radius * Math.sin(theta);
-    points.push([x, 0, z]);
-  }
-
-  return new Path3D(points);
-}
-
 export default class CircleStage extends Model implements Stage {
   fieldPaths: Path3D[] = [
-    createCirclePath({ radius: Bounds.radius, segments: Bounds.segments}),
+    createCirclePath({ radius: Bounds.radius, segments: Bounds.segments, y: 0 }),
   ];
   fieldHorizontalRadius: number = Bounds.radius;
 

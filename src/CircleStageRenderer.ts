@@ -1,7 +1,8 @@
 import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import CircleStage, { Bounds, createCirclePath } from "./CircleStage";
+import CircleStage, { Bounds } from "./CircleStage";
+import { createCirclePath } from "./Path";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
 import vertShaderSrc from './CircleStage.vert?raw';
@@ -38,7 +39,7 @@ export default class CircleStageRenderer extends GLRenderer {
     let indices = [];
 
     for (let r = Bounds.radius; 1 <= r; r--) {
-      const path = createCirclePath({ radius: r, segments: Bounds.segments});
+      const path = createCirclePath({ radius: r, segments: Bounds.segments, y: 0 });
       vertices.push(path.points.map((p) => Array.from(p)));
       indices.push([...Array(Bounds.segments)].map((_, i) => {
         const i1 = i;
