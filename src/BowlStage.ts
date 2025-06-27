@@ -1,6 +1,5 @@
 import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
-import Model from "./Model";
 import Axis from "./Axis";
 import BowlStageRenderer from "./BowlStageRenderer"
 import { Path3D, createCirclePath } from "./Path";
@@ -18,7 +17,7 @@ export const Bounds = {
   }).reduce((h, o) => h.set(o.r, o.y), new Map<number, number>),
 };
 
-export default class BowlStage extends Model implements Stage {
+export default class BowlStage extends Stage {
   fieldPaths: Path3D[] = [
     createCirclePath({ radius: Bounds.radius, segments: Bounds.segments, y: 0 }),
   ];

@@ -1,6 +1,5 @@
 import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
-import Model from "./Model";
 import Axis from "./Axis";
 import SpaceStageRenderer from "./SpaceStageRenderer"
 import { Path3D } from "./Path";
@@ -16,7 +15,7 @@ export const Bounds = {
   maxZ: 20,
 };
 
-export default class SpaceStage extends Model implements Stage {
+export default class SpaceStage extends Stage {
   fieldPaths: Path3D[] = [
     new Path3D([
       [Bounds.minX, 0, Bounds.minZ],
