@@ -49,25 +49,8 @@ export default class SpaceStage extends Stage {
     };
   }
 
-  adjustFieldPosition(p: Vector3) {
-    return p;
-  }
-
   isOutOfStage(p: Vector3) {
     return p.x < Bounds.minX - 10 || Bounds.maxX + 10 < p.x ||
       p.z < Bounds.minZ - 10 || Bounds.maxZ + 10 < p.z;
-  }
-
-  applyGravity(actor: StageActor, p: Vector3) {
-    p.y += actor.gravityV;
-
-    actor.gravityV -= (this.ge.dt / 1000 * 5);
-
-    const touched = this.clampPosition(actor, p);
-    if (touched.y) {
-      actor.gravityV = 0;
-    }
-
-    return p;
   }
 }

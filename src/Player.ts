@@ -28,7 +28,6 @@ const ENTRANCE_GRAVITY_V = -1;
 
 export default class Player extends Tofu implements SettingObserver, ServerObserver, StageActor {
   shot: Shot;
-  stage: Stage;
   srv: Server;
   recoveryTime: number = 0;
   fireSequence: number = 0;
@@ -42,9 +41,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   stopped: boolean = false;
 
   constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
-    super(ge);
+    super(ge, stage);
 
-    this.stage = stage;
     this.shot = shot;
 
     this.srv = srv;

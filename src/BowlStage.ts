@@ -65,21 +65,15 @@ export default class BowlStage extends Stage {
     return p;
   }
 
+  adjustFucusPoint(p: Vector3) {
+    const pHorizontal = new Vector3([p.x, 0, p.z]);
+    const horizontalDistanceFromCenter = Math.min(pHorizontal.magnitude(), 20);
+    p.y += (1 - Math.sin(Math.acos(0.7 / 20 * horizontalDistanceFromCenter))) * 20;
+    return p;
+  }
+
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;
-  }
-
-  applyGravity(actor: StageActor, p: Vector3) {
-    p.y += actor.gravityV;
-
-    actor.gravityV -= (this.ge.dt / 1000 * 5);
-
-    const touched = this.clampPosition(actor, p);
-    if (touched.y) {
-      actor.gravityV = 0;
-    }
-
-    return p;
   }
 }

@@ -89,7 +89,7 @@ export default class RoomViewController implements ViewController, ServerObserve
 
     const shot = new Shot(ge, srv, stage);
     const player = new Player(ge, srv, stage, shot);
-    const enemies = new Enemies(ge, srv);
+    const enemies = new Enemies(ge, srv, stage);
     const items = new Items(ge, srv, stage);
     const fieldMap = new FieldMap(ge, stage);
 

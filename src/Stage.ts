@@ -18,7 +18,26 @@ export default abstract class Stage extends Model {
   abstract fieldPaths: Path3D[];
   abstract fieldHorizontalRadius: number;
   abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
-  abstract adjustFieldPosition(p: Vector3): Vector3;
   abstract isOutOfStage(p: Vector3): boolean;
-  abstract applyGravity(actor: StageActor, p: Vector3): Vector3;
+
+  adjustFieldPosition(p: Vector3) {
+    return p;
+  }
+
+  adjustFucusPoint(p: Vector3) {
+    return p;
+  }
+
+  applyGravity(actor: StageActor, p: Vector3) {
+    p.y += actor.gravityV;
+
+    actor.gravityV -= (this.ge.dt / 1000 * 5);
+
+    const touched = this.clampPosition(actor, p);
+    if (touched.y) {
+      actor.gravityV = 0;
+    }
+
+    return p;
+  }
 };

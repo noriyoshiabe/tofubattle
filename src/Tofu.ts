@@ -8,6 +8,7 @@ import TofuRenderer from './TofuRenderer';
 import Ability from "./Ability";
 import KillCountDisplay from './KillCountDisplay';
 import Ranking from './Ranking';
+import Stage from "./Stage";
 
 export type State = "alive" | "damage" | "dying" | "dead";
 export const State2Number: Record<State, number> = {
@@ -41,9 +42,10 @@ export default abstract class Tofu extends Model {
   killCountUpdatedAt: number = 0;
   killCountDisplay: KillCountDisplay;
   ranking: Ranking;
+  stage: Stage;
   tag: string = "Tofu";
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, stage: Stage) {
     super(ge);
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 1);
@@ -60,12 +62,15 @@ export default abstract class Tofu extends Model {
     this.ability = new Ability(ge);
     this.appendChild(this.ability);
 
+    this.stage = stage;
+
     this.rendererClass = TofuRenderer;
   }
 
   get focusPoint() {
     let p = this.position;
     p.y = 0.5;
+    p = this.stage.adjustFucusPoint(p);
     return p;
   }
 

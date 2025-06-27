@@ -2,6 +2,7 @@ import Engine from "./Engine";
 import Model from "./Model";
 import Tofu, { State2Number, Number2State } from "./Tofu";
 import Peer from "./Peer";
+import Stage from "./Stage";
 import Player from "./Player";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
@@ -10,12 +11,14 @@ import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileIn
 
 export class Enemies extends Model implements ServerObserver {
   srv: Server;
+  stage: Stage;
   enemies: Record<string, Enemy | undefined> = {};
 
-  constructor(ge: Engine, srv: Server) {
+  constructor(ge: Engine, srv: Server, stage: Stage) {
     super(ge);
     this.srv = srv;
     this.srv.addObserver(this);
+    this.stage = stage;
   }
 
   destroy() {
@@ -24,7 +27,7 @@ export class Enemies extends Model implements ServerObserver {
 
   onServerConnectedPeer(_: Server, peer: Peer) {
     this.enemies[peer.id]?.destroy();
-    this.enemies[peer.id] = new Enemy(this.ge, this.srv, peer.id);
+    this.enemies[peer.id] = new Enemy(this.ge, this.srv, this.stage, peer.id);
   }
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
@@ -76,8 +79,8 @@ export default class Enemy extends Tofu {
   abilityInquiriedAt: number = 0;
   killCountMessage: Message | null = null; 
 
-  constructor(ge: Engine, srv: Server, id: string) {
-    super(ge);
+  constructor(ge: Engine, srv: Server, stage: Stage, id: string) {
+    super(ge, stage);
     this.srv = srv;
 
     this.id = id;

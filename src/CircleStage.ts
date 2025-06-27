@@ -53,25 +53,8 @@ export default class CircleStage extends Stage {
     };
   }
 
-  adjustFieldPosition(p: Vector3) {
-    return p;
-  }
-
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;
-  }
-
-  applyGravity(actor: StageActor, p: Vector3) {
-    p.y += actor.gravityV;
-
-    actor.gravityV -= (this.ge.dt / 1000 * 5);
-
-    const touched = this.clampPosition(actor, p);
-    if (touched.y) {
-      actor.gravityV = 0;
-    }
-
-    return p;
   }
 }
