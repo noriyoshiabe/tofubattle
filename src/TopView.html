@@ -11,8 +11,8 @@
     <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
   </div>
   <div v-prop="stageSelection" class="stageSelection" v-evt="click:onCancelStageSelection">
-    <div v-evt="click.stop">
-      <p>Select a stage.</p>
+    <div v-evt="click.self.stop">
+      <p v-evt="click.self.stop">Select a stage.</p>
       <p><a v-prop="stage1" v-evt="click:onClickStageLink">Square</a></p>
       <p><a v-prop="stage2" v-evt="click:onClickStageLink">Circle</a></p>
       <p><a v-prop="stage3" v-evt="click:onClickStageLink">Bowl</a></p>

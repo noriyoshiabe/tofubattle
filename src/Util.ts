@@ -76,7 +76,7 @@ export function bindAttributes(view: any, el: HTMLElement) {
         }
 
         for (let modifier of eventModifiers)  {
-          const validModifies = ["prevent", "stop", "passive"];
+          const validModifies = ["prevent", "stop", "passive", "self"];
           if (!validModifies.includes(modifier)) {
             throw new Error(`[${modifier}] is not valid. Valid event modifier name is one of [${validModifies.join(", ")}].`);
           }
@@ -93,18 +93,21 @@ export function bindAttributes(view: any, el: HTMLElement) {
         const prevent = eventModifiers.includes("prevent");
         const stop = eventModifiers.includes("stop");
         const passive = eventModifiers.includes("passive");
+        const self = eventModifiers.includes("self");
 
         el.addEventListener(eventName, (e: Event) => {
-          if (prevent) {
-            e.preventDefault();
-          }
+          if (!self || e.target === el) {
+            if (prevent) {
+              e.preventDefault();
+            }
 
-          if (stop) {
-            e.stopPropagation();
-          }
+            if (stop) {
+              e.stopPropagation();
+            }
 
-          if (methodName) {
-            return view[methodName](e);
+            if (methodName) {
+              return view[methodName](e);
+            }
           }
         }, { passive });
       }
