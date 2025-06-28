@@ -148,6 +148,22 @@ export function isPC() {
   return !isMobile();
 }
 
+let _isIOS: boolean | null = null;
+export function isIOS() {
+  if (_isIOS != null) {
+    return _isIOS;
+  }
+
+  const toMatch = [
+    /iPhone/i,
+    /iPad/i,
+    /iPod/i,
+  ];
+
+  _isIOS = toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
+  return _isIOS;
+}
+
 export function debounce(callback: (...args: any[]) => void, delay: number) {
   let timer: number | null = null;
   return function(...args: any[]) {

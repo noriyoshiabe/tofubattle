@@ -19,6 +19,7 @@ import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
+import { isIOS } from "./Util";
 
 import "./RoomView.scss";
 
@@ -191,9 +192,11 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onTouchEnd(e: Event) {
-    // Suppress display selection magnifier popup on iOS mobile Safari.
-    if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
-      e.preventDefault();
+    if (isIOS()) {
+      // Suppress display selection magnifier popup on iOS mobile Safari.
+      if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+      }
     }
   }
 }
