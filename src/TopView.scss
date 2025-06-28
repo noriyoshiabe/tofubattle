@@ -85,12 +85,26 @@
     }
 
     .switchStage {
-      position: absolute;
+      position: fixed;
       left: 20px;
       bottom: 20px;
 
       &.--hidden {
         display: none;
+      }
+
+      &:before {
+        content: "";
+        display: inline-block;
+        width: 15px;
+        height: 10px;
+        margin-bottom: -4px;
+        margin-right: 3px;
+        background-image: url(./assets/switch.svg);
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-origin: content-box;
+        filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
       }
     }
   }

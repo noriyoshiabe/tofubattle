@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="381px" height="216px" viewBox="0 0 381 216" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>switch</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group" transform="translate(165.500000, 87.000000) scale(-1, 1) translate(-165.500000, -87.000000) translate(23.000000, 9.000000)">
+            <path d="M69.5733973,35.2600098 C69.5733973,35.2600098 94.2406358,13.9325562 152.382992,13.9325562 C210.525349,13.9325562 274.117126,41.3929443 282.890869,84.7115479 C291.664612,128.030151 261.171666,155.49054 261.171666,155.49054" id="Line" stroke="#000000" stroke-width="40" stroke-linecap="square"></path>
+            <polygon id="Triangle" fill="#000000" points="34.7046041 0.600341797 90.0639712 83 0 83"></polygon>
+        </g>
+        <g id="Group" transform="translate(215.500000, 129.000000) scale(-1, 1) rotate(180.000000) translate(-215.500000, -129.000000) translate(73.000000, 51.000000)">
+            <path d="M69.5733973,35.2600098 C69.5733973,35.2600098 94.2406358,13.9325562 152.382992,13.9325562 C210.525349,13.9325562 274.117126,41.3929443 282.890869,84.7115479 C291.664612,128.030151 261.171666,155.49054 261.171666,155.49054" id="Line" stroke="#000000" stroke-width="40" stroke-linecap="square"></path>
+            <polygon id="Triangle" fill="#000000" points="34.7046041 0.600341797 90.0639712 83 0 83"></polygon>
+        </g>
+    </g>
+</svg>

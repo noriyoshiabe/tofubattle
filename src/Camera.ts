@@ -8,11 +8,14 @@ export default class Camera {
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
   projectViewMatrix: Matrix4;
+  initialEye: Vector3;
   eyeVector: Vector3;
   eye: Vector3;
   center: Vector3;
   subject: Model | null = null;
   speed: number;
+  rotation: number;
+  targetRotation: number;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -20,12 +23,25 @@ export default class Camera {
     this.viewMatrix = new Matrix4();
     this.projectViewMatrix = new Matrix4();
     this.center = new Vector3(0, 0, 0);
-    this.eyeVector = new Vector3(-20, 20, -20);
+    this.rotation = 0;
+    this.targetRotation = 0;
+    this.initialEye = new Vector3(-20, 21, -20);
+    this.eyeVector = this.initialEye.clone().rotateY([0, 0, 0], this.rotation);
     this.eye = this.eyeVector.clone();
     this.speed = 100;
   }
 
   update({gl, dt}: Engine) {
+    if (this.rotation != this.targetRotation) {
+      const diff = this.targetRotation - this.rotation;
+      this.rotation = this.rotation + diff * (dt / 1000) * 2;
+      this.eyeVector.copy(this.initialEye).rotateY([0, 0, 0], this.rotation);
+
+      if (0.1 > Math.abs(diff)) {
+        this.rotation = this.targetRotation;
+      }
+    }
+    
     if (this.subject) {
       const focusPoint = this.subject.focusPoint;
       const point = this.projectUnit(focusPoint);

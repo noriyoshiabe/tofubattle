@@ -117,12 +117,8 @@ export default class TopViewController implements ViewController {
         this.switchStage.classList.add("--hidden");
 
         if (this.stageId != room.stage_id) {
-          if (this.stage) {
-            this.ctx.ge.removeModel(this.stage);
-          }
           this.stageId = room.stage_id;
-          this.stage = StageFactory.create(this.ctx.ge, this.stageId);
-          this.ctx.ge.appendModel(this.stage);
+          this.switchStageModel();
         }
       } else {
         this.status.innerText = "This ID is not in use now.";
@@ -178,10 +174,17 @@ export default class TopViewController implements ViewController {
       this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
     }
 
+    this.switchStageModel();
+  }
+
+  switchStageModel() {
     if (this.stage) {
       this.ctx.ge.removeModel(this.stage);
     }
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
     this.ctx.ge.appendModel(this.stage);
+
+    this.ctx.ge.camera.rotation = -45;
+    this.ctx.ge.camera.targetRotation = 0;
   }
 }
