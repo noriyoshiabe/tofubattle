@@ -22,12 +22,12 @@ export default class Camera {
     this.projectionMatrix = new Matrix4();
     this.viewMatrix = new Matrix4();
     this.projectViewMatrix = new Matrix4();
-    this.center = new Vector3(0, 0, 0);
+    this.center = new Vector3(0, 2.5, 0);
     this.rotation = 0;
     this.targetRotation = 0;
-    this.initialEye = new Vector3(-20, 21, -20);
-    this.eyeVector = this.initialEye.clone().rotateY([0, 0, 0], this.rotation);
-    this.eye = this.eyeVector.clone();
+    this.initialEye = new Vector3(-20, 20, -20);
+    this.eyeVector = this.initialEye.clone();
+    this.eye = new Vector3(-20, 22.5, -20);
     this.speed = 100;
   }
 

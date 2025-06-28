@@ -9,6 +9,7 @@ import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import Model from "./Model";
 import Engine from "./Engine";
+import Router from "./Router";
 
 type User = {
   id: string;
@@ -35,6 +36,7 @@ export default class TopViewController implements ViewController {
   version = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
   status = nullAs<HTMLElement>();
+  connecting = nullAs<HTMLElement>();
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
@@ -60,7 +62,7 @@ export default class TopViewController implements ViewController {
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
     this.createRoom.classList.add("--hidden");
-    this.switchStage.classList.add("--hidden");
+    this.connecting.classList.add("--hidden");
   }
 
   async viewWillAppear() {
@@ -69,12 +71,14 @@ export default class TopViewController implements ViewController {
     this.ctx.ge.controller.enable = false;
     this.ctx.ge.camera.follow(new DummySubject(this.ctx.ge));
     this.ctx.ge.run();
-
-    await this.update(++this.requestSeq);
   }
 
-  async viewDidAppear() {
+  async viewDidAppear(router: Router) {
     this.preview.appendChild(this.ctx.ge.el);
+
+    !router.current && this.connecting.classList.remove("--hidden");
+    await this.update(++this.requestSeq);
+    !router.current && this.connecting.classList.add("--hidden");
   }
 
   async viewWillDisappear() {

@@ -9,6 +9,7 @@
     <div class="info">
       <ul v-prop="users" class="users"></ul>
       <p v-prop="status"></p>
+      <p v-prop="connecting">Connectiong...</p>
       <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
       <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
     </div>
