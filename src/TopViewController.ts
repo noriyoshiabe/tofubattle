@@ -6,6 +6,7 @@ import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
+import Stage from "./Stage";
 
 type User = {
   id: string;
@@ -28,13 +29,12 @@ export default class TopViewController implements ViewController {
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
-  stageSelection = nullAs<HTMLElement>();
-  stage1 = nullAs<HTMLAnchorElement>();
-  stage2 = nullAs<HTMLAnchorElement>();
-  stage3 = nullAs<HTMLAnchorElement>();
+  switchStage = nullAs<HTMLAnchorElement>();
 
   ctx: Context;
   requestSeq: number = 0;
+  stageId: number = 1;
+  stage: Stage | null = null;
 
   constructor(ctx: Context) {
     this.ctx = ctx;
@@ -51,16 +51,14 @@ export default class TopViewController implements ViewController {
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
     this.createRoom.classList.add("--hidden");
-    this.stageSelection.classList.add("--hidden");
+    this.switchStage.classList.add("--hidden");
   }
 
   async viewWillAppear() {
-    const { ge } = this.ctx;
-
-    const stage = StageFactory.create(ge, 1);
-    ge.appendModel(stage);
-    ge.controller.enable = false;
-    ge.run();
+    this.stage = StageFactory.create(this.ctx.ge, this.stageId);
+    this.ctx.ge.appendModel(this.stage);
+    this.ctx.ge.controller.enable = false;
+    this.ctx.ge.run();
 
     await this.update(++this.requestSeq);
   }
@@ -105,14 +103,26 @@ export default class TopViewController implements ViewController {
 
         this.users.classList.remove("--hidden");
         this.enterRoom.classList.remove("--hidden");
-        this.createRoom.classList.add("--hidden");
         this.enterRoom.href = `/room?s=${room.stage_id}#${roomId}`;
+        this.createRoom.classList.add("--hidden");
+        this.switchStage.classList.add("--hidden");
+
+        if (this.stageId != room.stage_id) {
+          if (this.stage) {
+            this.ctx.ge.removeModel(this.stage);
+          }
+          this.stageId = room.stage_id;
+          this.stage = StageFactory.create(this.ctx.ge, this.stageId);
+          this.ctx.ge.appendModel(this.stage);
+        }
       } else {
         this.status.innerText = "This ID is not in use now.";
         this.users.classList.add("--hidden");
+        this.enterRoom.classList.add("--hidden");
         this.createRoom.innerText = "Create room.";
         this.createRoom.classList.remove("--hidden");
-        this.enterRoom.classList.add("--hidden");
+        this.createRoom.href = `/room?s=${this.stageId}#${roomId}`;
+        this.switchStage.classList.remove("--hidden");
       }
 
       this.status.classList.remove("--hidden");
@@ -122,6 +132,8 @@ export default class TopViewController implements ViewController {
       this.enterRoom.classList.add("--hidden");
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
+      this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
+      this.switchStage.classList.remove("--hidden");
     }
   }
 
@@ -142,19 +154,25 @@ export default class TopViewController implements ViewController {
   }
 
   onCreateRoomClick(_: Event) {
-    const roomId = this.roomId.value || ulid();
-    this.stage1.href = `/room?s=1#${roomId}`;
-    this.stage2.href = `/room?s=2#${roomId}`;
-    this.stage3.href = `/room?s=3#${roomId}`;
-    this.stageSelection.classList.remove("--hidden");
-  }
-
-  onCancelStageSelection(_: Event) {
-    this.stageSelection.classList.add("--hidden");
-  }
-
-  onClickStageLink(_: Event) {
-    this.stageSelection.classList.add("--hidden");
     localStorage.setItem("lastRoomId", this.roomId.value);
+  }
+
+  onClickSwitchStage(_: Event) {
+    this.stageId++;
+    if (3 < this.stageId) {
+      this.stageId = 1;
+    }
+
+    if (this.roomId.value) {
+      this.createRoom.href = `/room?s=${this.stageId}#${this.roomId.value}`;
+    } else {
+      this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
+    }
+
+    if (this.stage) {
+      this.ctx.ge.removeModel(this.stage);
+    }
+    this.stage = StageFactory.create(this.ctx.ge, this.stageId);
+    this.ctx.ge.appendModel(this.stage);
   }
 }
