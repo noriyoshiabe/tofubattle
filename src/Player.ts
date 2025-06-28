@@ -5,7 +5,6 @@ import type { State } from './Tofu';
 import Shot from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
-import Stage from "./Stage";
 import type { StageActor } from "./Stage";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
@@ -27,7 +26,6 @@ const ENTRANCE_Y = 15;
 const ENTRANCE_GRAVITY_V = -1;
 
 export default class Player extends Tofu implements SettingObserver, ServerObserver, StageActor {
-  shot: Shot;
   srv: Server;
   recoveryTime: number = 0;
   fireSequence: number = 0;
@@ -40,10 +38,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   killer: Tofu | null = null;
   stopped: boolean = false;
 
-  constructor(ge: Engine, srv: Server, stage: Stage, shot: Shot) {
-    super(ge, stage);
-
-    this.shot = shot;
+  constructor(ge: Engine, srv: Server) {
+    super(ge);
 
     this.srv = srv;
     this.srv.addObserver(this);
@@ -95,7 +91,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   start() {
     this.ready = true;
     this.gravityV = ENTRANCE_GRAVITY_V;
-    this.modelMatrix[13] = ENTRANCE_Y + this.stage.yOffsetAccordingToXZ(this.position);
+    this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
     this.ranking.updateRank();
@@ -105,7 +101,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.life = LIFE_MAX;
     this.killer = null;
     this.gravityV = ENTRANCE_GRAVITY_V;
-    this.modelMatrix[13] = ENTRANCE_Y + this.stage.yOffsetAccordingToXZ(this.position);
+    this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
     this.srv.broadcast(this.makeStatusPacket());
   }
@@ -225,11 +221,12 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   fire(from: Vector3, to: Vector3) {
     to = this.adjustFireYCoodinate(from, to);
 
-    this.shot.fire(from, to, this.id, this.shotSpeed);
+    const shot = this.ge.queryModel(Shot);
+    shot.fire(from, to, this.id, this.shotSpeed);
 
     if (this.ability.type == AbilityType.ShotGun) {
-      this.shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed);
-      this.shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed);
+      shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed);
+      shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed);
     }
   }
 
@@ -326,9 +323,11 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       break;
     }
 
+    const stage = this.queryStage();
+
     if (!this.collideV.isZero()) {
       const position = this.position.add(this.collideV);
-      this.stage.clampPosition(this, position);
+      stage.clampPosition(this, position);
       this.modelMatrix = Matrix4.fromTranslation(position);
       needNotify = true;
 
@@ -342,7 +341,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       if (!v.isZero()) {
         v.scale(this.speed * 0.5 * (dt / 1000));
         const position = this.position.add(v);
-        this.stage.clampPosition(this, position);
+        stage.clampPosition(this, position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
       }
@@ -352,19 +351,19 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const maxDistance = this.speed * 0.5 * (dt / 1000);
         v.scale(maxDistance);
         const position = this.position.add(v);
-        this.stage.clampPosition(this, position);
+        stage.clampPosition(this, position);
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
       }
     }
 
     if (this.ready && this.state != "dead") {
-      const position = this.stage.applyGravity(this, this.position);
+      const position = stage.applyGravity(this, this.position);
       if (position.y != this.lastPosition.y) {
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
 
-        if (this.stage.isOutOfStage(position)) {
+        if (stage.isOutOfStage(position)) {
           if (!this.killer && this.collidedBy) {
             this.killer = this.collidedBy;
           }

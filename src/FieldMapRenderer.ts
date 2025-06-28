@@ -15,7 +15,7 @@ class View implements HTMLRenderView<FieldMap> {
   projectionMatrix: Matrix4;
   viewMatrix: Matrix4;
   projectViewMatrix: Matrix4;
-  stage: Stage = null as unknown as Stage;
+  _stage: Stage = null as unknown as Stage;
 
   viewWidth: number = 0;
   viewHeight: number = 0;
@@ -41,21 +41,23 @@ class View implements HTMLRenderView<FieldMap> {
   reset() {
   }
 
-  render(ge: Engine, fieldMap: FieldMap) {
+  render(ge: Engine, _fieldMap: FieldMap) {
+    const stage = ge.queryModelByTag<Stage>("Stage");
+
     if (this.viewWidth != this.el.clientWidth || this.viewHeight != this.el.clientHeight) {
       this.viewWidth = this.el.clientWidth;
       this.viewHeight = this.el.clientHeight;
     }
 
-    if (this.viewWidth && this.viewHeight && this.stage != fieldMap.stage) {
+    if (this.viewWidth && this.viewHeight && this._stage != stage) {
       const aspect = (Math.sqrt(3) / 2 * 2) / 1;
-      const scale = fieldMap.stage.fieldHorizontalRadius / aspect;
+      const scale = stage.fieldHorizontalRadius / aspect;
       this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
       this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
 
-      this.field.style.clipPath = this.makePath(fieldMap.stage);
+      this.field.style.clipPath = this.makePath(stage);
 
-      this.stage = fieldMap.stage;
+      this._stage = stage;
     }
 
     const users: Tofu[] = ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready && u.state != "dead");
@@ -72,7 +74,7 @@ class View implements HTMLRenderView<FieldMap> {
       usersRemoved.delete(user);
 
       const position = user.position;
-      position.y -= this.stage.yOffsetAccordingToXZ(position);
+      position.y -= stage.yOffsetAccordingToXZ(position);
       const point = this.project(position);
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForUser(user);
@@ -104,7 +106,7 @@ class View implements HTMLRenderView<FieldMap> {
       itemsRemoved.delete(item);
 
       const position = item.position;
-      position.y -= this.stage.yOffsetAccordingToXZ(position);
+      position.y -= stage.yOffsetAccordingToXZ(position);
       const point = this.project(position);
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForItem(item);

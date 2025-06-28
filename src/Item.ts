@@ -35,12 +35,10 @@ export default class Item extends Model implements StageActor {
   gravityV: number;
   clampBuffer: number = 0.5;
 
-  stage: Stage;
   collider: SphereCollider;
 
   static local(
     ge: Engine,
-    stage: Stage,
     position: Vector3,
     abilityType: number
   ) {
@@ -66,7 +64,6 @@ export default class Item extends Model implements StageActor {
 
     return new Item(
       ge,
-      stage,
       id,
       position,
       gravityV,
@@ -80,7 +77,6 @@ export default class Item extends Model implements StageActor {
 
   constructor(
     ge: Engine,
-    stage: Stage,
     id: string,
     position: Vector3,
     gravityV: number,
@@ -105,8 +101,6 @@ export default class Item extends Model implements StageActor {
 
     this.appendChild(this.ability);
 
-    this.stage = stage;
-
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 0.5);
     this.collider.transform = this.modelMatrix;
   }
@@ -116,8 +110,9 @@ export default class Item extends Model implements StageActor {
       const v = this.horizontalV.clone().scale((ge.dt / 1000));
       this.modelMatrix.translate(v);
 
+      const stage = this.ge.queryModelByTag<Stage>("Stage");
       const prevY = this.modelMatrix[13];
-      const position = this.stage.applyGravity(this, this.position);
+      const position = stage.applyGravity(this, this.position);
       if (prevY != position.y) {
         this.modelMatrix = Matrix4.fromTranslation(position);
       }
@@ -142,16 +137,14 @@ export default class Item extends Model implements StageActor {
 
 export class Items extends Model implements ServerObserver {
   srv: Server;
-  stage: Stage;
   items: Record<string, Item>;
 
-  constructor(ge: Engine, srv: Server, stage: Stage) {
+  constructor(ge: Engine, srv: Server) {
     super(ge);
 
     this.srv = srv;
     this.srv.addObserver(this);
 
-    this.stage = stage;
     this.items = {};
   }
 
@@ -173,7 +166,6 @@ export class Items extends Model implements ServerObserver {
   ) {
     const item = remote ? new Item(
       this.ge,
-      this.stage,
       remote.id,
       position,
       remote.gravityV,
@@ -182,7 +174,7 @@ export class Items extends Model implements ServerObserver {
       abilityType,
       remote.abilityTimeLeft,
       remote.question
-    ) : Item.local(this.ge, this.stage, position, abilityType);
+    ) : Item.local(this.ge, position, abilityType);
 
     this.ge.appendModel(item);
     this.items[item.id] = item;
@@ -220,8 +212,9 @@ export class Items extends Model implements ServerObserver {
       }
     });
 
+    const stage = this.ge.queryModelByTag<Stage>("Stage");
     Object.values(this.items).forEach((item) => {
-      if (0 == item.ability.timeLeft || this.stage.isOutOfStage(item.position)) {
+      if (0 == item.ability.timeLeft || stage.isOutOfStage(item.position)) {
         this.ge.removeModel(item);
         delete this.items[item.id];
       }

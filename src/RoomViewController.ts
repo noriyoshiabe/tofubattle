@@ -88,11 +88,11 @@ export default class RoomViewController implements ViewController, ServerObserve
       throw new RedirectError("/");
     }
 
-    const shot = new Shot(ge, srv, stage);
-    const player = new Player(ge, srv, stage, shot);
-    const enemies = new Enemies(ge, srv, stage);
-    const items = new Items(ge, srv, stage);
-    const fieldMap = new FieldMap(ge, stage);
+    const shot = new Shot(ge, srv);
+    const player = new Player(ge, srv);
+    const enemies = new Enemies(ge, srv);
+    const items = new Items(ge, srv);
+    const fieldMap = new FieldMap(ge);
 
     ge.appendModel(stage);
     ge.appendModel(shot);

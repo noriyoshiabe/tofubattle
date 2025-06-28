@@ -20,6 +20,8 @@ export default abstract class Stage extends Model {
   abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
   abstract isOutOfStage(p: Vector3): boolean;
 
+  tag: string = "Stage";
+
   yOffsetAccordingToXZ(_: Vector3) {
     return 0;
   }

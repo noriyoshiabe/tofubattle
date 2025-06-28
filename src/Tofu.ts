@@ -42,10 +42,9 @@ export default abstract class Tofu extends Model {
   killCountUpdatedAt: number = 0;
   killCountDisplay: KillCountDisplay;
   ranking: Ranking;
-  stage: Stage;
   tag: string = "Tofu";
 
-  constructor(ge: Engine, stage: Stage) {
+  constructor(ge: Engine) {
     super(ge);
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 1);
@@ -62,15 +61,17 @@ export default abstract class Tofu extends Model {
     this.ability = new Ability(ge);
     this.appendChild(this.ability);
 
-    this.stage = stage;
-
     this.rendererClass = TofuRenderer;
   }
 
   get focusPoint() {
     let p = this.position;
-    p.y = 0.5 + this.stage.yOffsetAccordingToXZ(p);
+    p.y = 0.5 + this.queryStage().yOffsetAccordingToXZ(p);
     return p;
+  }
+
+  queryStage() {
+    return this.ge.queryModelByTag<Stage>("Stage");
   }
 
   update({now}: Engine) {

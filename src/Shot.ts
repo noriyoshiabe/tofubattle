@@ -45,16 +45,14 @@ class Bullet {
 
 export default class Shot extends Model implements ServerObserver {
   srv: Server;
-  stage: Stage;
   bullets: Array<Bullet>;
 
-  constructor(ge: Engine, srv: Server, stage: Stage) {
+  constructor(ge: Engine, srv: Server) {
     super(ge);
 
     this.srv = srv;
     this.srv.addObserver(this);
 
-    this.stage = stage;
     this.bullets = [];
 
     this.rendererClass = ShotRenderer;
@@ -77,7 +75,8 @@ export default class Shot extends Model implements ServerObserver {
   update({dt}: Engine) {
     this.bullets.forEach((b) => b.update(dt));
 
-    this.bullets = this.bullets.filter((b) => !this.stage.isOutOfStage(b.position));
+    const stage = this.ge.queryModelByTag<Stage>("Stage");
+    this.bullets = this.bullets.filter((b) => !stage.isOutOfStage(b.position));
 
     const player = this.ge.queryModel(Player);
     this.bullets = this.bullets.filter((b) => {
