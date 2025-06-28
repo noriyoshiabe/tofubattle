@@ -1,7 +1,4 @@
-import Stage from "./Stage";
-import SpaceStage from "./SpaceStage";
-import CircleStage from "./CircleStage";
-import BowlStage from "./BowlStage";
+import StageFactory from "./StageFactory";
 import Player from "./Player";
 import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
@@ -72,19 +69,8 @@ export default class RoomViewController implements ViewController, ServerObserve
     srv.roomId = roomId;
     srv.stageId = Number(stageId);
 
-    let stage: Stage;
-
-    switch (srv.stageId) {
-    case 1:
-      stage = new SpaceStage(ge);
-      break;
-    case 2:
-      stage = new CircleStage(ge);
-      break;
-    case 3:
-      stage = new BowlStage(ge);
-      break;
-    default:
+    const stage = StageFactory.create(ge, srv.stageId);
+    if (!stage) {
       throw new RedirectError("/");
     }
 
