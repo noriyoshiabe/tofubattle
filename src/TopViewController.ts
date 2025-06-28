@@ -102,6 +102,7 @@ export default class TopViewController implements ViewController {
     } else {
       this.status.classList.add("--hidden");
       this.users.classList.add("--hidden");
+      this.enterRoom.classList.add("--hidden");
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
     }
