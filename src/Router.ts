@@ -20,6 +20,7 @@ export class RedirectError extends Error {
 export default class Router {
   routeMap: Record<string, ViewController> = {};
   current: ViewController | null = null;
+  next: ViewController | null = null;
 
   constructor(routes: Route[]) {
     routes.forEach((r) => this.routeMap[r.pathname] = r.controller);
@@ -35,13 +36,13 @@ export default class Router {
     }
 
     try {
-      await controller.viewWillAppear?.();
+      await controller.viewWillAppear?.(this);
 
       document.body.appendChild(controller.el);
       const state: State = { href: location.href };
       window.history.replaceState(state, "", [location.pathname, location.search, location.hash].join(""));
 
-      await controller.viewDidAppear?.();
+      await controller.viewDidAppear?.(this);
 
       this.current = controller;
     } catch (e: unknown) {
@@ -68,17 +69,21 @@ export default class Router {
         }
       }
 
-      await this.current?.viewWillDisappear?.();
-      await next.viewWillAppear?.();
+      this.next = next;
+
+      await this.current?.viewWillDisappear?.(this);
+      await next.viewWillAppear?.(this);
 
       this.current && document.body.removeChild(this.current.el);
       document.body.appendChild(next.el);
 
-      await this.current?.viewDidDisappear?.();
-      await next.viewDidAppear?.();
+      await this.current?.viewDidDisappear?.(this);
+      await next.viewDidAppear?.(this);
 
       this.current = next;
+      this.next = null;
     } catch (e: unknown) {
+      this.next = null;
       this.onRouteError(e);
     }
   }

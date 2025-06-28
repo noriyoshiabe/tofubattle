@@ -7,7 +7,8 @@ import FieldMap from "./FieldMap";
 import type { ViewController } from "./ViewController";
 import SettingModal from "./SettingModal";
 import EntryView from "./EntryView";
-import { RedirectError } from "./Router";
+import Router, { RedirectError } from "./Router";
+import TopViewController from "./TopViewController";
 
 import type { Context } from "./Context";
 import Server from "./Server";
@@ -93,7 +94,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
-  async viewWillDisappear() {
+  async viewWillDisappear(router: Router) {
     this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.srv.removeObserver(this);
 
@@ -104,6 +105,10 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.srv.disconnect();
 
     this.ctx.ge.uiView.el.removeChild(this.entryView.el);
+    
+    if (router.next instanceof TopViewController) {
+      router.next.stageId = this.ctx.srv.stageId;
+    }
   }
 
   onServerStageIdMismathed(srv: Server, stageId: number) {
