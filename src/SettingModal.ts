@@ -40,10 +40,6 @@ export default class SettingModal {
     this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
   }
 
-  stopTouchPropagation(e: TouchEvent) {
-    e.stopPropagation();
-  }
-
   onNameChange(_: Event) {
     this.ge.setting.nickname = this.nickname.value;
     this.nickname.blur();

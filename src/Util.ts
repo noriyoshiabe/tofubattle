@@ -66,25 +66,47 @@ export function bindAttributes(view: any, el: HTMLElement) {
       const definitions = el.getAttribute("v-evt")!.split(",");
 
       for (const definition of  definitions) {
-        const pair = definition.split(":");
+        const [event, methodName] = definition.split(":");
+        const [eventName, ...eventModifiers] = event.split(".");
 
-        if (2 != pair.length) {
-          throw new Error(`v-evt format is invalid. Must be "<eventName>:<attributeName>[,<eventName>:<attributeName>]". [${el.getAttribute("v-evt")}]`);
+        if (!eventName) {
+          throw new Error(`v-evt format is invalid. Must be "<eventName>[.<modifier>[.<modifier>]][:<attributeName>][,<eventName>[.<modifier>[.<modifier>]][:<attributeName>]]". [${el.getAttribute("v-evt")}]`);
+          throw new Error(`method [${methodName}] not exist view controller instance.`);
+          continue;
         }
 
-        const [eventName, methodName] = pair;
+        for (let modifier of eventModifiers)  {
+          const validModifies = ["prevent", "stop", "passive"];
+          if (!validModifies.includes(modifier)) {
+            throw new Error(`[${modifier}] is not valid. Valid event modifier name is one of [${validModifies.join(", ")}].`);
+          }
+        }
 
-        if (!view[methodName]) {
+        if (methodName && !view[methodName]) {
           throw new Error(`method [${methodName}] not exist view controller instance.`);
         }
 
-        if (!(typeof view[methodName] === "function")) {
+        if (methodName && !(typeof view[methodName] === "function")) {
           throw new Error(`method [${methodName}] is not a function.`);
         }
 
-        const passive = ["wheel", "mousewheel", "touchstart", "touchmove"].includes(eventName);
+        const prevent = eventModifiers.includes("prevent");
+        const stop = eventModifiers.includes("stop");
+        const passive = eventModifiers.includes("passive");
 
-        el.addEventListener(eventName, view[methodName].bind(view), { passive });
+        el.addEventListener(eventName, (e: Event) => {
+          if (prevent) {
+            e.preventDefault();
+          }
+
+          if (stop) {
+            e.stopPropagation();
+          }
+
+          if (methodName) {
+            return view[methodName](e);
+          }
+        }, { passive });
       }
     }
   }

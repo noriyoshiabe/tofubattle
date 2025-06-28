@@ -7,7 +7,7 @@
       </div>
       <div>
         <label for="setting__color">Color:</label>
-        <input id="setting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="touchmove:stopTouchPropagation,input:onColorInput" />
+        <input id="setting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="input:onColorInput,touchmove.passive.stop" />
       </div>
     </div>
     <div class="links">

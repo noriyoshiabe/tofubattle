@@ -135,10 +135,6 @@ export default class TopViewController implements ViewController {
     this.stageSelection.classList.add("--hidden");
   }
 
-  onClickModalContainer(e: Event) {
-    e.stopPropagation();
-  }
-
   onClickStageLink(_: Event) {
     this.stageSelection.classList.add("--hidden");
     localStorage.setItem("lastRoomId", this.roomId.value);

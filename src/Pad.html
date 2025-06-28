@@ -1,4 +1,4 @@
-<div class="Pad" v-evt="touchstart:onTouchStart,touchend:onTouchEnd,touchmove:onTouchMove">
+<div class="Pad" v-evt="touchstart.passive:onTouchStart,touchmove.passive:onTouchMove,touchend:onTouchEnd">
   <span v-prop="outer">
     <span v-prop="inner"></span>
   </span>
