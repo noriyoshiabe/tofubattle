@@ -23,6 +23,7 @@ export default class Engine {
   modelsByClassName: Record<string, Model[] | undefined> = {};
   modelsByTagName: Record<string, Model[] | undefined> = {};
   _exit: boolean = true;
+  requestID: number = 0;
 
   constructor(setting: Setting, config: Config) {
     this.el = document.createElement("div");
@@ -155,11 +156,11 @@ export default class Engine {
       this.models.forEach((m) => updateRecursively(m));
       this.renderers.forEach((r) => r.render(this, modelsByRenderer[r.constructor.name] || []));
 
-      requestAnimationFrame(render);
+      this.requestID = requestAnimationFrame(render);
     }
 
     this.now = performance.now();
-    requestAnimationFrame(render);
+    this.requestID = requestAnimationFrame(render);
   }
 
   exit() {
@@ -177,6 +178,8 @@ export default class Engine {
 
     this.camera.subject = null;
     this.controller.ignoreKeyEvent = true;
+
+    cancelAnimationFrame(this.requestID);
   }
 
   onWindowResize() {
