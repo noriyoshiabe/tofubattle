@@ -22,13 +22,27 @@ export interface PlayerObserver {
   onPlayerStop?(player: Player): void;
 };
 
+export interface PlayerDelegate {
+  id: string;
+  onDestroy(): void;
+  onStart(): void;
+  onRespawn(): void;
+  onDamage(damage: number): void;
+  onApplyAbility(): void;
+  onDropAbility(): void;
+  onDead(): void;
+  moveVector(dt: number): Vector3;
+  shotVector(position: Vector3): Vector3 | null;
+  isNotAttemptToMove(): boolean;
+  didUpdateStatus(): void;
+  syncAbilityTimeLeft(): void;
+}
+
 const ENTRANCE_Y = 15;
 const ENTRANCE_GRAVITY_V = -1;
 
-export default class Player extends Tofu implements SettingObserver, ServerObserver, StageActor {
-  srv: Server;
+export default class Player extends Tofu implements StageActor {
   recoveryTime: number = 0;
-  fireSequence: number = 0;
   lastPosition: Vector3;
   gravityV: number = 0;
   clampBuffer: number = 0.5;
@@ -37,30 +51,17 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
   stopped: boolean = false;
+  delegate: PlayerDelegate;
 
-  constructor(ge: Engine, srv: Server) {
+  constructor(ge: Engine, srv: Server, delegate?: PlayerDelegate) {
     super(ge);
 
-    this.srv = srv;
-    this.srv.addObserver(this);
-
     this.lastPosition = this.modelMatrix.translation();
-
-    this.ge.camera.follow(this);
-
-    this.info.nickname = this.ge.setting.nickname;
-    this.hue = this.ge.setting.color;
-
-    this.ge.setting.addObserver(this);
-
-    this.ability.type = Session.current.ability.type;
-    this.ability.timeLeft = Session.current.ability.timeLeft;
-    this.killCount = Session.current.killCount;
+    this.delegate = delegate || new HumanPlayerDelegate(this, srv);
   }
 
   destroy() {
-    this.srv.removeObserver(this);
-    this.ge.setting.removeObserver(this);
+    this.delegate.onDestroy();
   }
 
   addObserver(ob: PlayerObserver) {
@@ -71,21 +72,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this._observers = this._observers.filter((o) => o !== ob);
   }
 
-  onSettingChange(setting: Setting, attribute: SettingAttribute) {
-    switch (attribute) {
-    case "nickname":
-      this.info.nickname = setting.nickname;
-      this.srv.broadcast(this.makeProfilePacket());
-      break;
-    case "color":
-      this.hue = setting.color;
-      this.srv.broadcast(this.makeProfilePacket());
-      break;
-    }
-  }
-
   get id() {
-    return this.srv.id;
+    return this.delegate.id;
   }
 
   start() {
@@ -93,8 +81,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
-    this.srv.broadcast(this.makeStatusPacket());
-    this.ranking.updateRank();
+    this.delegate.onStart();
   }
 
   respawn() {
@@ -103,7 +90,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
-    this.srv.broadcast(this.makeStatusPacket());
+    this.delegate.onRespawn();
   }
 
   changeState(next: State) {
@@ -135,16 +122,15 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.damageDisplay.value = damage;
     this.damage = damage;
 
-    this.srv.broadcast(this.makeStatusPacket());
-    this.srv.broadcast(DamagePacket.encode(damage));
+    this.delegate.onDamage(damage);
   }
 
-  collide(enemy: Enemy, option: { collideV?: Vector3 } = {}) {
-    if (this.ability.type != AbilityType.Shield || enemy.ability.type == AbilityType.Shield) {
+  collide(another: Tofu, option: { collideV?: Vector3 } = {}) {
+    if (this.ability.type != AbilityType.Shield || another.ability.type == AbilityType.Shield) {
       if (option.collideV) {
         this.collideV = option.collideV;
       } else {
-        let v = this.position.subtract(enemy.position);
+        let v = this.position.subtract(another.position);
         if (v.isZero()) {
           v = Vector3.random(1.5);
           v.y = 0;
@@ -162,7 +148,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       this.dropAbility();
     }
 
-    this.collidedBy = enemy;
+    this.collidedBy = another;
   }
 
   applyAbility(type: number) {
@@ -171,9 +157,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.ability.type = type;
     this.ability.resetTimeLeft();
     this.ability.obtained = true;
-    this.srv.broadcast(this.makeAbilityPacket(true));
 
-    this.saveSesstion();
+    this.delegate.onApplyAbility();
   }
 
   dropAbility() {
@@ -183,17 +168,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
 
       this.ability.type = AbilityType.None;
       this.ability.timeLeft = 0;
-      this.srv.broadcast(this.makeAbilityPacket());
-
-      this.saveSesstion();
     }
-  }
-
-  saveSesstion() {
-    Session.current.ability.type = this.ability.type;
-    Session.current.ability.timeLeft = this.ability.timeLeft;
-    Session.current.killCount = this.killCount;
-    Session.save();
   }
 
   get speed() {
@@ -231,51 +206,36 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
   }
 
   adjustFireYCoodinate(from: Vector3, to: Vector3) {
-    const enemy = this.nearestSightEnemy(from, to);
-    if (enemy) {
-      const n = enemy.position.subtract(from).normalize();
+    const target = this.nearestSightTarget(from, to);
+    if (target) {
+      const n = target.position.subtract(from).normalize();
       to.y = n.add(from).y;
     }
     return to;
   }
 
-  nearestSightEnemy(from: Vector3, to: Vector3) {
+  nearestSightTarget(from: Vector3, to: Vector3) {
     const vs = new Vector2(to.x, to.z).subtract([from.x, from.z]);
-    let target: Enemy | null = null;
+    let target: Tofu | null = null;
 
-    const enemies = this.ge.queryModels(Enemy);
-    for (let enemy of enemies) {
-      if (enemy.ready && enemy.state != "dead") {
-        const position = enemy.position;
+    // TODO NPC
+    const candidates = this.ge.queryModels(Enemy);
+    for (let candidate of candidates) {
+      if (candidate.ready && candidate.state != "dead") {
+        const position = candidate.position;
         const ve = new Vector2(position.x, position.z).subtract([from.x, from.z]);
-        enemy.extra["PlayerShotAngle"] = ve.angle(vs);
+        candidate.extra["PlayerShotAngle"] = ve.angle(vs);
         if (!target) {
-          target = enemy;
+          target = candidate;
         } else {
-          if (enemy.extra["PlayerShotAngle"] < target.extra["PlayerShotAngle"]) {
-            target = enemy;
+          if (candidate.extra["PlayerShotAngle"] < target.extra["PlayerShotAngle"]) {
+            target = candidate;
           }
         }
       }
     }
 
     return target;
-  }
-
-  makeStatusPacket() {
-    return StatusPacket.encode(this.modelMatrix, this.life, State2Number[this.state]);
-  }
-
-  makeProfilePacket() {
-    return ProfilePacket.encode(this.info.nickname, this.hue);
-  }
-
-  makeAbilityPacket(obtained: boolean = false) {
-    return AbilityPacket.encode(this.ability.type, this.ability.timeLeft, obtained);
-  }
-
-  makeKillCountPacket({silent} = { silent: false }) {
-    return KillCountPacket.encode(this.killCount, silent);
   }
 
   update({dt, now}: Engine) {
@@ -314,9 +274,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         const items = this.ge.queryModel(Items);
         items.feed(this.position, AbilityType.None);
 
-        if (this.killer instanceof Enemy) {
-          this.srv.unicast(this.killer.id, KilledPacket.encode());
-        }
+        this.delegate.onDead();
       }
       break;
     case "dead":
@@ -337,19 +295,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
         this.collideV = new Vector3();
       }
     } else {
-      let v = this.ge.controller.moveVectorForKeyboard();
+      const v = this.delegate.moveVector(dt);
       if (!v.isZero()) {
-        v.scale(this.speed * 0.5 * (dt / 1000));
-        const position = this.position.add(v);
-        stage.clampPosition(this, position);
-        this.modelMatrix = Matrix4.fromTranslation(position);
-        needNotify = true;
-      }
-
-      v = this.ge.controller.moveVectorForPad();
-      if (!v.isZero()) {
-        const maxDistance = this.speed * 0.5 * (dt / 1000);
-        v.scale(maxDistance);
         const position = this.position.add(v);
         stage.clampPosition(this, position);
         this.modelMatrix = Matrix4.fromTranslation(position);
@@ -382,17 +329,8 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     const position = this.position;
 
     if (this.state != "dead") {
-      let seq = this.ge.controller.keys["Space"];
-      if (seq && seq != this.fireSequence) {
-        this.fireSequence = seq;
-        let v = this.ge.controller.shotVectorForMouse(position);
-        this.fire(position, v.add(position));
-      }
-
-      seq = this.ge.controller.padR.seq;
-      if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
-        this.fireSequence = seq;
-        const v = this.ge.controller.shotVectorForPad();
+      const v = this.delegate.shotVector(position);
+      if (v != null) {
         this.fire(position, v.add(position));
       }
     }
@@ -402,7 +340,7 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       this._observers.forEach((o) => o.onPlayerMove?.(this));
       this.stopped = false;
     } else {
-      if (!this.stopped && !this.ge.controller.padL.inTouch) {
+      if (!this.stopped && this.delegate.isNotAttemptToMove()) {
         this._observers.forEach((o) => o.onPlayerStop?.(this));
         this.stopped = true;
       }
@@ -411,15 +349,145 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.collider.transform = this.modelMatrix;
 
     if (needNotify) {
-      this.srv.broadcast(this.makeStatusPacket());
+      this.delegate.didUpdateStatus();
     }
 
     if (this.ability.type != AbilityType.None) {
       if (this.ability.syncTimeLeft) {
-        this.srv.broadcast(this.makeAbilityPacket());
-        this.saveSesstion();
+        this.delegate.syncAbilityTimeLeft();
       }
     }
+  }
+}
+
+class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObserver {
+  ge: Engine;
+  player: Player;
+  srv: Server;
+  fireSequence: number = 0;
+
+  constructor(player: Player, srv: Server) {
+    this.ge = player.ge;
+    this.player = player;
+
+    this.srv = srv;
+    this.srv.addObserver(this);
+
+    this.ge.camera.follow(this.player);
+
+    this.player.info.nickname = this.ge.setting.nickname;
+    this.player.hue = this.ge.setting.color;
+
+    this.ge.setting.addObserver(this);
+
+    this.player.ability.type = Session.current.ability.type;
+    this.player.ability.timeLeft = Session.current.ability.timeLeft;
+    this.player.killCount = Session.current.killCount;
+  }
+
+  get id() {
+    return this.srv.id;
+  }
+
+  saveSesstion() {
+    Session.current.ability.type = this.player.ability.type;
+    Session.current.ability.timeLeft = this.player.ability.timeLeft;
+    Session.current.killCount = this.player.killCount;
+    Session.save();
+  }
+
+  makeStatusPacket() {
+    return StatusPacket.encode(this.player.modelMatrix, this.player.life, State2Number[this.player.state]);
+  }
+
+  makeProfilePacket() {
+    return ProfilePacket.encode(this.player.info.nickname, this.player.hue);
+  }
+
+  makeAbilityPacket(obtained: boolean = false) {
+    return AbilityPacket.encode(this.player.ability.type, this.player.ability.timeLeft, obtained);
+  }
+
+  makeKillCountPacket({silent} = { silent: false }) {
+    return KillCountPacket.encode(this.player.killCount, silent);
+  }
+
+  onDestroy() {
+    this.srv.removeObserver(this);
+    this.ge.setting.removeObserver(this);
+  }
+
+  onStart() {
+    this.srv.broadcast(this.makeStatusPacket());
+    this.player.ranking.updateRank();
+  }
+
+  onRespawn() {
+    this.srv.broadcast(this.makeStatusPacket());
+  }
+
+  onDamage(damage: number) {
+    this.srv.broadcast(this.makeStatusPacket());
+    this.srv.broadcast(DamagePacket.encode(damage));
+  }
+
+  onApplyAbility() {
+    this.srv.broadcast(this.makeAbilityPacket(true));
+    this.saveSesstion();
+  }
+
+  onDropAbility() {
+    this.srv.broadcast(this.makeAbilityPacket());
+    this.saveSesstion();
+  }
+
+  onDead() {
+    if (this.player.killer instanceof Enemy) {
+      this.srv.unicast(this.player.killer.id, KilledPacket.encode());
+    }
+  }
+
+  moveVector(dt: number) {
+    let v = this.ge.controller.moveVectorForKeyboard();
+    if (!v.isZero()) {
+      v.scale(this.player.speed * 0.5 * (dt / 1000));
+    } else {
+      v = this.ge.controller.moveVectorForPad();
+      if (!v.isZero()) {
+        const maxDistance = this.player.speed * 0.5 * (dt / 1000);
+        v.scale(maxDistance);
+      }
+    }
+    return v;
+  }
+
+  shotVector(position: Vector3) {
+    let seq = this.ge.controller.keys["Space"];
+    if (seq && seq != this.fireSequence) {
+      this.fireSequence = seq;
+      return this.ge.controller.shotVectorForMouse(position);
+    }
+
+    seq = this.ge.controller.padR.seq;
+    if (this.ge.controller.padR.inTouch && seq != this.fireSequence) {
+      this.fireSequence = seq;
+      return this.ge.controller.shotVectorForPad();
+    }
+
+    return null;
+  }
+
+  isNotAttemptToMove() {
+    return !this.ge.controller.padL.inTouch;
+  }
+
+  didUpdateStatus() {
+    this.srv.broadcast(this.makeStatusPacket());
+  }
+
+  syncAbilityTimeLeft() {
+    this.srv.broadcast(this.makeAbilityPacket());
+    this.saveSesstion();
   }
 
   onServerPeerMessage(_: Server, peer: Peer, message: Message) {
@@ -434,19 +502,19 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
       this.srv.unicast(peer.id, this.makeAbilityPacket());
       break;
     case PacketType.CollideV:
-      if (this.collideV.isZero()) {
+      if (this.player.collideV.isZero()) {
         const enemies = this.ge.queryModel(Enemies);
         const enemy = enemies.enemies[peer.id];
         if (enemy) {
-          this.collide(enemy, { collideV: CollideVPacket.decode(message.data) });
+          this.player.collide(enemy, { collideV: CollideVPacket.decode(message.data) });
         }
       }
       break;
     case PacketType.Killed:
-      this.killCount++;
-      this.killCountUpdatedAt = this.ge.now;
-      this.killCountDisplay.value = this.killCount;
-      this.ranking.updateRank();
+      this.player.killCount++;
+      this.player.killCountUpdatedAt = this.ge.now;
+      this.player.killCountDisplay.value = this.player.killCount;
+      this.player.ranking.updateRank();
       this.saveSesstion();
       this.srv.broadcast(this.makeKillCountPacket());
       break;
@@ -458,5 +526,18 @@ export default class Player extends Tofu implements SettingObserver, ServerObser
     this.srv.unicast(peer.id, this.makeProfilePacket());
     this.srv.unicast(peer.id, this.makeAbilityPacket());
     this.srv.unicast(peer.id, this.makeKillCountPacket({ silent: true }));
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    switch (attribute) {
+    case "nickname":
+      this.player.info.nickname = setting.nickname;
+      this.srv.broadcast(this.makeProfilePacket());
+      break;
+    case "color":
+      this.player.hue = setting.color;
+      this.srv.broadcast(this.makeProfilePacket());
+      break;
+    }
   }
 }

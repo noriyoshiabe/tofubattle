@@ -82,6 +82,7 @@ export default class Shot extends Model implements ServerObserver {
     this.bullets = this.bullets.filter((b) => {
       const collided = player.ready && player.state != "dead" && b.collider.collideTo(player.collider);
       if (collided) {
+        // TODO NPC
         const enemies = this.ge.queryModel(Enemies);
         const shooter = b.shooterId == player.id ? player : enemies.enemies[b.shooterId] ?? null;
         const length = b.lengthFromV(player.collider.transformedCenter)
