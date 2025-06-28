@@ -7,6 +7,7 @@ import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
+import Model from "./Model";
 
 type User = {
   id: string;
@@ -17,6 +18,13 @@ type Room = {
   id: string;
   stage_id: string;
   users: User[];
+}
+
+class DummySubject extends Model {
+  constructor(ge: Engine) {
+    super(ge);
+    this.modelMatrix[13] = 0.5;
+  }
 }
 
 export default class TopViewController implements ViewController {
@@ -58,6 +66,7 @@ export default class TopViewController implements ViewController {
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
     this.ctx.ge.appendModel(this.stage);
     this.ctx.ge.controller.enable = false;
+    this.ctx.ge.camera.follow(new DummySubject(this.ctx.ge));
     this.ctx.ge.run();
 
     await this.update(++this.requestSeq);

@@ -25,11 +25,6 @@ export default class Camera {
     this.speed = 100;
   }
 
-  reset() {
-    this.center = new Vector3(0, 0, 0);
-    this.eye = this.eyeVector.clone();
-  }
-
   update({gl, dt}: Engine) {
     if (this.subject) {
       const focusPoint = this.subject.focusPoint;
