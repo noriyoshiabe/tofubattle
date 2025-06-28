@@ -61,6 +61,8 @@ export default class ShotRenderer extends GLRenderer {
   }
 
   render(ge: Engine, models: Model[]) {
+    if (!models[0]) return;
+
     const { gl, camera } = ge; 
     const shot = models[0] as Shot;
 

@@ -5,9 +5,11 @@ import Setting from "./Setting";
 import Config from "./Config";
 import type { Renderer } from "./Renderer";
 import Model from "./Model";
+import { debugView } from "./DebugView";
 
 export default class Engine {
   gl: WebGL2RenderingContext;
+  el: HTMLElement;
   canvas: HTMLCanvasElement;
   setting: Setting;
   config: Config;
@@ -23,6 +25,10 @@ export default class Engine {
   _exit: boolean = true;
 
   constructor(setting: Setting, config: Config) {
+    this.el = document.createElement("div");
+    this.el.style.width = "100%";
+    this.el.style.height = "100%";
+
     this.canvas = document.createElement("canvas") as HTMLCanvasElement;
     if (!this.canvas) {
       throw new Error("Could not create canvas. This care for annoying typescript. Almosrt never happen.");
@@ -48,6 +54,13 @@ export default class Engine {
     window.addEventListener("resize", this.onWindowResize);
 
     this.controller.ignoreKeyEvent = true;
+
+    this.el.appendChild(this.canvas);
+    this.el.appendChild(this.uiView.el);
+
+    if (import.meta.env.VITE_DEBUG_VIEW) {
+      this.el.appendChild(debugView.el);
+    }
   }
 
   destroy() {

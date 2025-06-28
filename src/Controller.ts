@@ -13,6 +13,7 @@ export default class Controller {
   padR: Pad;
   autoFireElapsed: number = 0;
   xzPlane: PlaneAtInfinity = new PlaneAtInfinity([0, 0, 0], [0, 1, 0]);
+  _enable: boolean = false;
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -36,7 +37,16 @@ export default class Controller {
     this.ge.gl.canvas.removeEventListener("mousemove", this.onMouseMove as EventListener);
   }
 
+  set enable(enable: boolean) {
+    this._enable = enable;
+    this.padL.hidden = !enable;
+    this.padR.hidden = !enable;
+  }
+
   onKeyDown(e: KeyboardEvent) {
+    if (!this._enable) {
+      return;
+    }
     if (this.ignoreKeyEvent) {
       return;
     }
@@ -51,6 +61,9 @@ export default class Controller {
   }
 
   onKeyUp(e: KeyboardEvent) {
+    if (!this._enable) {
+      return;
+    }
     if (this.ignoreKeyEvent) {
       return;
     }
@@ -59,6 +72,9 @@ export default class Controller {
   }
 
   onMouseMove(e: MouseEvent) {
+    if (!this._enable) {
+      return;
+    }
     e.preventDefault();
     this.mousePoint.assign(e.clientX, e.clientY);
   }

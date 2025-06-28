@@ -21,18 +21,25 @@ export default class Pad {
   point: Vector2 = new Vector2();
   velocity: number = 0;
   inTouch: boolean = false;
-  hidden: boolean = isPC();
 
   constructor({location, normalize}: PadOption) {
     this.el = elementFromHTML<HTMLElement>(html);
     this.el.classList.add(`--${location}`)
-    if (this.hidden) {
+    if (isPC()) {
       this.el.classList.add("--hidden");
     }
 
     bindAttributes(this, this.el);
 
     this._normalize = normalize ?? false;
+  }
+
+  set hidden(hidden: boolean) {
+    if (hidden || isPC()) {
+      this.el.classList.add("--hidden");
+    } else {
+      this.el.classList.remove("--hidden");
+    }
   }
 
   onTouchStart(e: TouchEvent) {
@@ -85,11 +92,5 @@ export default class Pad {
 
   update(_: Engine) {
     this.inner.style.transform = this._translate;
-
-    if (this.hidden) {
-      this.el.classList.add("--hidden");
-    } else {
-      this.el.classList.remove("--hidden");
-    }
   }
 }

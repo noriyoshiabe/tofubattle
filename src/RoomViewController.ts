@@ -4,7 +4,6 @@ import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
 import { Items } from "./Item";
 import FieldMap from "./FieldMap";
-import { debugView } from "./DebugView";
 import type { ViewController } from "./ViewController";
 import SettingModal from "./SettingModal";
 import EntryView from "./EntryView";
@@ -33,12 +32,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.el.classList.add("RoomView");
     this.el.addEventListener("touchend", this.onTouchEnd.bind(this));
 
-    this.el.appendChild(this.ctx.ge.canvas);
-    this.el.appendChild(this.ctx.ge.uiView.el);
-
-    if (import.meta.env.VITE_DEBUG_VIEW) {
-      this.el.appendChild(debugView.el);
-    }
+    this.el.appendChild(this.ctx.ge.el);
 
     this.settingModal = new SettingModal(this.ctx.ge);
     this.el.appendChild(this.settingModal.el);
