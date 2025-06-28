@@ -76,6 +76,8 @@ export default class StageRenderer extends GLRenderer {
   }
 
   render(ge: Engine, models: Model[]) {
+    if (!models[0]) return;
+
     const { gl, camera } = ge; 
     const axis = models[0] as Axis;
 
