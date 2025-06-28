@@ -5,6 +5,7 @@ import type { ViewController } from "./ViewController";
 import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
+import StageFactory from "./StageFactory";
 
 type User = {
   id: string;
@@ -19,6 +20,7 @@ type Room = {
 
 export default class TopViewController implements ViewController {
   el: HTMLElement;
+  preview: HTMLElement;
   logo = nullAs<HTMLImageElement>();
   version = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
@@ -53,7 +55,22 @@ export default class TopViewController implements ViewController {
   }
 
   async viewWillAppear() {
+    const { ge } = this.ctx;
+
+    const stage = StageFactory.create(ge, 1);
+    ge.appendModel(stage);
+    ge.controller.enable = false;
+    ge.run();
+
     await this.update(++this.requestSeq);
+  }
+
+  async viewDidAppear() {
+    this.preview.appendChild(this.ctx.ge.el);
+  }
+
+  async viewWillDisappear() {
+    this.ctx.ge.exit();
   }
 
   async update(seq: number) {

@@ -32,15 +32,12 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.el.classList.add("RoomView");
     this.el.addEventListener("touchend", this.onTouchEnd.bind(this));
 
-    this.el.appendChild(this.ctx.ge.el);
-
     this.settingModal = new SettingModal(this.ctx.ge);
     this.el.appendChild(this.settingModal.el);
 
     this.entryView = new EntryView();
     this.entryView.onClickStart = this.onClickStart.bind(this);
     this.entryView.onClickReplay = this.onClickReplay.bind(this);
-    this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
   async viewWillAppear() {
@@ -84,14 +81,19 @@ export default class RoomViewController implements ViewController, ServerObserve
     srv.addObserver(this);
     player.addObserver(this);
 
+    ge.controller.enable = true;
     ge.run();
+
     srv.connect();
 
     this.settingModal.hidden = true;
     this.entryView.state = "connecting";
+
+    this.el.appendChild(this.ctx.ge.el);
+    this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
-  async viewDidDisappear() {
+  async viewWillDisappear() {
     this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.srv.removeObserver(this);
 
@@ -100,6 +102,8 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.srv.send({type: "leave"});
     this.ctx.srv.disconnectPeers();
     this.ctx.srv.disconnect();
+
+    this.ctx.ge.uiView.el.removeChild(this.entryView.el);
   }
 
   onServerStageIdMismathed(srv: Server, stageId: number) {

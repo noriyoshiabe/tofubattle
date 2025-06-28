@@ -68,14 +68,14 @@ export default class Router {
         }
       }
 
-      await next.viewWillAppear?.();
       await this.current?.viewWillDisappear?.();
+      await next.viewWillAppear?.();
 
       this.current && document.body.removeChild(this.current.el);
       document.body.appendChild(next.el);
 
-      await next.viewDidAppear?.();
       await this.current?.viewDidDisappear?.();
+      await next.viewDidAppear?.();
 
       this.current = next;
     } catch (e: unknown) {

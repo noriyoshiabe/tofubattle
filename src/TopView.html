@@ -1,21 +1,24 @@
 <div class="TopView">
-  <img v-prop="logo" />
-  <h1>Tofu</h1>
-  <span v-prop="version" class="version"></span>
-  <p>Please enter your room ID.</p>
-  <input type="text" class="roomId" v-prop="roomId" maxlength="26" pattern="^[a-zA-Z0-9_\-]+$" v-evt="input:onRoomIdInput,keydown:onRoomIdKeyDown" />
-  <div class="info">
-    <ul v-prop="users" class="users"></ul>
-    <p v-prop="status"></p>
-    <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
-    <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
-  </div>
-  <div v-prop="stageSelection" class="stageSelection" v-evt="click:onCancelStageSelection">
-    <div v-evt="click.self.stop">
-      <p v-evt="click.self.stop">Select a stage.</p>
-      <p><a v-prop="stage1" v-evt="click:onClickStageLink">Square</a></p>
-      <p><a v-prop="stage2" v-evt="click:onClickStageLink">Circle</a></p>
-      <p><a v-prop="stage3" v-evt="click:onClickStageLink">Bowl</a></p>
+  <div v-prop="preview" class="preview"></div>
+  <div class="content">
+    <img v-prop="logo" />
+    <h1>Tofu</h1>
+    <span v-prop="version" class="version"></span>
+    <p>Please enter your room ID.</p>
+    <input type="text" class="roomId" v-prop="roomId" maxlength="26" pattern="^[a-zA-Z0-9_\-]+$" v-evt="input:onRoomIdInput,keydown:onRoomIdKeyDown" />
+    <div class="info">
+      <ul v-prop="users" class="users"></ul>
+      <p v-prop="status"></p>
+      <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
+      <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
+    </div>
+    <div v-prop="stageSelection" class="stageSelection" v-evt="click:onCancelStageSelection">
+      <div v-evt="click.self.stop">
+        <p v-evt="click.self.stop">Select a stage.</p>
+        <p><a v-prop="stage1" v-evt="click:onClickStageLink">Square</a></p>
+        <p><a v-prop="stage2" v-evt="click:onClickStageLink">Circle</a></p>
+        <p><a v-prop="stage3" v-evt="click:onClickStageLink">Bowl</a></p>
+      </div>
     </div>
   </div>
 </div>
