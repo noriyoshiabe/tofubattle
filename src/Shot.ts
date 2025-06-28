@@ -10,6 +10,8 @@ import ShotRenderer from './ShotRenderer';
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import Peer from "./Peer";
+import Tofu from './Tofu';
+import NPC from "./NPC";
 
 class Bullet {
   position: Vector3;
@@ -79,12 +81,18 @@ export default class Shot extends Model implements ServerObserver {
     this.bullets = this.bullets.filter((b) => !stage.isOutOfStage(b.position));
 
     const player = this.ge.queryModel(Player);
+    const enemies = this.ge.queryModel(Enemies);
+
+    const npcs = this.ge.queryModels(NPC);
+    const npcMap = npcs.reduce((h, npc) => {
+      h[npc.id] = npc;
+      return h;
+    }, {} as Record<string, NPC>);
+
     this.bullets = this.bullets.filter((b) => {
       const collided = player.ready && player.state != "dead" && b.collider.collideTo(player.collider);
       if (collided) {
-        // TODO NPC
-        const enemies = this.ge.queryModel(Enemies);
-        const shooter = b.shooterId == player.id ? player : enemies.enemies[b.shooterId] ?? null;
+        const shooter = b.shooterId == player.id ? player : enemies.enemies[b.shooterId] ?? npcMap[b.shooterId] ?? null;
         const length = b.lengthFromV(player.collider.transformedCenter)
         const damage = Math.ceil((1 - length) * 10);
         player.endamage(damage, shooter);
@@ -92,10 +100,11 @@ export default class Shot extends Model implements ServerObserver {
       return !collided;
     });
 
-    const enemies = this.ge.queryModels(Enemy);
-    for (const enemy of enemies) {
+    let enemieOrNPCs = (this.ge.queryModels(Enemy) as Tofu[]).concat(npcs);
+
+    for (const enemyOrNPC of enemieOrNPCs) {
       this.bullets = this.bullets.filter((b) => {
-        const collided = enemy.ready && enemy.state != "dead" && b.collider.collideTo(enemy.collider);
+        const collided = enemyOrNPC.ready && enemyOrNPC.state != "dead" && b.collider.collideTo(enemyOrNPC.collider);
         return !collided;
       });
     }

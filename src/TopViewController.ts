@@ -8,6 +8,7 @@ import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import Model from "./Model";
+import NPC from "./NPC";
 import Engine from "./Engine";
 import Router from "./Router";
 
@@ -46,6 +47,7 @@ export default class TopViewController implements ViewController {
   requestSeq: number = 0;
   stageId: number = 1;
   stage: Stage | null = null;
+  npcs: NPC[] = [];
 
   constructor(ctx: Context) {
     this.ctx = ctx;
@@ -66,8 +68,8 @@ export default class TopViewController implements ViewController {
   }
 
   async viewWillAppear() {
-    this.stage = StageFactory.create(this.ctx.ge, this.stageId);
-    this.stage && this.ctx.ge.appendModel(this.stage);
+    this.setupPreview();
+
     this.ctx.ge.controller.enable = false;
     this.ctx.ge.camera.follow(new DummySubject(this.ctx.ge));
     this.ctx.ge.run();
@@ -182,11 +184,26 @@ export default class TopViewController implements ViewController {
     this.switchStageModel();
   }
 
-  switchStageModel() {
-    this.stage && this.ctx.ge.removeModel(this.stage);
-
+  setupPreview() {
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
-    this.stage && this.ctx.ge.appendModel(this.stage);
+    if (this.stage) {
+      this.ctx.ge.appendModel(this.stage);
+      const npc = new NPC(this.ctx.ge);
+      this.ctx.ge.appendModel(npc);
+      this.npcs.push(npc);
+    }
+  }
+
+  switchStageModel() {
+    if (this.stage) {
+      this.ctx.ge.removeModel(this.stage);
+      for (let npc of this.npcs) {
+        npc.destroy();
+        this.ctx.ge.removeModel(npc);
+      }
+    }
+
+    this.setupPreview();
 
     this.ctx.ge.camera.rotation = -45;
     this.ctx.ge.camera.targetRotation = 0;

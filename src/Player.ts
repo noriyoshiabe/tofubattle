@@ -15,6 +15,7 @@ import { Items } from "./Item";
 import { AbilityType } from "./Ability";
 import Session from "./Session";
 import Enemy, { Enemies } from "./Enemy";
+import NPC from "./NPC";
 
 export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
@@ -218,8 +219,7 @@ export default class Player extends Tofu implements StageActor {
     const vs = new Vector2(to.x, to.z).subtract([from.x, from.z]);
     let target: Tofu | null = null;
 
-    // TODO NPC
-    const candidates = this.ge.queryModels(Enemy);
+    let candidates = (this.ge.queryModels(Enemy) as Tofu[]).concat(this.ge.queryModels(NPC));
     for (let candidate of candidates) {
       if (candidate.ready && candidate.state != "dead") {
         const position = candidate.position;
@@ -236,6 +236,13 @@ export default class Player extends Tofu implements StageActor {
     }
 
     return target;
+  }
+
+  incrementKillCount() {
+    this.killCount++;
+    this.killCountUpdatedAt = this.ge.now;
+    this.killCountDisplay.value = this.killCount;
+    this.ranking.updateRank();
   }
 
   update({dt, now}: Engine) {
@@ -445,6 +452,9 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
     if (this.player.killer instanceof Enemy) {
       this.srv.unicast(this.player.killer.id, KilledPacket.encode());
     }
+    if (this.player.killer instanceof NPC) {
+      this.player.killer.incrementKillCount();
+    }
   }
 
   moveVector(dt: number) {
@@ -511,10 +521,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
       }
       break;
     case PacketType.Killed:
-      this.player.killCount++;
-      this.player.killCountUpdatedAt = this.ge.now;
-      this.player.killCountDisplay.value = this.player.killCount;
-      this.player.ranking.updateRank();
+      this.player.incrementKillCount();
       this.saveSesstion();
       this.srv.broadcast(this.makeKillCountPacket());
       break;
