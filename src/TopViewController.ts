@@ -8,6 +8,7 @@ import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import Model from "./Model";
+import Engine from "./Engine";
 
 type User = {
   id: string;
@@ -16,7 +17,7 @@ type User = {
 
 type Room = {
   id: string;
-  stage_id: string;
+  stage_id: number;
   users: User[];
 }
 
@@ -29,7 +30,7 @@ class DummySubject extends Model {
 
 export default class TopViewController implements ViewController {
   el: HTMLElement;
-  preview: HTMLElement;
+  preview = nullAs<HTMLElement>();
   logo = nullAs<HTMLImageElement>();
   version = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
@@ -64,7 +65,7 @@ export default class TopViewController implements ViewController {
 
   async viewWillAppear() {
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
-    this.ctx.ge.appendModel(this.stage);
+    this.stage && this.ctx.ge.appendModel(this.stage);
     this.ctx.ge.controller.enable = false;
     this.ctx.ge.camera.follow(new DummySubject(this.ctx.ge));
     this.ctx.ge.run();
@@ -178,11 +179,10 @@ export default class TopViewController implements ViewController {
   }
 
   switchStageModel() {
-    if (this.stage) {
-      this.ctx.ge.removeModel(this.stage);
-    }
+    this.stage && this.ctx.ge.removeModel(this.stage);
+
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
-    this.ctx.ge.appendModel(this.stage);
+    this.stage && this.ctx.ge.appendModel(this.stage);
 
     this.ctx.ge.camera.rotation = -45;
     this.ctx.ge.camera.targetRotation = 0;
