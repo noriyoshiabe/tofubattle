@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from "./Engine";
 import Player from "./Player";
@@ -20,6 +21,10 @@ export default class NPC extends Player {
     this.ctx = ctx;
     this.ctx.npc = this;
     this.ctx.start();
+
+    do {
+      this.info.nickname = faker.internet.username();
+    } while (8 < this.info.nickname.length);
 
     this.ranking.rendererClass = null;
   }

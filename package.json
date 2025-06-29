@@ -14,6 +14,7 @@
     "vite": "^6.3.5"
   },
   "dependencies": {
+    "@faker-js/faker": "^9.8.0",
     "gl-matrix": "^3.4.3",
     "ulid": "^3.0.0"
   }
