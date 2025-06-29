@@ -211,7 +211,7 @@ export default class TopViewController implements ViewController {
         this.ctx.ge.appendModel(npc);
         this.npcs.push(npc);
 
-        if (4 <= this.npcs.length) {
+        if (2 <= this.npcs.length) {
           if (this.npcInterval) {
             clearInterval(this.npcInterval);
             this.npcInterval = null;

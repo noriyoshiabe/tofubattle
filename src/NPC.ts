@@ -77,7 +77,7 @@ class NPCContext implements PlayerDelegate {
 
     let evtInfo;
     while (evtInfo = this.evtQ.dequeue()) {
-      const nextState = this.state.onEvent(this, evtInfo.evt, evtInfo.args);
+      const nextState = this.state.onEvent(this, evtInfo.evt, ...evtInfo.args);
       if (this.state != nextState) {
         this.changeState(nextState);
       }
@@ -85,7 +85,7 @@ class NPCContext implements PlayerDelegate {
 
     const enemies = this.ge.queryModelsByTag<Player>("Tofu").filter((p) => p != this.npc && p.state != "dead");
     if (this.enemies.length < enemies.length) {
-      this.onEvent("Encount");
+      this.onEvent("Encount", this.findTarget(enemies)!);
     }
     if (this.enemies.length > enemies.length) {
       const map = enemies.reduce((h, e) => {
@@ -109,6 +109,13 @@ class NPCContext implements PlayerDelegate {
 
   onEvent(evt: Event, ...args: any[]) {
     this.evtQ.enqueue({ evt, args });
+  }
+
+  findTarget(enemies?: Player[]) {
+    const _enemies = enemies || this.enemies;
+    return _enemies.slice().sort((a, b) => {
+      return new Vector2(a.modelMatrix[12], a.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
+    })[0];
   }
 
   get id() {
@@ -152,7 +159,9 @@ class NPCContext implements PlayerDelegate {
       this.autoFireElapsed += this.ge.dt;
       if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
         this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
-        return this.shotTarget.clone().subtract(position);
+        const v = this.shotTarget.clone().subtract(position);
+        v.rotateY([0, 0, 0], Math.sin(this.ge.now * 100) * 15 * (1 - this.shotAccuracy));
+        return v;
       }
     }
     return null;
@@ -172,12 +181,19 @@ type EventInfo = {
   args: any[],
 };
 
-abstract class State {
+abstract class State<P extends State | any = any> {
   _parent?: State;
   _child?: State;
 
+  get parent(): P {
+    return this._parent as P;
+  }
+
   constructor(child?: State) {
     this._child = child;
+    if (child) {
+      child._parent = this;
+    }
   }
 
   entry(ctx: NPCContext) {
@@ -205,6 +221,9 @@ abstract class State {
   };
 
   changeState(ctx: NPCContext, next: State) {
+    if (!next._parent) {
+      next._parent = this;
+    }
     this._child?.exit(ctx);
     this._child = next;
     this._child.entry(ctx);
@@ -227,7 +246,11 @@ class DeadState extends State {
 
   update(ctx: NPCContext) {
     if (1000 < ctx.ge.now - this.startedAt) {
-      ctx.npc.start();
+      if (!ctx.npc.ready) {
+        ctx.npc.start();
+      } else {
+        ctx.npc.respawn();
+      }
     }
     return this;
   }
@@ -244,11 +267,11 @@ class DeadState extends State {
 
 class PatrolState extends State {
   entry(ctx: NPCContext) {
-    ctx.speedWeight = 0.2;
+    ctx.speedWeight = 0.4;
     ctx.shotTarget = null;
 
     if (ctx.enemies.length) {
-      ctx.onEvent("Encount");
+      ctx.onEvent("Encount", ctx.enemies[0]);
     }
   }
 
@@ -266,37 +289,43 @@ class PatrolState extends State {
     return this;
   }
 
-  onEvent(_ctx: NPCContext, evt: Event, ..._args: any[]) {
+  onEvent(_ctx: NPCContext, evt: Event, ...args: any[]) {
     switch (evt) {
     case "Dead":
       return new DeadState();
     case "Encount":
-      return new EncountState();
+      return new EncountState(args[0] as Player);
     }
     return this;
   }
 }
 
 class EncountState extends State {
-  target: Player | null = null;
+  target: Player;
+  findInterval: number = 0;
 
-  constructor() {
+  constructor(target: Player) {
     super(new Encount_ChaseState());
-    this._child!._parent = this;
+    this.target = target;
   }
 
   entry(ctx: NPCContext) {
     super.entry(ctx);
-    this.target = this.findTarget(ctx);
   }
 
   update(ctx: NPCContext) {
     super.update(ctx);
 
-    if (this.target) {
-      ctx.moveDestination = this.target.position;
-      ctx.shotTarget = this.target.position;
+    this.findInterval += ctx.ge.dt;
+    if (1000 < this.findInterval) {
+      this.findInterval = this.findInterval - 1000;
+      const target = ctx.findTarget();
+      if (target) {
+        this.target = target;
+      }
     }
+
+    ctx.shotTarget = this.target.position;
 
     return this;
   }
@@ -309,8 +338,9 @@ class EncountState extends State {
       return new DeadState();
     case "Gone":
       if (this.target == args[0]) {
-        if (ctx.enemies.length) {
-          this.target = this.findTarget(ctx);
+        const target = ctx.findTarget();
+        if (target) {
+          this.target = target;
         } else {
           return new PatrolState();
         }
@@ -320,21 +350,100 @@ class EncountState extends State {
 
     return this;
   }
+}
 
-  findTarget(ctx: NPCContext) {
-    return ctx.enemies.slice().sort((a, b) => {
-      return new Vector2(a.modelMatrix[12], a.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
-    })[0];
+class Encount_ChaseState extends State<EncountState> {
+  entry(ctx: NPCContext) {
+    ctx.shotAccuracy = 0.5;
+    ctx.speedWeight = 0.8;
+  }
+
+  update(ctx: NPCContext) {
+    ctx.moveDestination = this.parent.target.position;
+
+    const distance = this.parent.target.position.distance(ctx.npc.position);
+    if (5 > distance) {
+      return new Encount_AttackState();
+    }
+
+    return this;
   }
 }
 
-class Encount_ChaseState extends State {
-  get parent() {
-    return this._parent as EncountState;
+class Encount_AttackState extends State<EncountState> {
+  zigzagInterval: number = 0;
+
+  entry(ctx: NPCContext) {
+    ctx.shotAccuracy = 0.7;
+    ctx.speedWeight = 0.7;
+    this.zigzagInterval = this.changeMoveDestination(ctx);
   }
+
+  update(ctx: NPCContext) {
+    const distance = this.parent.target.position.distance(ctx.npc.position);
+    if (10 < distance) {
+      return new Encount_ChaseState();
+    } else if (1 > distance) {
+      this.zigzagInterval = this.changeMoveDestination(ctx);
+      return this;
+    }
+
+    this.zigzagInterval -= ctx.ge.dt;
+    if (0 > this.zigzagInterval) {
+      this.zigzagInterval = this.changeMoveDestination(ctx);
+    }
+
+    if (40 > ctx.npc.life) {
+      return new Encount_FallbackState();
+    }
+
+    return this;
+  }
+
+  changeMoveDestination(ctx: NPCContext) {
+    const npcPosition = ctx.npc.position;
+    const v = new Vector3(5 + 5 * Math.random(), 0, 0).rotateY([0, 0, 0], Math.random() * 360);
+    ctx.moveDestination = v.add(npcPosition);
+    return 200 + 200 * Math.random();
+  }
+}
+
+class Encount_FallbackState extends State<EncountState> {
+  changeInterval: number = 0;
 
   entry(ctx: NPCContext) {
     ctx.shotAccuracy = 0.3;
-    ctx.speedWeight = 0.8;
+    ctx.speedWeight = 1;
+    this.changeInterval = this.changeMoveDestination(ctx);
+  }
+
+  update(ctx: NPCContext) {
+    if (2 > ctx.moveDestination.distance(ctx.npc.position)) {
+      this.changeInterval = this.changeMoveDestination(ctx);
+    }
+
+    this.changeInterval -= ctx.ge.dt;
+    if (0 > this.changeInterval) {
+      this.changeInterval = this.changeMoveDestination(ctx);
+    }
+
+    if (90 < ctx.npc.life) {
+      return new Encount_ChaseState();
+    }
+
+    return this;
+  }
+
+  changeMoveDestination(ctx: NPCContext) {
+    const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
+    const radius = Math.min(...points.map((p) => p.magnitude()));
+
+    const targetPosition = new Vector2(this.parent.target.modelMatrix[12], this.parent.target.modelMatrix[14]);
+    const farthest = [...new Array(15)].map((_, i) => i * 24).map((degree) => new Vector2(0, radius * -0.9).rotate([0, 0], degree)).sort((a, b) => {
+      return b.distance(targetPosition) - a.distance(targetPosition);
+    }).slice(0, 10)[Math.floor(Math.random() * 10)];
+
+    ctx.moveDestination = new Vector3(farthest.x, ctx.npc.clampBuffer, farthest.y);
+    return 500 + 500 * Math.random();
   }
 }
