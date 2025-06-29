@@ -74,40 +74,58 @@ export default class Shot extends Model implements ServerObserver {
     }
   }
 
-  update({dt}: Engine) {
+  update(ge: Engine) {
+    const { dt } = ge;
     this.bullets.forEach((b) => b.update(dt));
 
     const stage = this.ge.queryModelByTag<Stage>("Stage");
     this.bullets = this.bullets.filter((b) => !stage.isOutOfStage(b.position));
 
-    const player = this.ge.queryModel(Player);
-    const enemies = this.ge.queryModel(Enemies);
+    const lazy = {
+      _player: null as Player | null,
+      _enemies: null as Record<string, Enemy | undefined> | null,
+      _npcs: null as Record<string, NPC> | null,
 
-    const npcs = this.ge.queryModels(NPC);
-    const npcMap = npcs.reduce((h, npc) => {
-      h[npc.id] = npc;
-      return h;
-    }, {} as Record<string, NPC>);
+      get player() {
+        return this._player ||= ge.queryModel(Player) as Player | undefined ?? null;
+      },
+      get enemies() {
+        return this._enemies ||= (ge.queryModel(Enemies) as Enemies | undefined)?.enemies ?? {};
+      },
+      get npcs() {
+        return this._npcs ||= ge.queryModels(NPC).reduce((h, npc) => {
+          h[npc.id] = npc;
+          return h;
+        }, {} as Record<string, NPC>);
+      },
+    };
+
+    const targets = this.ge.queryModelsByTag<Tofu>("Tofu");
 
     this.bullets = this.bullets.filter((b) => {
-      const collided = player.ready && player.state != "dead" && b.collider.collideTo(player.collider);
-      if (collided) {
-        const shooter = b.shooterId == player.id ? player : enemies.enemies[b.shooterId] ?? npcMap[b.shooterId] ?? null;
-        const length = b.lengthFromV(player.collider.transformedCenter)
-        const damage = Math.ceil((1 - length) * 10);
-        player.endamage(damage, shooter);
+      for (const target of targets) {
+        const collided = target.ready && target.state != "dead" && b.collider.collideTo(target.collider);
+        if (collided) {
+          let shooter;
+
+          if (b.shooterId == lazy.player?.id) {
+            shooter = lazy.player;
+          } else if (lazy.enemies[b.shooterId]) {
+            shooter = lazy.enemies[b.shooterId];
+          } else if (lazy.npcs[b.shooterId]) {
+            shooter = lazy.npcs[b.shooterId];
+          }
+
+          if (target instanceof Player) {
+            const length = b.lengthFromV(target.collider.transformedCenter)
+            const damage = Math.ceil((1 - length) * 10);
+            target.endamage(damage, shooter ?? null);
+          }
+          return false;
+        }
       }
-      return !collided;
+      return true;
     });
-
-    let enemieOrNPCs = (this.ge.queryModels(Enemy) as Tofu[]).concat(npcs);
-
-    for (const enemyOrNPC of enemieOrNPCs) {
-      this.bullets = this.bullets.filter((b) => {
-        const collided = enemyOrNPC.ready && enemyOrNPC.state != "dead" && b.collider.collideTo(enemyOrNPC.collider);
-        return !collided;
-      });
-    }
   }
 
   onServerPeerMessage(_srv: Server, peer: Peer, message: Message) {

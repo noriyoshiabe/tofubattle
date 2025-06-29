@@ -10,10 +10,10 @@ export default class NPC extends Player {
   _id: string;
   ctx: NPCContext;
 
-  constructor(ge: Engine) {
+  constructor(ge: Engine, srv: Server) {
     const ctx = new NPCContext(ge);
 
-    super(ge, null as unknown as Server, ctx);
+    super(ge, srv, ctx);
 
     this._id = ulid();
     this.ctx = ctx;
@@ -57,6 +57,7 @@ class NPCContext implements PlayerDelegate {
   shotTarget: Vector3 | null = null;
   autoFireElapsed: number = 0;
   evtQ: Queue<EventInfo> = new Queue<EventInfo>();
+  enemies: Player[] = [];
 
   constructor(ge: Engine) {
     this.ge = ge;
@@ -80,6 +81,23 @@ class NPCContext implements PlayerDelegate {
         this.changeState(nextState);
       }
     }
+
+    const enemies = this.ge.queryModelsByTag<Player>("Tofu").filter((p) => p != this.npc && p.state != "dead");
+    if (this.enemies.length < enemies.length) {
+      this.onEvent("Encount");
+    }
+    if (this.enemies.length > enemies.length) {
+      const map = enemies.reduce((h, e) => {
+        h[e.id] = e;
+        return h;
+      }, {} as Record<string, Player>);
+      for (let enemy of this.enemies) {
+        if (!map[enemy.id]) {
+          this.onEvent("Gone", enemy);
+        }
+      }
+    }
+    this.enemies = enemies;
   }
 
   changeState(nextState: State) {
@@ -147,7 +165,7 @@ class NPCContext implements PlayerDelegate {
   syncAbilityTimeLeft() {}
 }
 
-type Event = "Start" | "Respawn" | "Damage" | "ApplyAbility" | "DropAbility" | "Dead";
+type Event = "Start" | "Respawn" | "Damage" | "ApplyAbility" | "DropAbility" | "Dead" | "Encount" | "Gone";
 type EventInfo = {
   evt: Event,
   args: any[],
@@ -194,11 +212,16 @@ class DeadState implements State {
 class AliveState implements State {
   state: State = new Alive_PatrolState();
 
-  entry(_: NPCContext) {
+  entry(ctx: NPCContext) {
+    this.state.entry(ctx);
   }
 
   update(ctx: NPCContext) {
-    return this.state.update(ctx);
+    const nextState = this.state.update(ctx);
+    if (this.state != nextState) {
+      this.changeState(ctx, nextState);
+    }
+    return this;
   }
 
   onEvent(ctx: NPCContext, evt: Event, ...args: any[]) {
@@ -206,15 +229,33 @@ class AliveState implements State {
     case "Dead":
       return new DeadState();
     }
-    return this.state.onEvent(ctx, evt, args);
+    
+    const nextState = this.state.onEvent(ctx, evt, args);
+    if (this.state != nextState) {
+      this.changeState(ctx, nextState);
+    }
+
+    return this;
   }
 
   exit(_: NPCContext) {
   }
+
+  changeState(ctx: NPCContext, nextState: State) {
+    this.state.exit(ctx);
+    this.state = nextState;
+    this.state.entry(ctx);
+  }
 }
 
 class Alive_PatrolState implements State {
-  entry(_: NPCContext) {
+  entry(ctx: NPCContext) {
+    ctx.speedWeight = 0.2;
+    ctx.shotTarget = null;
+
+    if (ctx.enemies.length) {
+      ctx.onEvent("Encount");
+    }
   }
 
   update(ctx: NPCContext) {
@@ -228,15 +269,59 @@ class Alive_PatrolState implements State {
       ctx.moveDestination = v;
     }
 
-    ctx.speedWeight = 0.2;
-
     return this;
   }
 
-  onEvent(_ctx: NPCContext, _evt: Event, ..._args: any[]) {
+  onEvent(_ctx: NPCContext, evt: Event, ..._args: any[]) {
+    switch (evt) {
+    case "Encount":
+      return new Alive_ChaseState();
+    }
     return this;
   }
 
   exit(_: NPCContext) {
+  }
+}
+
+class Alive_ChaseState implements State {
+  target: Player | null = null;
+
+  entry(ctx: NPCContext) {
+    ctx.speedWeight = 0.8;
+    this.target = this.findTarget(ctx);
+  }
+
+  update(ctx: NPCContext) {
+    if (!this.target) {
+      return new Alive_PatrolState();
+    }
+
+    ctx.moveDestination = this.target.position;
+    ctx.shotTarget = this.target.position;
+
+    return this;
+  }
+
+  onEvent(ctx: NPCContext, evt: Event, ...args: any[]) {
+    switch (evt) {
+    case "Gone":
+      if (this.target == args[0]) {
+        if (ctx.enemies.length) {
+          this.target = this.findTarget(ctx);
+        }
+      }
+      break;
+    }
+    return this;
+  }
+
+  exit(_: NPCContext) {
+  }
+
+  findTarget(ctx: NPCContext) {
+    return ctx.enemies.slice().sort((a, b) => {
+      return new Vector2(a.modelMatrix[12], a.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
+    })[0];
   }
 }

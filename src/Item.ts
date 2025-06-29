@@ -9,6 +9,7 @@ import Peer from "./Peer";
 import type { ServerObserver, Message } from "./Server";
 import { PacketType, ItemPacket, ItemObtainPacket } from './Packet';
 import Player from "./Player";
+import Enemy from "./Enemy";
 import Ability, { AbilityType } from "./Ability";
 import { randomBase62 } from "./Util";
 
@@ -150,6 +151,7 @@ export class Items extends Model implements ServerObserver {
 
   destroy() {
     this.srv.removeObserver(this);
+    Object.values(this.items).forEach((item) => this.ge.removeModel(item));
   }
 
   feed(
@@ -198,17 +200,20 @@ export class Items extends Model implements ServerObserver {
   }
 
   update(ge: Engine) {
-    const player = ge.queryModel(Player);
+    const targets = ge.queryModelsByTag<Player>("Tofu").filter((p) => !(p instanceof Enemy));
 
     Object.values(this.items).forEach((item) => {
-      const collided = player.ready && player.state != "dead" && item.state != "up" && item.collider.collideTo(player.collider);
-      if (collided) {
-        this.ge.removeModel(item);
-        delete this.items[item.id];
+      for (const target of targets) {
+        const collided = target.ready && target.state != "dead" && item.state != "up" && item.collider.collideTo(target.collider);
+        if (collided) {
+          this.ge.removeModel(item);
+          delete this.items[item.id];
 
-        this.srv.broadcast(ItemObtainPacket.encode(item.id));
+          this.srv.broadcast(ItemObtainPacket.encode(item.id));
 
-        player.applyAbility(item.ability.type);
+          target.applyAbility(item.ability.type);
+          break;
+        }
       }
     });
 

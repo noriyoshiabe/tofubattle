@@ -8,6 +8,9 @@ import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import NPC from "./NPC";
+import Model from "./Model";
+import Shot from "./Shot";
+import { Items } from "./Item";
 import Router from "./Router";
 
 type User = {
@@ -39,6 +42,8 @@ export default class TopViewController implements ViewController {
   stageId: number = 1;
   stage: Stage | null = null;
   npcs: NPC[] = [];
+  models: Model[] = [];
+  npcInterval: number | null = null;
 
   constructor(ctx: Context) {
     this.ctx = ctx;
@@ -75,6 +80,11 @@ export default class TopViewController implements ViewController {
 
   async viewWillDisappear() {
     this.ctx.ge.exit();
+
+    if (this.npcInterval) {
+      clearInterval(this.npcInterval);
+      this.npcInterval = null;
+    }
   }
 
   async update(seq: number) {
@@ -175,23 +185,59 @@ export default class TopViewController implements ViewController {
   }
 
   setupPreview() {
+    if (this.npcInterval) {
+      clearInterval(this.npcInterval);
+      this.npcInterval = null;
+    }
+
     this.stage = StageFactory.create(this.ctx.ge, this.stageId);
     if (this.stage) {
+      const shot = new Shot(this.ctx.ge, this.ctx.srv);
+      this.ctx.ge.appendModel(shot);
+      this.models.push(shot);
+
+      const items = new Items(this.ctx.ge, this.ctx.srv);
+      this.ctx.ge.appendModel(items);
+      this.models.push(items);
+
       this.ctx.ge.appendModel(this.stage);
-      const npc = new NPC(this.ctx.ge);
+      const npc = new NPC(this.ctx.ge, this.ctx.srv);
       this.ctx.ge.appendModel(npc);
       this.npcs.push(npc);
       this.ctx.ge.camera.follow(npc);
+
+      this.npcInterval = setInterval(() => {
+        const npc = new NPC(this.ctx.ge, this.ctx.srv);
+        this.ctx.ge.appendModel(npc);
+        this.npcs.push(npc);
+
+        if (4 <= this.npcs.length) {
+          if (this.npcInterval) {
+            clearInterval(this.npcInterval);
+            this.npcInterval = null;
+          }
+        }
+      }, 5000);
     }
   }
 
   switchStageModel() {
     if (this.stage) {
+      this.stage.destroy();
       this.ctx.ge.removeModel(this.stage);
+      this.stage = null;
+
       for (let npc of this.npcs) {
         npc.destroy();
         this.ctx.ge.removeModel(npc);
       }
+      this.npcs = [];
+
+      for (let model of this.models) {
+        model.destroy();
+        this.ctx.ge.removeModel(model);
+      }
+      this.models = [];
     }
 
     this.setupPreview();
