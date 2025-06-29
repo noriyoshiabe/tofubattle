@@ -1,10 +1,11 @@
-import { ulid } from "ulid";
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from "./Engine";
 import Player from "./Player";
 import type { PlayerDelegate } from "./Player";
 import Server from "./Server";
 import Queue from "./Queue";
+import { randomBase62 } from "./Util";
+import { debugView } from "./DebugView";
 
 export default class NPC extends Player {
   _id: string;
@@ -15,12 +16,11 @@ export default class NPC extends Player {
 
     super(ge, srv, ctx);
 
-    this._id = ulid();
+    this._id = randomBase62(4);
     this.ctx = ctx;
     this.ctx.npc = this;
     this.ctx.start();
 
-    this.info.rendererClass = null;
     this.ranking.rendererClass = null;
   }
 
@@ -33,13 +33,15 @@ export default class NPC extends Player {
       npcOrPlayers.push(player);
     }
 
-    for (let npcOrPlayer of npcOrPlayers) {
-      if (npcOrPlayer != this) {
-        const collided = npcOrPlayer.ready && npcOrPlayer.state != "dead" && this.collider.collideTo(npcOrPlayer.collider);
-        if (collided) {
-          npcOrPlayer.collide(this);
-          const oppositeV = npcOrPlayer.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
-          this.collide(npcOrPlayer, { collideV: oppositeV });
+    if (this.ready && this.state != "dead") {
+      for (let npcOrPlayer of npcOrPlayers) {
+        if (npcOrPlayer != this) {
+          const collided = npcOrPlayer.ready && npcOrPlayer.state != "dead" && this.collider.collideTo(npcOrPlayer.collider);
+          if (collided) {
+            npcOrPlayer.collide(this);
+            const oppositeV = npcOrPlayer.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
+            this.collide(npcOrPlayer, { collideV: oppositeV });
+          }
         }
       }
     }
@@ -102,6 +104,9 @@ class NPCContext implements PlayerDelegate {
   }
 
   changeState(next: State) {
+    if (import.meta.env.VITE_DEBUG_NPC_STATE) {
+      debugView.log(`[NPC-${this.npc.id}] ${this.state.constructor.name} -> ${next.constructor.name}`)
+    }
     this.state.exit(this);
     this.state = next;
     this.state.entry(this);
@@ -160,7 +165,7 @@ class NPCContext implements PlayerDelegate {
       if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
         this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
         const v = this.shotTarget.clone().subtract(position);
-        v.rotateY([0, 0, 0], Math.sin(this.ge.now * 100) * 15 * (1 - this.shotAccuracy));
+        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * 15 * (1 - this.shotAccuracy));
         return v;
       }
     }
@@ -221,6 +226,11 @@ abstract class State<P extends State | any = any> {
   };
 
   changeState(ctx: NPCContext, next: State) {
+    if (import.meta.env.VITE_DEBUG_NPC_STATE) {
+      if (this._child) {
+        debugView.log(`[NPC-${ctx.npc.id}] ${this._child.constructor.name} -> ${next.constructor.name}`)
+      }
+    }
     if (!next._parent) {
       next._parent = this;
     }
@@ -240,7 +250,7 @@ class DeadState extends State {
       ctx.npc.killer.incrementKillCount();
     }
 
-    ctx.speedWeight = 0.2;
+    ctx.speedWeight = 0.4;
     ctx.moveDestination = new Vector3(0, ctx.npc.clampBuffer, 0);
   }
 

@@ -326,6 +326,8 @@ export default class Player extends Tofu implements StageActor {
 
           this.dropAbility();
           this.changeState("dead");
+
+          this.delegate.onDead();
         }
       } else {
         if (this.collideV.isZero()) {

@@ -8,6 +8,8 @@ import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import NPC from "./NPC";
+import Player from "./Player";
+import type { PlayerObserver } from "./Player";
 import Model from "./Model";
 import Shot from "./Shot";
 import { Items } from "./Item";
@@ -24,7 +26,7 @@ type Room = {
   users: User[];
 }
 
-export default class TopViewController implements ViewController {
+export default class TopViewController implements ViewController, PlayerObserver {
   el: HTMLElement;
   preview = nullAs<HTMLElement>();
   logo = nullAs<HTMLImageElement>();
@@ -79,6 +81,7 @@ export default class TopViewController implements ViewController {
   }
 
   async viewWillDisappear() {
+    this.destoryModels();
     this.ctx.ge.exit();
 
     if (this.npcInterval) {
@@ -202,12 +205,14 @@ export default class TopViewController implements ViewController {
 
       this.ctx.ge.appendModel(this.stage);
       const npc = new NPC(this.ctx.ge, this.ctx.srv);
+      npc.addObserver(this)
       this.ctx.ge.appendModel(npc);
       this.npcs.push(npc);
       this.ctx.ge.camera.follow(npc);
 
       this.npcInterval = setInterval(() => {
         const npc = new NPC(this.ctx.ge, this.ctx.srv);
+        npc.addObserver(this)
         this.ctx.ge.appendModel(npc);
         this.npcs.push(npc);
 
@@ -221,13 +226,14 @@ export default class TopViewController implements ViewController {
     }
   }
 
-  switchStageModel() {
+  destoryModels() {
     if (this.stage) {
       this.stage.destroy();
       this.ctx.ge.removeModel(this.stage);
       this.stage = null;
 
       for (let npc of this.npcs) {
+        npc.removeObserver(this);
         npc.destroy();
         this.ctx.ge.removeModel(npc);
       }
@@ -239,10 +245,22 @@ export default class TopViewController implements ViewController {
       }
       this.models = [];
     }
+  }
 
+  switchStageModel() {
+    this.destoryModels();
     this.setupPreview();
 
     this.ctx.ge.camera.rotation = -45;
     this.ctx.ge.camera.targetRotation = 0;
+  }
+
+  onPlayerStateChange(player: Player) {
+    if (player.state == "dead") {
+      const another = this.npcs.find((p) => p != player && p.state != "dead");
+      if (another) {
+        this.ctx.ge.camera.follow(another);
+      }
+    }
   }
 }
