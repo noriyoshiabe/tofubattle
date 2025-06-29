@@ -288,6 +288,8 @@ class PatrolState extends State {
     if (ctx.enemies.length) {
       ctx.onEvent("Encount", ctx.enemies[0]);
     }
+
+    this.changeMoveDestination(ctx);
   }
 
   update(ctx: NPCContext) {
@@ -295,10 +297,7 @@ class PatrolState extends State {
     position.y = ctx.npc.clampBuffer;
 
     if (2 > ctx.moveDestination.distance(position)) {
-      const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
-      const radius = Math.min(...points.map((p) => p.magnitude()));
-      const v = new Vector3(radius * Math.random(), ctx.npc.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
-      ctx.moveDestination = v;
+      this.changeMoveDestination(ctx);
     }
 
     return this;
@@ -312,6 +311,13 @@ class PatrolState extends State {
       return new EncountState(args[0] as Player);
     }
     return this;
+  }
+
+  changeMoveDestination(ctx: NPCContext) {
+    const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
+    const radius = Math.min(...points.map((p) => p.magnitude()));
+    const v = new Vector3(radius * Math.random(), ctx.npc.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
+    ctx.moveDestination = v;
   }
 }
 
