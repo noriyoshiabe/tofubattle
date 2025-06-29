@@ -119,10 +119,11 @@ export default class Controller {
   }
 
   shotVectorForMouse(from: Vector3) {
-    let _from = from.clone();
-    _from.y = 0;
+    const projectedFrom = this.ge.camera.project(from);
+    const vFrom = this.ge.camera.raycast(projectedFrom, this.xzPlane)!;
     let v = this.ge.camera.raycast(this.mousePoint, this.xzPlane)!;
-    v.subtract(_from);
+    v.subtract(vFrom);
+    v.normalize();
     return v;
   }
 
