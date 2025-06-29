@@ -55,6 +55,7 @@ class NPCContext implements PlayerDelegate {
   moveDestination: Vector3 = new Vector3([0, 0, 0]);
   speedWeight: number = 0;
   shotTarget: Vector3 | null = null;
+  shotAccuracy: number = 0;
   autoFireElapsed: number = 0;
   evtQ: Queue<EventInfo> = new Queue<EventInfo>();
   enemies: Player[] = [];
@@ -69,9 +70,9 @@ class NPCContext implements PlayerDelegate {
   }
 
   update(_: Engine) {
-    const nextState = this.state.update(this);
-    if (this.state != nextState) {
-      this.changeState(nextState);
+    const next = this.state.update(this);
+    if (this.state != next) {
+      this.changeState(next);
     }
 
     let evtInfo;
@@ -100,9 +101,9 @@ class NPCContext implements PlayerDelegate {
     this.enemies = enemies;
   }
 
-  changeState(nextState: State) {
+  changeState(next: State) {
     this.state.exit(this);
-    this.state = nextState;
+    this.state = next;
     this.state.entry(this);
   }
 
@@ -171,14 +172,46 @@ type EventInfo = {
   args: any[],
 };
 
-interface State {
-  entry(ctx: NPCContext): void;
-  update(ctx: NPCContext): State;
-  onEvent(ctx: NPCContext, evt: Event, ...args: any[]): State;
-  exit(ctx: NPCContext): void;
+abstract class State {
+  _parent?: State;
+  _child?: State;
+
+  constructor(child?: State) {
+    this._child = child;
+  }
+
+  entry(ctx: NPCContext) {
+    this._child?.entry(ctx);
+  }
+
+  update(ctx: NPCContext): State {
+    const next = this._child?.update(ctx);
+    if (next && next != this._child) {
+      this.changeState(ctx, next);
+    }
+    return this;
+  }
+
+  onEvent(ctx: NPCContext, evt: Event, ...args: any[]): State {
+    const next = this._child?.onEvent(ctx, evt, args);
+    if (next && next != this._child) {
+      this.changeState(ctx, next);
+    }
+    return this;
+  }
+
+  exit(ctx: NPCContext) {
+    this._child?.exit(ctx);
+  };
+
+  changeState(ctx: NPCContext, next: State) {
+    this._child?.exit(ctx);
+    this._child = next;
+    this._child.entry(ctx);
+  }
 };
 
-class DeadState implements State {
+class DeadState extends State {
   startedAt: number = 0;
 
   entry(ctx: NPCContext) {
@@ -187,6 +220,9 @@ class DeadState implements State {
     if (ctx.npc.killer instanceof Player) {
       ctx.npc.killer.incrementKillCount();
     }
+
+    ctx.speedWeight = 0.2;
+    ctx.moveDestination = new Vector3(0, ctx.npc.clampBuffer, 0);
   }
 
   update(ctx: NPCContext) {
@@ -200,55 +236,13 @@ class DeadState implements State {
     switch (evt) {
     case "Start":
     case "Respawn":
-      return new AliveState();
+      return new PatrolState();
     }
     return this;
-  }
-
-  exit(_: NPCContext) {
   }
 }
 
-class AliveState implements State {
-  state: State = new Alive_PatrolState();
-
-  entry(ctx: NPCContext) {
-    this.state.entry(ctx);
-  }
-
-  update(ctx: NPCContext) {
-    const nextState = this.state.update(ctx);
-    if (this.state != nextState) {
-      this.changeState(ctx, nextState);
-    }
-    return this;
-  }
-
-  onEvent(ctx: NPCContext, evt: Event, ...args: any[]) {
-    switch (evt) {
-    case "Dead":
-      return new DeadState();
-    }
-    
-    const nextState = this.state.onEvent(ctx, evt, args);
-    if (this.state != nextState) {
-      this.changeState(ctx, nextState);
-    }
-
-    return this;
-  }
-
-  exit(_: NPCContext) {
-  }
-
-  changeState(ctx: NPCContext, nextState: State) {
-    this.state.exit(ctx);
-    this.state = nextState;
-    this.state.entry(ctx);
-  }
-}
-
-class Alive_PatrolState implements State {
+class PatrolState extends State {
   entry(ctx: NPCContext) {
     ctx.speedWeight = 0.2;
     ctx.shotTarget = null;
@@ -274,54 +268,73 @@ class Alive_PatrolState implements State {
 
   onEvent(_ctx: NPCContext, evt: Event, ..._args: any[]) {
     switch (evt) {
+    case "Dead":
+      return new DeadState();
     case "Encount":
-      return new Alive_ChaseState();
+      return new EncountState();
     }
     return this;
   }
-
-  exit(_: NPCContext) {
-  }
 }
 
-class Alive_ChaseState implements State {
+class EncountState extends State {
   target: Player | null = null;
 
+  constructor() {
+    super(new Encount_ChaseState());
+    this._child!._parent = this;
+  }
+
   entry(ctx: NPCContext) {
-    ctx.speedWeight = 0.8;
+    super.entry(ctx);
     this.target = this.findTarget(ctx);
   }
 
   update(ctx: NPCContext) {
-    if (!this.target) {
-      return new Alive_PatrolState();
-    }
+    super.update(ctx);
 
-    ctx.moveDestination = this.target.position;
-    ctx.shotTarget = this.target.position;
+    if (this.target) {
+      ctx.moveDestination = this.target.position;
+      ctx.shotTarget = this.target.position;
+    }
 
     return this;
   }
 
   onEvent(ctx: NPCContext, evt: Event, ...args: any[]) {
+    super.onEvent(ctx, evt, args);
+
     switch (evt) {
+    case "Dead":
+      return new DeadState();
     case "Gone":
       if (this.target == args[0]) {
         if (ctx.enemies.length) {
           this.target = this.findTarget(ctx);
+        } else {
+          return new PatrolState();
         }
       }
       break;
     }
-    return this;
-  }
 
-  exit(_: NPCContext) {
+    return this;
   }
 
   findTarget(ctx: NPCContext) {
     return ctx.enemies.slice().sort((a, b) => {
       return new Vector2(a.modelMatrix[12], a.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
     })[0];
+  }
+}
+
+class Encount_ChaseState extends State {
+  get parent() {
+    return this._parent as EncountState;
+  }
+
+  entry(ctx: NPCContext) {
+    ctx.shotAccuracy = 0.3;
+    ctx.speedWeight = 0.8;
   }
 }
