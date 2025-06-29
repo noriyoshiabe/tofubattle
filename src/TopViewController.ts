@@ -7,9 +7,7 @@ import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
 import Stage from "./Stage";
-import Model from "./Model";
 import NPC from "./NPC";
-import Engine from "./Engine";
 import Router from "./Router";
 
 type User = {
@@ -21,13 +19,6 @@ type Room = {
   id: string;
   stage_id: number;
   users: User[];
-}
-
-class DummySubject extends Model {
-  constructor(ge: Engine) {
-    super(ge);
-    this.modelMatrix[13] = 0.5;
-  }
 }
 
 export default class TopViewController implements ViewController {
@@ -71,7 +62,6 @@ export default class TopViewController implements ViewController {
     this.setupPreview();
 
     this.ctx.ge.controller.enable = false;
-    this.ctx.ge.camera.follow(new DummySubject(this.ctx.ge));
     this.ctx.ge.run();
   }
 
@@ -191,6 +181,7 @@ export default class TopViewController implements ViewController {
       const npc = new NPC(this.ctx.ge);
       this.ctx.ge.appendModel(npc);
       this.npcs.push(npc);
+      this.ctx.ge.camera.follow(npc);
     }
   }
 

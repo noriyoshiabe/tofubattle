@@ -82,6 +82,7 @@ export default class Player extends Tofu implements StageActor {
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
     this.changeState("alive");
+    this.ranking.updateRank();
     this.delegate.onStart();
   }
 
@@ -426,7 +427,6 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
 
   onStart() {
     this.srv.broadcast(this.makeStatusPacket());
-    this.player.ranking.updateRank();
   }
 
   onRespawn() {

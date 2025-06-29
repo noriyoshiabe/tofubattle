@@ -1,9 +1,10 @@
 import { ulid } from "ulid";
-import { Vector3 } from "./Matrix";
+import { Vector3, Vector2 } from "./Matrix";
 import Engine from "./Engine";
 import Player from "./Player";
 import type { PlayerDelegate } from "./Player";
 import Server from "./Server";
+import Queue from "./Queue";
 
 export default class NPC extends Player {
   _id: string;
@@ -17,6 +18,7 @@ export default class NPC extends Player {
     this._id = ulid();
     this.ctx = ctx;
     this.ctx.npc = this;
+    this.ctx.start();
 
     this.info.rendererClass = null;
     this.ranking.rendererClass = null;
@@ -37,7 +39,7 @@ export default class NPC extends Player {
         if (collided) {
           npcOrPlayer.collide(this);
           const oppositeV = npcOrPlayer.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
-          this.collide(npcOrPlayer);
+          this.collide(npcOrPlayer, { collideV: oppositeV });
         }
       }
     }
@@ -50,10 +52,18 @@ class NPCContext implements PlayerDelegate {
   ge: Engine;
   state: State;
   npc: NPC = null as unknown as NPC;
+  moveDestination: Vector3 = new Vector3([0, 0, 0]);
+  speedWeight: number = 0;
+  shotTarget: Vector3 | null = null;
+  autoFireElapsed: number = 0;
+  evtQ: Queue<EventInfo> = new Queue<EventInfo>();
 
   constructor(ge: Engine) {
     this.ge = ge;
     this.state = new DeadState();
+  }
+
+  start() {
     this.state.entry(this);
   }
 
@@ -61,6 +71,14 @@ class NPCContext implements PlayerDelegate {
     const nextState = this.state.update(this);
     if (this.state != nextState) {
       this.changeState(nextState);
+    }
+
+    let evtInfo;
+    while (evtInfo = this.evtQ.dequeue()) {
+      const nextState = this.state.onEvent(this, evtInfo.evt, evtInfo.args);
+      if (this.state != nextState) {
+        this.changeState(nextState);
+      }
     }
   }
 
@@ -70,6 +88,10 @@ class NPCContext implements PlayerDelegate {
     this.state.entry(this);
   }
 
+  onEvent(evt: Event, ...args: any[]) {
+    this.evtQ.enqueue({ evt, args });
+  }
+
   get id() {
     return this.npc._id;
   }
@@ -77,52 +99,65 @@ class NPCContext implements PlayerDelegate {
   onDestroy() {}
 
   onStart() {
-    this.npc.ranking.updateRank();
+    this.onEvent("Start");
   }
 
   onRespawn() {
+    this.onEvent("Respawn");
   }
 
-  onDamage(_damage: number) {
+  onDamage(damage: number) {
+    this.onEvent("Damage", damage);
   }
 
   onApplyAbility() {
+    this.onEvent("ApplyAbility");
   }
 
   onDropAbility() {
+    this.onEvent("DropAbility");
   }
 
   onDead() {
-    if (this.npc.killer instanceof Player) {
-      this.npc.killer.incrementKillCount();
-    }
+    this.onEvent("Dead");
   }
 
   moveVector(dt: number) {
-    return this.state.moveVector(dt);
+    const v = this.moveDestination.clone().subtract(this.npc.position).normalize();
+    v.normalize().scale(this.npc.speed * 0.5 * (dt / 1000) * this.speedWeight);
+    return v;
   }
 
-  shotVector(_position: Vector3) {
+  shotVector(position: Vector3) {
+    if (this.shotTarget) {
+      this.autoFireElapsed += this.ge.dt;
+      if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
+        this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
+        return this.shotTarget.clone().subtract(position);
+      }
+    }
     return null;
   }
 
   isNotAttemptToMove() {
-    return true;
+    return this.moveDestination.equals(this.npc.position);
   }
 
-  didUpdateStatus() {
-  }
-
-  syncAbilityTimeLeft() {
-  }
+  didUpdateStatus() {}
+  syncAbilityTimeLeft() {}
 }
+
+type Event = "Start" | "Respawn" | "Damage" | "ApplyAbility" | "DropAbility" | "Dead";
+type EventInfo = {
+  evt: Event,
+  args: any[],
+};
 
 interface State {
   entry(ctx: NPCContext): void;
   update(ctx: NPCContext): State;
+  onEvent(ctx: NPCContext, evt: Event, ...args: any[]): State;
   exit(ctx: NPCContext): void;
-
-  moveVector(_dt: number): Vector3;
 };
 
 class DeadState implements State {
@@ -130,11 +165,23 @@ class DeadState implements State {
 
   entry(ctx: NPCContext) {
     this.startedAt = ctx.ge.now;
+
+    if (ctx.npc.killer instanceof Player) {
+      ctx.npc.killer.incrementKillCount();
+    }
   }
 
   update(ctx: NPCContext) {
     if (1000 < ctx.ge.now - this.startedAt) {
       ctx.npc.start();
+    }
+    return this;
+  }
+
+  onEvent(_ctx: NPCContext, evt: Event, ..._args: any[]) {
+    switch (evt) {
+    case "Start":
+    case "Respawn":
       return new AliveState();
     }
     return this;
@@ -142,24 +189,54 @@ class DeadState implements State {
 
   exit(_: NPCContext) {
   }
-
-  moveVector(_dt: number) {
-    return new Vector3([0, 0, 0]);
-  }
 }
 
 class AliveState implements State {
+  state: State = new Alive_PatrolState();
+
   entry(_: NPCContext) {
   }
 
-  update(_: NPCContext) {
-    return this;
+  update(ctx: NPCContext) {
+    return this.state.update(ctx);
+  }
+
+  onEvent(ctx: NPCContext, evt: Event, ...args: any[]) {
+    switch (evt) {
+    case "Dead":
+      return new DeadState();
+    }
+    return this.state.onEvent(ctx, evt, args);
   }
 
   exit(_: NPCContext) {
   }
+}
 
-  moveVector(_dt: number) {
-    return new Vector3([0, 0, -0.05]);
+class Alive_PatrolState implements State {
+  entry(_: NPCContext) {
+  }
+
+  update(ctx: NPCContext) {
+    const position = ctx.npc.position;
+    position.y = ctx.npc.clampBuffer;
+
+    if (2 > ctx.moveDestination.distance(position)) {
+      const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
+      const radius = Math.min(...points.map((p) => p.magnitude()));
+      const v = new Vector3(radius * Math.random(), ctx.npc.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
+      ctx.moveDestination = v;
+    }
+
+    ctx.speedWeight = 0.2;
+
+    return this;
+  }
+
+  onEvent(_ctx: NPCContext, _evt: Event, ..._args: any[]) {
+    return this;
+  }
+
+  exit(_: NPCContext) {
   }
 }
