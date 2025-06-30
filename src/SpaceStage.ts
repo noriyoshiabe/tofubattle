@@ -57,4 +57,12 @@ export default class SpaceStage extends Stage {
     return p.x < Bounds.minX - 10 || Bounds.maxX + 10 < p.x ||
       p.z < Bounds.minZ - 10 || Bounds.maxZ + 10 < p.z;
   }
+
+  randomWalk(actor: StageActor): Vector3 {
+    return new Vector3(
+      (Bounds.maxX - Bounds.minX) * Math.random() + Bounds.minX,
+      actor.clampBuffer,
+      (Bounds.maxZ - Bounds.minZ) * Math.random() + Bounds.minZ,
+    );
+  }
 }

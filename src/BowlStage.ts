@@ -72,4 +72,8 @@ export default class BowlStage extends Stage {
   minYFromHorizontalDistanceFromCenter(distance: number) {
     return (1 - Math.sin(Math.acos(0.7 / 20 * distance))) * 20;
   }
+
+  randomWalk(actor: StageActor): Vector3 {
+    return new Vector3(Bounds.radius * Math.random(), actor.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
+  }
 }

@@ -288,7 +288,7 @@ class PatrolState extends State {
       ctx.onEvent("Encount", ctx.enemies[0]);
     }
 
-    this.changeMoveDestination(ctx);
+    ctx.moveDestination = ctx.npc.queryStage().randomWalk(ctx.npc);
   }
 
   update(ctx: NPCContext) {
@@ -296,7 +296,7 @@ class PatrolState extends State {
     position.y = ctx.npc.clampBuffer;
 
     if (2 > ctx.moveDestination.distance(position)) {
-      this.changeMoveDestination(ctx);
+      ctx.moveDestination = ctx.npc.queryStage().randomWalk(ctx.npc);
     }
 
     return this;
@@ -310,13 +310,6 @@ class PatrolState extends State {
       return new EncountState(args[0] as Player);
     }
     return this;
-  }
-
-  changeMoveDestination(ctx: NPCContext) {
-    const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
-    const radius = Math.min(...points.map((p) => p.magnitude()));
-    const v = new Vector3(radius * Math.random(), ctx.npc.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
-    ctx.moveDestination = v;
   }
 }
 
@@ -370,6 +363,22 @@ class EncountState extends State {
 
     return this;
   }
+
+  npcPosition(ctx: NPCContext) {
+    const position = ctx.npc.position;
+    position.y = ctx.npc.clampBuffer;
+    return position;
+  }
+
+  targetPosition() {
+    const position = this.target.position;
+    position.y = this.target.clampBuffer;
+    return position;
+  }
+
+  targetDistance(ctx: NPCContext) {
+    return this.targetPosition().distance(this.npcPosition(ctx));
+  }
 }
 
 class Encount_ChaseState extends State<EncountState> {
@@ -379,9 +388,9 @@ class Encount_ChaseState extends State<EncountState> {
   }
 
   update(ctx: NPCContext) {
-    ctx.moveDestination = this.parent.target.position;
+    ctx.moveDestination = this.parent.targetPosition();
 
-    const distance = this.parent.target.position.distance(ctx.npc.position);
+    const distance = this.parent.targetDistance(ctx);
     if (5 > distance) {
       return new Encount_AttackState();
     }
@@ -391,26 +400,29 @@ class Encount_ChaseState extends State<EncountState> {
 }
 
 class Encount_AttackState extends State<EncountState> {
-  zigzagInterval: number = 0;
+  turnInterval: number = 0;
 
   entry(ctx: NPCContext) {
     ctx.shotAccuracy = 0.7;
     ctx.speedWeight = 0.7;
-    this.zigzagInterval = this.changeMoveDestination(ctx);
+    ctx.moveDestination = this.zigzagWalk(ctx);
+    this.turnInterval = this.nextTurnInterval();
   }
 
   update(ctx: NPCContext) {
-    const distance = this.parent.target.position.distance(ctx.npc.position);
+    const distance = this.parent.targetDistance(ctx);
     if (10 < distance) {
       return new Encount_ChaseState();
     } else if (1 > distance) {
-      this.zigzagInterval = this.changeMoveDestination(ctx);
+      ctx.moveDestination = this.zigzagWalk(ctx);
+      this.turnInterval = this.nextTurnInterval();
       return this;
     }
 
-    this.zigzagInterval -= ctx.ge.dt;
-    if (0 > this.zigzagInterval) {
-      this.zigzagInterval = this.changeMoveDestination(ctx);
+    this.turnInterval -= ctx.ge.dt;
+    if (0 > this.turnInterval) {
+      ctx.moveDestination = this.zigzagWalk(ctx);
+      this.turnInterval = this.nextTurnInterval();
     }
 
     if (40 > ctx.npc.life) {
@@ -420,31 +432,37 @@ class Encount_AttackState extends State<EncountState> {
     return this;
   }
 
-  changeMoveDestination(ctx: NPCContext) {
+  zigzagWalk(ctx: NPCContext) {
     const npcPosition = ctx.npc.position;
     const v = new Vector3(5 + 5 * Math.random(), 0, 0).rotateY([0, 0, 0], Math.random() * 360);
-    ctx.moveDestination = v.add(npcPosition);
+    return v.add(new Vector3(npcPosition.x, ctx.npc.clampBuffer, npcPosition.z));
+  }
+
+  nextTurnInterval() {
     return 200 + 200 * Math.random();
   }
 }
 
 class Encount_FallbackState extends State<EncountState> {
-  changeInterval: number = 0;
+  turnInterval: number = 0;
 
   entry(ctx: NPCContext) {
     ctx.shotAccuracy = 0.3;
     ctx.speedWeight = 1;
-    this.changeInterval = this.changeMoveDestination(ctx);
+    ctx.moveDestination = this.fallbackPosition(ctx);
+    this.turnInterval = this.nextTurnInterval();
   }
 
   update(ctx: NPCContext) {
-    if (2 > ctx.moveDestination.distance(ctx.npc.position)) {
-      this.changeInterval = this.changeMoveDestination(ctx);
+    if (2 > ctx.moveDestination.distance(this.parent.npcPosition(ctx))) {
+      ctx.moveDestination = this.fallbackPosition(ctx);
+      this.turnInterval = this.nextTurnInterval();
     }
 
-    this.changeInterval -= ctx.ge.dt;
-    if (0 > this.changeInterval) {
-      this.changeInterval = this.changeMoveDestination(ctx);
+    this.turnInterval -= ctx.ge.dt;
+    if (0 > this.turnInterval) {
+      ctx.moveDestination = this.fallbackPosition(ctx);
+      this.turnInterval = this.nextTurnInterval();
     }
 
     if (90 < ctx.npc.life) {
@@ -454,16 +472,15 @@ class Encount_FallbackState extends State<EncountState> {
     return this;
   }
 
-  changeMoveDestination(ctx: NPCContext) {
-    const points = ctx.npc.queryStage().fieldPaths[0].points.map((p) => new Vector2(p.x, p.z));
-    const radius = Math.min(...points.map((p) => p.magnitude()));
+  fallbackPosition(ctx: NPCContext) {
+    const targetPosition = this.parent.targetPosition();
 
-    const targetPosition = new Vector2(this.parent.target.modelMatrix[12], this.parent.target.modelMatrix[14]);
-    const farthest = [...new Array(15)].map((_, i) => i * 24).map((degree) => new Vector2(0, radius * -0.9).rotate([0, 0], degree)).sort((a, b) => {
+    return [...new Array(10)].map(() => ctx.npc.queryStage().randomWalk(ctx.npc)).sort((a, b) => {
       return b.distance(targetPosition) - a.distance(targetPosition);
-    }).slice(0, 10)[Math.floor(Math.random() * 10)];
+    })[0];
+  }
 
-    ctx.moveDestination = new Vector3(farthest.x, ctx.npc.clampBuffer, farthest.y);
+  nextTurnInterval() {
     return 500 + 500 * Math.random();
   }
 }

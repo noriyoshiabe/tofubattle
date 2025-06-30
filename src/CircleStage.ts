@@ -57,4 +57,8 @@ export default class CircleStage extends Stage {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;
   }
+
+  randomWalk(actor: StageActor): Vector3 {
+    return new Vector3(Bounds.radius * Math.random(), actor.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
+  }
 }

@@ -19,6 +19,7 @@ export default abstract class Stage extends Model {
   abstract fieldHorizontalRadius: number;
   abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
   abstract isOutOfStage(p: Vector3): boolean;
+  abstract randomWalk(actor: StageActor): Vector3;
 
   tag: string = "Stage";
 
