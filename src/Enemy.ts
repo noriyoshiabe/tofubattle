@@ -170,7 +170,7 @@ export default class Enemy extends Tofu {
 
     if (this.ready && this.state != "dead") {
       const player = this.ge.queryModel(Player);
-      const collided = player.ready && player.state != "dead" && this.collider.collideTo(player.collider);
+      const collided = player.canCollide && this.collider.collideTo(player.collider);
       if (collided) {
         player.collide(this);
         const oppositeV = player.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);

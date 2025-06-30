@@ -204,7 +204,7 @@ export class Items extends Model implements ServerObserver {
 
     Object.values(this.items).forEach((item) => {
       for (const target of targets) {
-        const collided = target.ready && target.state != "dead" && item.state != "up" && item.collider.collideTo(target.collider);
+        const collided = target.canCollide && item.state != "up" && item.collider.collideTo(target.collider);
         if (collided) {
           this.ge.removeModel(item);
           delete this.items[item.id];

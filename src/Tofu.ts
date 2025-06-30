@@ -74,6 +74,10 @@ export default abstract class Tofu extends Model {
     return this.ge.queryModelByTag<Stage>("Stage");
   }
 
+  get canCollide() {
+    return this.ready && this.state != "dead";
+  }
+
   update({now}: Engine) {
     if (!this.ready) {
       this.alpha = 0.0;

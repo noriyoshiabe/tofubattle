@@ -104,7 +104,7 @@ export default class Shot extends Model implements ServerObserver {
 
     this.bullets = this.bullets.filter((b) => {
       for (const target of targets) {
-        const collided = target.ready && target.state != "dead" && b.collider.collideTo(target.collider);
+        const collided = target.canCollide && b.collider.collideTo(target.collider);
         if (collided) {
           let shooter;
 

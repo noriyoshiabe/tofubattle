@@ -41,7 +41,7 @@ export default class NPC extends Player {
     if (this.ready && this.state != "dead") {
       for (let npcOrPlayer of npcOrPlayers) {
         if (npcOrPlayer != this) {
-          const collided = npcOrPlayer.ready && npcOrPlayer.state != "dead" && this.collider.collideTo(npcOrPlayer.collider);
+          const collided = npcOrPlayer.canCollide && this.collider.collideTo(npcOrPlayer.collider);
           if (collided) {
             npcOrPlayer.collide(this);
             const oppositeV = npcOrPlayer.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
