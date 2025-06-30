@@ -106,6 +106,12 @@ export default class Player extends Tofu implements StageActor {
     this.lastPosition = this.modelMatrix.translation();
   }
 
+  moveToCenter() {
+    const center = new Vector3(0, 0, 0);
+    center.y = this.queryStage().yOffsetAccordingToXZ(center);
+    this.moveTo(center);
+  }
+
   endamage(damage: number, shooter: Tofu | null) {
     if (!this.ready || this.state == "dead" || this.state == "dying") {
       return;

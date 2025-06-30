@@ -157,9 +157,16 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onPlayerStop(player: Player) {
-    if (player.state == "dead" && player.killer) {
-      if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player.killer) {
-        this.ctx.ge.camera.follow(player.killer);
+    if (player.state == "dead") {
+      if (player.killer) {
+        if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player.killer) {
+          this.ctx.ge.camera.follow(player.killer);
+        }
+      } else {
+        // For respawn after fall down.
+        if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject === player) {
+          player.moveToCenter();
+        }
       }
     }
   }
