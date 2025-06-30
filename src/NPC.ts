@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker';
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from "./Engine";
 import Player from "./Player";
@@ -7,6 +6,8 @@ import Server from "./Server";
 import Queue from "./Queue";
 import { randomBase62 } from "./Util";
 import { debugView } from "./DebugView";
+import { randomInt, sample } from "./Util";
+import { firstNames } from "virtual:faker";
 
 export default class NPC extends Player {
   _id: string;
@@ -22,9 +23,7 @@ export default class NPC extends Player {
     this.ctx.npc = this;
     this.ctx.start();
 
-    do {
-      this.info.nickname = faker.internet.username();
-    } while (8 < this.info.nickname.length);
+    this.info.nickname = (sample(firstNames) ?? "Never") + randomInt(99);
 
     this.ranking.rendererClass = null;
   }

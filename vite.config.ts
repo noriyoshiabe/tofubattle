@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 import GLTFLoader from "./plugin/GLTFLoader";
+import FakerLoader from "./plugin/FakerLoader";
 
 export default defineConfig({
   plugins: [
     GLTFLoader(),
+    FakerLoader(),
   ],  
   server: {
     proxy: {

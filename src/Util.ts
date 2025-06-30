@@ -187,3 +187,11 @@ export function randomBase62(length: number) {
   }
   return result;
 }
+
+export function randomInt(max: number) {
+  return Math.floor(Math.random() * (max + 1));
+}
+
+export function sample<T>(array: T[]): T | undefined {
+  return array[Math.floor(Math.random() * array.length)];
+}
