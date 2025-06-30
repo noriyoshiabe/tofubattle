@@ -108,4 +108,61 @@
       }
     }
   }
+
+  .landscapeRecommendation {
+    position: fixed;
+    margin: 0;
+    top: 5px;
+    right: 5px;
+    font-size: 8px;
+
+    &.--hidden {
+      display: none;
+    }
+
+    @keyframes landscape-rotate {
+        0.00% { transform: rotate(0); }
+       90.00% { transform: rotate(0); }
+      100.00% { transform: rotate(-360deg); }
+    }
+
+    & > span {
+      display: inline-block;
+      transform: rotate(0);
+
+      animation-duration: 4s;
+      animation-name: landscape-rotate;
+      animation-iteration-count: infinite;
+    }
+
+    span:nth-of-type(1) {
+      animation-delay: 0;
+    }
+    span:nth-of-type(2) {
+      animation-delay: 160ms;
+    }
+    span:nth-of-type(3) {
+      animation-delay: 320ms;
+    }
+    span:nth-of-type(4) {
+      animation-delay: 480ms;
+    }
+
+    @keyframes landscape-shake {
+        0.00% { transform: rotate(0); }
+       40.00% { transform: rotate(0); }
+       43.33% { transform: rotate(-25deg); }
+       46.66% { transform: rotate(25deg); }
+       50.00% { transform: rotate(0); }
+      100.00% { transform: rotate(0); }
+    }
+
+    & > span > span {
+      display: inline-block;
+      transform: rotate(0);
+      animation-duration: 4s;
+      animation-name: landscape-shake;
+      animation-iteration-count: infinite;
+    }
+  }
 }

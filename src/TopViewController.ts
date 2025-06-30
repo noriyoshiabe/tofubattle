@@ -38,6 +38,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   enterRoom = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
+  landscapeRecommendation = nullAs<HTMLElement>();
 
   ctx: Context;
   requestSeq: number = 0;
@@ -63,6 +64,17 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.enterRoom.classList.add("--hidden");
     this.createRoom.classList.add("--hidden");
     this.connecting.classList.add("--hidden");
+
+    screen.orientation.addEventListener("change", this.onScreenOrientationChange.bind(this));
+    this.onScreenOrientationChange();
+  }
+
+  onScreenOrientationChange(_e?: Event) {
+    if (screen.orientation.type.startsWith("landscape")) {
+      this.landscapeRecommendation.classList.add("--hidden");
+    } else {
+      this.landscapeRecommendation.classList.remove("--hidden");
+    }
   }
 
   async viewWillAppear() {
