@@ -170,6 +170,8 @@ export default class Player extends Tofu implements StageActor {
 
       this.ability.type = AbilityType.None;
       this.ability.timeLeft = 0;
+
+      this.delegate.onDropAbility();
     }
   }
 
