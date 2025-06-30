@@ -429,6 +429,15 @@ class Encount_AttackState extends State<EncountState> {
       return new Encount_FallbackState();
     }
 
+    const stage = ctx.npc.queryStage();
+    if (stage.hasFallDown()) {
+      const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc);
+      const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target)
+      if (npcDistanceToFallDown > targetDistanceToFallDown && 5 > stage.distanceToFallDown(this.parent.target)) {
+        return new Encount_RammingState();
+      }
+    }
+
     return this;
   }
 
@@ -440,6 +449,37 @@ class Encount_AttackState extends State<EncountState> {
 
   nextTurnInterval() {
     return 200 + 200 * Math.random();
+  }
+}
+
+class Encount_RammingState extends State<EncountState> {
+  turnInterval: number = 0;
+
+  entry(ctx: NPCContext) {
+    ctx.shotAccuracy = 0.1;
+    ctx.speedWeight = 1.0;
+    ctx.moveDestination = this.parent.targetPosition();
+  }
+
+  update(ctx: NPCContext) {
+    const stage = ctx.npc.queryStage();
+    const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc);
+    const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target)
+    if (npcDistanceToFallDown < targetDistanceToFallDown) {
+      return new Encount_AttackState();
+    }
+
+    this.turnInterval -= ctx.ge.dt;
+    if (0 > this.turnInterval) {
+      ctx.moveDestination = this.parent.targetPosition();
+      this.turnInterval = this.nextTurnInterval();
+    }
+
+    return this;
+  }
+
+  nextTurnInterval() {
+    return 125;
   }
 }
 

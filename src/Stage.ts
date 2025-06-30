@@ -3,6 +3,7 @@ import { Path3D } from "./Path";
 import Model from "./Model";
 
 export interface StageActor {
+  position: Vector3;
   gravityV: number;
   clampBuffer: number;
   extra: Record<string, any>;
@@ -20,6 +21,8 @@ export default abstract class Stage extends Model {
   abstract clampPosition(actor: StageActor, p: Vector3): ClampTouch;
   abstract isOutOfStage(p: Vector3): boolean;
   abstract randomWalk(actor: StageActor): Vector3;
+  abstract hasFallDown(): boolean;
+  abstract distanceToFallDown(actor: StageActor): number;
 
   tag: string = "Stage";
 

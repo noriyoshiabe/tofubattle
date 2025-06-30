@@ -61,4 +61,13 @@ export default class CircleStage extends Stage {
   randomWalk(actor: StageActor): Vector3 {
     return new Vector3(Bounds.radius * Math.random(), actor.clampBuffer, 0).rotateY([0, 0, 0], Math.random() * 360);
   }
+
+  hasFallDown(): boolean {
+    return true;
+  }
+
+  distanceToFallDown(actor: StageActor): number {
+    const position = actor.position;
+    return Bounds.radius - new Vector3(position.x, 0, position.z).magnitude();
+  }
 }

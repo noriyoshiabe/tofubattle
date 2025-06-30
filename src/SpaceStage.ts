@@ -65,4 +65,12 @@ export default class SpaceStage extends Stage {
       (Bounds.maxZ - Bounds.minZ) * Math.random() + Bounds.minZ,
     );
   }
+
+  hasFallDown(): boolean {
+    return false;
+  }
+
+  distanceToFallDown(_actor: StageActor): number {
+    return Infinity;
+  }
 }
