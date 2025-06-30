@@ -465,8 +465,8 @@ class Encount_FallbackState extends State<EncountState> {
       this.turnInterval = this.nextTurnInterval();
     }
 
-    if (90 < ctx.npc.life) {
-      return new Encount_ChaseState();
+    if (50 < ctx.npc.life) {
+      return new Encount_AttackState();
     }
 
     return this;
@@ -477,6 +477,8 @@ class Encount_FallbackState extends State<EncountState> {
 
     return [...new Array(10)].map(() => ctx.npc.queryStage().randomWalk(ctx.npc)).sort((a, b) => {
       return b.distance(targetPosition) - a.distance(targetPosition);
+    }).slice(0, 5).sort((a, b) => {
+      return b.distance([0, 0, 0]) - a.distance([0, 0, 0]);
     })[0];
   }
 
