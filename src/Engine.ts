@@ -126,9 +126,17 @@ export default class Engine {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
+    let lastWindowInnerHeight = window.innerHeight;
+
     const render = (timestamp: number) => {
       if (this._exit) {
         return;
+      }
+
+      // Care for canvas viewport corruption after close privacy protection notice on iOS mobile Safari.
+      if (lastWindowInnerHeight != window.innerHeight) {
+        this.onWindowResize();
+        lastWindowInnerHeight = window.innerHeight;
       }
 
       this.dt = timestamp - this.now;
