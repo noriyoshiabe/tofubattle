@@ -16,24 +16,7 @@ export default class UIView {
 
     bindAttributes(this, this.el);
 
-    this.onHashChange = this.onHashChange.bind(this);
-    window.addEventListener("hashchange", this.onHashChange);
-
     this.el.appendChild(ge.controller.padL.el);
     this.el.appendChild(ge.controller.padR.el);
-
-    this.reset();
-  }
-
-  reset() {
-    this.roomId.innerText = location.hash;
-  }
-
-  onHashChange(_: Event) {
-    this.roomId.innerText = location.hash;
-  }
-
-  destroy() {
-    window.removeEventListener("hashchange", this.onHashChange);
   }
 }

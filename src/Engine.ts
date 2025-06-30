@@ -114,7 +114,6 @@ export default class Engine {
   run() {
     this._exit = false;
 
-    this.uiView.reset();
     this.controller.ignoreKeyEvent = false;
 
     const gl = this.gl;

@@ -91,6 +91,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.entryView.state = "connecting";
 
     this.el.appendChild(this.ctx.ge.el);
+    this.ctx.ge.uiView.roomId.innerText = location.hash;
     this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
@@ -104,6 +105,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.srv.disconnectPeers();
     this.ctx.srv.disconnect();
 
+    this.ctx.ge.uiView.roomId.innerText = "";
     this.ctx.ge.uiView.el.removeChild(this.entryView.el);
     
     if (router.next instanceof TopViewController) {
