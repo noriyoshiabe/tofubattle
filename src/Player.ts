@@ -2,7 +2,7 @@ import { Vector3, Matrix4, Vector2 } from "./Matrix";
 import Engine from './Engine';
 import Tofu, { State2Number, LIFE_MAX } from './Tofu';
 import type { State } from './Tofu';
-import Shot from './Shot';
+import Shot, { BulletTypes } from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
 import type { StageActor } from "./Stage";
@@ -203,15 +203,24 @@ export default class Player extends Tofu implements StageActor {
     }
   }
 
+  get bulletType() {
+    switch (this.ability.type) {
+    case AbilityType.Magnum:
+      return BulletTypes.Magnum;
+    default:
+      return BulletTypes.Normal;
+    }
+  }
+
   fire(from: Vector3, to: Vector3) {
     to = this.adjustFireYCoodinate(from, to);
 
     const shot = this.ge.queryModel(Shot);
-    shot.fire(from, to, this.id, this.shotSpeed);
+    shot.fire(from, to, this.id, this.shotSpeed, this.bulletType);
 
     if (this.ability.type == AbilityType.ShotGun) {
-      shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed);
-      shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed);
+      shot.fire(from, to.clone().rotateY(from, -15), this.id, this.shotSpeed, this.bulletType);
+      shot.fire(from, to.clone().rotateY(from,  15), this.id, this.shotSpeed, this.bulletType);
     }
   }
 

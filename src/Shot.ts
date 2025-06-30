@@ -13,17 +13,25 @@ import Peer from "./Peer";
 import Tofu from './Tofu';
 import NPC from "./NPC";
 
+export const BulletTypes = {
+  Normal: 0,
+  Magnum: 1,
+};
+export type BulletType = typeof BulletTypes[keyof typeof BulletTypes];
+
 class Bullet {
   position: Vector3;
   direction: Vector3;
   speed: number;
+  type: BulletType;
   shooterId: string;
   collider: PointCollider;
 
-  constructor(from: Vector3, to: Vector3, speed: number, shooterId: string) {
+  constructor(from: Vector3, to: Vector3, speed: number, type: BulletType, shooterId: string) {
     this.direction = to.clone().subtract(from).normalize();
     this.position = from.clone().add(this.direction);
     this.speed = speed;
+    this.type = type;
     this.shooterId = shooterId;
     this.collider = new PointCollider(this, this.position);
   }
@@ -64,13 +72,13 @@ export default class Shot extends Model implements ServerObserver {
     this.srv.removeObserver(this);
   }
 
-  fire(from: Vector3, to: Vector3, shooterId: string, speed: number, options = {remote: false}) {
-    const bullet = new Bullet(from, to, speed, shooterId);
+  fire(from: Vector3, to: Vector3, shooterId: string, speed: number, bulletType: BulletType, options = {remote: false}) {
+    const bullet = new Bullet(from, to, speed, bulletType, shooterId);
 
     this.bullets.push(bullet);
 
     if (!options.remote) {
-      this.srv.broadcast(ShotPacket.encode(from, to, speed));
+      this.srv.broadcast(ShotPacket.encode(from, to, speed, bulletType));
     }
   }
 
@@ -118,7 +126,7 @@ export default class Shot extends Model implements ServerObserver {
 
           if (target instanceof Player) {
             const length = b.lengthFromV(target.collider.transformedCenter)
-            const damage = Math.ceil((1 - length) * 10);
+            const damage = Math.ceil((1 - length) * (b.type == BulletTypes.Magnum ? 15 : 10));
             target.endamage(damage, shooter ?? null);
           }
           return false;
@@ -130,8 +138,8 @@ export default class Shot extends Model implements ServerObserver {
 
   onServerPeerMessage(_srv: Server, peer: Peer, message: Message) {
     if (message.type == PacketType.Shot) {
-      const {from, to, speed} = ShotPacket.decode(message.data);
-      this.fire(from, to, peer.id, speed, {remote: true});
+      const { from, to, speed, bulletType } = ShotPacket.decode(message.data);
+      this.fire(from, to, peer.id, speed, bulletType, {remote: true});
     }
   }
 }

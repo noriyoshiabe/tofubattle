@@ -58,6 +58,7 @@ export default class Item extends Model implements StageActor {
       AbilityType.SpeedUp,
       AbilityType.ShotGun,
       AbilityType.Shield,
+      AbilityType.Magnum,
     ];
     
     abilityType = abilityType || lot[Math.floor(Math.random() * lot.length)];

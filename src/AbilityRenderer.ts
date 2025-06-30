@@ -140,7 +140,11 @@ export default class AbilityRenderer extends GLRenderer {
     } else {
       let t = new Vector3(0, ability.boundY, 0);
       if (ability.parent instanceof Tofu) {
-        t.add([-1, 1.75, -1]);
+        if (ability.type == AbilityType.Magnum) {
+          t.add([-1, 1.95, -1]);
+        } else {
+          t.add([-1, 1.75, -1]);
+        }
       }
       return ability.worldMatrix.clone().translate(t).multiply(this.billboardMatrix);
     }
@@ -173,6 +177,8 @@ export default class AbilityRenderer extends GLRenderer {
         return [0.75, 0];
       case AbilityType.Shield:
         return [0, 0.25];
+      case AbilityType.Magnum:
+        return [0.25, 0.25];
       }
     }
     return [0, 0];

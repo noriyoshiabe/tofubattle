@@ -1,5 +1,6 @@
 import { Vector3, Matrix4 } from "./Matrix";
 import { concatBuffers } from "./Util";
+import type { BulletType } from "./Shot";
 
 export const PacketType = {
   InitialConfirmation: 0,
@@ -102,22 +103,24 @@ export class ProfileInquiryPacket {
 };
 
 export class ShotPacket {
-  static encode(from: Vector3, to: Vector3, speed: number) {
+  static encode(from: Vector3, to: Vector3, speed: number, bulletType: BulletType) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Shot);
-    const speedBuffer = new Uint8Array([speed]);
-    return concatBuffers(header, from.buffer, to.buffer, speedBuffer);
+    const paramaterBuffer = new Uint8Array([speed, bulletType]);
+    return concatBuffers(header, from.buffer, to.buffer, paramaterBuffer);
   }
 
   static decode(data: ArrayBuffer) {
     const fromBuffer = data.slice(0, 12);
     const toBuffer = data.slice(12, 24);
-    const speedBuffer = data.slice(24);
+    const paramaterBuffer = data.slice(24);
+    const paramaterView = new DataView(paramaterBuffer);
     return {
       from: new Vector3(fromBuffer),
       to: new Vector3(toBuffer),
-      speed: new Uint8Array(speedBuffer)[0],
+      speed: paramaterView.getUint8(0),
+      bulletType: paramaterView.getUint8(1) as BulletType,
     };
   }
 };
