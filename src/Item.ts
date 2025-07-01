@@ -13,24 +13,18 @@ import Enemy from "./Enemy";
 import Ability, { AbilityType } from "./Ability";
 import { randomBase62 } from "./Util";
 
-type State = "up" | "down" | "bound" | "stop";
-const State2Number: Record<State, number> = {
-  "up": 0,
-  "down": 1,
-  "bound": 2,
-  "stop": 3,
-};
-const Number2State: Record<string, State> = {
-  "0": "up",
-  "1": "down",
-  "2": "bound",
-  "3": "stop",
-};
+export const ItemState = {
+  Up: 0,
+  Down: 1,
+  Bound: 2,
+  Stop: 3,
+} as const;
+export type ItemState = typeof ItemState[keyof typeof ItemState];
 
 export default class Item extends Model implements StageActor {
   id: string;
   horizontalV: Vector3;
-  state: State;
+  state: ItemState;
   ability: Ability;
 
   gravityV: number;
@@ -49,7 +43,7 @@ export default class Item extends Model implements StageActor {
     const horizontalV = Vector3.random(10)
     horizontalV.y = 0;
 
-    const state = "up";
+    const state = ItemState.Up;
 
     const question = !abilityType;
 
@@ -83,7 +77,7 @@ export default class Item extends Model implements StageActor {
     position: Vector3,
     gravityV: number,
     horizontalV: Vector3,
-    state: State,
+    state: ItemState,
     abilityType: AbilityType,
     abilityTimeLeft: number,
     question: boolean,
@@ -108,7 +102,7 @@ export default class Item extends Model implements StageActor {
   }
 
   update(ge: Engine) {
-    if (this.state != "stop") {
+    if (this.state != ItemState.Stop) {
       const v = this.horizontalV.clone().scale((ge.dt / 1000));
       this.modelMatrix.translate(v);
 
@@ -119,17 +113,17 @@ export default class Item extends Model implements StageActor {
         this.modelMatrix = Matrix4.fromTranslation(position);
       }
 
-      if (this.state == "up" && 0 >= this.gravityV) {
-        this.state = "down";
+      if (this.state == ItemState.Up && 0 >= this.gravityV) {
+        this.state = ItemState.Down;
       }
 
-      if (this.state == "down" && 0 == this.gravityV) {
+      if (this.state == ItemState.Down && 0 == this.gravityV) {
         this.gravityV = 0.5;
-        this.state = "bound";
+        this.state = ItemState.Bound;
       }
 
-      if (this.state == "bound" && 0 == this.gravityV) {
-        this.state = "stop";
+      if (this.state == ItemState.Bound && 0 == this.gravityV) {
+        this.state = ItemState.Stop;
       }
 
       this.collider.transform = this.modelMatrix;
@@ -162,7 +156,7 @@ export class Items extends Model implements ServerObserver {
       id: string,
       gravityV: number;
       horizontalV: Vector3,
-      state: State,
+      state: ItemState,
       abilityTimeLeft: number;
       question: boolean;
     }
@@ -193,7 +187,7 @@ export class Items extends Model implements ServerObserver {
       item.modelMatrix.translation(),
       item.gravityV,
       item.horizontalV,
-      State2Number[item.state],
+      item.state,
       item.ability.type,
       item.ability.timeLeft,
       item.ability.question
@@ -205,7 +199,7 @@ export class Items extends Model implements ServerObserver {
 
     Object.values(this.items).forEach((item) => {
       for (const target of targets) {
-        const collided = target.canCollide && item.state != "up" && item.collider.collideTo(target.collider);
+        const collided = target.canCollide && item.state != ItemState.Up && item.collider.collideTo(target.collider);
         if (collided) {
           this.ge.removeModel(item);
           delete this.items[item.id];
@@ -237,7 +231,7 @@ export class Items extends Model implements ServerObserver {
             id,
             gravityV,
             horizontalV,
-            state: Number2State[state],
+            state,
             abilityTimeLeft,
             question,
           });

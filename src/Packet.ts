@@ -3,6 +3,7 @@ import { concatBuffers } from "./Util";
 import { BulletType } from "./Shot";
 import { AbilityType } from "./Ability";
 import { TofuState } from "./Tofu";
+import { ItemState } from "./Item";
 
 export const PacketType = {
   InitialConfirmation: 0,
@@ -158,7 +159,7 @@ export class ItemPacket {
     position: Vector3,
     gravityV: number,
     horizontalV: Vector3,
-    state: number,
+    state: ItemState,
     abilityType: AbilityType,
     abilityTimeLeft: number,
     question: boolean
@@ -188,7 +189,7 @@ export class ItemPacket {
       position: new Vector3(positionBuffer),
       gravityV: paramaterView.getFloat32(0),
       horizontalV: new Vector3(horizontalVBuffer),
-      state: paramaterView.getUint8(4),
+      state: paramaterView.getUint8(4) as ItemState,
       abilityType: paramaterView.getUint8(5) as AbilityType,
       abilityTimeLeft: paramaterView.getInt16(6),
       question: Boolean(paramaterView.getUint8(8)),
