@@ -10,6 +10,23 @@ import { debugView } from "./DebugView";
 import { randomInt, sample } from "./Util";
 import { firstNames } from "virtual:faker";
 
+const Event = {
+  Start: "Start",
+  Respawn: "Respawn",
+  Damage: "Damage",
+  ApplyAbility: "ApplyAbility",
+  DropAbility: "DropAbility",
+  Dead: "Dead",
+  Encount: "Encount",
+  Gone: "Gone",
+} as const;
+export type Event = typeof Event[keyof typeof Event];
+
+type EventInfo = {
+  evt: Event,
+  args: any[],
+};
+
 export default class NPC extends Player {
   _id: string;
   ctx: NPCContext;
@@ -92,7 +109,7 @@ class NPCContext implements PlayerDelegate {
 
     const enemies = this.ge.queryModelsByTag<Player>("Tofu").filter((p) => p != this.npc && p.state != TofuState.Dead);
     if (this.enemies.length < enemies.length) {
-      this.onEvent("Encount", this.findTarget(enemies)!);
+      this.onEvent(Event.Encount, this.findTarget(enemies)!);
     }
     if (this.enemies.length > enemies.length) {
       const map = enemies.reduce((h, e) => {
@@ -101,7 +118,7 @@ class NPCContext implements PlayerDelegate {
       }, {} as Record<string, Player>);
       for (let enemy of this.enemies) {
         if (!map[enemy.id]) {
-          this.onEvent("Gone", enemy);
+          this.onEvent(Event.Gone, enemy);
         }
       }
     }
@@ -109,7 +126,7 @@ class NPCContext implements PlayerDelegate {
   }
 
   changeState(next: State) {
-    if (import.meta.env.VITE_DEBUG_NPC_STATE) {
+    if (import.meta.env.VITE_DEBUG_NPC) {
       debugView.log(`[NPC-${this.npc.id}] ${this.state.constructor.name} -> ${next.constructor.name}`)
     }
     this.state.exit(this);
@@ -118,6 +135,9 @@ class NPCContext implements PlayerDelegate {
   }
 
   onEvent(evt: Event, ...args: any[]) {
+    if (import.meta.env.VITE_DEBUG_NPC) {
+      debugView.log(`[NPC-${this.npc.id}] Event - ${evt}`)
+    }
     this.evtQ.enqueue({ evt, args });
   }
 
@@ -135,27 +155,27 @@ class NPCContext implements PlayerDelegate {
   onDestroy() {}
 
   onStart() {
-    this.onEvent("Start");
+    this.onEvent(Event.Start);
   }
 
   onRespawn() {
-    this.onEvent("Respawn");
+    this.onEvent(Event.Respawn);
   }
 
   onDamage(damage: number) {
-    this.onEvent("Damage", damage);
+    this.onEvent(Event.Damage, damage);
   }
 
   onApplyAbility() {
-    this.onEvent("ApplyAbility");
+    this.onEvent(Event.ApplyAbility);
   }
 
   onDropAbility() {
-    this.onEvent("DropAbility");
+    this.onEvent(Event.DropAbility);
   }
 
   onDead() {
-    this.onEvent("Dead");
+    this.onEvent(Event.Dead);
   }
 
   moveVector(dt: number) {
@@ -184,12 +204,6 @@ class NPCContext implements PlayerDelegate {
   didUpdateStatus() {}
   syncAbilityTimeLeft() {}
 }
-
-type Event = "Start" | "Respawn" | "Damage" | "ApplyAbility" | "DropAbility" | "Dead" | "Encount" | "Gone";
-type EventInfo = {
-  evt: Event,
-  args: any[],
-};
 
 abstract class State<P extends State | any = any> {
   _parent?: State;
@@ -231,7 +245,7 @@ abstract class State<P extends State | any = any> {
   };
 
   changeState(ctx: NPCContext, next: State) {
-    if (import.meta.env.VITE_DEBUG_NPC_STATE) {
+    if (import.meta.env.VITE_DEBUG_NPC) {
       if (this._child) {
         debugView.log(`[NPC-${ctx.npc.id}] ${this._child.constructor.name} -> ${next.constructor.name}`)
       }
@@ -272,8 +286,8 @@ class DeadState extends State {
 
   onEvent(_ctx: NPCContext, evt: Event, ..._args: any[]) {
     switch (evt) {
-    case "Start":
-    case "Respawn":
+    case Event.Start:
+    case Event.Respawn:
       return new PatrolState();
     }
     return this;
@@ -286,7 +300,7 @@ class PatrolState extends State {
     ctx.shotTarget = null;
 
     if (ctx.enemies.length) {
-      ctx.onEvent("Encount", ctx.enemies[0]);
+      ctx.onEvent(Event.Encount, ctx.enemies[0]);
     }
 
     ctx.moveDestination = ctx.npc.queryStage().randomWalk(ctx.npc);
@@ -305,9 +319,9 @@ class PatrolState extends State {
 
   onEvent(_ctx: NPCContext, evt: Event, ...args: any[]) {
     switch (evt) {
-    case "Dead":
+    case Event.Dead:
       return new DeadState();
-    case "Encount":
+    case Event.Encount:
       return new EncountState(args[0] as Player);
     }
     return this;
@@ -348,9 +362,9 @@ class EncountState extends State {
     super.onEvent(ctx, evt, args);
 
     switch (evt) {
-    case "Dead":
+    case Event.Dead:
       return new DeadState();
-    case "Gone":
+    case Event.Gone:
       if (this.target == args[0]) {
         const target = ctx.findTarget();
         if (target) {
