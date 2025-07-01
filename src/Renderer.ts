@@ -1,6 +1,6 @@
-import Engine from './Engine';
-import { loadShader } from './Util';
-import Model from './Model';
+import Engine from "./Engine";
+import { loadShader } from "./Util";
+import Model from "./Model";
 
 export interface Renderer {
   render(ge: Engine, models: Model[]): void;

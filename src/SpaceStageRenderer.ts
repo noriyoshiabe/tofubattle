@@ -1,11 +1,11 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import SpaceStage, { Bounds } from "./SpaceStage";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './SpaceStage.vert?raw';
-import fragShaderSrc from './SpaceStage.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./SpaceStage.vert?raw";
+import fragShaderSrc from "./SpaceStage.frag?raw";
 
 const Attributes = [
   "position",

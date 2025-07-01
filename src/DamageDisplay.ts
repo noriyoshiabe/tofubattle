@@ -1,6 +1,6 @@
-import Engine from './Engine';
-import Model from './Model';
-import Tofu from './Tofu';
+import Engine from "./Engine";
+import Model from "./Model";
+import Tofu from "./Tofu";
 import DamageDisplayRenderer from "./DamageDisplayRenderer";
 
 export default class DamageDisplay extends Model {

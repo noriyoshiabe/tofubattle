@@ -1,11 +1,11 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import Shot from "./Shot";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './Shot.vert?raw';
-import fragShaderSrc from './Shot.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./Shot.vert?raw";
+import fragShaderSrc from "./Shot.frag?raw";
 
 const Attributes = [
   "position",

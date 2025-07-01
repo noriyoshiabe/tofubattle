@@ -1,11 +1,11 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import Axis from "./Axis";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './Axis.vert?raw';
-import fragShaderSrc from './Axis.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./Axis.vert?raw";
+import fragShaderSrc from "./Axis.frag?raw";
 
 const Attributes = [
   "position",

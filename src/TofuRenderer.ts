@@ -1,13 +1,13 @@
 import { Matrix4, Vector3 } from "./Matrix";
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import { AbilityType } from "./Ability";
 import { concatBuffers } from "./Util";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './Tofu.vert?raw';
-import fragShaderSrc from './Tofu.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./Tofu.vert?raw";
+import fragShaderSrc from "./Tofu.frag?raw";
 
 import Tofu from "./Tofu";
 

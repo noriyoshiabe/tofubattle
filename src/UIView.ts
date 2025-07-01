@@ -1,7 +1,7 @@
 import "./UIView.scss";
-import html from './UIView.html?raw';
-import { elementFromHTML } from './Util';
-import Engine from './Engine';
+import html from "./UIView.html?raw";
+import { elementFromHTML } from "./Util";
+import Engine from "./Engine";
 import { nullAs, bindAttributes } from "./Util";
 
 export default class UIView {

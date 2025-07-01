@@ -1,8 +1,8 @@
 import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
-import CommTest from './CommTest';
-import { PacketType, InitialConfirmationPacket } from './Packet';
+import CommTest from "./CommTest";
+import { PacketType, InitialConfirmationPacket } from "./Packet";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Config from "./Config";

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite"
 import GLTFLoader from "./plugin/GLTFLoader";
 import FakerLoader from "./plugin/FakerLoader";
 

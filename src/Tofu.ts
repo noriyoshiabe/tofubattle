@@ -1,13 +1,13 @@
 import { Vector3 } from "./Matrix";
-import Engine from './Engine';
-import Model from './Model';
-import { SphereCollider } from './Collider';
-import InfoTip from './InfoTip';
-import DamageDisplay from './DamageDisplay';
-import TofuRenderer from './TofuRenderer';
+import Engine from "./Engine";
+import Model from "./Model";
+import { SphereCollider } from "./Collider";
+import InfoTip from "./InfoTip";
+import DamageDisplay from "./DamageDisplay";
+import TofuRenderer from "./TofuRenderer";
 import Ability from "./Ability";
-import KillCountDisplay from './KillCountDisplay';
-import Ranking from './Ranking';
+import KillCountDisplay from "./KillCountDisplay";
+import Ranking from "./Ranking";
 import Stage from "./Stage";
 
 export const TofuState = {

@@ -1,7 +1,7 @@
 import "./EntryView.scss";
 import html from "./EntryView.html?raw";
-import { elementFromHTML, nullAs, bindAttributes } from './Util';
-import Tofu from './Tofu';
+import { elementFromHTML, nullAs, bindAttributes } from "./Util";
+import Tofu from "./Tofu";
 
 export type State = "connecting" | "ready" | "playing" | "killed";
 

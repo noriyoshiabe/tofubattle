@@ -1,16 +1,16 @@
 import { Vector3 } from "./Matrix";
-import Engine from './Engine';
-import Model from './Model';
-import { PointCollider } from './Collider';
-import Player from './Player';
+import Engine from "./Engine";
+import Model from "./Model";
+import { PointCollider } from "./Collider";
+import Player from "./Player";
 import Stage from "./Stage";
-import Enemy, { Enemies } from './Enemy';
-import { PacketType, ShotPacket } from './Packet';
-import ShotRenderer from './ShotRenderer';
+import Enemy, { Enemies } from "./Enemy";
+import { PacketType, ShotPacket } from "./Packet";
+import ShotRenderer from "./ShotRenderer";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import Peer from "./Peer";
-import Tofu from './Tofu';
+import Tofu from "./Tofu";
 import NPC from "./NPC";
 
 export const BulletType = {

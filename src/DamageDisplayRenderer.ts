@@ -1,9 +1,9 @@
 import "./DamageDisplay.scss";
 import html from "./DamageDisplay.html?raw";
-import Engine from './Engine';
+import Engine from "./Engine";
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import DamageDisplay from "./DamageDisplay";
-import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import { nullAs, elementFromHTML, bindAttributes } from "./Util";
 import { TofuState } from "./Tofu";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);

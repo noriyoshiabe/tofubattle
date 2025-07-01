@@ -1,6 +1,6 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { Matrix4 } from "./Matrix";
-import type { RendererClass } from './Renderer';
+import type { RendererClass } from "./Renderer";
 
 export default abstract class Model {
   ge: Engine;

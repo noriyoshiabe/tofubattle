@@ -6,7 +6,7 @@ import Player from "./Player";
 import Server from "./Server";
 import type { ServerObserver, Message } from "./Server";
 import { PacketType, StatusPacket, ProfilePacket, StatusInquiryPacket, ProfileInquiryPacket,
-  CollideVPacket, DamagePacket, AbilityPacket, AbilityInquiryPacket, KillCountPacket } from './Packet';
+  CollideVPacket, DamagePacket, AbilityPacket, AbilityInquiryPacket, KillCountPacket } from "./Packet";
 
 export class Enemies extends Model implements ServerObserver {
   srv: Server;

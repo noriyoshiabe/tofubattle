@@ -1,7 +1,7 @@
-import Server from './Server';
-import type { ServerObserver } from './Server';
-import Peer from './Peer';
-import type { PeerObserver } from './Peer';
+import Server from "./Server";
+import type { ServerObserver } from "./Server";
+import Peer from "./Peer";
+import type { PeerObserver } from "./Peer";
 
 export default class CommTest implements ServerObserver, PeerObserver {
   srv: Server;

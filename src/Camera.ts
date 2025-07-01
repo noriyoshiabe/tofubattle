@@ -1,6 +1,6 @@
 import { Matrix4, Vector3, Vector2 } from "./Matrix";
-import Engine from './Engine';
-import Model from './Model';
+import Engine from "./Engine";
+import Model from "./Model";
 import type { Ray, Geometry } from "./Geometry";
 
 export default class Camera {

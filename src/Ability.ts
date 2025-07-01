@@ -1,5 +1,5 @@
-import Engine from './Engine';
-import Model from './Model';
+import Engine from "./Engine";
+import Model from "./Model";
 import AbilityRenderer from "./AbilityRenderer";
 
 export const AbilityType = {

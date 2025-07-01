@@ -1,6 +1,6 @@
 import { Vector3, Vector2 } from "./Matrix";
-import Engine from './Engine';
-import Pad from './Pad';
+import Engine from "./Engine";
+import Pad from "./Pad";
 import { PlaneAtInfinity } from "./Geometry";
 
 export default class Controller {

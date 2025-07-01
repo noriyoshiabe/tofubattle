@@ -1,12 +1,12 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import BowlStage, { Bounds } from "./BowlStage";
 import { createCirclePath } from "./Path";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './BowlStage.vert?raw';
-import fragShaderSrc from './BowlStage.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./BowlStage.vert?raw";
+import fragShaderSrc from "./BowlStage.frag?raw";
 
 const Attributes = [
   "position",

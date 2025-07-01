@@ -1,12 +1,12 @@
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
 import CircleStage, { Bounds } from "./CircleStage";
 import { createCirclePath } from "./Path";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './CircleStage.vert?raw';
-import fragShaderSrc from './CircleStage.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./CircleStage.vert?raw";
+import fragShaderSrc from "./CircleStage.frag?raw";
 
 const Attributes = [
   "position",

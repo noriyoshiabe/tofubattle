@@ -1,14 +1,14 @@
 import { Matrix4, Vector3 } from "./Matrix";
-import Engine from './Engine';
+import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Ability, { AbilityType } from "./Ability";
 import Model from "./Model";
 import Tofu, { TofuState } from "./Tofu";
 import { concatBuffers } from "./Util";
 
-import type { BufferInfo, ProgramInfo } from './Renderer';
-import vertShaderSrc from './Ability.vert?raw';
-import fragShaderSrc from './Ability.frag?raw';
+import type { BufferInfo, ProgramInfo } from "./Renderer";
+import vertShaderSrc from "./Ability.vert?raw";
+import fragShaderSrc from "./Ability.frag?raw";
 import textureImgUrl from "./assets/ability.svg"
 
 const Attributes = [

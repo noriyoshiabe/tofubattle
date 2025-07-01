@@ -1,8 +1,8 @@
 import "./Pad.scss";
 import html from "./Pad.html?raw";
 import { Vector2 } from "./Matrix";
-import { elementFromHTML, isPC } from './Util';
-import Engine from './Engine';
+import { elementFromHTML, isPC } from "./Util";
+import Engine from "./Engine";
 import { nullAs, bindAttributes } from "./Util";
 
 type PadOption = {

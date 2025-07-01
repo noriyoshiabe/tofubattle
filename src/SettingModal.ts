@@ -1,7 +1,7 @@
 import "./SettingModal.scss";
 import html from "./SettingModal.html?raw";
-import { elementFromHTML } from './Util';
-import Engine from './Engine';
+import { elementFromHTML } from "./Util";
+import Engine from "./Engine";
 import { nullAs, bindAttributes } from "./Util";
 
 export default class SettingModal {

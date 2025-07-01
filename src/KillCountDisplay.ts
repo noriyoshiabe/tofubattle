@@ -1,6 +1,6 @@
-import Engine from './Engine';
-import Model from './Model';
-import Tofu from './Tofu';
+import Engine from "./Engine";
+import Model from "./Model";
+import Tofu from "./Tofu";
 import KillCountDisplayRenderer from "./KillCountDisplayRenderer";
 
 export default class KillCountDisplay extends Model {

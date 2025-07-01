@@ -1,9 +1,9 @@
 import { Vector3, Matrix4, Vector2 } from "./Matrix";
-import Engine from './Engine';
-import Tofu, { TofuState, LIFE_MAX } from './Tofu';
-import Shot, { BulletType } from './Shot';
+import Engine from "./Engine";
+import Tofu, { TofuState, LIFE_MAX } from "./Tofu";
+import Shot, { BulletType } from "./Shot";
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
-  AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
+  AbilityPacket, KilledPacket, KillCountPacket } from "./Packet";
 import type { StageActor } from "./Stage";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";

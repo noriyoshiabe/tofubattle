@@ -1,9 +1,9 @@
 import "./Ranking.scss";
 import html from "./Ranking.html?raw";
-import Engine from './Engine';
+import Engine from "./Engine";
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import Ranking from "./Ranking";
-import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import { nullAs, elementFromHTML, bindAttributes } from "./Util";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 

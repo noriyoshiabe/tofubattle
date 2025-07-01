@@ -1,9 +1,9 @@
 import "./InfoTip.scss";
 import html from "./InfoTip.html?raw";
-import Engine from './Engine';
+import Engine from "./Engine";
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import InfoTip from "./InfoTip";
-import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import { nullAs, elementFromHTML, bindAttributes } from "./Util";
 import { TofuState } from "./Tofu";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);

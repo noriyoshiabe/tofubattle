@@ -1,6 +1,6 @@
-import Engine from './Engine';
-import Model from './Model';
-import Tofu from './Tofu';
+import Engine from "./Engine";
+import Model from "./Model";
+import Tofu from "./Tofu";
 import InfoTipRenderer from "./InfoTipRenderer";
 
 export default class InfoTip extends Model {
