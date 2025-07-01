@@ -1,6 +1,8 @@
+import { AbilityType } from "./Ability";
+
 export default class Session {
   ability: {
-    type: number;
+    type: AbilityType;
     timeLeft: number;
   } = {
     type: 0,

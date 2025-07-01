@@ -41,7 +41,7 @@ export default class Item extends Model implements StageActor {
   static local(
     ge: Engine,
     position: Vector3,
-    abilityType: number
+    abilityType: AbilityType,
   ) {
     const id = randomBase62(8);
 
@@ -84,7 +84,7 @@ export default class Item extends Model implements StageActor {
     gravityV: number,
     horizontalV: Vector3,
     state: State,
-    abilityType: number,
+    abilityType: AbilityType,
     abilityTimeLeft: number,
     question: boolean,
   ) {
@@ -157,7 +157,7 @@ export class Items extends Model implements ServerObserver {
 
   feed(
     position: Vector3,
-    abilityType: number,
+    abilityType: AbilityType,
     remote?: {
       id: string,
       gravityV: number;

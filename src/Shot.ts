@@ -13,11 +13,11 @@ import Peer from "./Peer";
 import Tofu from './Tofu';
 import NPC from "./NPC";
 
-export const BulletTypes = {
+export const BulletType = {
   Normal: 0,
   Magnum: 1,
 };
-export type BulletType = typeof BulletTypes[keyof typeof BulletTypes];
+export type BulletType = typeof BulletType[keyof typeof BulletType];
 
 class Bullet {
   position: Vector3;
@@ -126,7 +126,7 @@ export default class Shot extends Model implements ServerObserver {
 
           if (target instanceof Player) {
             const length = b.lengthFromV(target.collider.transformedCenter)
-            const damage = Math.ceil((1 - length) * (b.type == BulletTypes.Magnum ? 15 : 10));
+            const damage = Math.ceil((1 - length) * (b.type == BulletType.Magnum ? 15 : 10));
             target.endamage(damage, shooter ?? null);
           }
           return false;

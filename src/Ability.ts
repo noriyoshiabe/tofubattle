@@ -10,11 +10,10 @@ export const AbilityType = {
   Shield: 4,
   Magnum: 5,
 } as const;
-
-export type AbilityType = typeof AbilityType;
+export type AbilityType = typeof AbilityType[keyof typeof AbilityType];
 
 export default class Ability extends Model {
-  type: number = AbilityType.None;
+  type: AbilityType = AbilityType.None;
   timeLeft: number = 15000;
   obtained: boolean = false;
   question: boolean = false;

@@ -1,6 +1,7 @@
 import { Vector3, Matrix4 } from "./Matrix";
 import { concatBuffers } from "./Util";
-import type { BulletType } from "./Shot";
+import { BulletType } from "./Shot";
+import { AbilityType } from "./Ability";
 
 export const PacketType = {
   InitialConfirmation: 0,
@@ -19,8 +20,7 @@ export const PacketType = {
   Killed: 13,
   KillCount: 14,
 } as const;
-
-export type PacketType = typeof PacketType;
+export type PacketType = typeof PacketType[keyof typeof PacketType];
 
 export class InitialConfirmationPacket {
   static encode() {
@@ -162,7 +162,7 @@ export class ItemPacket {
     gravityV: number,
     horizontalV: Vector3,
     state: number,
-    abilityType: number,
+    abilityType: AbilityType,
     abilityTimeLeft: number,
     question: boolean
   ) {
@@ -192,7 +192,7 @@ export class ItemPacket {
       gravityV: paramaterView.getFloat32(0),
       horizontalV: new Vector3(horizontalVBuffer),
       state: paramaterView.getUint8(4),
-      abilityType: paramaterView.getUint8(5),
+      abilityType: paramaterView.getUint8(5) as AbilityType,
       abilityTimeLeft: paramaterView.getInt16(6),
       question: Boolean(paramaterView.getUint8(8)),
     };
@@ -215,7 +215,7 @@ export class ItemObtainPacket {
 }
 
 export class AbilityPacket {
-  static encode(type: number, timeLeft: number, obtained: boolean) {
+  static encode(type: AbilityType, timeLeft: number, obtained: boolean) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Ability);
@@ -230,13 +230,13 @@ export class AbilityPacket {
   }
 
   static decode(data: ArrayBuffer): {
-    type: number;
+    type: AbilityType;
     timeLeft: number;
     obtained: boolean;
   } {
     const paramaterView = new DataView(data);
     return {
-      type: paramaterView.getUint8(0),
+      type: paramaterView.getUint8(0) as AbilityType,
       timeLeft: paramaterView.getInt16(1),
       obtained: Boolean(paramaterView.getUint8(3)),
     };
