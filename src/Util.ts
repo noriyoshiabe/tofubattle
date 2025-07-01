@@ -195,3 +195,14 @@ export function randomInt(max: number) {
 export function sample<T>(array: T[]): T | undefined {
   return array[Math.floor(Math.random() * array.length)];
 }
+
+export function suppressMagnifierPopup(el: HTMLElement) {
+  el.addEventListener("touchend", (e: Event) => {
+    if (isIOS()) {
+      // Suppress display selection magnifier popup on iOS mobile Safari.
+      if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+      }
+    }
+  });
+}

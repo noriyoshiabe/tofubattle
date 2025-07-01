@@ -16,7 +16,7 @@ import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
-import { isIOS } from "./Util";
+import { suppressMagnifierPopup } from "./Util";
 
 import "./RoomView.scss";
 
@@ -31,7 +31,7 @@ export default class RoomViewController implements ViewController, ServerObserve
 
     this.el = document.createElement("div");
     this.el.classList.add("RoomView");
-    this.el.addEventListener("touchend", this.onTouchEnd.bind(this));
+    suppressMagnifierPopup(this.el);
 
     this.settingModal = new SettingModal(this.ctx.ge);
     this.el.appendChild(this.settingModal.el);
@@ -187,14 +187,5 @@ export default class RoomViewController implements ViewController, ServerObserve
       this.ctx.ge.camera.follow(player);
     }
     player.respawn();
-  }
-
-  onTouchEnd(e: Event) {
-    if (isIOS()) {
-      // Suppress display selection magnifier popup on iOS mobile Safari.
-      if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
-        e.preventDefault();
-      }
-    }
   }
 }

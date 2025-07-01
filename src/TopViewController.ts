@@ -2,7 +2,7 @@ import { ulid } from "ulid";
 import "./TopView.scss";
 import html from "./TopView.html?raw";
 import type { ViewController } from "./ViewController";
-import { elementFromHTML, nullAs, bindAttributes, debounce } from "./Util";
+import { elementFromHTML, nullAs, bindAttributes, debounce, suppressMagnifierPopup } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
 import StageFactory from "./StageFactory";
@@ -56,6 +56,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.onRoomIdInput = debounce(this.onRoomIdInput.bind(this), 500);
 
     bindAttributes(this, this.el);
+    suppressMagnifierPopup(this.el);
 
     this.logo.src = logoImgUrl;
     this.version.innerText = "Version " + __VERSION__;
