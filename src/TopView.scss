@@ -1,3 +1,5 @@
+@use "shared" as shared;
+
 .TopView {
   width: 100dvw;
   height: 100dvh;
@@ -164,5 +166,9 @@
       animation-name: landscape-shake;
       animation-iteration-count: infinite;
     }
+  }
+
+  .fullscreen {
+    @include shared.fullscreen-btn;
   }
 }

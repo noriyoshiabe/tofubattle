@@ -1,3 +1,5 @@
+import "./RoomView.scss";
+import html from "./RoomView.html?raw";
 import StageFactory from "./StageFactory";
 import Player from "./Player";
 import { TofuState } from "./Tofu";
@@ -17,21 +19,21 @@ import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
-import { suppressMagnifierPopup } from "./Util";
-
-import "./RoomView.scss";
+import { elementFromHTML, nullAs, bindAttributes, suppressMagnifierPopup } from "./Util";
 
 export default class RoomViewController implements ViewController, ServerObserver, PlayerObserver {
   el: HTMLElement;
   ctx: Context;
   settingModal: SettingModal;
   entryView: EntryView;
+  fullscreen = nullAs<HTMLElement>();
 
   constructor(ctx: Context) {
     this.ctx = ctx;
 
-    this.el = document.createElement("div");
-    this.el.classList.add("RoomView");
+    this.el = elementFromHTML<HTMLElement>(html);
+
+    bindAttributes(this, this.el);
     suppressMagnifierPopup(this.el);
 
     this.settingModal = new SettingModal(this.ctx.ge);
@@ -40,6 +42,14 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.entryView = new EntryView();
     this.entryView.onClickStart = this.onClickStart.bind(this);
     this.entryView.onClickReplay = this.onClickReplay.bind(this);
+
+    if (!document.documentElement.requestFullscreen) {
+      this.fullscreen.classList.add("--hidden");
+    }
+  }
+
+  onClickFullScreen(_e: Event) {
+    document.documentElement.requestFullscreen();
   }
 
   async viewWillAppear() {

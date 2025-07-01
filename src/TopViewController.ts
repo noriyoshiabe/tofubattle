@@ -40,6 +40,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
   landscapeRecommendation = nullAs<HTMLElement>();
+  fullscreen = nullAs<HTMLElement>();
 
   ctx: Context;
   requestSeq: number = 0;
@@ -69,6 +70,10 @@ export default class TopViewController implements ViewController, PlayerObserver
 
     screen.orientation.addEventListener("change", this.onScreenOrientationChange.bind(this));
     this.onScreenOrientationChange();
+
+    if (!document.documentElement.requestFullscreen) {
+      this.fullscreen.classList.add("--hidden");
+    }
   }
 
   onScreenOrientationChange(_e?: Event) {
@@ -77,6 +82,10 @@ export default class TopViewController implements ViewController, PlayerObserver
     } else {
       this.landscapeRecommendation.classList.remove("--hidden");
     }
+  }
+
+  onClickFullScreen(_e: Event) {
+    document.documentElement.requestFullscreen();
   }
 
   async viewWillAppear() {
