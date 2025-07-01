@@ -2,6 +2,7 @@ import { Vector3, Matrix4 } from "./Matrix";
 import { concatBuffers } from "./Util";
 import { BulletType } from "./Shot";
 import { AbilityType } from "./Ability";
+import { TofuState } from "./Tofu";
 
 export const PacketType = {
   InitialConfirmation: 0,
@@ -32,7 +33,7 @@ export class InitialConfirmationPacket {
 };
 
 export class StatusPacket {
-  static encode(modelMatrix: Matrix4, life: number, stateNumber: number) {
+  static encode(modelMatrix: Matrix4, life: number, state: TofuState) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Status);
@@ -40,23 +41,19 @@ export class StatusPacket {
     const paramater = new ArrayBuffer(3);
     const paramaterView = new DataView(paramater);
     paramaterView.setInt16(0, life);
-    paramaterView.setUint8(2, stateNumber);
+    paramaterView.setUint8(2, state);
 
     return concatBuffers(header, modelMatrix.buffer, paramater);
   }
 
-  static decode(data: ArrayBuffer): {
-    modelMatrix: Matrix4;
-    life: number;
-    stateNumber: number;
-  } {
+  static decode(data: ArrayBuffer) {
     const matrixBuffer = data.slice(0, 64);
     const paramaterBuffer = data.slice(64);
     const paramaterView = new DataView(paramaterBuffer);
     return {
       modelMatrix: new Matrix4(matrixBuffer),
       life: paramaterView.getInt16(0),
-      stateNumber: paramaterView.getUint8(2),
+      state: paramaterView.getUint8(2) as TofuState,
     };
   }
 };

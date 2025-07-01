@@ -4,6 +4,7 @@ import Engine from './Engine';
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import DamageDisplay from "./DamageDisplay";
 import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import { TofuState } from "./Tofu";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
@@ -52,7 +53,7 @@ class View implements HTMLRenderView<DamageDisplay> {
     if (!model.target.ready) {
       this.el.style.display = "none";
     } else {
-      if (model.target.state == "dead") {
+      if (model.target.state == TofuState.Dead) {
         this.el.style.display = "none";
       } else {
         this.el.style.display = "initial";
@@ -73,7 +74,7 @@ class View implements HTMLRenderView<DamageDisplay> {
       }
     }
 
-    if (model.target.state == "dead") {
+    if (model.target.state == TofuState.Dead) {
       this.damage.classList.remove("--active");
       this.scream.classList.remove("--active");
     }

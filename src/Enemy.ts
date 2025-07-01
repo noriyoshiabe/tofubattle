@@ -1,6 +1,6 @@
 import Engine from "./Engine";
 import Model from "./Model";
-import Tofu, { State2Number, Number2State } from "./Tofu";
+import Tofu, { TofuState } from "./Tofu";
 import Peer from "./Peer";
 import Player from "./Player";
 import Server from "./Server";
@@ -90,13 +90,13 @@ export default class Enemy extends Tofu {
     if (this.statusMessage) {
       this.statusReceived = true;
 
-      const { modelMatrix, life, stateNumber } = StatusPacket.decode(this.statusMessage.data);
+      const { modelMatrix, life, state } = StatusPacket.decode(this.statusMessage.data);
       
       this.modelMatrix = modelMatrix;
       this.life = life;
 
-      if (State2Number[this.state] != stateNumber) {
-        this.state = Number2State[stateNumber];
+      if (this.state != state) {
+        this.state = state;
         this.stateChangedAt = ge.now;
       }
 
@@ -160,7 +160,7 @@ export default class Enemy extends Tofu {
     }
 
     if (!this.ready) {
-      if (this.statusReceived && this.profileReceived && this.abilityReceived && this.state == "alive") {
+      if (this.statusReceived && this.profileReceived && this.abilityReceived && this.state == TofuState.Alive) {
         this.ready = true;
         this.ranking.updateRank();
       }
@@ -168,7 +168,7 @@ export default class Enemy extends Tofu {
 
     this.collider.transform = this.modelMatrix;
 
-    if (this.ready && this.state != "dead") {
+    if (this.canCollide) {
       const player = this.ge.queryModel(Player);
       const collided = player.canCollide && this.collider.collideTo(player.collider);
       if (collided) {

@@ -1,5 +1,6 @@
 import StageFactory from "./StageFactory";
 import Player from "./Player";
+import { TofuState } from "./Tofu";
 import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
 import { Items } from "./Item";
@@ -125,7 +126,7 @@ export default class RoomViewController implements ViewController, ServerObserve
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
     const player = this.ctx.ge.queryModel(Player);
-    if (player.state == "dead") {
+    if (player.state == TofuState.Dead) {
       if (player.killer instanceof Enemy && player.killer.id == peer.id) {
         if (this.ctx.ge.camera.subject == player.killer) {
           player.moveTo(player.killer.position);
@@ -137,7 +138,7 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onPlayerStateChange(player: Player) {
-    if (player.state == "dead") {
+    if (player.state == TofuState.Dead) {
       this.entryView.killer = player.killer;
       this.entryView.state = "killed";
 
@@ -148,7 +149,7 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onPlayerMove(player: Player) {
-    if (player.state == "dead") {
+    if (player.state == TofuState.Dead) {
       if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player) {
         if (this.ctx.ge.now - player.stateChangedAt > 1000) {
           player.moveTo(this.ctx.ge.camera.subject.position);
@@ -159,7 +160,7 @@ export default class RoomViewController implements ViewController, ServerObserve
   }
 
   onPlayerStop(player: Player) {
-    if (player.state == "dead") {
+    if (player.state == TofuState.Dead) {
       if (player.killer) {
         if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject !== player.killer) {
           this.ctx.ge.camera.follow(player.killer);

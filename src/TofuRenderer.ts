@@ -9,7 +9,7 @@ import type { BufferInfo, ProgramInfo } from './Renderer';
 import vertShaderSrc from './Tofu.vert?raw';
 import fragShaderSrc from './Tofu.frag?raw';
 
-import Tofu, { State2Number } from "./Tofu";
+import Tofu from "./Tofu";
 
 const Attributes = [
   "position",
@@ -110,7 +110,7 @@ export default class TofuRenderer extends GLRenderer {
     const tofus = models as Tofu[];
 
     const modelMatrix = concatBuffers(...tofus.map((t) => this.modelMatrixForAbility(t).buffer));
-    const state = new Float32Array(tofus.map((t) => State2Number[t.state]));
+    const state = new Float32Array(tofus.map((t) => t.state));
     const damage = new Float32Array(tofus.map((t) => t.damage));
     const alpha = new Float32Array(tofus.map((t) => t.alpha));
     const hue = new Float32Array(tofus.map((t) => t.hue));

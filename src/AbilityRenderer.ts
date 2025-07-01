@@ -3,7 +3,7 @@ import Engine from './Engine';
 import { GLRenderer } from "./Renderer";
 import Ability, { AbilityType } from "./Ability";
 import Model from "./Model";
-import Tofu from "./Tofu";
+import Tofu, { TofuState } from "./Tofu";
 import { concatBuffers } from "./Util";
 
 import type { BufferInfo, ProgramInfo } from './Renderer';
@@ -151,7 +151,7 @@ export default class AbilityRenderer extends GLRenderer {
   }
 
   alphaForAbility(ability: Ability) {
-    if (ability.parent instanceof Tofu && ability.parent.state == "dead") {
+    if (ability.parent instanceof Tofu && ability.parent.state == TofuState.Dead) {
       return 0;
     }
 

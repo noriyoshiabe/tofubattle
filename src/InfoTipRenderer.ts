@@ -4,6 +4,7 @@ import Engine from './Engine';
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
 import InfoTip from "./InfoTip";
 import { nullAs, elementFromHTML, bindAttributes } from './Util';
+import { TofuState } from "./Tofu";
 
 const tmpl = elementFromHTML<HTMLTemplateElement>(html);
 
@@ -76,11 +77,11 @@ class View implements HTMLRenderView<InfoTip> {
       this.el.style.opacity = "0";
     } else {
       switch (model.target.state) {
-      case "dead":
+      case TofuState.Dead:
         this.el.style.display = "none";
         this.el.style.opacity = "0";
         break;
-      case "dying":
+      case TofuState.Dying:
         this.el.style.display = "initial";
         this.el.style.opacity = String(model.target.alpha);
         break;

@@ -1,5 +1,6 @@
 import { Vector3, Vector2 } from "./Matrix";
 import Engine from "./Engine";
+import { TofuState } from "./Tofu";
 import Player from "./Player";
 import type { PlayerDelegate } from "./Player";
 import Server from "./Server";
@@ -37,7 +38,7 @@ export default class NPC extends Player {
       npcOrPlayers.push(player);
     }
 
-    if (this.ready && this.state != "dead") {
+    if (this.canCollide) {
       for (let npcOrPlayer of npcOrPlayers) {
         if (npcOrPlayer != this) {
           const collided = npcOrPlayer.canCollide && this.collider.collideTo(npcOrPlayer.collider);
@@ -89,7 +90,7 @@ class NPCContext implements PlayerDelegate {
       }
     }
 
-    const enemies = this.ge.queryModelsByTag<Player>("Tofu").filter((p) => p != this.npc && p.state != "dead");
+    const enemies = this.ge.queryModelsByTag<Player>("Tofu").filter((p) => p != this.npc && p.state != TofuState.Dead);
     if (this.enemies.length < enemies.length) {
       this.onEvent("Encount", this.findTarget(enemies)!);
     }

@@ -1,7 +1,6 @@
 import { Vector3, Matrix4, Vector2 } from "./Matrix";
 import Engine from './Engine';
-import Tofu, { State2Number, LIFE_MAX } from './Tofu';
-import type { State } from './Tofu';
+import Tofu, { TofuState, LIFE_MAX } from './Tofu';
 import Shot, { BulletType } from './Shot';
 import { PacketType, StatusPacket, ProfilePacket, CollideVPacket, DamagePacket,
   AbilityPacket, KilledPacket, KillCountPacket } from './Packet';
@@ -81,7 +80,7 @@ export default class Player extends Tofu implements StageActor {
     this.ready = true;
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
-    this.changeState("alive");
+    this.changeState(TofuState.Alive);
     this.ranking.updateRank();
     this.delegate.onStart();
   }
@@ -91,11 +90,11 @@ export default class Player extends Tofu implements StageActor {
     this.killer = null;
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.modelMatrix[13] = ENTRANCE_Y + this.queryStage().yOffsetAccordingToXZ(this.position);
-    this.changeState("alive");
+    this.changeState(TofuState.Alive);
     this.delegate.onRespawn();
   }
 
-  changeState(next: State) {
+  changeState(next: TofuState) {
     this.state = next;
     this.stateChangedAt = this.ge.now;
     this._observers.forEach((o) => o.onPlayerStateChange?.(this));
@@ -113,18 +112,18 @@ export default class Player extends Tofu implements StageActor {
   }
 
   endamage(damage: number, shooter: Tofu | null) {
-    if (!this.ready || this.state == "dead" || this.state == "dying") {
+    if (!this.ready || this.state == TofuState.Dead || this.state == TofuState.Dying) {
       return;
     }
 
     this.life -= damage;
 
     if (0 >= this.life) {
-      this.changeState("dying");
+      this.changeState(TofuState.Dying);
       this.killer = shooter;
     }
-    else if (this.state == "alive") {
-      this.changeState("damage");
+    else if (this.state == TofuState.Alive) {
+      this.changeState(TofuState.Damage);
     }
 
     this.damageDisplay.value = damage;
@@ -239,7 +238,7 @@ export default class Player extends Tofu implements StageActor {
 
     let candidates = (this.ge.queryModels(Enemy) as Tofu[]).concat(this.ge.queryModels(NPC));
     for (let candidate of candidates) {
-      if (candidate.ready && candidate.state != "dead") {
+      if (candidate.ready && candidate.state != TofuState.Dead) {
         const position = candidate.position;
         const ve = new Vector2(position.x, position.z).subtract([from.x, from.z]);
         candidate.extra["PlayerShotAngle"] = ve.angle(vs);
@@ -269,7 +268,7 @@ export default class Player extends Tofu implements StageActor {
     let needNotify = false;
 
     switch (this.state) {
-    case "alive":
+    case TofuState.Alive:
       if (this.ge.config.autoRecovery.enable) {
         this.recoveryTime += dt;
         if (this.ge.config.autoRecovery.interval < this.recoveryTime) {
@@ -283,15 +282,15 @@ export default class Player extends Tofu implements StageActor {
         }
       }
       break;
-    case "damage":
+    case TofuState.Damage:
       if (50 < now - this.stateChangedAt) {
-        this.changeState("alive");
+        this.changeState(TofuState.Alive);
         needNotify = true;
       }
       break;
-    case "dying":
+    case TofuState.Dying:
       if (1500 < now - this.stateChangedAt) {
-        this.changeState("dead");
+        this.changeState(TofuState.Dead);
         needNotify = true;
 
         this.dropAbility();
@@ -302,7 +301,7 @@ export default class Player extends Tofu implements StageActor {
         this.delegate.onDead();
       }
       break;
-    case "dead":
+    case TofuState.Dead:
       break;
     }
 
@@ -329,7 +328,7 @@ export default class Player extends Tofu implements StageActor {
       }
     }
 
-    if (this.ready && this.state != "dead") {
+    if (this.ready && this.state != TofuState.Dead) {
       const position = stage.applyGravity(this, this.position);
       if (position.y != this.lastPosition.y) {
         this.modelMatrix = Matrix4.fromTranslation(position);
@@ -342,7 +341,7 @@ export default class Player extends Tofu implements StageActor {
           this.collidedBy = null;
 
           this.dropAbility();
-          this.changeState("dead");
+          this.changeState(TofuState.Dead);
 
           this.delegate.onDead();
         }
@@ -355,7 +354,7 @@ export default class Player extends Tofu implements StageActor {
 
     const position = this.position;
 
-    if (this.state != "dead") {
+    if (this.state != TofuState.Dead) {
       const v = this.delegate.shotVector(position);
       if (v != null) {
         this.fire(position, v.add(position));
@@ -424,7 +423,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
   }
 
   makeStatusPacket() {
-    return StatusPacket.encode(this.player.modelMatrix, this.player.life, State2Number[this.player.state]);
+    return StatusPacket.encode(this.player.modelMatrix, this.player.life, this.player.state);
   }
 
   makeProfilePacket() {

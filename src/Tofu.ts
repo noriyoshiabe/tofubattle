@@ -10,24 +10,18 @@ import KillCountDisplay from './KillCountDisplay';
 import Ranking from './Ranking';
 import Stage from "./Stage";
 
-export type State = "alive" | "damage" | "dying" | "dead";
-export const State2Number: Record<State, number> = {
-  "alive": 0,
-  "damage": 1,
-  "dying": 2,
-  "dead": 3,
-};
-export const Number2State: Record<string, State> = {
-  "0": "alive",
-  "1": "damage",
-  "2": "dying",
-  "3": "dead",
-};
+export const TofuState = {
+  Alive: 0,
+  Damage: 1,
+  Dying: 2,
+  Dead: 3,
+} as const;
+export type TofuState = typeof TofuState[keyof typeof TofuState];
 
 export const LIFE_MAX = 100;
 
 export default abstract class Tofu extends Model {
-  state: State = "dead";
+  state: TofuState = TofuState.Dead;
   stateChangedAt: number = 0;
   life: number = LIFE_MAX;
   alpha: number = 0.0;
@@ -75,7 +69,7 @@ export default abstract class Tofu extends Model {
   }
 
   get canCollide() {
-    return this.ready && this.state != "dead";
+    return this.ready && this.state != TofuState.Dead;
   }
 
   update({now}: Engine) {
@@ -83,20 +77,20 @@ export default abstract class Tofu extends Model {
       this.alpha = 0.0;
     } else {
       switch (this.state) {
-      case "alive":
+      case TofuState.Alive:
         this.alpha = 1.0;
         break;
-      case "damage":
+      case TofuState.Damage:
         if (this.damage < 5) {
           this.alpha = 0.5;
         } else {
           this.alpha = 1.0
         }
         break;
-      case "dying":
+      case TofuState.Dying:
         this.alpha = 100 > now % 200 ? 0.0 : 1.0;
         break;
-      case "dead":
+      case TofuState.Dead:
         this.alpha = 0.0;
         break;
       }

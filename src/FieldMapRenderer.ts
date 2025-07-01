@@ -5,7 +5,7 @@ import FieldMap from "./FieldMap";
 import Stage from "./Stage";
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import { Path2D } from "./Path";
-import Tofu from "./Tofu";
+import Tofu, { TofuState } from "./Tofu";
 import Item from "./Item";
 import { AbilityType } from "./Ability";
 
@@ -60,7 +60,7 @@ class View implements HTMLRenderView<FieldMap> {
       this._stage = stage;
     }
 
-    const users: Tofu[] = ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready && u.state != "dead");
+    const users: Tofu[] = ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready && u.state != TofuState.Dead);
     const usersRemoved = new Set<Tofu>(Array.from(this.users.keys()));
 
     users.forEach((user) => {
@@ -79,7 +79,7 @@ class View implements HTMLRenderView<FieldMap> {
       el.style.transform = point.cssTranslate;
       el.style.backgroundColor = this.backgroundColorForUser(user);
 
-      if (user.state == "dying") {
+      if (user.state == TofuState.Dying) {
         el.classList.add("--blinking");
       } else {
         el.classList.remove("--blinking");

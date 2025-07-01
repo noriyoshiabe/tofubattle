@@ -9,6 +9,7 @@ import StageFactory from "./StageFactory";
 import Stage from "./Stage";
 import NPC from "./NPC";
 import Player from "./Player";
+import { TofuState } from "./Tofu";
 import type { PlayerObserver } from "./Player";
 import Model from "./Model";
 import Shot from "./Shot";
@@ -269,8 +270,8 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   onPlayerStateChange(player: Player) {
-    if (player.state == "dead") {
-      const another = this.npcs.find((p) => p != player && p.state != "dead");
+    if (player.state == TofuState.Dead) {
+      const another = this.npcs.find((p) => p != player && p.state != TofuState.Dead);
       if (another) {
         this.ctx.ge.camera.follow(another);
       }
