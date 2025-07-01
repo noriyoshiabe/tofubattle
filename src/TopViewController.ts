@@ -101,6 +101,9 @@ export default class TopViewController implements ViewController, PlayerObserver
     !router.current && this.connecting.classList.remove("--hidden");
     await this.update(++this.requestSeq);
     !router.current && this.connecting.classList.add("--hidden");
+
+    this.landscapeRecommendation.classList.remove("--active");
+    setTimeout(() => this.landscapeRecommendation.classList.add("--active"));
   }
 
   async viewWillDisappear() {

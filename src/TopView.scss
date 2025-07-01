@@ -131,7 +131,9 @@
     & > span {
       display: inline-block;
       transform: rotate(0);
+    }
 
+    &.--active > span {
       animation-duration: 4s;
       animation-name: landscape-rotate;
       animation-iteration-count: infinite;
@@ -162,6 +164,9 @@
     & > span > span {
       display: inline-block;
       transform: rotate(0);
+    }
+
+    &.--active > span > span {
       animation-duration: 4s;
       animation-name: landscape-shake;
       animation-iteration-count: infinite;
