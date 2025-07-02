@@ -27,6 +27,8 @@ export default abstract class Stage extends Model {
   tag: string = "Stage";
   yCoodinateForOutOfState: number = -10;
 
+  fieldYOffset: number = 0;
+
   yOffsetAccordingToXZ(_: Vector3) {
     return 0;
   }

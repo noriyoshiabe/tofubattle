@@ -200,7 +200,7 @@ export default class TopViewController implements ViewController, PlayerObserver
 
   onClickSwitchStage(_: Event) {
     this.stageId++;
-    if (3 < this.stageId) {
+    if (4 < this.stageId) {
       this.stageId = 1;
     }
 

@@ -19,13 +19,9 @@ export default class SpaceStage extends Stage {
   fieldPaths: Path3D[] = [
     new Path3D([
       [Bounds.minX, 0, Bounds.minZ],
-      [Bounds.minX, 0,           0],
       [Bounds.minX, 0, Bounds.maxZ],
-      [          0, 0, Bounds.maxZ],
       [Bounds.maxX, 0, Bounds.maxZ],
-      [Bounds.maxX, 0,           0],
       [Bounds.maxX, 0, Bounds.minZ],
-      [          0, 0, Bounds.minZ],
     ]),
   ];
   fieldHorizontalRadius: number = new Vector3(Bounds.minX, 0, Bounds.minZ).magnitude();

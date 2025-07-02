@@ -269,4 +269,8 @@ export class Matrix4 extends Float32Array {
   static fromScaling(v: Vector3Type) {
     return mat4.fromScaling(new Matrix4(), v) as Matrix4;
   }
+
+  static fromRotation(degree: number, axis: Vector3Type) {
+    return mat4.fromRotation(new Matrix4(),  glMatrix.toRadian(degree), axis) as Matrix4;
+  }
 }

@@ -56,6 +56,7 @@ class View implements HTMLRenderView<FieldMap> {
       this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
 
       this.field.style.clipPath = this.makePath(stage);
+      this.el.style.marginTop = stage.fieldYOffset + "px";
 
       this._stage = stage;
     }
