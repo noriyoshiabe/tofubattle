@@ -70,7 +70,7 @@ export default class SpaceStage extends Stage {
     return false;
   }
 
-  distanceToFallDown(position: Vector3): number {
+  distanceToFallDown(_: Vector3): number {
     return Infinity;
   }
 }
