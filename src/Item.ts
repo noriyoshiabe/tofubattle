@@ -39,9 +39,20 @@ export default class Item extends Model implements StageActor {
   ) {
     const id = randomBase62(8);
 
-    const gravityV = 1;
-    const horizontalV = Vector3.random(10)
-    horizontalV.y = 0;
+    let gravityV: number;
+    let horizontalV: Vector3;
+
+    const stage = ge.queryModelByTag<Stage>("Stage");
+    if (position.y < stage.yCoodinateForOutOfState) {
+      gravityV = 2;
+      position.y += stage.yCoodinateForOutOfState - position.y;
+      horizontalV = new Vector3(-position.x, 0, -position.z).normalize().scale(-stage.distanceToFallDown(position) + 10);
+      horizontalV.rotateY([0, 0, 0], Math.random() * 60 - 30);
+    } else {
+      gravityV = 1;
+      horizontalV = Vector3.random(10);
+      horizontalV.y = 0;
+    }
 
     const state = ItemState.Up;
 

@@ -446,9 +446,9 @@ class Encount_AttackState extends State<EncountState> {
 
     const stage = ctx.npc.queryStage();
     if (stage.hasFallDown()) {
-      const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc);
-      const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target)
-      if (npcDistanceToFallDown > targetDistanceToFallDown && 5 > stage.distanceToFallDown(this.parent.target)) {
+      const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc.position);
+      const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target.position)
+      if (npcDistanceToFallDown > targetDistanceToFallDown && 5 > stage.distanceToFallDown(this.parent.target.position)) {
         return new Encount_RammingState();
       }
     }
@@ -478,8 +478,8 @@ class Encount_RammingState extends State<EncountState> {
 
   update(ctx: NPCContext) {
     const stage = ctx.npc.queryStage();
-    const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc);
-    const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target)
+    const npcDistanceToFallDown = stage.distanceToFallDown(ctx.npc.position);
+    const targetDistanceToFallDown = stage.distanceToFallDown(this.parent.target.position)
     if (npcDistanceToFallDown < targetDistanceToFallDown) {
       return new Encount_AttackState();
     }

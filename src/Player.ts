@@ -337,6 +337,8 @@ export default class Player extends Tofu implements StageActor {
         if (stage.isOutOfStage(position)) {
           if (!this.killer && this.collidedBy) {
             this.killer = this.collidedBy;
+            const items = this.ge.queryModel(Items);
+            items.feed(position, AbilityType.None);
           }
           this.collidedBy = null;
 

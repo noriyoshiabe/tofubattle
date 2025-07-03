@@ -22,9 +22,10 @@ export default abstract class Stage extends Model {
   abstract isOutOfStage(p: Vector3): boolean;
   abstract randomWalk(actor: StageActor): Vector3;
   abstract hasFallDown(): boolean;
-  abstract distanceToFallDown(actor: StageActor): number;
+  abstract distanceToFallDown(position: Vector3): number;
 
   tag: string = "Stage";
+  yCoodinateForOutOfState: number = -10;
 
   yOffsetAccordingToXZ(_: Vector3) {
     return 0;

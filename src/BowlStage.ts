@@ -60,7 +60,7 @@ export default class BowlStage extends Stage {
 
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
-    return pHorizontal.magnitude() > Bounds.radius + 10 || -10 > p.y;
+    return pHorizontal.magnitude() > Bounds.radius + 10 || this.yCoodinateForOutOfState > p.y;
   }
 
   yOffsetAccordingToXZ(p: Vector3) {
@@ -81,8 +81,7 @@ export default class BowlStage extends Stage {
     return true;
   }
 
-  distanceToFallDown(actor: StageActor): number {
-    const position = actor.position;
+  distanceToFallDown(position: Vector3): number {
     return Bounds.radius - new Vector3(position.x, 0, position.z).magnitude();
   }
 }
