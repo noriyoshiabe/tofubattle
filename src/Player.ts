@@ -329,8 +329,10 @@ export default class Player extends Tofu implements StageActor {
     }
 
     if (this.ready && this.state != TofuState.Dead) {
-      const position = stage.applyGravity(this, this.position);
-      if (position.y != this.lastPosition.y) {
+      let position = this.position;
+      const prevY = position.y;
+      position = stage.applyGravity(this, position);
+      if (position.y != prevY) {
         this.modelMatrix = Matrix4.fromTranslation(position);
         needNotify = true;
 
