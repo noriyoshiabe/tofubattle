@@ -62,7 +62,7 @@ export default class RoomViewController implements ViewController, ServerObserve
       throw new RedirectError("/");
     }
 
-    Session.load(srv.roomId);
+    Session.load(roomId);
 
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId) {
