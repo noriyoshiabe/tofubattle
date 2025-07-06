@@ -42,6 +42,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   landscapeRecommendation = nullAs<HTMLElement>();
   fullscreen = nullAs<HTMLElement>();
 
+  router: Router;
   ctx: Context;
   requestSeq: number = 0;
   stageId: number = 1;
@@ -50,7 +51,8 @@ export default class TopViewController implements ViewController, PlayerObserver
   models: Model[] = [];
   npcInterval: number | null = null;
 
-  constructor(ctx: Context) {
+  constructor(router: Router, ctx: Context) {
+    this.router = router;
     this.ctx = ctx;
 
     this.el = elementFromHTML<HTMLElement>(html);
@@ -95,12 +97,12 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.ctx.ge.run();
   }
 
-  async viewDidAppear(router: Router) {
+  async viewDidAppear() {
     this.preview.appendChild(this.ctx.ge.el);
 
-    !router.current && this.connecting.classList.remove("--hidden");
+    !this.router.current && this.connecting.classList.remove("--hidden");
     await this.update(++this.requestSeq);
-    !router.current && this.connecting.classList.add("--hidden");
+    !this.router.current && this.connecting.classList.add("--hidden");
 
     this.landscapeRecommendation.classList.remove("--active");
     setTimeout(() => this.landscapeRecommendation.classList.add("--active"));

@@ -1,10 +1,5 @@
 import type { ViewController } from "./ViewController";
 
-type Route = {
-  pathname: string;
-  controller: ViewController;
-};
-
 export type State = {
   href: string;
 };
@@ -18,31 +13,29 @@ export class RedirectError extends Error {
 }
 
 export default class Router {
-  routeMap: Record<string, ViewController> = {};
+  routes: Record<string, ViewController> = {};
   current: ViewController | null = null;
   next: ViewController | null = null;
 
-  constructor(routes: Route[]) {
-    routes.forEach((r) => this.routeMap[r.pathname] = r.controller);
-
+  constructor() {
     window.document.addEventListener("click", this.onClickLink.bind(this), false);
     window.addEventListener("popstate", this.onPopState.bind(this), false);
   }
 
   async start() {
-    const controller = this.routeMap[location.pathname] || this.routeMap["*"];
+    const controller = this.routes[location.pathname] || this.routes["*"];
     if (!controller) {
       throw new Error("* is not defined in route map.");
     }
 
     try {
-      await controller.viewWillAppear?.(this);
+      await controller.viewWillAppear?.();
 
       document.body.appendChild(controller.el);
       const state: State = { href: location.href };
       window.history.replaceState(state, "", [location.pathname, location.search, location.hash].join(""));
 
-      await controller.viewDidAppear?.(this);
+      await controller.viewDidAppear?.();
 
       this.current = controller;
     } catch (e: unknown) {
@@ -51,9 +44,9 @@ export default class Router {
   }
 
   async transit(href: string, opt: { pop?: boolean, redirect?: boolean } = {}) {
-    const url = new URL(href);
+    const url = new URL(href, document.baseURI);
 
-    const next = this.routeMap[url.pathname] || this.routeMap["*"];
+    const next = this.routes[url.pathname] || this.routes["*"];
     if (!next) {
       throw new Error("* is not defined in route map.");
     }
@@ -71,14 +64,14 @@ export default class Router {
 
       this.next = next;
 
-      await this.current?.viewWillDisappear?.(this);
-      await next.viewWillAppear?.(this);
+      await this.current?.viewWillDisappear?.();
+      await next.viewWillAppear?.();
 
       this.current && document.body.removeChild(this.current.el);
       document.body.appendChild(next.el);
 
-      await this.current?.viewDidDisappear?.(this);
-      await next.viewDidAppear?.(this);
+      await this.current?.viewDidDisappear?.();
+      await next.viewDidAppear?.();
 
       this.current = next;
       this.next = null;
@@ -131,7 +124,7 @@ export default class Router {
   onRouteError(e: unknown) {
     if (e instanceof RedirectError) {
       (async () => {
-        await this.transit(location.origin + e.href, { redirect: true });
+        await this.transit(e.href, { redirect: true });
       })();
     } else {
       console.error(e);

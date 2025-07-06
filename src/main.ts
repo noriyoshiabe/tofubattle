@@ -7,8 +7,10 @@ import { createContext } from "./Context";
 
 const ctx = createContext();
 
-new Router([
-  { pathname: "/",     controller: new TopViewController(ctx),      },
-  { pathname: "/room", controller: new RoomViewController(ctx),     },
-  { pathname: "*",     controller: new NotFoundViewController(ctx), },
-]).start();
+const router = new Router();
+
+router.routes["/"] = new TopViewController(router, ctx);
+router.routes["/room"] = new RoomViewController(router, ctx);
+router.routes["*"] = new NotFoundViewController(router, ctx);
+
+router.start();

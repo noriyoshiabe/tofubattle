@@ -23,12 +23,14 @@ import { elementFromHTML, nullAs, bindAttributes, suppressMagnifierPopup } from 
 
 export default class RoomViewController implements ViewController, ServerObserver, PlayerObserver {
   el: HTMLElement;
+  router: Router;
   ctx: Context;
   settingModal: SettingModal;
   entryView: EntryView;
   fullscreen = nullAs<HTMLElement>();
 
-  constructor(ctx: Context) {
+  constructor(router: Router, ctx: Context) {
+    this.router = router;
     this.ctx = ctx;
 
     this.el = elementFromHTML<HTMLElement>(html);
@@ -106,7 +108,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.ge.uiView.el.appendChild(this.entryView.el);
   }
 
-  async viewWillDisappear(router: Router) {
+  async viewWillDisappear() {
     this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.srv.removeObserver(this);
 
@@ -119,13 +121,13 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.ge.uiView.roomId.innerText = "";
     this.ctx.ge.uiView.el.removeChild(this.entryView.el);
     
-    if (router.next instanceof TopViewController) {
-      router.next.stageId = this.ctx.srv.stageId;
+    if (this.router.next instanceof TopViewController) {
+      this.router.next.stageId = this.ctx.srv.stageId;
     }
   }
 
   onServerStageIdMismathed(srv: Server, stageId: number) {
-    location.href = `/room?s=${stageId}#${srv.roomId}`;
+    this.router.transit(`/room?s=${stageId}#${srv.roomId}`, { redirect: true });
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {
