@@ -1,10 +1,11 @@
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import Engine from "./Engine";
 import Axis from "./Axis";
-import BoardStageRenderer from "./BoardStageRenderer"
+import BoardStageRenderer from "./BoardStageRenderer";
 import { Path3D } from "./Path";
 import Stage from "./Stage";
 import type { StageActor } from "./Stage";
+import Knife from "./Knife";
 
 export const Bounds: {
   minX: number;
@@ -45,6 +46,7 @@ export default class BoardStage extends Stage {
     super(ge);
     this.rendererClass = BoardStageRenderer;
     this.appendChild(new Axis(ge));
+    this.appendChild(new Knife(ge));
 
     this.fieldPaths[0].points.forEach((p) => p.transformMat4(Bounds.rotateMatrix));
   }

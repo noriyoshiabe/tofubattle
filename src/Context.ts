@@ -6,6 +6,7 @@ import Config from "./Config";
 import SpaceStageRenderer from "./SpaceStageRenderer";
 import CircleStageRenderer from "./CircleStageRenderer";
 import BoardStageRenderer from "./BoardStageRenderer";
+import KnifeRenderer from "./KnifeRenderer";
 import BowlStageRenderer from "./BowlStageRenderer";
 import AxisRenderer from "./AxisRenderer";
 import ShotRenderer from "./ShotRenderer";
@@ -33,6 +34,7 @@ export function createContext(): Context {
   ge.registerRenderer(new SpaceStageRenderer(ge));
   ge.registerRenderer(new CircleStageRenderer(ge));
   ge.registerRenderer(new BoardStageRenderer(ge));
+  ge.registerRenderer(new KnifeRenderer(ge));
   ge.registerRenderer(new BowlStageRenderer(ge));
   ge.registerRenderer(new AxisRenderer(ge));
   ge.registerRenderer(new ShotRenderer(ge));

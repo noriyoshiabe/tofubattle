@@ -53,10 +53,12 @@ type GLTFStructuredJSONContent = {
   buffers: GLTFBuffer[];
 };
 
+type GLTFInfo = {
+  content: GLTFStructuredJSONContent;
+  buffer: ArrayBuffer;
+};
+
 declare module "*.glb" {
-  const value: {
-    content: GLTFStructuredJSONContent;
-    buffer: ArrayBuffer;
-  };
+  const value: GLTFInfo;
   export default value;
 }
