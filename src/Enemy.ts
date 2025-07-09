@@ -166,8 +166,6 @@ export default class Enemy extends Tofu {
       }
     }
 
-    this.collider.transform = this.modelMatrix;
-
     if (this.canCollide) {
       const player = this.ge.queryModel(Player);
       const collided = player.canCollide && this.collider.collideTo(player.collider);

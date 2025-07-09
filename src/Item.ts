@@ -109,7 +109,6 @@ export default class Item extends Model implements StageActor {
     this.appendChild(this.ability);
 
     this.collider = new SphereCollider(this, new Vector3(0, 0, 0), 0.5);
-    this.collider.transform = this.modelMatrix;
   }
 
   update(ge: Engine) {
@@ -136,8 +135,6 @@ export default class Item extends Model implements StageActor {
       if (this.state == ItemState.Bound && 0 == this.gravityV) {
         this.state = ItemState.Stop;
       }
-
-      this.collider.transform = this.modelMatrix;
     }
   }
 }

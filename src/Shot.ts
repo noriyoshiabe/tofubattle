@@ -1,7 +1,8 @@
-import { Vector3 } from "./Matrix";
+import { Vector3, Matrix4 } from "./Matrix";
 import Engine from "./Engine";
 import Model from "./Model";
 import { PointCollider } from "./Collider";
+import type { Collidable } from "./Collider";
 import Player from "./Player";
 import Stage from "./Stage";
 import Enemy, { Enemies } from "./Enemy";
@@ -19,8 +20,11 @@ export const BulletType = {
 };
 export type BulletType = typeof BulletType[keyof typeof BulletType];
 
-class Bullet {
+const identity = new Matrix4();
+
+class Bullet implements Collidable {
   position: Vector3;
+  modelMatrix: Matrix4 = identity;
   direction: Vector3;
   speed: number;
   type: BulletType;

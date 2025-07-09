@@ -1,51 +1,33 @@
 import { Vector3, Matrix4 } from "./Matrix";
 
+export interface Collidable {
+  modelMatrix: Matrix4;
+}
+
 export abstract class Collider {
-  target: object;
+  target: Collidable;
   velocity: number = 0;
 
-  abstract collideTo(c: Collider): boolean;
-  abstract collideToPoint(c: Collider): boolean;
-  abstract collideToAABB(c: Collider): boolean;
-  abstract collideToSphere(c: Collider): boolean;
-  abstract collideToPlane(c: Collider): boolean;
-
-  constructor(target: object) {
+  constructor(target: Collidable) {
     this.target = target;
   }
 
-  protected isCollidePoint2Point(p1: PointCollider, p2: PointCollider) {
-    return p1.position.equals(p2.position);
+  abstract collideTo(c: Collider): boolean;
+
+  collideToPoint(_: PointCollider): boolean {
+    throw new Error(`collideToPoint not inplemented on class ${this.constructor.name}`);
   }
 
-  protected isCollidePoint2AABB(p: PointCollider, a: AABBCollider) {
-    const pos = p.transformedPosition;
-    const min = a.transformedMin;
-    const max = a.transformedMax;
+  collideToSphere(_: SphereCollider): boolean {
+    throw new Error(`collideToSphere not inplemented on class ${this.constructor.name}`);
+  }
 
-    return min.x <= pos.x && pos.x <= max.x
-        && min.y <= pos.y && pos.y <= max.y
-        && min.z <= pos.z && pos.z <= max.z;
+  collideToPlane(_: PlaneCollider): boolean {
+    throw new Error(`collideToPlane not inplemented on class ${this.constructor.name}`);
   }
 
   protected isCollidePoint2Sphere(p: PointCollider, s: SphereCollider) {
     return p.transformedPosition.distance(s.transformedCenter) <= s.radius;
-  }
-
-  protected isCollidePoint2Plane(_p: PointCollider, _pl: PlaneCollider): boolean {
-    return false; // TODO
-  }
-
-  protected isCollideAABB2AABB(_c1: AABBCollider, _c2: AABBCollider) {
-    return false; // TODO
-  }
-
-  protected isCollideAABB2Sphere(_a: AABBCollider, _c: SphereCollider) {
-    return false; // TODO
-  }
-
-  protected isCollideAABB2Plane(_a: AABBCollider, _pl: PlaneCollider): boolean {
-    return false; // TODO
   }
 
   protected isCollideSphere2Sphere(s1: SphereCollider, s2: SphereCollider) {
@@ -100,98 +82,37 @@ export abstract class Collider {
 
     return true;
   }
-
-  protected isCollidePlane2Plane(_pl1: PlaneCollider, _pl2: PlaneCollider): boolean {
-    return false; // TODO
-  }
 }
 
 export class PointCollider extends Collider {
   position: Vector3;
-  transform: Matrix4;
 
-  constructor(target: object, position: Vector3) {
+  constructor(target: Collidable, position: Vector3) {
     super(target);
     this.position = position;
-    this.transform = new Matrix4();
   }
 
   get transformedPosition() {
-    return this.position.clone().transformMat4(this.transform);
+    return this.position.clone().transformMat4(this.target.modelMatrix);
   }
 
   collideTo(c: Collider): boolean {
     return c.collideToPoint(this);
   }
 
-  collideToPoint(c: Collider): boolean {
-    return this.isCollidePoint2Point(this, c as PointCollider);
-  }
-
-  collideToAABB(c: Collider): boolean {
-    return this.isCollidePoint2AABB(this, c as AABBCollider);
-  }
-
-  collideToSphere(c: Collider): boolean {
-    return this.isCollidePoint2Sphere(this, c as SphereCollider);
-  }
-
-  collideToPlane(c: Collider): boolean {
-    return this.isCollidePoint2Plane(this, c as PlaneCollider);
-  }
-}
-
-export class AABBCollider extends Collider {
-  min: Vector3;
-  max: Vector3;
-  transform: Matrix4;
-
-  constructor(target: object, center: Vector3, radius: number) {
-    super(target);
-    this.min = new Vector3(center.x - radius, center.y - radius, center.z - radius);
-    this.max = new Vector3(center.x + radius, center.y + radius, center.z + radius);
-    this.transform = new Matrix4();
-  }
-
-  collideTo(c: Collider): boolean {
-    return c.collideToAABB(this);
-  }
-
-  get transformedMin() {
-    return this.min.clone().transformMat4(this.transform);
-  }
-
-  get transformedMax() {
-    return this.max.clone().transformMat4(this.transform);
-  }
-
-  collideToPoint(c: Collider): boolean {
-    return this.isCollidePoint2AABB(c as PointCollider, this);
-  }
-
-  collideToAABB(c: Collider): boolean {
-    return this.isCollideAABB2AABB(this, c as AABBCollider);
-  }
-
-  collideToSphere(c: Collider): boolean {
-    return this.isCollideAABB2Sphere(this, c as SphereCollider);
-  }
-
-  collideToPlane(c: Collider): boolean {
-    return this.isCollideAABB2Plane(this, c as PlaneCollider);
+  collideToSphere(c: SphereCollider): boolean {
+    return this.isCollidePoint2Sphere(this, c);
   }
 }
 
 export class SphereCollider extends Collider {
   center: Vector3;
   radius: number;
-  transform: Matrix4;
 
-  constructor(target: object, center: Vector3, radius: number) {
+  constructor(target: Collidable, center: Vector3, radius: number) {
     super(target);
     this.center = center;
     this.radius = radius;
-    this.transform = new Matrix4();
   }
 
   collideTo(c: Collider): boolean {
@@ -199,36 +120,30 @@ export class SphereCollider extends Collider {
   }
 
   get transformedCenter() {
-    return this.center.clone().transformMat4(this.transform);
+    return this.center.clone().transformMat4(this.target.modelMatrix);
   }
 
-  collideToPoint(c: Collider): boolean {
-    return this.isCollidePoint2Sphere(c as PointCollider, this);
+  collideToPoint(c: PointCollider): boolean {
+    return this.isCollidePoint2Sphere(c, this);
   }
 
-  collideToAABB(c: Collider): boolean {
-    return this.isCollideAABB2Sphere(c as AABBCollider, this);
+  collideToSphere(c: SphereCollider): boolean {
+    return this.isCollideSphere2Sphere(this, c);
   }
 
-  collideToSphere(c: Collider): boolean {
-    return this.isCollideSphere2Sphere(this, c as SphereCollider);
-  }
-
-  collideToPlane(c: Collider): boolean {
-    return this.isCollideSphere2Plane(this, c as PlaneCollider);
+  collideToPlane(c: PlaneCollider): boolean {
+    return this.isCollideSphere2Plane(this, c);
   }
 }
 
 export class PlaneCollider extends Collider {
   points: Vector3[];
   normal: Vector3;
-  transform: Matrix4;
 
-  constructor(target: object, points: Vector3[]) {
+  constructor(target: Collidable, points: Vector3[]) {
     super(target);
     this.points = points;
     this.normal = points[0].clone().cross(points[1]).normalize();
-    this.transform = new Matrix4();
   }
 
   collideTo(c: Collider): boolean {
@@ -236,26 +151,14 @@ export class PlaneCollider extends Collider {
   }
 
   transformedPoint(index: number) {
-    return this.points[index].clone().transformMat4(this.transform);
+    return this.points[index].clone().transformMat4(this.target.modelMatrix);
   }
 
   get transformedNormal() {
-    return this.normal.clone().transformMat4(this.transform).normalize();
+    return this.normal.clone().transformMat4(this.target.modelMatrix).normalize();
   }
 
-  collideToPoint(c: Collider): boolean {
-    return this.isCollidePoint2Plane(c as PointCollider, this);
-  }
-
-  collideToAABB(c: Collider): boolean {
-    return this.isCollideAABB2Plane(c as AABBCollider, this);
-  }
-
-  collideToSphere(c: Collider): boolean {
-    return this.isCollideSphere2Plane(c as SphereCollider, this);
-  }
-
-  collideToPlane(c: Collider): boolean {
-    return this.isCollidePlane2Plane(this, c as PlaneCollider);
+  collideToSphere(c: SphereCollider): boolean {
+    return this.isCollideSphere2Plane(c, this);
   }
 }

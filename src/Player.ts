@@ -376,8 +376,6 @@ export default class Player extends Tofu implements StageActor {
       }
     }
 
-    this.collider.transform = this.modelMatrix;
-
     if (needNotify) {
       this.delegate.didUpdateStatus();
     }

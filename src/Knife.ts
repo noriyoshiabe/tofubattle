@@ -57,7 +57,6 @@ export default class Knife extends Model {
     }
 
     this.modelMatrix = Matrix4.fromTranslation([-50, 0, 0]).rotate(this.degree, [0, 0, 1]).translate([50, 0, this.z]);
-    this.collider.transform = this.modelMatrix;
 
     const player = ge.queryModel(Player);
     if (player) {
