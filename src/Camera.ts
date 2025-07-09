@@ -58,7 +58,7 @@ export default class Camera {
     if (gl.canvas.width < gl.canvas.height) {
       scale /= aspect;
     }
-    this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, 0, 100);
+    this.projectionMatrix.ortho(-scale * aspect, scale * aspect, -scale, scale, -100, 100);
     this.viewMatrix.lookAt(this.eye, this.center, [0, 1, 0]);
     this.projectViewMatrix.copy(this.projectionMatrix).multiply(this.viewMatrix);
   }
