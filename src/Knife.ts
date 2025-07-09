@@ -62,11 +62,15 @@ export default class Knife extends Model {
     const player = ge.queryModel(Player);
     if (player) {
       if (player.canCollide && this.collider.collideTo(player.collider)) {
+        const damage = Math.ceil((1 - player.collider.velocity) * 15);
+        player.endamage(damage, null);
       }
     }
 
     ge.queryModels(NPC).forEach((npc) => {
       if (npc.canCollide && this.collider.collideTo(npc.collider)) {
+        const damage = Math.ceil((1 - npc.collider.velocity) * 15);
+        npc.endamage(damage, null);
       }
     });
   }

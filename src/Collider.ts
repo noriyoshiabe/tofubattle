@@ -2,6 +2,7 @@ import { Vector3, Matrix4 } from "./Matrix";
 
 export abstract class Collider {
   target: object;
+  velocity: number = 0;
 
   abstract collideTo(c: Collider): boolean;
   abstract collideToPoint(c: Collider): boolean;
@@ -58,7 +59,7 @@ export abstract class Collider {
     const n = pl.transformedNormal;
     const length = n.dot(v);
 
-    if (s.radius < Math.abs(length)) {
+    if (s.radius <= Math.abs(length)) {
       return false;
     }
 
@@ -94,6 +95,8 @@ export abstract class Collider {
     if (!isEqualSign(c0, v3.cross(vs3))) {
       return false;
     }
+
+    s.velocity = pl.velocity = Math.abs(length) / s.radius;
 
     return true;
   }
