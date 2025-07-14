@@ -94,6 +94,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.setupPreview();
 
     this.ctx.ge.controller.enable = false;
+    this.ctx.ge.timeOffset = 0;
     this.ctx.ge.run();
   }
 

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"time"
 )
 
 type Message struct {
@@ -10,8 +11,9 @@ type Message struct {
 	From   string `json:"from"`
 	To     string `json:"to"`
 
-	UserInfo map[string]interface{} `json:"user_info"`
-	StageID  int                    `json:"stage_id"`
+	UserInfo   map[string]interface{} `json:"user_info"`
+	StageID    int                    `json:"stage_id"`
+	ClientTime int64                  `json:"client_time"`
 }
 
 func ParseMessage(raw string) (*Message, error) {
@@ -39,6 +41,15 @@ func RoomResponse(room *Room) string {
 	res["type"] = "room"
 	res["room"] = roomInfo
 
+	data, _ := json.Marshal(&res)
+	return string(data)
+}
+
+func TimeResponse(msg *Message) string {
+	res := make(map[string]interface{})
+	res["type"] = "time"
+	res["client_time"] = msg.ClientTime
+	res["server_time"] = time.Now().UnixMilli()
 	data, _ := json.Marshal(&res)
 	return string(data)
 }

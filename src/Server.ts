@@ -18,6 +18,12 @@ export type ServerRoomResponse = {
   }
 };
 
+export type ServerTimeResponse = {
+  type: string;
+  client_time: number;
+  server_time: number;
+};
+
 export type Message = {
   type: number;
   data: ArrayBuffer;
@@ -31,6 +37,7 @@ export interface ServerObserver {
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
   onServerPeerConnectionsConfirmed?(server: Server): void;
   onServerStageIdMismathed?(server: Server, stageId: number): void;
+  onServerTimeOffset?(server: Server, offset: number): void;
 };
 
 export default class Server implements PeerObserver, SettingObserver {
@@ -194,6 +201,11 @@ export default class Server implements PeerObserver, SettingObserver {
         nickname: this.setting.nickname,
       },
     });
+
+    this.send({
+      type: "time",
+      client_time: performance.timeOrigin + performance.now(),
+    });
   }
 
   private onWebSocketClose(e: Event) {
@@ -258,6 +270,15 @@ export default class Server implements PeerObserver, SettingObserver {
       break;
     case "config":
       Object.assign(this.config, message.config);
+      break;
+    case "time":
+      {
+        const response = message as ServerTimeResponse;
+        const currentTime = performance.timeOrigin + performance.now();
+        const serverTime = response.server_time + Math.round((currentTime - response.client_time) / 2);
+        const offset = serverTime - currentTime;
+        this._observers.forEach((o) => o.onServerTimeOffset?.(this, offset));
+      }
       break;
     case "leave":
       {

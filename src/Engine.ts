@@ -18,6 +18,8 @@ export default class Engine {
   uiView: UIView;
   now: number = 0;
   dt: number = 0;
+  timeOffset: number = 0;
+  ct: number = 0;
   renderers: Renderer[] = [];
   models: Model[] = [];
   modelsByClassName: Record<string, Model[] | undefined> = {};
@@ -132,6 +134,7 @@ export default class Engine {
 
       this.dt = timestamp - this.now;
       this.now = timestamp;
+      this.ct = performance.timeOrigin + this.now + this.timeOffset;
 
       gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -158,6 +161,7 @@ export default class Engine {
     }
 
     this.now = performance.now();
+    this.ct = performance.timeOrigin + this.now + this.timeOffset;
     this.requestID = requestAnimationFrame(render);
   }
 

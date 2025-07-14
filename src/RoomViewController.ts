@@ -126,6 +126,10 @@ export default class RoomViewController implements ViewController, ServerObserve
     }
   }
 
+  onServerTimeOffset(_srv: Server, offset: number) {
+    this.ctx.ge.timeOffset = offset;
+  }
+
   onServerStageIdMismathed(srv: Server, stageId: number) {
     this.router.transit(`/room?s=${stageId}#${srv.roomId}`, { redirect: true });
   }
