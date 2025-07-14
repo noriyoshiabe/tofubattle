@@ -11,10 +11,6 @@ import gltf from "./assets/Knife.glb";
 export { gltf };
 
 export default class Knife extends Model {
-  degree: number = 0;
-  degreeDirection: number = +1;
-  z: number = 0;
-  zDirection: number = +1;
   collider: PlaneCollider;
 
   constructor(ge: Engine) {
@@ -33,30 +29,10 @@ export default class Knife extends Model {
   }
 
   update(ge: Engine) {
-    this.degree += ge.dt / 100 * 45 * this.degreeDirection;
+    const degree = this.degreeForClock(ge.ct);
+    const z = this.zForClock(ge.ct);
 
-    if (45 <= this.degree) {
-      this.degree = 45;
-      this.degreeDirection = -1;
-    }
-
-    if (0 >= this.degree) {
-      this.degree = 0;
-      this.degreeDirection = +1;
-    }
-
-    this.z += ge.dt / 1000 * 10 * this.zDirection;
-
-    if (Bounds.maxZ <= this.z) {
-      this.z = Bounds.maxZ;
-      this.zDirection = -1;
-    }
-    if (Bounds.minZ >= this.z) {
-      this.z = Bounds.minZ;
-      this.zDirection = +1;
-    }
-
-    this.modelMatrix = Matrix4.fromTranslation([-50, 0, 0]).rotate(this.degree, [0, 0, 1]).translate([50, 0, this.z]);
+    this.modelMatrix = Matrix4.fromTranslation([-50, 0, 0]).rotate(degree, [0, 0, 1]).translate([50, 0, z]);
 
     const player = ge.queryModel(Player);
     if (player) {
@@ -72,5 +48,33 @@ export default class Knife extends Model {
         npc.endamage(damage, null);
       }
     });
+  }
+
+  degreeForClock(ct: number) {
+    const t = ct % 250;
+    const r = t % 100 / 100;
+
+    if (t < 100) {
+      return 45 * r;
+    } else if (t < 200) {
+      return 45 - 45 * r;
+    } else {
+      return 0;
+    }
+  }
+
+  zForClock(ct: number) {
+    const t = ct % 8000;
+    const r = t % 2000 / 2000;
+
+    if (t < 2000) {
+      return Bounds.maxZ * r
+    } else if (t < 4000) {
+      return Bounds.maxZ - Bounds.maxZ * r;
+    } else if (t < 6000) {
+      return Bounds.minZ * r;
+    } else {
+      return Bounds.minZ - Bounds.minZ * r;
+    }
   }
 }
