@@ -34,18 +34,24 @@ export default class Knife extends Model {
 
     this.modelMatrix = Matrix4.fromTranslation([-50, 0, 0]).rotate(degree, [0, 0, 1]).translate([50, 0, z]);
 
+    const elappsedDamageInterval = (m: Model) => {
+      return 100 < ge.now - (m.extra["KnifeDamagedAt"] ?? 0);
+    }
+
     const player = ge.queryModel(Player);
     if (player) {
-      if (player.canCollide && this.collider.collideTo(player.collider)) {
+      if (player.canCollide && elappsedDamageInterval(player) && this.collider.collideTo(player.collider)) {
         const damage = Math.ceil((1 - player.collider.velocity) * 15);
         player.endamage(damage, null);
+        player.extra["KnifeDamagedAt"] = ge.now;
       }
     }
 
     ge.queryModels(NPC).forEach((npc) => {
-      if (npc.canCollide && this.collider.collideTo(npc.collider)) {
+      if (npc.canCollide && elappsedDamageInterval(npc) && this.collider.collideTo(npc.collider)) {
         const damage = Math.ceil((1 - npc.collider.velocity) * 15);
         npc.endamage(damage, null);
+        npc.extra["KnifeDamagedAt"] = ge.now;
       }
     });
   }
