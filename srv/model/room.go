@@ -1,4 +1,4 @@
-package main
+package model
 
 import (
 	"maps"
@@ -6,9 +6,6 @@ import (
 	"sync"
 	"time"
 )
-
-var rooms = make(map[string]*Room)
-var muRooms sync.Mutex
 
 type Room struct {
 	ID          string
@@ -18,6 +15,9 @@ type Room struct {
 	clients     map[string]*Client
 	mu          sync.Mutex
 }
+
+var rooms = make(map[string]*Room)
+var muRooms sync.Mutex
 
 func NewRoom(id string, stageID int) *Room {
 	r := Room{ID: id, StageID: stageID, Created: time.Now()}

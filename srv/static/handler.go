@@ -1,7 +1,8 @@
-package main
+package static
 
 import (
 	"net/http"
+	"os"
 	"path"
 )
 
@@ -10,7 +11,9 @@ type fileHandler struct {
 	fs   http.Handler
 }
 
-func FileServer(root http.FileSystem) http.Handler {
+func Handler() http.Handler {
+	root := http.Dir(os.Getenv("STATIC_DIR"))
+
 	return &fileHandler{
 		root: root,
 		fs:   http.FileServer(root),

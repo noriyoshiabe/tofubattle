@@ -1,10 +1,13 @@
-package main
+package model
 
 import (
 	"encoding/json"
+	"fmt"
 	"gopkg.in/yaml.v3"
 	"os"
 )
+
+var config *Config
 
 type Config struct {
 	Player struct {
@@ -34,30 +37,36 @@ type Config struct {
 	} `json:"autoRecovery" yaml:"AutoRecovery"`
 }
 
-func (c *Config) Load() {
-	file, err := os.ReadFile("./config.yaml")
-
-	if err != nil {
-		log.Error("os.ReadFile() failed.", "err", err)
-		goto Reset
-	}
-
-	err = yaml.Unmarshal(file, c)
-	if err != nil {
-		log.Error("yaml.Unmarshal() failed.", "err", err)
-		goto Reset
-	}
-
-	return
-
-Reset:
-	c.Reset()
+func ConfigInstance() *Config {
+	return config
 }
 
-func (c *Config) Save() {
+func LoadConfig() error {
+	config = &Config{}
+
+	file, err := os.ReadFile("./config.yaml")
+	if err != nil {
+		err = fmt.Errorf("os.ReadFile() failed. err=%w", err)
+		goto Reset
+	}
+
+	err = yaml.Unmarshal(file, config)
+	if err != nil {
+		err = fmt.Errorf("yaml.Unmarshal() failed. err=%w", err)
+		goto Reset
+	}
+
+	return nil
+
+Reset:
+	config.Reset()
+	return err
+}
+
+func (c *Config) Save() error {
 	file, err := os.Create("./config.yaml")
 	if err != nil {
-		log.Error("os.Create() failed.", "err", err)
+		return fmt.Errorf("os.Create() failed. err=%w", err)
 	}
 	defer file.Close()
 
@@ -66,8 +75,10 @@ func (c *Config) Save() {
 
 	err = encoder.Encode(c)
 	if err != nil {
-		log.Error("encoder.Encode() failed.", "err", err)
+		return fmt.Errorf("encoder.Encode() failed. err=%w", err)
 	}
+
+	return nil
 }
 
 func (c *Config) Reset() {

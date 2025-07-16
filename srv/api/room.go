@@ -1,22 +1,18 @@
-package main
+package api
 
 import (
 	"encoding/json"
 	"maps"
 	"net/http"
 	"sort"
+
+	"tofu/model"
 )
 
-func apiHandler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/rooms/{room_id}", apiRoom)
-	return mux
-}
+func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
+	var clients []*model.Client
 
-func apiRoom(w http.ResponseWriter, r *http.Request) {
-	var clients []*Client
-
-	room := FindRoom(r.PathValue("room_id"))
+	room := model.FindRoom(r.PathValue("room_id"))
 	if room != nil {
 		clients = room.AllClients()
 	}
