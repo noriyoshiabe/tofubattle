@@ -6,27 +6,75 @@ import (
 )
 
 type Message struct {
-	Type   string `json:"type"`
-	RoomID string `json:"room_id"`
-	From   string `json:"from"`
-	To     string `json:"to"`
+	Type string `json:"type"`
+	From string `json:"from"`
+	Raw  string `json:"-"`
+}
 
-	UserInfo   map[string]interface{} `json:"user_info"`
-	StageID    int                    `json:"stage_id"`
-	ClientTime int64                  `json:"client_time"`
+type EnterMessage struct {
+	Type     string                 `json:"type"`
+	From     string                 `json:"from"`
+	RoomID   string                 `json:"room_id"`
+	StageID  int                    `json:"stage_id"`
+	UserInfo map[string]interface{} `json:"user_info"`
+}
+
+type TimeMessage struct {
+	Type       string `json:"type"`
+	From       string `json:"from"`
+	ClientTime int64  `json:"client_time"`
+	ServerTime int64  `json:"server_time"`
+}
+
+type UserInfoMessage struct {
+	Type     string                 `json:"type"`
+	From     string                 `json:"from"`
+	UserInfo map[string]interface{} `json:"user_info"`
+}
+
+type RelayMessage struct {
+	Type string `json:"type"`
+	From string `json:"from"`
+	To   string `json:"to"`
 }
 
 func ParseMessage(raw string) (*Message, error) {
-	var ret Message
-	err := json.Unmarshal([]byte(raw), &ret)
+	var msg Message
+	err := json.Unmarshal([]byte(raw), &msg)
 	if err != nil {
 		return nil, err
 	}
-	return &ret, err
+
+	msg.Raw = raw
+	return &msg, nil
 }
 
 func (m *Message) IsValid() bool {
-	return m.From != "" || m.Type != "" || m.RoomID != ""
+	return m.Type != "" || m.From != ""
+}
+
+func (m *Message) EnterMessage() *EnterMessage {
+	var msg EnterMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
+func (m *Message) TimeMessage() *TimeMessage {
+	var msg TimeMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
+func (m *Message) UserInfoMessage() *UserInfoMessage {
+	var msg UserInfoMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
+func (m *Message) RelayMessage() *RelayMessage {
+	var msg RelayMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
 }
 
 func RoomResponse(room *Room) string {
@@ -45,7 +93,7 @@ func RoomResponse(room *Room) string {
 	return string(data)
 }
 
-func TimeResponse(msg *Message) string {
+func TimeResponse(msg *TimeMessage) string {
 	res := make(map[string]interface{})
 	res["type"] = "time"
 	res["client_time"] = msg.ClientTime

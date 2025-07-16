@@ -9,6 +9,7 @@ import (
 )
 
 type wsHandler struct{}
+type messageHandler func(*model.Client, *model.Message)
 
 func Handler() http.Handler {
 	handler := wsHandler{}
@@ -47,70 +48,37 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			continue
 		}
 
-		switch message.Type {
-		case "enter":
+		if client.ID == "" {
 			client.ID = message.From
-			client.UpdateUserInfo(message.UserInfo)
-
-			room := model.FindOrCreateRoom(message.RoomID, message.StageID)
-			if old := room.FindClient(client.ID); old != nil {
-				room.Leave(old)
-			}
-
-			msg := model.RoomResponse(room)
-			err := websocket.Message.Send(client.Conn, msg)
-			if err != nil {
-				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
-			}
-
-			msg = model.ConfigInstance().ToMessage()
-			err = websocket.Message.Send(client.Conn, msg)
-			if err != nil {
-				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
-			}
-
-			room.Enter(client)
-		case "time":
-			msg := model.TimeResponse(message)
-			err := websocket.Message.Send(client.Conn, msg)
-			if err != nil {
-				log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "msg", msg)
-			}
-			continue
-		case "user_info":
-			client.UpdateUserInfo(message.UserInfo)
-			continue
-		default:
-			if client.Room == nil {
-				log.Warn("Invalid message before enter room.", "msg", rawMessage, "client", client)
-				continue
-			}
 		}
 
-		if message.To != "" {
-			if clientTo := client.Room.FindClient(message.To); clientTo == nil {
-				continue
-			} else {
-				log.Debug("Unicast message.", "to", clientTo.ID, "msg", rawMessage)
-
-				err := websocket.Message.Send(clientTo.Conn, rawMessage)
-				if err != nil {
-					log.Error("websocket.Message.Send() failed on unicast.", "to", clientTo.ID, "err", err, "msg", rawMessage)
-				}
-			}
-		} else {
-			for _, clientTo := range client.Room.OtherClients(client.ID) {
-				log.Debug("Broadcast message.", "to", clientTo.ID)
-
-				err := websocket.Message.Send(clientTo.Conn, rawMessage)
-				if err != nil {
-					log.Error("websocket.Message.Send() failed on broadcast.", "to", clientTo.ID, "err", err, "msg", rawMessage)
-				}
-			}
+		handlersMap := map[string][]messageHandler{
+			"enter": {
+				h.Enter,
+				h.Relay,
+			},
+			"time": {
+				h.Time,
+			},
+			"user_info": {
+				h.UserInfo,
+			},
+			"leave": {
+				h.Relay,
+				h.Leave,
+			},
+			"*": {
+				h.Relay,
+			},
 		}
 
-		if message.Type == "leave" {
-			client.Room.Leave(client)
+		handlers, ok := handlersMap[message.Type]
+		if !ok {
+			handlers = handlersMap["*"]
+		}
+
+		for _, handler := range handlers {
+			handler(client, message)
 		}
 	}
 }
