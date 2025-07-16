@@ -100,12 +100,10 @@ func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func broadcastConfig(msg string) {
-	for _, room := range model.AllRooms() {
-		for _, client := range room.AllClients() {
-			err := websocket.Message.Send(client.Conn, msg)
-			if err != nil {
-				log.Error("websocket.Message.Send() failed on broadcast config.", "to", client.ID, "err", err)
-			}
+	for _, client := range model.AllClients() {
+		err := websocket.Message.Send(client.Conn, msg)
+		if err != nil {
+			log.Error("websocket.Message.Send() failed on broadcast config.", "to", client.ID, "err", err)
 		}
 	}
 }

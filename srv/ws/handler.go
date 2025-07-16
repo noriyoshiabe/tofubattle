@@ -27,9 +27,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		if err != nil {
 			if err.Error() == "EOF" {
 				log.Info("Disconnected.", "client", client)
-				if client.Room != nil {
-					client.Room.Leave(client)
-				}
+				client.Destroy()
 				break
 			} else {
 				log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)

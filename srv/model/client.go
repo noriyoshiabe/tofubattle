@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"golang.org/x/net/websocket"
 	"maps"
+	"slices"
+	"sync"
 	"time"
 )
 
@@ -18,6 +20,9 @@ type Client struct {
 	UserInfo  map[string]interface{}
 }
 
+var clients = make(map[string]*Client)
+var muClients sync.Mutex
+
 func NewClient(conn *websocket.Conn) *Client {
 	userAgent := ""
 	arr, _ := conn.Request().Header["User-Agent"]
@@ -25,7 +30,7 @@ func NewClient(conn *websocket.Conn) *Client {
 		userAgent = arr[0]
 	}
 
-	return &Client{
+	client := &Client{
 		Conn:      conn,
 		Session:   fmt.Sprintf("%p", conn),
 		IPAddress: conn.Request().RemoteAddr,
@@ -33,6 +38,22 @@ func NewClient(conn *websocket.Conn) *Client {
 		Connected: time.Now(),
 		UserInfo:  make(map[string]interface{}),
 	}
+
+	muClients.Lock()
+	clients[client.Session] = client
+	muClients.Unlock()
+
+	return client
+}
+
+func (c *Client) Destroy() {
+	if c.Room != nil {
+		c.Room.Leave(c)
+	}
+
+	muClients.Lock()
+	delete(clients, c.Session)
+	muClients.Unlock()
 }
 
 func (c *Client) String() string {
@@ -45,4 +66,11 @@ func (c *Client) String() string {
 
 func (c *Client) UpdateUserInfo(userInfo map[string]interface{}) {
 	maps.Copy(c.UserInfo, userInfo)
+}
+
+func AllClients() []*Client {
+	muClients.Lock()
+	ret := slices.Collect(maps.Values(clients))
+	muClients.Unlock()
+	return ret
 }
