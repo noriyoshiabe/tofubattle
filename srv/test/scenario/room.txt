@@ -1,0 +1,37 @@
+client new
+client room_id AAAA
+client stage_id 2
+client nickname hoge
+connect
+send enter
+wait 100
+
+client new
+client room_id AAAA
+client nickname hogehoge
+connect
+send enter
+send time
+wait 100
+
+admin rooms
+admin room AAAA clients
+
+client nickname hogehogehoge
+send user_info
+send dummy
+
+wait 100
+admin room AAAA clients
+
+send leave
+disconnect
+
+admin room AAAA clients
+
+client select 1
+
+send leave
+disconnect
+
+admin room AAAA clients
