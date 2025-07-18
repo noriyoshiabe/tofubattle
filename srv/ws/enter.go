@@ -11,9 +11,15 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) {
 	msg := message.EnterMessage()
 	client.UpdateUserInfo(msg.UserInfo)
 
-	room := model.FindOrCreateRoom(msg.RoomID, msg.StageID)
+	room, created := model.FindOrCreateRoom(msg.RoomID, msg.StageID, msg.Matching)
 	if old := room.FindClient(client.ID); old != nil {
 		room.Leave(old)
+	}
+
+	if room.Matching && created {
+		h.match.WithLock(func() {
+			h.match.AddRoomForStage(room.StageID, room)
+		})
 	}
 
 	res := model.RoomResponse(room)

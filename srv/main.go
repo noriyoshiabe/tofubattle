@@ -24,10 +24,12 @@ func main() {
 		log.Warn("model.LoadConfig() failed.", "err", err)
 	}
 
-	http.Handle("/ws", ws.Handler())
+	match := model.NewMatch()
+
+	http.Handle("/ws", ws.Handler(match))
 	http.Handle("/", middleware.Logging(static.Handler()))
 	http.Handle("/api/", middleware.Logging(api.Handler()))
-	http.Handle("/admin/", middleware.Logging(admin.Handler()))
+	http.Handle("/admin/", middleware.Logging(admin.Handler(match)))
 
 	err = http.ListenAndServe(":"+port, nil)
 	if err != nil {

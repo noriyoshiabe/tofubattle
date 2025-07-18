@@ -16,6 +16,7 @@ type Client struct {
 	Nickname string
 	RoomID   string
 	StageID  string
+	Matching bool
 	ws       *websocket.Conn
 }
 
@@ -60,8 +61,8 @@ func (c *Client) Disconnect() {
 
 func (c *Client) recvLoop() {
 	for {
-		var msg string
-		err := websocket.Message.Receive(c.ws, &msg)
+		var raw string
+		err := websocket.Message.Receive(c.ws, &raw)
 		if err != nil {
 			if err.Error() == "EOF" {
 				log.Printf("[%s] disconncectd.", c.ID)
@@ -73,7 +74,17 @@ func (c *Client) recvLoop() {
 			c.ws = nil
 			break
 		}
-		log.Printf("[%s] recv: %s\n", c.ID, msg)
+
+		log.Printf("[%s] recv: %s\n", c.ID, raw)
+
+		var msg map[string]interface{}
+		_ = json.Unmarshal([]byte(raw), &msg)
+
+		switch msg["type"] {
+		case "match":
+			c.RoomID = msg["room_id"].(string)
+			log.Printf("[%s] set room_id. %+v", c.ID, c)
+		}
 	}
 }
 
@@ -91,6 +102,10 @@ func (c *Client) Enter() {
 		"user_info": map[string]interface{}{
 			"nickname": c.Nickname,
 		},
+	}
+
+	if c.Matching {
+		msg["matching"] = true
 	}
 
 	data, _ := json.Marshal(&msg)
@@ -146,6 +161,27 @@ func (c *Client) Leave() {
 	msg := map[string]interface{}{
 		"type": "leave",
 		"from": c.ID,
+	}
+
+	data, _ := json.Marshal(&msg)
+
+	log.Printf("[%s] send: %s\n", c.ID, string(data))
+	websocket.Message.Send(c.ws, data)
+}
+
+func (c *Client) Match() {
+	if c.ws == nil {
+		log.Printf("[%s] not connected.", c.ID)
+		return
+	}
+
+	msg := map[string]interface{}{
+		"type":     "match",
+		"from":     c.ID,
+		"stage_id": c.StageID,
+		"user_info": map[string]interface{}{
+			"nickname": c.Nickname,
+		},
 	}
 
 	data, _ := json.Marshal(&msg)

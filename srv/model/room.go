@@ -12,28 +12,34 @@ type Room struct {
 	StageID     string
 	Created     time.Time
 	ClientCount int
-	clients     map[string]*Client
-	mu          sync.Mutex
+	Matching    bool
+
+	clients map[string]*Client
+	mu      sync.Mutex
 }
 
 var rooms = make(map[string]*Room)
 var muRooms sync.Mutex
 
-func NewRoom(id string, stageID string) *Room {
-	r := Room{ID: id, StageID: stageID, Created: time.Now()}
+func NewRoom(id string, stageID string, matching bool) *Room {
+	r := Room{ID: id, StageID: stageID, Matching: matching, Created: time.Now()}
 	r.clients = make(map[string]*Client)
 	return &r
 }
 
-func FindOrCreateRoom(id string, stageID string) *Room {
+func FindOrCreateRoom(id string, stageID string, matching bool) (*Room, bool) {
+	created := false
+
 	muRooms.Lock()
 	room, ok := rooms[id]
 	if !ok {
-		room = NewRoom(id, stageID)
+		room = NewRoom(id, stageID, matching)
 		rooms[id] = room
+		created = true
 	}
 	muRooms.Unlock()
-	return room
+
+	return room, created
 }
 
 func FindRoom(id string) *Room {
@@ -63,9 +69,10 @@ func (r *Room) Leave(c *Client) {
 	if len(r.clients) == 0 {
 		muRooms.Lock()
 		delete(rooms, r.ID)
-		r.ClientCount = len(r.clients)
 		muRooms.Unlock()
 	}
+
+	r.ClientCount = len(r.clients)
 
 	r.mu.Unlock()
 }

@@ -8,11 +8,14 @@ import (
 	"tofu/model"
 )
 
-type wsHandler struct{}
+type wsHandler struct {
+	match *model.Match
+}
+
 type messageHandler func(*model.Client, *model.Message)
 
-func Handler() http.Handler {
-	handler := wsHandler{}
+func Handler(match *model.Match) http.Handler {
+	handler := wsHandler{match: match}
 	return websocket.Handler(handler.Connection)
 }
 
@@ -28,7 +31,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		if err != nil {
 			if err.Error() == "EOF" {
 				log.Info("Disconnected.", "client", client)
-				client.Destroy()
+				h.OnDisconnected(client)
 				break
 			} else {
 				log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
@@ -66,6 +69,9 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			"leave": {
 				h.Relay,
 				h.Leave,
+			},
+			"match": {
+				h.Match,
 			},
 			"*": {
 				h.Relay,

@@ -88,6 +88,25 @@ func (c *CLI) client(args []string) {
 				log.Printf("[%s] set stage_id. %+v", c.Client.ID, c.Client)
 			}
 		}
+	case "matching":
+		if c.Client == nil {
+			log.Printf("Client not selected.")
+		} else {
+			if 2 > len(args) {
+				log.Printf("args for matching is required.")
+			} else {
+				switch args[1] {
+				case "true":
+					c.Client.Matching = true
+					log.Printf("[%s] set matching true. %+v", c.Client.ID, c.Client)
+				case "false":
+					c.Client.Matching = false
+					log.Printf("[%s] set matching false. %+v", c.Client.ID, c.Client)
+				default:
+					log.Printf("Invalid value for matching command: %s", args[1])
+				}
+			}
+		}
 	default:
 		log.Printf("Unknown client command: %s", args[0])
 	}
@@ -129,6 +148,8 @@ func (c *CLI) send(args []string) {
 		c.Client.UserInfo()
 	case "leave":
 		c.Client.Leave()
+	case "match":
+		c.Client.Match()
 	case "dummy":
 		c.Client.Dummy()
 	default:
@@ -163,6 +184,8 @@ func (c *CLI) admin(args []string) {
 		default:
 			log.Printf("Invalid args count for admin command. len(args): %d", len(args))
 		}
+	case "match":
+		c.Admin.Match()
 	}
 }
 

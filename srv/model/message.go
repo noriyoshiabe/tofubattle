@@ -17,6 +17,7 @@ type EnterMessage struct {
 	From     string                 `json:"from"`
 	RoomID   string                 `json:"room_id"`
 	StageID  string                 `json:"stage_id"`
+	Matching bool                   `json:"matching"`
 	UserInfo map[string]interface{} `json:"user_info"`
 }
 
@@ -37,6 +38,13 @@ type RelayMessage struct {
 	Type string `json:"type"`
 	From string `json:"from"`
 	To   string `json:"to"`
+}
+
+type MatchMessage struct {
+	Type     string                 `json:"type"`
+	From     string                 `json:"from"`
+	StageID  string                 `json:"stage_id"`
+	UserInfo map[string]interface{} `json:"user_info"`
 }
 
 func ParseMessage(raw string) (*Message, error) {
@@ -97,6 +105,12 @@ func (m *Message) RelayMessage() *RelayMessage {
 	return &msg
 }
 
+func (m *Message) MatchMessage() *MatchMessage {
+	var msg MatchMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
 func RoomResponse(room *Room) string {
 	clientIDs := room.AllClientIDs()
 
@@ -118,6 +132,21 @@ func TimeResponse(msg *TimeMessage) string {
 	res["type"] = "time"
 	res["client_time"] = msg.ClientTime
 	res["server_time"] = time.Now().UnixMilli()
+	data, _ := json.Marshal(&res)
+	return string(data)
+}
+
+func MatchResponse(roomID string) string {
+	res := make(map[string]interface{})
+	res["type"] = "match"
+	res["room_id"] = roomID
+	data, _ := json.Marshal(&res)
+	return string(data)
+}
+
+func MatchWaitingResponse() string {
+	res := make(map[string]interface{})
+	res["type"] = "match_waiting"
 	data, _ := json.Marshal(&res)
 	return string(data)
 }

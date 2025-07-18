@@ -18,6 +18,10 @@ type Client struct {
 	UserAgent string
 	Connected time.Time
 	UserInfo  map[string]interface{}
+	MatchInfo struct {
+		Waiting bool
+		StageID string
+	}
 }
 
 var clients = make(map[string]*Client)
