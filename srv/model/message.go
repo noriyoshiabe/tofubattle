@@ -2,13 +2,14 @@ package model
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
 type Message struct {
-	Type string `json:"type"`
-	From string `json:"from"`
-	Raw  string `json:"-"`
+	Type string
+	From string
+	Raw  string
 }
 
 type EnterMessage struct {
@@ -40,12 +41,31 @@ type RelayMessage struct {
 
 func ParseMessage(raw string) (*Message, error) {
 	var msg Message
-	err := json.Unmarshal([]byte(raw), &msg)
-	if err != nil {
-		return nil, err
+
+	r := strings.NewReader(raw)
+	decoder := json.NewDecoder(r)
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return nil, err
+		}
+
+		switch token {
+		case "type":
+			err := decoder.Decode(&msg.Type)
+			if err != nil {
+				return nil, err
+			}
+		case "from":
+			err := decoder.Decode(&msg.From)
+			if err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	msg.Raw = raw
+
 	return &msg, nil
 }
 
