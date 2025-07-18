@@ -89,3 +89,12 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		}
 	}
 }
+
+func (h *wsHandler) SendMessage(client *model.Client, msg string) {
+	log.Debug("Send message", "msg", msg, "client", client)
+
+	err := websocket.Message.Send(client.Conn, msg)
+	if err != nil {
+		log.Error("websocket.Message.Send() failed.", "to", client.ID, "err", err, "msg", msg)
+	}
+}

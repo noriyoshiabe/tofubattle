@@ -1,11 +1,9 @@
 package ws
 
 import (
-	"golang.org/x/net/websocket"
 	"maps"
 	"time"
 
-	"tofu/middleware/log"
 	"tofu/model"
 )
 
@@ -31,10 +29,7 @@ func (h *wsHandler) WatchLoop() {
 						h.match.RemoveClientFromReception(stageID)
 
 						res := model.MatchResponse(room.ID)
-						err := websocket.Message.Send(client.Conn, res)
-						if err != nil {
-							log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "res", res)
-						}
+						h.SendMessage(client, res)
 					}
 				}
 			})
@@ -54,10 +49,7 @@ func (h *wsHandler) WatchLoop() {
 						room.Leave(client)
 
 						res := model.MatchFinishResponse()
-						err := websocket.Message.Send(client.Conn, res)
-						if err != nil {
-							log.Error("websocket.Message.Send() failed on unicast.", "to", client.ID, "err", err, "res", res)
-						}
+						h.SendMessage(client, res)
 					}
 
 					h.match.RemoveRoomForStage(stageID, room)

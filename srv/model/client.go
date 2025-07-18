@@ -19,8 +19,8 @@ type Client struct {
 	Connected time.Time
 	UserInfo  map[string]interface{}
 	MatchInfo struct {
-		Waiting bool
-		StageID string
+		Waiting bool   `json:",omitempty"`
+		StageID string `json:",omitempty"`
 	}
 }
 
