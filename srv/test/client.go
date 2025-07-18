@@ -65,9 +65,9 @@ func (c *Client) recvLoop() {
 		err := websocket.Message.Receive(c.ws, &raw)
 		if err != nil {
 			if err.Error() == "EOF" {
-				log.Printf("[%s] disconncectd.", c.ID)
+				log.Printf("[%s] disconnected.", c.ID)
 			} else if strings.Contains(err.Error(), "use of closed network connection") {
-				log.Printf("[%s] disconncectd.", c.ID)
+				log.Printf("[%s] disconnected.", c.ID)
 			} else {
 				log.Printf("[%s] recv: err=%v\n", c.ID, err)
 			}
@@ -84,6 +84,9 @@ func (c *Client) recvLoop() {
 		case "match":
 			c.RoomID = msg["room_id"].(string)
 			log.Printf("[%s] set room_id. %+v", c.ID, c)
+		case "match_finish":
+			c.RoomID = ""
+			log.Printf("[%s] clear room_id. %+v", c.ID, c)
 		}
 	}
 }

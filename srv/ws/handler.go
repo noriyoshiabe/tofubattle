@@ -16,6 +16,7 @@ type messageHandler func(*model.Client, *model.Message)
 
 func Handler(match *model.Match) http.Handler {
 	handler := wsHandler{match: match}
+	go handler.WatchLoop()
 	return websocket.Handler(handler.Connection)
 }
 

@@ -14,6 +14,9 @@ type Room struct {
 	ClientCount int
 	Matching    bool
 
+	beAvailableAt time.Time
+	beAloneAt     time.Time
+
 	clients map[string]*Client
 	mu      sync.Mutex
 }
@@ -51,9 +54,16 @@ func FindRoom(id string) *Room {
 
 func (r *Room) Enter(c *Client) {
 	r.mu.Lock()
+
 	c.Room = r
+
 	r.clients[c.ID] = c
 	r.ClientCount = len(r.clients)
+
+	if 1 == r.ClientCount {
+		r.beAloneAt = time.Now()
+	}
+
 	r.mu.Unlock()
 }
 
@@ -72,9 +82,31 @@ func (r *Room) Leave(c *Client) {
 		muRooms.Unlock()
 	}
 
+	if 4 == r.ClientCount && 3 == len(r.clients) {
+		r.beAvailableAt = time.Now()
+	}
+
 	r.ClientCount = len(r.clients)
 
+	if 1 == r.ClientCount {
+		r.beAloneAt = time.Now()
+	}
+
 	r.mu.Unlock()
+}
+
+func (r *Room) IsAvailable() bool {
+	r.mu.Lock()
+	ret := 4 > r.ClientCount && 5*time.Second < time.Since(r.beAvailableAt)
+	r.mu.Unlock()
+	return ret
+}
+
+func (r *Room) IsAlone() bool {
+	r.mu.Lock()
+	ret := 1 == r.ClientCount && 5*time.Second < time.Since(r.beAloneAt)
+	r.mu.Unlock()
+	return ret
 }
 
 func AllRooms() []*Room {

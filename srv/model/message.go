@@ -150,3 +150,10 @@ func MatchWaitingResponse() string {
 	data, _ := json.Marshal(&res)
 	return string(data)
 }
+
+func MatchFinishResponse() string {
+	res := make(map[string]interface{})
+	res["type"] = "match_finish"
+	data, _ := json.Marshal(&res)
+	return string(data)
+}

@@ -2,7 +2,6 @@ package model
 
 import (
 	"maps"
-	"slices"
 	"sort"
 	"sync"
 )
@@ -50,16 +49,37 @@ func (m *Match) AvailableRoom(stageID string) *Room {
 		return nil
 	}
 
-	rooms := slices.Collect(maps.Values(roomsForStage))
-	sort.SliceStable(rooms, func(i, j int) bool {
-		return rooms[i].ClientCount < rooms[j].ClientCount
-	})
+	var rooms []*Room
+	for room := range maps.Values(roomsForStage) {
+		if room.IsAvailable() {
+			rooms = append(rooms, room)
+		}
+	}
 
-	if 0 < len(rooms) && rooms[0].ClientCount < 4 {
+	if 0 < len(rooms) {
+		sort.SliceStable(rooms, func(i, j int) bool {
+			return rooms[i].ClientCount < rooms[j].ClientCount
+		})
 		return rooms[0]
 	}
 
 	return nil
+}
+
+func (m *Match) AloneRooms(stageID string) []*Room {
+	roomsForStage, ok := m.RoomsByStage[stageID]
+	if !ok {
+		return nil
+	}
+
+	var rooms []*Room
+	for room := range maps.Values(roomsForStage) {
+		if room.IsAlone() {
+			rooms = append(rooms, room)
+		}
+	}
+
+	return rooms
 }
 
 func (m *Match) AddRoomForStage(stageID string, room *Room) {

@@ -104,3 +104,29 @@ disconnect
 wait 100
 
 admin match
+
+client select 4
+
+send leave
+wait 100
+admin match
+
+send match
+wait 100
+admin match
+
+wait 10000
+admin match
+
+client select 3
+disconnect
+client select 2
+disconnect
+
+wait 100
+admin match
+
+client select 1
+
+wait 10000
+admin match
