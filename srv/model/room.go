@@ -9,7 +9,7 @@ import (
 
 type Room struct {
 	ID          string
-	StageID     int
+	StageID     string
 	Created     time.Time
 	ClientCount int
 	clients     map[string]*Client
@@ -19,13 +19,13 @@ type Room struct {
 var rooms = make(map[string]*Room)
 var muRooms sync.Mutex
 
-func NewRoom(id string, stageID int) *Room {
+func NewRoom(id string, stageID string) *Room {
 	r := Room{ID: id, StageID: stageID, Created: time.Now()}
 	r.clients = make(map[string]*Client)
 	return &r
 }
 
-func FindOrCreateRoom(id string, stageID int) *Room {
+func FindOrCreateRoom(id string, stageID string) *Room {
 	muRooms.Lock()
 	room, ok := rooms[id]
 	if !ok {

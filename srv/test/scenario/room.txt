@@ -1,6 +1,6 @@
 client new
 client room_id AAAA
-client stage_id 2
+client stage_id Manaita
 client nickname hoge
 connect
 send enter

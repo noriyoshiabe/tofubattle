@@ -1,20 +1,37 @@
 import Engine from "./Engine";
 import SpaceStage from "./SpaceStage";
-import CircleStage from "./CircleStage";
-import BoardStage from "./BoardStage";
-import BowlStage from "./BowlStage";
+import ManaitaStage from "./ManaitaStage";
+import WokStage from "./WokStage";
+
+export const StageID = {
+  Space: "Space",
+  Manaita: "Manaita",
+  Wok: "Wok",
+
+  next(stageId: string) {
+    switch (stageId) {
+    case StageID.Space:
+      return StageID.Manaita;
+    case StageID.Manaita:
+      return StageID.Wok;
+    case StageID.Wok:
+      return StageID.Space;
+    default:
+      return StageID.Space;
+    }
+  }
+};
+export type StageID = typeof StageID[keyof typeof StageID];
 
 export default class StageFactory {
-  static create(ge: Engine, stageId: number) {
+  static create(ge: Engine, stageId: string) {
     switch (stageId) {
-    case 1:
+    case StageID.Space:
       return new SpaceStage(ge);
-    case 2:
-      return new CircleStage(ge);
-    case 3:
-      return new BoardStage(ge);
-    case 4:
-      return new BowlStage(ge);
+    case StageID.Manaita:
+      return new ManaitaStage(ge);
+    case StageID.Wok:
+      return new WokStage(ge);
     default:
       return null;
     }

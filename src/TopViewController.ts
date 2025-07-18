@@ -5,7 +5,7 @@ import type { ViewController } from "./ViewController";
 import { elementFromHTML, nullAs, bindAttributes, debounce, suppressMagnifierPopup } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
-import StageFactory from "./StageFactory";
+import StageFactory, { StageID } from "./StageFactory";
 import Stage from "./Stage";
 import NPC from "./NPC";
 import Player from "./Player";
@@ -23,7 +23,7 @@ type User = {
 
 type Room = {
   id: string;
-  stage_id: number;
+  stage_id: string | null;
   users: User[];
 }
 
@@ -45,7 +45,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   router: Router;
   ctx: Context;
   requestSeq: number = 0;
-  stageId: number = 1;
+  stageId: string = StageID.Space;
   stage: Stage | null = null;
   npcs: NPC[] = [];
   models: Model[] = [];
@@ -123,7 +123,10 @@ export default class TopViewController implements ViewController, PlayerObserver
     if (this.roomId.value) {
       const roomId = this.roomId.value;
 
-      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ users: [], stage_id: 1 })) as Room;
+      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ users: [], stage_id: StageID.Space })) as Room;
+      if (!room.stage_id) {
+        room.stage_id = StageID.Space;
+      }
 
       const selfId = localStorage.getItem("id");
       const users = room.users.filter((u) => u.id != selfId);
@@ -202,10 +205,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   onClickSwitchStage(_: Event) {
-    this.stageId++;
-    if (4 < this.stageId) {
-      this.stageId = 1;
-    }
+    this.stageId = StageID.next(this.stageId);
 
     if (this.roomId.value) {
       this.createRoom.href = `/room?s=${this.stageId}#${this.roomId.value}`;

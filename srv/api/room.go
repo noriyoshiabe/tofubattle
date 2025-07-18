@@ -34,7 +34,7 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 	if room != nil {
 		res["stage_id"] = room.StageID
 	} else {
-		res["stage_id"] = 1
+		res["stage_id"] = nil
 	}
 	res["users"] = users
 

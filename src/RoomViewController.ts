@@ -1,6 +1,6 @@
 import "./RoomView.scss";
 import html from "./RoomView.html?raw";
-import StageFactory from "./StageFactory";
+import StageFactory, { StageID } from "./StageFactory";
 import Player from "./Player";
 import { TofuState } from "./Tofu";
 import Shot from "./Shot";
@@ -68,11 +68,11 @@ export default class RoomViewController implements ViewController, ServerObserve
 
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId) {
-      throw new RedirectError(`/room?s=1#${roomId}`);
+      throw new RedirectError(`/room?s=${StageID.Space}#${roomId}`);
     }
 
     srv.roomId = roomId;
-    srv.stageId = Number(stageId);
+    srv.stageId = stageId;
 
     const stage = StageFactory.create(ge, srv.stageId);
     if (!stage) {
@@ -130,7 +130,7 @@ export default class RoomViewController implements ViewController, ServerObserve
     this.ctx.ge.timeOffset = offset;
   }
 
-  onServerStageIdMismathed(srv: Server, stageId: number) {
+  onServerStageIdMismathed(srv: Server, stageId: string) {
     this.router.transit(`/room?s=${stageId}#${srv.roomId}`, { redirect: true });
   }
 

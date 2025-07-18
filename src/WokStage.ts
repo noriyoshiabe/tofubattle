@@ -1,7 +1,7 @@
 import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
 import Axis from "./Axis";
-import CircleStageRenderer from "./CircleStageRenderer"
+import WokStageRenderer from "./WokStageRenderer"
 import { Path3D, createCirclePath } from "./Path";
 import Stage from "./Stage";
 import type { StageActor } from "./Stage";
@@ -11,9 +11,13 @@ export const Bounds = {
   maxY: Infinity,
   radius: 20,
   segments: 64,
+  yFromRadius: [...Array(21)].map((_, r) => {
+    const y = (1 - Math.sin(Math.acos(0.7 / 20 * r))) * 20;
+    return { r, y };
+  }).reduce((h, o) => h.set(o.r, o.y), new Map<number, number>),
 };
 
-export default class CircleStage extends Stage {
+export default class WokStage extends Stage {
   fieldPaths: Path3D[] = [
     createCirclePath({ radius: Bounds.radius, segments: Bounds.segments, y: 0 }),
   ];
@@ -21,7 +25,7 @@ export default class CircleStage extends Stage {
 
   constructor(ge: Engine) {
     super(ge);
-    this.rendererClass = CircleStageRenderer;
+    this.rendererClass = WokStageRenderer;
     this.appendChild(new Axis(ge));
   }
 
@@ -31,10 +35,11 @@ export default class CircleStage extends Stage {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     const horizontalDistanceFromCenter = pHorizontal.magnitude();
 
-    const prevFrameY = actor.extra["CircleStagePrevFrameY"] ?? p.y;
+    const prevFrameY = actor.extra["WokStagePrevFrameY"] ?? p.y;
 
-    if (Bounds.minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
-      p.y = Math.max(p.y, Bounds.minY + actor.clampBuffer);
+    const minY = this.minYFromHorizontalDistanceFromCenter(horizontalDistanceFromCenter);
+    if (minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
+      p.y = Math.max(p.y, minY + actor.clampBuffer);
       p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
     }
 
@@ -44,7 +49,7 @@ export default class CircleStage extends Stage {
       p.z = pHorizontal.z;
     }
 
-    actor.extra["CircleStagePrevFrameY"] = p.y;
+    actor.extra["WokStagePrevFrameY"] = p.y;
 
     return {
       x: prevX != p.x,
@@ -56,6 +61,16 @@ export default class CircleStage extends Stage {
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     return pHorizontal.magnitude() > Bounds.radius + 10 || this.yCoodinateForOutOfState > p.y;
+  }
+
+  yOffsetAccordingToXZ(p: Vector3) {
+    const pHorizontal = new Vector3([p.x, 0, p.z]);
+    const horizontalDistanceFromCenter = Math.min(pHorizontal.magnitude(), 20);
+    return this.minYFromHorizontalDistanceFromCenter(horizontalDistanceFromCenter);
+  }
+
+  minYFromHorizontalDistanceFromCenter(distance: number) {
+    return (1 - Math.sin(Math.acos(0.7 / 20 * distance))) * 20;
   }
 
   randomWalk(actor: StageActor): Vector3 {

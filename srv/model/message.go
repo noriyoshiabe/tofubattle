@@ -15,7 +15,7 @@ type EnterMessage struct {
 	Type     string                 `json:"type"`
 	From     string                 `json:"from"`
 	RoomID   string                 `json:"room_id"`
-	StageID  int                    `json:"stage_id"`
+	StageID  string                 `json:"stage_id"`
 	UserInfo map[string]interface{} `json:"user_info"`
 }
 

@@ -13,7 +13,7 @@ export type ServerRoomResponse = {
   type: string;
   room: {
     id: string;
-    stage_id: number;
+    stage_id: string;
     client_ids: string[];
   }
 };
@@ -36,14 +36,14 @@ export interface ServerObserver {
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
   onServerPeerConnectionsConfirmed?(server: Server): void;
-  onServerStageIdMismathed?(server: Server, stageId: number): void;
+  onServerStageIdMismathed?(server: Server, stageId: string): void;
   onServerTimeOffset?(server: Server, offset: number): void;
 };
 
 export default class Server implements PeerObserver, SettingObserver {
   id: string;
   roomId: string = "";
-  stageId: number = 1;
+  stageId: string = "";
 
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";

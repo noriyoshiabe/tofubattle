@@ -4,10 +4,9 @@ import Setting from "./Setting";
 import Config from "./Config";
 
 import SpaceStageRenderer from "./SpaceStageRenderer";
-import CircleStageRenderer from "./CircleStageRenderer";
-import BoardStageRenderer from "./BoardStageRenderer";
+import ManaitaStageRenderer from "./ManaitaStageRenderer";
 import KnifeRenderer from "./KnifeRenderer";
-import BowlStageRenderer from "./BowlStageRenderer";
+import WokStageRenderer from "./WokStageRenderer";
 import AxisRenderer from "./AxisRenderer";
 import ShotRenderer from "./ShotRenderer";
 import TofuRenderer from "./TofuRenderer";
@@ -32,10 +31,9 @@ export function createContext(): Context {
   const ge = new Engine(setting, config);
 
   ge.registerRenderer(new SpaceStageRenderer(ge));
-  ge.registerRenderer(new CircleStageRenderer(ge));
-  ge.registerRenderer(new BoardStageRenderer(ge));
+  ge.registerRenderer(new ManaitaStageRenderer(ge));
   ge.registerRenderer(new KnifeRenderer(ge));
-  ge.registerRenderer(new BowlStageRenderer(ge));
+  ge.registerRenderer(new WokStageRenderer(ge));
   ge.registerRenderer(new AxisRenderer(ge));
   ge.registerRenderer(new ShotRenderer(ge));
   ge.registerRenderer(new TofuRenderer(ge));

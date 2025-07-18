@@ -2,11 +2,11 @@ import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import BoardStage, { Bounds } from "./BoardStage";
+import ManaitaStage, { Bounds } from "./ManaitaStage";
 
 import type { BufferInfo, ProgramInfo } from "./Renderer";
-import vertShaderSrc from "./BoardStage.vert?raw";
-import fragShaderSrc from "./BoardStage.frag?raw";
+import vertShaderSrc from "./ManaitaStage.vert?raw";
+import fragShaderSrc from "./ManaitaStage.frag?raw";
 
 const Attributes = [
   "position",
@@ -21,7 +21,7 @@ type Uniform = typeof Uniforms[number];
 
 type VertexAttr = "position";
 
-export default class BoardStageRenderer extends GLRenderer {
+export default class ManaitaStageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
 
@@ -70,7 +70,7 @@ export default class BoardStageRenderer extends GLRenderer {
     if (!models[0]) return;
 
     const { gl, camera } = ge;
-    const stage = models[0] as BoardStage;
+    const stage = models[0] as ManaitaStage;
 
     gl.useProgram(this.programInfo.program);
 

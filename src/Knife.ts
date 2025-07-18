@@ -2,7 +2,7 @@ import { Matrix4, Vector3 } from "./Matrix";
 import Engine from "./Engine";
 import Model from "./Model";
 import KnifeRenderer from "./KnifeRenderer";
-import { Bounds } from "./BoardStage";
+import { Bounds } from "./ManaitaStage";
 import { PlaneCollider } from "./Collider";
 import NPC from "./NPC";
 import Player from "./Player";

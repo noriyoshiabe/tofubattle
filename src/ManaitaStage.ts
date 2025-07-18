@@ -1,7 +1,7 @@
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import Engine from "./Engine";
 import Axis from "./Axis";
-import BoardStageRenderer from "./BoardStageRenderer";
+import ManaitaStageRenderer from "./ManaitaStageRenderer";
 import { Path3D } from "./Path";
 import Stage from "./Stage";
 import type { StageActor } from "./Stage";
@@ -30,7 +30,7 @@ export const Bounds: {
   };
 })();
 
-export default class BoardStage extends Stage {
+export default class ManaitaStage extends Stage {
   fieldPaths: Path3D[] = [
     new Path3D([
       [Bounds.minX, 0, Bounds.minZ],
@@ -44,7 +44,7 @@ export default class BoardStage extends Stage {
 
   constructor(ge: Engine) {
     super(ge);
-    this.rendererClass = BoardStageRenderer;
+    this.rendererClass = ManaitaStageRenderer;
     this.appendChild(new Axis(ge));
     this.appendChild(new Knife(ge));
 
@@ -54,7 +54,7 @@ export default class BoardStage extends Stage {
   clampPosition(actor: StageActor, p: Vector3) {
     const prevX = p.x, prevY = p.y, prevZ = p.z;
 
-    const prevFrameY = actor.extra["BoardStagePrevFrameY"] ?? p.y;
+    const prevFrameY = actor.extra["ManaitaStagePrevFrameY"] ?? p.y;
 
     if (Bounds.minY < Math.max(p.y, prevFrameY) && 0 <= this.distanceToFallDown(actor.position) + actor.clampBuffer) {
       p.y = Math.max(p.y, Bounds.minY + actor.clampBuffer);
@@ -70,7 +70,7 @@ export default class BoardStage extends Stage {
       p.z = pHorizontal.z;
     }
 
-    actor.extra["BoardStagePrevFrameY"] = p.y;
+    actor.extra["ManaitaStagePrevFrameY"] = p.y;
 
     return {
       x: prevX != p.x,

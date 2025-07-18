@@ -15,7 +15,7 @@ type Client struct {
 	ID       string
 	Nickname string
 	RoomID   string
-	StageID  int
+	StageID  string
 	ws       *websocket.Conn
 }
 
@@ -26,7 +26,7 @@ func NewClient() *Client {
 	return &Client{
 		ID:       id,
 		Nickname: "noname",
-		StageID:  1,
+		StageID:  "Space",
 	}
 }
 

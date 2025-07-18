@@ -84,13 +84,8 @@ func (c *CLI) client(args []string) {
 			if 2 > len(args) {
 				log.Printf("args for stage_id is required.")
 			} else {
-				n, _ := strconv.Atoi(args[1])
-				if n < 1 || 4 < n {
-					log.Printf("Invalid stage_id.")
-				} else {
-					c.Client.StageID = n
-					log.Printf("[%s] set stage_id. %+v", c.Client.ID, c.Client)
-				}
+				c.Client.StageID = args[1]
+				log.Printf("[%s] set stage_id. %+v", c.Client.ID, c.Client)
 			}
 		}
 	default:

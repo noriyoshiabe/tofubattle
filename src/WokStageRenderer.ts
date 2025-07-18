@@ -1,12 +1,12 @@
 import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import BowlStage, { Bounds } from "./BowlStage";
+import WokStage, { Bounds } from "./WokStage";
 import { createCirclePath } from "./Path";
 
 import type { BufferInfo, ProgramInfo } from "./Renderer";
-import vertShaderSrc from "./BowlStage.vert?raw";
-import fragShaderSrc from "./BowlStage.frag?raw";
+import vertShaderSrc from "./WokStage.vert?raw";
+import fragShaderSrc from "./WokStage.frag?raw";
 
 const Attributes = [
   "position",
@@ -21,7 +21,7 @@ type Uniform = typeof Uniforms[number];
 
 type VertexAttr = "position";
 
-export default class BowlStageRenderer extends GLRenderer {
+export default class WokStageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
 
@@ -88,7 +88,7 @@ export default class BowlStageRenderer extends GLRenderer {
     if (!models[0]) return;
 
     const { gl, camera } = ge; 
-    const stage = models[0] as BowlStage;
+    const stage = models[0] as WokStage;
 
     gl.useProgram(this.programInfo.program);
 
