@@ -109,6 +109,13 @@ func (r *Room) IsAlone() bool {
 	return ret
 }
 
+func (r *Room) IsNoVacancy() bool {
+	r.mu.Lock()
+	ret := 4 <= r.ClientCount
+	r.mu.Unlock()
+	return ret
+}
+
 func AllRooms() []*Room {
 	muRooms.Lock()
 	ret := slices.Collect(maps.Values(rooms))

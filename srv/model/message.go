@@ -157,3 +157,10 @@ func MatchFinishResponse() string {
 	data, _ := json.Marshal(&res)
 	return string(data)
 }
+
+func NoVacancyResponse() string {
+	res := make(map[string]interface{})
+	res["type"] = "no_vacancy"
+	data, _ := json.Marshal(&res)
+	return string(data)
+}

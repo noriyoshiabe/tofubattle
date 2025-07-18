@@ -1,0 +1,68 @@
+client new
+client matching true
+client stage_id Manaita
+client nickname user1
+connect
+send match
+wait 100
+
+client new
+client matching true
+client stage_id Manaita
+client nickname user2
+connect
+send match
+wait 100
+send enter
+
+client new
+client matching true
+client stage_id Manaita
+client nickname user3
+connect
+send match
+wait 100
+send enter
+
+client new
+client matching true
+client stage_id Manaita
+client nickname user4
+connect
+send match
+wait 100
+send enter
+
+client select 1
+send enter
+
+wait 100
+
+admin match
+
+send leave
+
+wait 10000
+
+admin match
+wait 100
+
+client new
+client matching true
+client stage_id Manaita
+client nickname user5
+connect
+send match
+wait 100
+send enter
+
+wait 100
+
+admin match
+
+client select 1
+send enter
+
+wait 500
+
+admin match
