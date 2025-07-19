@@ -24,6 +24,11 @@ export type ServerTimeResponse = {
   server_time: number;
 };
 
+export type ServerMatchResponse = {
+  type: string;
+  room_id: string;
+};
+
 export type Message = {
   type: number;
   data: ArrayBuffer;
@@ -38,6 +43,9 @@ export interface ServerObserver {
   onServerPeerConnectionsConfirmed?(server: Server): void;
   onServerStageIdMismathed?(server: Server, stageId: string): void;
   onServerTimeOffset?(server: Server, offset: number): void;
+  onServerMatchWaitingResponse?(server: Server): void;
+  onServerMatchResponse?(server: Server, roomId: string): void;
+  onServerMatchFinishResponse?(server: Server): void;
 };
 
 export default class Server implements PeerObserver, SettingObserver {
@@ -149,6 +157,29 @@ export default class Server implements PeerObserver, SettingObserver {
     return true;
   }
 
+  sendEnterMessage(option: { matching: boolean } = { matching: false }) {
+    this.connectingToPeers = true;
+
+    this.send({
+      type: "enter",
+      stage_id: this.stageId,
+      user_info: {
+        nickname: this.setting.nickname,
+      },
+      matching: option.matching,
+    });
+  }
+
+  sendMatchMessage() {
+    this.send({
+      type: "match",
+      stage_id: this.stageId,
+      user_info: {
+        nickname: this.setting.nickname,
+      },
+    });
+  }
+
   private get socket(): WebSocket {
     const port = import.meta.env.MODE == "production" ? "80" : "8080";
     return this._socket ||= new WebSocket(`ws://${location.hostname}:${port}/ws`);
@@ -191,16 +222,6 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this._state = "connected";
     this._observers.forEach((o) => o.onServerConnected?.(this));
-
-    this.connectingToPeers = true;
-
-    this.send({
-      type: "enter",
-      stage_id: this.stageId,
-      user_info: {
-        nickname: this.setting.nickname,
-      },
-    });
 
     this.send({
       type: "time",
@@ -290,6 +311,18 @@ export default class Server implements PeerObserver, SettingObserver {
         }
         delete this._peers[message.from];
       }
+      break;
+    case "match_waiting":
+      this._observers.forEach((o) => o.onServerMatchWaitingResponse?.(this));
+      break;
+    case "match":
+      {
+        const response = message as ServerMatchResponse;
+        this._observers.forEach((o) => o.onServerMatchResponse?.(this, response.room_id));
+      }
+      break;
+    case "match_finish":
+      this._observers.forEach((o) => o.onServerMatchFinishResponse?.(this));
       break;
     }
 

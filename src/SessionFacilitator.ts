@@ -5,6 +5,7 @@ import Shot from "./Shot";
 import Enemy, { Enemies }  from "./Enemy";
 import { Items } from "./Item";
 import FieldMap from "./FieldMap";
+import RankingRenderer from "./RankingRenderer";
 import SessionView from "./SessionView";
 
 import type { Context } from "./Context";
@@ -14,19 +15,25 @@ import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
 
+type Mode = "online" | "room";
+
 export interface SessionFacilitatorObserver {
   onSessionFacilitatorStageIdMismathed?(facilitator: SessionFacilitator, stageId: string): void;
+  onSessionFacilitatorMatchResponse?(facilitator: SessionFacilitator, roomId: string): void;
+  onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
   ctx: Context;
   stageId: string = StageID.Space;
   roomId: string = "";
+  mode: Mode = "online";
   sessionView: SessionView;
   _observers: Array<SessionFacilitatorObserver> = [];
 
-  constructor(ctx: Context) {
+  constructor(ctx: Context, mode: Mode) {
     this.ctx = ctx;
+    this.mode = mode;
 
     this.sessionView = new SessionView();
     this.sessionView.onClickStart = this.onClickStart.bind(this);
@@ -57,8 +64,18 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     srv.addObserver(this);
     player.addObserver(this);
 
-    Session.load(this.roomId);
+    switch (this.mode) {
+    case "online":
+      Session.load("online");
+      this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
+      break;
+    case "room":
+      Session.load(this.roomId);
+      this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
+      break;
+    }
 
+    this.ctx.ge.uiView.el.appendChild(this.sessionView.el);
     this.ctx.ge.controller.enable = true;
     this.ctx.ge.run();
 
@@ -68,9 +85,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.srv.connect();
 
     this.sessionView.state = "connecting";
-
-    this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
-    this.ctx.ge.uiView.el.appendChild(this.sessionView.el);
   }
 
   exit() {
@@ -87,12 +101,57 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
   }
 
+  onServerConnected(srv: Server) {
+    if (srv.roomId) {
+      this.ctx.ge.queryRenderer(RankingRenderer).enable = true;
+      srv.sendEnterMessage({ matching: this.mode == "online" });
+    } else {
+      if (this.mode == "online") {
+        srv.sendMatchMessage();
+      }
+    }
+  }
+
   onServerTimeOffset(_srv: Server, offset: number) {
     this.ctx.ge.timeOffset = offset;
   }
 
   onServerStageIdMismathed(_srv: Server, stageId: string) {
     this._observers.forEach((o) => o.onSessionFacilitatorStageIdMismathed?.(this, stageId));
+  }
+
+  onServerMatchWaitingResponse(_srv: Server) {
+    this.sessionView.waiting = true;
+    this.sessionView.state = "playing";
+
+    this.ctx.ge.queryRenderer(RankingRenderer).enable = false;
+
+    const player = this.ctx.ge.queryModel(Player);
+    if (!player.ready) {
+      player.start();
+    }
+  }
+
+  onServerMatchResponse(srv: Server, roomId: string) {
+    this.roomId = roomId;
+    this.ctx.srv.roomId = this.roomId;
+    this.ctx.ge.queryRenderer(RankingRenderer).enable = true;
+    this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
+
+    this.sessionView.waiting = false;
+    this.sessionView.state = "connecting";
+
+    const player = this.ctx.ge.queryModel(Player);
+    player.finish();
+
+    srv.sendEnterMessage({ matching: true });
+
+    this._observers.forEach((o) => o.onSessionFacilitatorMatchResponse?.(this, roomId));
+  }
+
+  onServerMatchFinishResponse(srv: Server) {
+    this._observers.forEach((o) => o.onSessionFacilitatorMatchFinishResponse?.(this));
+    srv.sendMatchMessage();
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {

@@ -81,6 +81,12 @@ export default class Router {
     }
   }
 
+  replace(href: string) {
+    const url = new URL(href, document.baseURI);
+    const state: State = { href: url.href };
+    window.history.replaceState(state, "", [url.pathname, url.search, url.hash].join(""));
+  }
+
   onClickLink(e: MouseEvent) {
     if (e.defaultPrevented) {
       return;

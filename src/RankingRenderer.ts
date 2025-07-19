@@ -2,6 +2,7 @@ import "./Ranking.scss";
 import html from "./Ranking.html?raw";
 import Engine from "./Engine";
 import { HTMLRenderer, type HTMLRenderView } from "./Renderer";
+import Model from "./Model";
 import Ranking from "./Ranking";
 import { nullAs, elementFromHTML, bindAttributes } from "./Util";
 
@@ -45,7 +46,13 @@ class View implements HTMLRenderView<Ranking> {
 }
 
 export default class RankingRenderer extends HTMLRenderer<Ranking, View> {
+  enable: boolean = true;
+
   viewFactory() {
     return View;
+  }
+
+  render(ge: Engine, models: Model[]) {
+    super.render(ge, this.enable ? models: []);
   }
 };

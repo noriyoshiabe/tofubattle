@@ -21,6 +21,7 @@ export default class Engine {
   timeOffset: number = 0;
   ct: number = 0;
   renderers: Renderer[] = [];
+  rendererByClassName: Record<string, Renderer> = {};
   models: Model[] = [];
   modelsByClassName: Record<string, Model[] | undefined> = {};
   modelsByTagName: Record<string, Model[] | undefined> = {};
@@ -73,6 +74,7 @@ export default class Engine {
 
   registerRenderer(renderer: Renderer) {
     this.renderers.push(renderer);
+    this.rendererByClassName[renderer.constructor.name] = renderer;
   }
 
   appendModel(model: Model) {
@@ -111,6 +113,10 @@ export default class Engine {
 
   queryModelByTag<T extends any>(tagName: string): T {
     return this.queryModelsByTag(tagName)[0] as unknown as T;
+  }
+
+  queryRenderer<T extends any>(targetClass: new (...args: any[]) => T): T {
+    return this.rendererByClassName[targetClass.name] as unknown as T;
   }
 
   run() {

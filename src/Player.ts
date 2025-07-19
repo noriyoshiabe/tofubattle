@@ -85,6 +85,11 @@ export default class Player extends Tofu implements StageActor {
     this.delegate.onStart();
   }
 
+  finish() {
+    this.ready = false;
+    this.state = TofuState.Dead;
+  }
+
   respawn() {
     this.life = LIFE_MAX;
     this.killer = null;

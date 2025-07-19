@@ -7,38 +7,42 @@ export type State = "connecting" | "ready" | "playing" | "killed";
 
 export default class SessionView {
   el: HTMLElement;
+  overlay = nullAs<HTMLElement>();
   message = nullAs<HTMLElement>();
   start = nullAs<HTMLAnchorElement>();
   replay = nullAs<HTMLAnchorElement>();
+  waitingRemoteUser = nullAs<HTMLElement>();
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
   killer: Tofu | null = null;
   _state: State = "connecting";
+  _waiting: boolean = false;
 
   constructor() {
     this.el = elementFromHTML<HTMLElement>(html);
     bindAttributes(this, this.el);
+    this.waitingRemoteUser.classList.add("--hidden");
   }
 
   set state(state: State) {
     switch (state) {
     case "connecting":
-      this.el.classList.remove("--hidden");
+      this.overlay.classList.remove("--hidden");
       this.start.classList.add("--hidden");
       this.replay.classList.add("--hidden");
       this.message.innerText = "Connectiong...";
       break;
     case "ready":
-      this.el.classList.remove("--hidden");
+      this.overlay.classList.remove("--hidden");
       this.start.classList.remove("--hidden");
       this.replay.classList.add("--hidden");
       this.message.innerText = "Are you ready?";
       break;
     case "playing":
-      this.el.classList.add("--hidden");
+      this.overlay.classList.add("--hidden");
       break;
     case "killed":
-      this.el.classList.remove("--hidden");
+      this.overlay.classList.remove("--hidden");
       this.start.classList.add("--hidden");
       this.replay.classList.remove("--hidden");
       if (this.killer) {
@@ -53,6 +57,15 @@ export default class SessionView {
 
     this._state = state;
   }
+
+  set waiting(waiting: boolean) {
+    if (waiting) {
+      this.waitingRemoteUser.classList.remove("--hidden");
+    } else {
+      this.waitingRemoteUser.classList.add("--hidden");
+    }
+    this._waiting = waiting;
+  } 
 
   get state() {
     return this._state;

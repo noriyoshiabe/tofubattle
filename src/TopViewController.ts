@@ -14,6 +14,7 @@ import type { PlayerObserver } from "./Player";
 import Model from "./Model";
 import Shot from "./Shot";
 import { Items } from "./Item";
+import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
 
 type User = {
@@ -275,6 +276,8 @@ export default class TopViewController implements ViewController, PlayerObserver
         }
       }, 5000);
     }
+
+    this.ctx.ge.queryRenderer(RankingRenderer).enable = false;
   }
 
   destoryModels() {

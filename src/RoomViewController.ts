@@ -27,7 +27,7 @@ export default class RoomViewController implements ViewController, SessionFacili
     bindAttributes(this, this.el);
     suppressMagnifierPopup(this.el);
 
-    this.facilitator = new SessionFacilitator(this.ctx);
+    this.facilitator = new SessionFacilitator(this.ctx, "room");
     this.facilitator.addObserver(this);
 
     this.settingModal = new SettingModal(this.ctx.ge);

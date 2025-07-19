@@ -42,8 +42,6 @@ export default class NPC extends Player {
     this.ctx.start();
 
     this.info.nickname = (sample(firstNames) ?? "Never") + randomInt(99);
-
-    this.ranking.rendererClass = null;
   }
 
   update(ge: Engine) {
