@@ -102,9 +102,11 @@ export default class TopViewController implements ViewController, PlayerObserver
   async viewDidAppear() {
     this.preview.appendChild(this.ctx.ge.el);
 
-    !this.router.current && this.connecting.classList.remove("--hidden");
-    await this.update(++this.requestSeq);
-    !this.router.current && this.connecting.classList.add("--hidden");
+    if (this.pages.classList.contains("--room")) {
+      !this.router.current && this.connecting.classList.remove("--hidden");
+      await this.update(++this.requestSeq);
+      !this.router.current && this.connecting.classList.add("--hidden");
+    }
 
     this.landscapeRecommendation.classList.remove("--active");
     setTimeout(() => this.landscapeRecommendation.classList.add("--active"));
@@ -190,10 +192,15 @@ export default class TopViewController implements ViewController, PlayerObserver
 
   onClickRoom(_: Event) {
     this.pages.classList.add("--room");
+
+    (async () => {
+      await this.update(++this.requestSeq);
+    })();
   }
 
   onCreateBackFromRoom(_: Event) {
     this.pages.classList.remove("--room");
+    this.switchStage.classList.remove("--hidden");
   }
 
   onClickSandbox(_: Event) {
