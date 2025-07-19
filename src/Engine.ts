@@ -177,6 +177,7 @@ export default class Engine {
     this.modelsByTagName = {};
 
     this._exit = true;
+    this.timeOffset = 0;
 
     this.camera.subject = null;
     this.controller.ignoreKeyEvent = true;

@@ -1,11 +1,11 @@
-import "./EntryView.scss";
-import html from "./EntryView.html?raw";
+import "./SessionView.scss";
+import html from "./SessionView.html?raw";
 import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import Tofu from "./Tofu";
 
 export type State = "connecting" | "ready" | "playing" | "killed";
 
-export default class EntryView {
+export default class SessionView {
   el: HTMLElement;
   message = nullAs<HTMLElement>();
   start = nullAs<HTMLAnchorElement>();

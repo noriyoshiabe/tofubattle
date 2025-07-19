@@ -19,7 +19,11 @@ export const StageID = {
     default:
       return StageID.Space;
     }
-  }
+  },
+
+  isValid(stageId: string) {
+    return Object.values(this).includes(stageId);
+  },
 };
 export type StageID = typeof StageID[keyof typeof StageID];
 
@@ -33,7 +37,7 @@ export default class StageFactory {
     case StageID.Wok:
       return new WokStage(ge);
     default:
-      return null;
+      return new SpaceStage(ge);
     }
   }
 }

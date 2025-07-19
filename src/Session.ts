@@ -11,7 +11,7 @@ export default class Session {
   killCount: number = 0;
 
   static current: Session = new Session();
-  static roomId: string = "";
+  static id: string = "";
   static timer: number | null = null;
 
   static save() {
@@ -20,16 +20,16 @@ export default class Session {
     }
 
     this.timer = setTimeout(() => {
-      sessionStorage.setItem("session#" + this.roomId, JSON.stringify(this.current));
+      sessionStorage.setItem("session#" + this.id, JSON.stringify(this.current));
       this.timer = null;
     });
   }
 
-  static load(roomId: string) {
+  static load(id: string) {
     this.current = new Session();
-    this.roomId = roomId;
+    this.id = id;
 
-    const json = sessionStorage.getItem("session#" + this.roomId);
+    const json = sessionStorage.getItem("session#" + this.id);
     if (json) {
       Object.assign(this.current, JSON.parse(json));
     }
