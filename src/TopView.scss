@@ -47,41 +47,92 @@
       font-size: 8px;
     }
 
-    a, input {
-      pointer-events: auto;
-    }
+    .pages {
+      display: flex;
+      align-items: start;
+      transform: translateX(50vw);
+      transition: transform 0.2s;
 
-    .roomId {
-      width: 200px;
+      > div {
+        width: 100vw;
+      }
 
-      &:invalid {
-        background-color: lightpink;
+      &.--room {
+        transform: translateX(-50vw);
       }
     }
 
-    .info {
-      position: relative;
-      height: 35px;
+    .hr {
+      display: block;
+      width: 160px;
+      border-bottom: 1px solid var(--color-text);
+      margin: 5px 0;
+    }
 
-      *.--hidden {
-        display: none;
+    .page-mode {
+      display: flex;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+
+      a {
+        font-size: 9px;
+        font-weight: bold;
+        margin-top: 12px;
+        width: 110px;
+        padding: 4px;
+        text-decoration: none;
+        border: 1px solid var(--color-text);
+        border-radius: 5px;
+        background-color: rgba(80, 80, 128, 0.3);
+      }
+    }
+
+    .page-room {
+      a, input {
+        pointer-events: auto;
       }
 
-      .users {
-        list-style: none;
-        padding: 5px 8px;
-        margin: 0;
-        pointer-events: none;
-        position: absolute;
-        text-align: left;
-        left: calc(100% - 30px);
-        bottom: 30px;
-        background-color: rgba(0, 0, 16, 0.8);
-        border: 1px solid white;
-        border-radius: 8px;
+      .roomId {
+        width: 196px;
+        padding: 3px 5px;
+        border: none;
+        border-radius: 5px;
+        background-color: white;
 
-        li {
-          white-space: nowrap;
+        &:invalid {
+          background-color: lightpink;
+        }
+      }
+
+      .info {
+        position: relative;
+        height: 35px;
+
+        *.--hidden {
+          display: none;
+        }
+
+        .users {
+          list-style: none;
+          padding: 5px 8px;
+          margin: 0;
+          pointer-events: none;
+          position: absolute;
+          text-align: left;
+          left: calc(100% - 30px);
+          bottom: 30px;
+          background-color: rgba(0, 0, 16, 0.8);
+          border: 1px solid white;
+          border-radius: 8px;
+
+          li {
+            white-space: nowrap;
+          }
+        }
+
+        .back {
+          margin-top: 15px;
         }
       }
     }

@@ -32,6 +32,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   preview = nullAs<HTMLElement>();
   logo = nullAs<HTMLImageElement>();
   version = nullAs<HTMLElement>();
+  pages = nullAs<HTMLElement>();
   roomId = nullAs<HTMLInputElement>();
   status = nullAs<HTMLElement>();
   connecting = nullAs<HTMLElement>();
@@ -182,6 +183,20 @@ export default class TopViewController implements ViewController, PlayerObserver
       this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
       this.switchStage.classList.remove("--hidden");
     }
+  }
+
+  onClickOnline(_: Event) {
+  }
+
+  onClickRoom(_: Event) {
+    this.pages.classList.add("--room");
+  }
+
+  onCreateBackFromRoom(_: Event) {
+    this.pages.classList.remove("--room");
+  }
+
+  onClickSandbox(_: Event) {
   }
 
   onRoomIdInput(_: Event) {

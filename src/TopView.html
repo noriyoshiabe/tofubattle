@@ -4,15 +4,30 @@
     <img v-prop="logo" />
     <h1>Tofu</h1>
     <span v-prop="version" class="version"></span>
-    <p>Please enter your room ID.</p>
-    <input type="text" class="roomId" v-prop="roomId" maxlength="26" pattern="^[a-zA-Z0-9_\-]+$" v-evt="input:onRoomIdInput,keydown:onRoomIdKeyDown" />
-    <div class="info">
-      <ul v-prop="users" class="users"></ul>
-      <p v-prop="status"></p>
-      <p v-prop="connecting">Connectiong...</p>
-      <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
-      <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
+
+    <span class="hr"></span>
+
+    <div v-prop="pages" class="pages">
+      <div class="page-mode">
+        <a class="online" v-evt="click:onClickOnline">Online</a>
+        <a class="room" v-evt="click:onClickRoom">Room</a>
+        <a class="sandbox" v-evt="click:onClickSandbox">Sandbox</a>
+      </div>
+
+      <div class="page-room">
+        <p>Please enter your room ID.</p>
+        <input type="text" class="roomId" v-prop="roomId" maxlength="26" pattern="^[a-zA-Z0-9_\-]+$" v-evt="input:onRoomIdInput,keydown:onRoomIdKeyDown" />
+        <div class="info">
+          <ul v-prop="users" class="users"></ul>
+          <p v-prop="status"></p>
+          <p v-prop="connecting">Connectiong...</p>
+          <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
+          <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
+          <p class="back"><a v-evt="click:onCreateBackFromRoom">Back</a></p>
+        </div>
+      </div>
     </div>
+
     <a v-prop="switchStage" class="switchStage" v-evt="click:onClickSwitchStage">Switch the stage.</a>
     <p v-prop="landscapeRecommendation" class="landscapeRecommendation"><span><span>Landscape</span></span> <span>orientation</span> <span>is</span> <span>recommended.<span></p>
   </div>
