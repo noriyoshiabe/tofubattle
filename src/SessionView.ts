@@ -3,7 +3,7 @@ import html from "./SessionView.html?raw";
 import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import Tofu from "./Tofu";
 
-export type State = "connecting" | "ready" | "playing" | "killed";
+export type State = "connecting" | "matched" | "ready" | "playing" | "killed";
 
 export default class SessionView {
   el: HTMLElement;
@@ -31,6 +31,12 @@ export default class SessionView {
       this.start.classList.add("--hidden");
       this.replay.classList.add("--hidden");
       this.message.innerText = "Connectiong...";
+      break;
+    case "matched":
+      this.overlay.classList.remove("--hidden");
+      this.start.classList.add("--hidden");
+      this.replay.classList.add("--hidden");
+      this.message.innerText = "Matched for a session.";
       break;
     case "ready":
       this.overlay.classList.remove("--hidden");

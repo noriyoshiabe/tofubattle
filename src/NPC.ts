@@ -30,6 +30,7 @@ type EventInfo = {
 export default class NPC extends Player {
   _id: string;
   ctx: NPCContext;
+  shouldIncrementKillCount: boolean = true;
 
   constructor(ge: Engine, srv: Server) {
     const ctx = new NPCContext(ge);
@@ -263,7 +264,7 @@ class DeadState extends State {
   entry(ctx: NPCContext) {
     this.startedAt = ctx.ge.now;
 
-    if (ctx.npc.killer instanceof Player) {
+    if (ctx.npc.shouldIncrementKillCount && ctx.npc.killer instanceof Player) {
       ctx.npc.killer.incrementKillCount();
     }
 

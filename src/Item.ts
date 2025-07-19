@@ -157,6 +157,10 @@ export class Items extends Model implements ServerObserver {
     Object.values(this.items).forEach((item) => this.ge.removeModel(item));
   }
 
+  clear() {
+    Object.values(this.items).forEach((item) => this.ge.removeModel(item));
+  }
+
   feed(
     position: Vector3,
     abilityType: AbilityType,

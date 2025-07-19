@@ -51,11 +51,29 @@
     }
   }
 
+  @keyframes blinking {
+      0.00% { opacity: 0; }
+     12.50% { opacity: 0.6; }
+     25.00% { opacity: 0; }
+     37.50% { opacity: 0.6; }
+     87.50% { opacity: 0.6; }
+    100.00% { opacity: 0; }
+  }
+
   .waitingRemoteUser {
     position: fixed;
-    margin: 0;
-    top: 5px;
-    right: 5px;
-    font-size: 8px;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: bold;
+    opacity: 0.6;
+    text-align: center;
+
+    animation-duration: 2s;
+    animation-name: blinking;
+    animation-iteration-count: infinite;
   }
 }

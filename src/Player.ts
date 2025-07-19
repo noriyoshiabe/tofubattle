@@ -45,6 +45,7 @@ export default class Player extends Tofu implements StageActor {
   recoveryTime: number = 0;
   lastPosition: Vector3;
   gravityV: number = 0;
+  reverseGravity: boolean = false;
   clampBuffer: number = 0.5;
   collideV: Vector3 = new Vector3();
   collidedBy: Tofu | null = null;
@@ -85,9 +86,18 @@ export default class Player extends Tofu implements StageActor {
     this.delegate.onStart();
   }
 
+  exit() {
+    this.gravityV = ENTRANCE_GRAVITY_V;
+    this.reverseGravity = true;
+  }
+
   finish() {
     this.ready = false;
     this.state = TofuState.Dead;
+    this.killer = null;
+    this.life = LIFE_MAX;
+    this.gravityV = 0;
+    this.reverseGravity = false;
   }
 
   respawn() {
@@ -477,7 +487,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
     if (this.player.killer instanceof Enemy) {
       this.srv.unicast(this.player.killer.id, KilledPacket.encode());
     }
-    if (this.player.killer instanceof NPC) {
+    if (this.player.killer instanceof NPC && this.player.killer.shouldIncrementKillCount) {
       this.player.killer.incrementKillCount();
     }
   }

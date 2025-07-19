@@ -14,6 +14,7 @@ import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
 import Session from "./Session";
+import NPC from "./NPC";
 
 type Mode = "online" | "room";
 
@@ -30,6 +31,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   mode: Mode = "online";
   sessionView: SessionView;
   _observers: Array<SessionFacilitatorObserver> = [];
+  npcs: NPC[] = [];
 
   constructor(ctx: Context, mode: Mode) {
     this.ctx = ctx;
@@ -130,6 +132,11 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     if (!player.ready) {
       player.start();
     }
+
+    const npc = new NPC(this.ctx.ge, this.ctx.srv);
+    npc.shouldIncrementKillCount = false;
+    this.ctx.ge.appendModel(npc);
+    this.npcs.push(npc);
   }
 
   onServerMatchResponse(srv: Server, roomId: string) {
@@ -139,12 +146,29 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
 
     this.sessionView.waiting = false;
-    this.sessionView.state = "connecting";
+    if (this.sessionView.state != "connecting") {
+      this.sessionView.state = "matched";
+    }
 
     const player = this.ctx.ge.queryModel(Player);
-    player.finish();
+    player.exit();
+    this.npcs.forEach((npc) => npc.exit());
 
-    srv.sendEnterMessage({ matching: true });
+    const items = this.ctx.ge.queryModel(Items);
+    items.clear();
+
+    setTimeout(() => {
+      player.finish()
+
+      this.npcs.forEach((npc) => {
+        this.ctx.ge.removeModel(npc);
+        npc.destroy();
+      });
+      this.npcs = [];
+
+      srv.sendEnterMessage({ matching: true });
+    }, 1000);
+
 
     this._observers.forEach((o) => o.onSessionFacilitatorMatchResponse?.(this, roomId));
   }
@@ -155,8 +179,10 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {
-    if (this.sessionView.state == "connecting") {
+    if (["connecting", "matched"].includes(this.sessionView.state)) {
       this.sessionView.state = "ready";
+      const player = this.ctx.ge.queryModel(Player);
+      this.ctx.ge.camera.follow(player);
     }
   }
 
@@ -175,11 +201,13 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
   onPlayerStateChange(player: Player) {
     if (player.state == TofuState.Dead) {
-      this.sessionView.killer = player.killer;
-      this.sessionView.state = "killed";
+      if (this.sessionView.state != "matched") {
+        this.sessionView.killer = player.killer;
+        this.sessionView.state = "killed";
 
-      if (player.killer) {
-        this.ctx.ge.camera.follow(player.killer);
+        if (player.killer) {
+          this.ctx.ge.camera.follow(player.killer);
+        }
       }
     }
   }

@@ -5,6 +5,7 @@ import Model from "./Model";
 export interface StageActor {
   position: Vector3;
   gravityV: number;
+  reverseGravity?: boolean;
   clampBuffer: number;
   extra: Record<string, any>;
 };
@@ -34,7 +35,11 @@ export default abstract class Stage extends Model {
   }
 
   applyGravity(actor: StageActor, p: Vector3) {
-    p.y += actor.gravityV;
+    if (actor.reverseGravity) {
+      p.y += -actor.gravityV;
+    } else {
+      p.y += actor.gravityV;
+    }
 
     actor.gravityV -= (this.ge.dt / 1000 * 5);
 
