@@ -6,7 +6,7 @@ import (
 	"tofu/model"
 )
 
-func (h *wsHandler) Match(client *model.Client, message *model.Message) {
+func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 	msg := message.MatchMessage()
 
 	client.UpdateUserInfo(msg.UserInfo)
@@ -36,4 +36,6 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) {
 			h.SendMessage(client, res)
 		}
 	})
+
+	return true
 }

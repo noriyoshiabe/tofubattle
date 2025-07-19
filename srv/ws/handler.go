@@ -12,7 +12,7 @@ type wsHandler struct {
 	match *model.Match
 }
 
-type messageHandler func(*model.Client, *model.Message)
+type messageHandler func(*model.Client, *model.Message) bool
 
 func Handler(match *model.Match) http.Handler {
 	handler := wsHandler{match: match}
@@ -85,7 +85,9 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		}
 
 		for _, handler := range handlers {
-			handler(client, message)
+			if !handler(client, message) {
+				break
+			}
 		}
 	}
 }

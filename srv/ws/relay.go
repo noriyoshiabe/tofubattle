@@ -5,12 +5,10 @@ import (
 	"tofu/model"
 )
 
-func (h *wsHandler) Relay(client *model.Client, message *model.Message) {
+func (h *wsHandler) Relay(client *model.Client, message *model.Message) bool {
 	if client.Room == nil {
-		if message.Type != "enter" {
-			log.Warn("Invalid relay message before enter room.", "msg", message.Raw, "client", client)
-		}
-		return
+		log.Warn("Invalid relay message before enter room.", "msg", message.Raw, "client", client)
+		return false
 	}
 
 	msg := message.RelayMessage()
@@ -24,4 +22,6 @@ func (h *wsHandler) Relay(client *model.Client, message *model.Message) {
 			h.SendMessage(clientTo, message.Raw)
 		}
 	}
+
+	return true
 }

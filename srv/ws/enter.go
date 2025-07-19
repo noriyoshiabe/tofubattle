@@ -4,7 +4,7 @@ import (
 	"tofu/model"
 )
 
-func (h *wsHandler) Enter(client *model.Client, message *model.Message) {
+func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
 	client.UpdateUserInfo(msg.UserInfo)
 
@@ -22,7 +22,7 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) {
 	if room.IsNoVacancy() {
 		res := model.NoVacancyResponse()
 		h.SendMessage(client, res)
-		return
+		return false
 	}
 
 	res := model.RoomResponse(room)
@@ -32,4 +32,5 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) {
 	h.SendMessage(client, res)
 
 	room.Enter(client)
+	return true
 }

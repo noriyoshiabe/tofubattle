@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"io"
 	"strings"
 	"time"
 )
@@ -52,22 +53,37 @@ func ParseMessage(raw string) (*Message, error) {
 
 	r := strings.NewReader(raw)
 	decoder := json.NewDecoder(r)
-	for decoder.More() {
+	nest := 0
+
+	for {
 		token, err := decoder.Token()
 		if err != nil {
+			if err == io.EOF {
+				break
+			}
 			return nil, err
 		}
 
-		switch token {
-		case "type":
-			err := decoder.Decode(&msg.Type)
-			if err != nil {
-				return nil, err
+		switch v := token.(type) {
+		case json.Delim:
+			switch v {
+			case '{', '[':
+				nest++
+			case '}', ']':
+				nest--
 			}
-		case "from":
-			err := decoder.Decode(&msg.From)
-			if err != nil {
-				return nil, err
+		case string:
+			switch v {
+			case "type":
+				if nest == 1 {
+					t, _ := decoder.Token()
+					msg.Type, _ = t.(string)
+				}
+			case "from":
+				if nest == 1 {
+					t, _ := decoder.Token()
+					msg.From, _ = t.(string)
+				}
 			}
 		}
 	}
@@ -78,7 +94,7 @@ func ParseMessage(raw string) (*Message, error) {
 }
 
 func (m *Message) IsValid() bool {
-	return m.Type != "" || m.From != ""
+	return m.Type != "" && m.From != ""
 }
 
 func (m *Message) EnterMessage() *EnterMessage {
