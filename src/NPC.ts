@@ -187,7 +187,7 @@ class NPCContext implements PlayerDelegate {
       if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
         this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
         const v = this.shotTarget.clone().subtract(position);
-        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * 15 * (1 - this.shotAccuracy));
+        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * 30 * (1 - this.shotAccuracy));
         return v;
       }
     }
