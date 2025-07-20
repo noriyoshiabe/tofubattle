@@ -67,11 +67,17 @@ export default class RoomViewController implements ViewController, SessionFacili
     this.facilitator.exit();
 
     if (this.router.next instanceof TopViewController) {
+      this.router.next.page = "room";
       this.router.next.stageId = this.facilitator.stageId;
+      this.router.next.roomId.value = this.facilitator.roomId;
     }
   }
 
   onSessionFacilitatorStageIdMismathed(facilitator: SessionFacilitator, stageId: string) {
     this.router.transit(`/room?s=${stageId}#${facilitator.roomId}`, { redirect: true });
+  }
+
+  onSessionFacilitatorNoVacancyResponse?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
   }
 }

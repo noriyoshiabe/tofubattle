@@ -26,7 +26,10 @@ type Room = {
   id: string;
   stage_id: string | null;
   users: User[];
+  no_vacancy: boolean;
 }
+
+type Page = "mode" | "room";
 
 export default class TopViewController implements ViewController, PlayerObserver {
   el: HTMLElement;
@@ -39,6 +42,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   connecting = nullAs<HTMLElement>();
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
+  noVacancy = nullAs<HTMLElement>();
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
   landscapeRecommendation = nullAs<HTMLElement>();
@@ -52,6 +56,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   npcs: NPC[] = [];
   models: Model[] = [];
   npcInterval: number | null = null;
+  _page: Page = "mode";
 
   constructor(router: Router, ctx: Context) {
     this.router = router;
@@ -69,6 +74,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
+    this.noVacancy.classList.add("--hidden");
     this.createRoom.classList.add("--hidden");
     this.connecting.classList.add("--hidden");
 
@@ -103,7 +109,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   async viewDidAppear() {
     this.preview.appendChild(this.ctx.ge.el);
 
-    if (this.pages.classList.contains("--room")) {
+    if (this.page == "room") {
       !this.router.current && this.connecting.classList.remove("--hidden");
       await this.update(++this.requestSeq);
       !this.router.current && this.connecting.classList.add("--hidden");
@@ -157,8 +163,17 @@ export default class TopViewController implements ViewController, PlayerObserver
         });
 
         this.users.classList.remove("--hidden");
-        this.enterRoom.classList.remove("--hidden");
+
         this.enterRoom.href = `/room?s=${room.stage_id}#${roomId}`;
+
+        if (room.no_vacancy) {
+          this.enterRoom.classList.add("--hidden");
+          this.noVacancy.classList.remove("--hidden");
+        } else {
+          this.enterRoom.classList.remove("--hidden");
+          this.noVacancy.classList.add("--hidden");
+        }
+
         this.createRoom.classList.add("--hidden");
         this.switchStage.classList.add("--hidden");
 
@@ -170,6 +185,7 @@ export default class TopViewController implements ViewController, PlayerObserver
         this.status.innerText = "This ID is not in use now.";
         this.users.classList.add("--hidden");
         this.enterRoom.classList.add("--hidden");
+        this.noVacancy.classList.add("--hidden");
         this.createRoom.innerText = "Create room.";
         this.createRoom.classList.remove("--hidden");
         this.createRoom.href = `/room?s=${this.stageId}#${roomId}`;
@@ -181,6 +197,7 @@ export default class TopViewController implements ViewController, PlayerObserver
       this.status.classList.add("--hidden");
       this.users.classList.add("--hidden");
       this.enterRoom.classList.add("--hidden");
+      this.noVacancy.classList.add("--hidden");
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
       this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
@@ -188,11 +205,24 @@ export default class TopViewController implements ViewController, PlayerObserver
     }
   }
 
+  set page(page: Page) {
+    if (page == "room") {
+      this.pages.classList.add("--room");
+    } else {
+      this.pages.classList.remove("--room");
+    }
+    this._page = page;
+  }
+
+  get page() {
+    return this._page;
+  }
+
   onClickOnline(_: Event) {
   }
 
   onClickRoom(_: Event) {
-    this.pages.classList.add("--room");
+    this.page = "room";
 
     (async () => {
       await this.update(++this.requestSeq);
@@ -200,7 +230,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   onCreateBackFromRoom(_: Event) {
-    this.pages.classList.remove("--room");
+    this.page = "mode";
     this.switchStage.classList.remove("--hidden");
   }
 

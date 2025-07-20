@@ -33,8 +33,10 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 	res["id"] = r.PathValue("room_id")
 	if room != nil {
 		res["stage_id"] = room.StageID
+		res["no_vacancy"] = room.IsNoVacancy()
 	} else {
 		res["stage_id"] = nil
+		res["no_vacancy"] = false
 	}
 	res["users"] = users
 

@@ -21,6 +21,8 @@ type Room struct {
 	mu      sync.Mutex
 }
 
+const MaximumUsersInRoom = 4
+
 var rooms = make(map[string]*Room)
 var muRooms sync.Mutex
 
@@ -82,7 +84,7 @@ func (r *Room) Leave(c *Client) {
 		muRooms.Unlock()
 	}
 
-	if 4 == r.ClientCount && 3 == len(r.clients) {
+	if MaximumUsersInRoom == r.ClientCount && MaximumUsersInRoom-1 == len(r.clients) {
 		r.beAvailableAt = time.Now()
 	}
 
@@ -97,7 +99,7 @@ func (r *Room) Leave(c *Client) {
 
 func (r *Room) IsAvailable() bool {
 	r.mu.Lock()
-	ret := 4 > r.ClientCount && 5*time.Second < time.Since(r.beAvailableAt)
+	ret := MaximumUsersInRoom > r.ClientCount && 5*time.Second < time.Since(r.beAvailableAt)
 	r.mu.Unlock()
 	return ret
 }
@@ -111,7 +113,7 @@ func (r *Room) IsAlone() bool {
 
 func (r *Room) IsNoVacancy() bool {
 	r.mu.Lock()
-	ret := 4 <= r.ClientCount
+	ret := MaximumUsersInRoom <= r.ClientCount
 	r.mu.Unlock()
 	return ret
 }
