@@ -20,7 +20,7 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 
 		clientInReception := h.match.ClientInReception(msg.StageID)
 		if clientInReception != nil {
-			h.match.RemoveClientFromReception(msg.StageID)
+			h.match.RemoveClientFromReception(clientInReception)
 
 			roomID := util.RandomBase36(12)
 

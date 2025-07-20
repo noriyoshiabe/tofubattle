@@ -26,7 +26,7 @@ func (h *wsHandler) WatchLoop() {
 					room := h.match.AvailableRoom(stageID)
 
 					if room != nil {
-						h.match.RemoveClientFromReception(stageID)
+						h.match.RemoveClientFromReception(client)
 
 						res := model.MatchResponse(room.ID)
 						h.SendMessage(client, res)
@@ -37,7 +37,7 @@ func (h *wsHandler) WatchLoop() {
 
 		stageIDs = stageIDs[:0]
 		h.match.WithLock(func() {
-			for stageID := range maps.Keys(h.match.RoomsByStage) {
+			for stageID := range maps.Keys(h.match.RoomIDsByStageID) {
 				stageIDs = append(stageIDs, stageID)
 			}
 		})
@@ -56,7 +56,7 @@ func (h *wsHandler) WatchLoop() {
 						h.SendMessage(client, res)
 					}
 
-					h.match.RemoveRoomForStage(stageID, room)
+					h.match.RemoveRoomForStageID(stageID, room)
 				}
 			})
 		}

@@ -6,9 +6,17 @@ import (
 )
 
 func (h *wsHandler) Leave(client *model.Client, message *model.Message) bool {
+	return h.leave(client)
+}
+
+func (h *wsHandler) leave(client *model.Client) bool {
+	if client.RoomID == "" {
+		return false
+	}
+
 	room := model.FindRoom(client.RoomID)
 	if room == nil {
-		log.Warn("Room to leave does not exist.", "msg", message.Raw, "client", client)
+		log.Warn("Room to leave does not exist.", "client", client)
 		return false
 	}
 
@@ -16,7 +24,7 @@ func (h *wsHandler) Leave(client *model.Client, message *model.Message) bool {
 
 	if room.Matching && room.ClientCount == 0 {
 		h.match.WithLock(func() {
-			h.match.RemoveRoomForStage(room.StageID, room)
+			h.match.RemoveRoomForStageID(room.StageID, room)
 		})
 	}
 

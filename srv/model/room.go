@@ -5,6 +5,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"tofu/util"
 )
 
 type Room struct {
@@ -52,6 +54,17 @@ func FindRoom(id string) *Room {
 	room, _ := rooms[id]
 	muRooms.Unlock()
 	return room
+}
+
+func FindRooms(ids []string) []*Room {
+	ret := []*Room{}
+	for _, id := range ids {
+		room := FindRoom(id)
+		if room != nil {
+			ret = append(ret, room)
+		}
+	}
+	return ret
 }
 
 func (r *Room) Enter(c *Client) {
@@ -122,7 +135,16 @@ func AllRooms() []*Room {
 	muRooms.Lock()
 	ret := slices.Collect(maps.Values(rooms))
 	muRooms.Unlock()
-	return ret
+	return util.EmptySliceIfNil(ret)
+}
+
+func (r *Room) FindClient(id string) *Client {
+	_, ok := r.clientIDs[id]
+	if ok {
+		return FindClient(id)
+	} else {
+		return nil
+	}
 }
 
 func (r *Room) OtherClientIDs(idExcept string) []string {
@@ -141,5 +163,5 @@ func (r *Room) AllClientIDs() []string {
 	r.mu.Lock()
 	ret := slices.Collect(maps.Keys(r.clientIDs))
 	r.mu.Unlock()
-	return ret
+	return util.EmptySliceIfNil(ret)
 }

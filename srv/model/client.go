@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"tofu/util"
 )
 
 type Client struct {
@@ -64,7 +66,7 @@ func AllClients() []*Client {
 	muClients.Lock()
 	ret := slices.Collect(maps.Values(clients))
 	muClients.Unlock()
-	return ret
+	return util.EmptySliceIfNil(ret)
 }
 
 func FindClient(id string) *Client {
@@ -75,7 +77,7 @@ func FindClient(id string) *Client {
 }
 
 func FindClients(ids []string) []*Client {
-	var ret []*Client
+	ret := []*Client{}
 	for _, id := range ids {
 		client := FindClient(id)
 		if client != nil {

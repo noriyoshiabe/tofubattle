@@ -2,20 +2,21 @@ package model
 
 import (
 	"maps"
+	"slices"
 	"sort"
 	"sync"
 )
 
 type Match struct {
-	Reception    map[string]*Client
-	RoomsByStage map[string]map[string]*Room
-	mu           sync.Mutex
+	Reception        map[string]string
+	RoomIDsByStageID map[string]map[string]struct{}
+	mu               sync.Mutex
 }
 
 func NewMatch() *Match {
 	return &Match{
-		Reception:    make(map[string]*Client),
-		RoomsByStage: make(map[string]map[string]*Room),
+		Reception:        make(map[string]string),
+		RoomIDsByStageID: make(map[string]map[string]struct{}),
 	}
 }
 
@@ -26,31 +27,40 @@ func (m *Match) WithLock(fn func()) {
 }
 
 func (m *Match) ClientInReception(stageID string) *Client {
-	client, _ := m.Reception[stageID]
-	return client
+	clientID, _ := m.Reception[stageID]
+	return FindClient(clientID)
 }
 
-func (m *Match) RemoveClientFromReception(stageID string) {
-	client, _ := m.Reception[stageID]
-	if client != nil {
-		client.MatchInfo.Waiting = false
-	}
-	delete(m.Reception, stageID)
+func (m *Match) RemoveClientFromReception(client *Client) {
+	client.MatchInfo.Waiting = false
+	delete(m.Reception, client.MatchInfo.StageID)
 }
 
 func (m *Match) SetClientToReception(stageID string, client *Client) {
 	client.MatchInfo.Waiting = true
-	m.Reception[stageID] = client
+	m.Reception[stageID] = client.ID
+}
+
+func (m *Match) RoomsByStageID() map[string][]*Room {
+	ret := make(map[string][]*Room)
+	for stageID, roomIDsSet := range m.RoomIDsByStageID {
+		roomIDs := slices.Collect(maps.Keys(roomIDsSet))
+		ret[stageID] = FindRooms(roomIDs)
+	}
+	return ret
 }
 
 func (m *Match) AvailableRoom(stageID string) *Room {
-	roomsForStage, ok := m.RoomsByStage[stageID]
+	roomIDsForStage, ok := m.RoomIDsByStageID[stageID]
 	if !ok {
 		return nil
 	}
 
 	var rooms []*Room
-	for room := range maps.Values(roomsForStage) {
+	roomIDs := slices.Collect(maps.Keys(roomIDsForStage))
+	roomsForStage := FindRooms(roomIDs)
+
+	for _, room := range roomsForStage {
 		if room.IsAvailable() {
 			rooms = append(rooms, room)
 		}
@@ -67,13 +77,16 @@ func (m *Match) AvailableRoom(stageID string) *Room {
 }
 
 func (m *Match) AloneRooms(stageID string) []*Room {
-	roomsForStage, ok := m.RoomsByStage[stageID]
+	roomIDsForStage, ok := m.RoomIDsByStageID[stageID]
 	if !ok {
 		return nil
 	}
 
+	roomIDs := slices.Collect(maps.Keys(roomIDsForStage))
+	roomsForStage := FindRooms(roomIDs)
+
 	var rooms []*Room
-	for room := range maps.Values(roomsForStage) {
+	for _, room := range roomsForStage {
 		if room.IsAlone() {
 			rooms = append(rooms, room)
 		}
@@ -83,17 +96,17 @@ func (m *Match) AloneRooms(stageID string) []*Room {
 }
 
 func (m *Match) AddRoomForStage(stageID string, room *Room) {
-	roomsForStage, ok := m.RoomsByStage[stageID]
+	roomIDsForStage, ok := m.RoomIDsByStageID[stageID]
 	if !ok {
-		roomsForStage = make(map[string]*Room)
-		m.RoomsByStage[stageID] = roomsForStage
+		roomIDsForStage = make(map[string]struct{})
+		m.RoomIDsByStageID[stageID] = roomIDsForStage
 	}
-	roomsForStage[room.ID] = room
+	roomIDsForStage[room.ID] = struct{}{}
 }
 
-func (m *Match) RemoveRoomForStage(stageID string, room *Room) {
-	roomsForStage, ok := m.RoomsByStage[stageID]
+func (m *Match) RemoveRoomForStageID(stageID string, room *Room) {
+	roomIDsForStage, ok := m.RoomIDsByStageID[stageID]
 	if ok {
-		delete(roomsForStage, room.ID)
+		delete(roomIDsForStage, room.ID)
 	}
 }

@@ -8,7 +8,7 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
 
 	room, created := model.FindOrCreateRoom(msg.RoomID, msg.StageID, msg.Matching)
-	if old := model.FindClient(client.ID); old != nil {
+	if old := room.FindClient(client.ID); old != nil {
 		room.Leave(old)
 	}
 
