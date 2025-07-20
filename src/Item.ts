@@ -159,6 +159,7 @@ export class Items extends Model implements ServerObserver {
 
   clear() {
     Object.values(this.items).forEach((item) => this.ge.removeModel(item));
+    this.items = {};
   }
 
   feed(
