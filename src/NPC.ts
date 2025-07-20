@@ -14,8 +14,6 @@ const Event = {
   Start: "Start",
   Respawn: "Respawn",
   Damage: "Damage",
-  ApplyAbility: "ApplyAbility",
-  DropAbility: "DropAbility",
   Dead: "Dead",
   Encount: "Encount",
   Gone: "Gone",
@@ -165,15 +163,16 @@ class NPCContext implements PlayerDelegate {
   }
 
   onApplyAbility() {
-    this.onEvent(Event.ApplyAbility);
   }
 
   onDropAbility() {
-    this.onEvent(Event.DropAbility);
   }
 
   onDead() {
     this.onEvent(Event.Dead);
+  }
+
+  onIncrementKillCount() {
   }
 
   moveVector(dt: number) {

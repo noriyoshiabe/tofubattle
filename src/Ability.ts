@@ -48,21 +48,20 @@ export default class Ability extends Model {
       }
     }
 
+    this.syncTimeLeft = false;
+
     if (0 < this.timeLeft) {
       const prevTimeLeftInSec = Math.ceil(this.timeLeft / 1000);
       this.timeLeft -= dt;
-      if (0 >= this.timeLeft) {
-        this.type = AbilityType.None;
-        this.timeLeft = 0;
-        this.syncTimeLeft = true;
-      }
       const timeLeftInSec = Math.ceil(this.timeLeft / 1000);
 
       if (prevTimeLeftInSec != timeLeftInSec) {
         this.syncTimeLeft = true;
       }
     } else {
-      this.syncTimeLeft = false;
+      this.type = AbilityType.None;
+      this.timeLeft = 0;
+      this.syncTimeLeft = true;
     }
   }
 

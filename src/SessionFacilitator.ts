@@ -52,6 +52,21 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   start() {
     const { ge, srv } = this.ctx;
 
+    switch (this.mode) {
+    case "online":
+      Session.load(this.mode);
+      this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
+      break;
+    case "room":
+      Session.load(this.mode + "#" + this.roomId);
+      this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
+      break;
+    case "sandbox":
+      Session.load(this.mode);
+      this.ctx.ge.uiView.roomId.innerText = "Sandbox";
+      break;
+    }
+
     const stage = StageFactory.create(ge, this.stageId);
     const shot = new Shot(ge, srv);
     const player = new Player(ge, srv);
@@ -67,21 +82,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     ge.appendModel(fieldMap);
 
     player.addObserver(this);
-
-    switch (this.mode) {
-    case "online":
-      Session.load(this.mode);
-      this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
-      break;
-    case "room":
-      Session.load(this.roomId);
-      this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
-      break;
-    case "sandbox":
-      Session.load(this.mode);
-      this.ctx.ge.uiView.roomId.innerText = "Sandbox";
-      break;
-    }
 
     this.ctx.ge.uiView.el.appendChild(this.sessionView.el);
     this.ctx.ge.controller.enable = true;

@@ -32,6 +32,7 @@ export interface PlayerDelegate {
   onApplyAbility(): void;
   onDropAbility(): void;
   onDead(): void;
+  onIncrementKillCount(): void;
   moveVector(dt: number): Vector3;
   shotVector(position: Vector3): Vector3 | null;
   isNotAttemptToMove(): boolean;
@@ -288,6 +289,7 @@ export default class Player extends Tofu implements StageActor {
     this.killCountUpdatedAt = this.ge.now;
     this.killCountDisplay.value = this.killCount;
     this.ranking.updateRank();
+    this.delegate.onIncrementKillCount();
     this._observers.forEach((o) => o.onPlayerIncrementKillCount?.(this));
   }
 
@@ -409,10 +411,8 @@ export default class Player extends Tofu implements StageActor {
       this.delegate.didUpdateStatus();
     }
 
-    if (this.ability.type != AbilityType.None) {
-      if (this.ability.syncTimeLeft) {
-        this.delegate.syncAbilityTimeLeft();
-      }
+    if (this.ability.syncTimeLeft) {
+      this.delegate.syncAbilityTimeLeft();
     }
   }
 }
@@ -504,6 +504,10 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
     if (this.player.killer instanceof NPC && this.player.killer.shouldIncrementKillCount) {
       this.player.killer.incrementKillCount();
     }
+  }
+
+  onIncrementKillCount() {
+    this.saveSesstion();
   }
 
   moveVector(dt: number) {
