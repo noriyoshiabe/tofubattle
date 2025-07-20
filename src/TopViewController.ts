@@ -43,6 +43,8 @@ export default class TopViewController implements ViewController, PlayerObserver
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
   notice = nullAs<HTMLElement>();
+  online = nullAs<HTMLAnchorElement>();
+  sandbox = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
   landscapeRecommendation = nullAs<HTMLElement>();
@@ -99,6 +101,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   async viewWillAppear() {
+    this.upateLinkStageId();
     this.setupPreview();
 
     this.ctx.ge.controller.enable = false;
@@ -231,9 +234,6 @@ export default class TopViewController implements ViewController, PlayerObserver
     return this._page;
   }
 
-  onClickOnline(_: Event) {
-  }
-
   onClickRoom(_: Event) {
     this.page = "room";
 
@@ -275,12 +275,17 @@ export default class TopViewController implements ViewController, PlayerObserver
 
   onClickSwitchStage(_: Event) {
     this.stageId = StageID.next(this.stageId);
+    this.upateLinkStageId();
+    this.switchStageModel();
+  }
+
+  upateLinkStageId() {
+    this.online.href = `/online?s=${this.stageId}`;
+    this.sandbox.href = `/sandbox?s=${this.stageId}`;
 
     if (this.roomId.value) {
       this.createRoom.href = `/room?s=${this.stageId}#${this.roomId.value}`;
     }
-
-    this.switchStageModel();
   }
 
   setupPreview() {
