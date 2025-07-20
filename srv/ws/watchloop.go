@@ -45,7 +45,11 @@ func (h *wsHandler) WatchLoop() {
 		for _, stageID := range stageIDs {
 			h.match.WithLock(func() {
 				for _, room := range h.match.AloneRooms(stageID) {
-					for _, client := range room.AllClients() {
+
+					clientIDs := room.AllClientIDs()
+					clients := model.FindClients(clientIDs)
+
+					for _, client := range clients {
 						room.Leave(client)
 
 						res := model.MatchFinishResponse()

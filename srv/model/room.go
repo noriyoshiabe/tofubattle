@@ -17,8 +17,8 @@ type Room struct {
 	beAvailableAt time.Time
 	beAloneAt     time.Time
 
-	clients map[string]*Client
-	mu      sync.Mutex
+	clientIDs map[string]struct{}
+	mu        sync.Mutex
 }
 
 const MaximumUsersInRoom = 4
@@ -28,7 +28,7 @@ var muRooms sync.Mutex
 
 func NewRoom(id string, stageID string, matching bool) *Room {
 	r := Room{ID: id, StageID: stageID, Matching: matching, Created: time.Now()}
-	r.clients = make(map[string]*Client)
+	r.clientIDs = make(map[string]struct{})
 	return &r
 }
 
@@ -59,8 +59,8 @@ func (r *Room) Enter(c *Client) {
 
 	c.RoomID = r.ID
 
-	r.clients[c.ID] = c
-	r.ClientCount = len(r.clients)
+	r.clientIDs[c.ID] = struct{}{}
+	r.ClientCount = len(r.clientIDs)
 
 	if 1 == r.ClientCount {
 		r.beAloneAt = time.Now()
@@ -76,19 +76,19 @@ func (r *Room) Leave(c *Client) {
 		c.RoomID = ""
 	}
 
-	delete(r.clients, c.ID)
+	delete(r.clientIDs, c.ID)
 
-	if len(r.clients) == 0 {
+	if len(r.clientIDs) == 0 {
 		muRooms.Lock()
 		delete(rooms, r.ID)
 		muRooms.Unlock()
 	}
 
-	if MaximumUsersInRoom == r.ClientCount && MaximumUsersInRoom-1 == len(r.clients) {
+	if MaximumUsersInRoom == r.ClientCount && MaximumUsersInRoom-1 == len(r.clientIDs) {
 		r.beAvailableAt = time.Now()
 	}
 
-	r.ClientCount = len(r.clients)
+	r.ClientCount = len(r.clientIDs)
 
 	if 1 == r.ClientCount {
 		r.beAloneAt = time.Now()
@@ -125,38 +125,21 @@ func AllRooms() []*Room {
 	return ret
 }
 
-func (r *Room) FindClient(id string) *Client {
+func (r *Room) OtherClientIDs(idExcept string) []string {
 	r.mu.Lock()
-	ret, _ := r.clients[id]
-	r.mu.Unlock()
-	return ret
-}
-
-func (r *Room) OtherClients(idExcept string) []*Client {
-	r.mu.Lock()
-	ret := make([]*Client, 0, len(r.clients))
-	for id, client := range r.clients {
+	ret := make([]string, 0, len(r.clientIDs))
+	for id := range r.clientIDs {
 		if id != idExcept {
-			ret = append(ret, client)
+			ret = append(ret, id)
 		}
 	}
 	r.mu.Unlock()
 	return ret
 }
 
-func (r *Room) AllClients() []*Client {
-	r.mu.Lock()
-	ret := slices.Collect(maps.Values(r.clients))
-	r.mu.Unlock()
-	return ret
-}
-
 func (r *Room) AllClientIDs() []string {
 	r.mu.Lock()
-	ret := slices.Collect(maps.Keys(r.clients))
+	ret := slices.Collect(maps.Keys(r.clientIDs))
 	r.mu.Unlock()
-	if ret == nil {
-		ret = []string{}
-	}
 	return ret
 }

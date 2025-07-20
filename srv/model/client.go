@@ -66,3 +66,21 @@ func AllClients() []*Client {
 	muClients.Unlock()
 	return ret
 }
+
+func FindClient(id string) *Client {
+	muClients.Lock()
+	client, _ := clients[id]
+	muClients.Unlock()
+	return client
+}
+
+func FindClients(ids []string) []*Client {
+	var ret []*Client
+	for _, id := range ids {
+		client := FindClient(id)
+		if client != nil {
+			ret = append(ret, client)
+		}
+	}
+	return ret
+}

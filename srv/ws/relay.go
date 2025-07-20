@@ -20,11 +20,14 @@ func (h *wsHandler) Relay(client *model.Client, message *model.Message) bool {
 	msg := message.RelayMessage()
 
 	if msg.To != "" {
-		if clientTo := room.FindClient(msg.To); clientTo != nil {
+		if clientTo := model.FindClient(msg.To); clientTo != nil {
 			h.SendMessage(clientTo, message.Raw)
 		}
 	} else {
-		for _, clientTo := range room.OtherClients(client.ID) {
+		clientIDs := room.OtherClientIDs(client.ID)
+		clients := model.FindClients(clientIDs)
+
+		for _, clientTo := range clients {
 			h.SendMessage(clientTo, message.Raw)
 		}
 	}

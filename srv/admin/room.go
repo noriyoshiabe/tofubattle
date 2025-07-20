@@ -30,10 +30,8 @@ func (h *adminHandler) RoomClients(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clients := room.AllClients()
-	if clients == nil {
-		clients = []*model.Client{}
-	}
+	clientIDs := room.AllClientIDs()
+	clients := model.FindClients(clientIDs)
 
 	json, _ := json.MarshalIndent(clients, "", "  ")
 	w.Write(json)
