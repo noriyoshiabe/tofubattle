@@ -122,7 +122,12 @@ export default class SessionView {
     this.exit = false;
   }
 
-  _onClickExit(_: Event) {
+  _onClickExit(e: Event) {
+    if ("ontouchstart" in window && e.type == "mousedown") {
+      // Prevent double event handling with toggle button for Android device.
+      return;
+    }
+
     this.exit = !this._exit;
   }
 }
