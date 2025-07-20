@@ -5,7 +5,7 @@
     <a v-prop="replay" class="replay" v-evt="touchstart.passive:_onClickReplay,mousedown:_onClickReplay">Revenge</a>
     <div v-prop="okCancel" class="okCancel">
       <a v-evt="touchstart.passive:_onClickCancel,mousedown:_onClickCancel">Cacnel</a>
-      <a v-evt="touchstart.passive:_onClickOk,mousedown:_onClickOk">OK</a>
+      <a v-evt="touchstart.passive:_onClickOk,mousedown:_onClickOk,touchend.prevent">OK</a><!-- touchend.prevent is for suppress firing click event after transit to top view on Android Chrome browser. -->
     </div>
   </div>
   <p v-prop="waitingRemoteUser" class="waitingRemoteUser">Waiting for remote user...</p>

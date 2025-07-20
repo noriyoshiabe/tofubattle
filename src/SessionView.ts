@@ -124,7 +124,7 @@ export default class SessionView {
 
   _onClickExit(e: Event) {
     if ("ontouchstart" in window && e.type == "mousedown") {
-      // Prevent double event handling with toggle button for Android device.
+      // Prevent double event handling with toggle button for Android Chrome browser.
       return;
     }
 
