@@ -140,7 +140,9 @@ class NPCContext implements PlayerDelegate {
   findTarget(enemies?: Player[]) {
     const _enemies = enemies || this.enemies;
     return _enemies.slice().sort((a, b) => {
-      return new Vector2(a.modelMatrix[12], a.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
+      const distanceA = new Vector2(this.npc.modelMatrix[12], this.npc.modelMatrix[14]).distance(new Vector2(a.modelMatrix[12], a.modelMatrix[14]));
+      const distanceB = new Vector2(this.npc.modelMatrix[12], this.npc.modelMatrix[14]).distance(new Vector2(b.modelMatrix[12], b.modelMatrix[14]));
+      return distanceA - distanceB;
     })[0];
   }
 
