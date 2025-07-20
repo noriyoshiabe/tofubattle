@@ -16,7 +16,7 @@ import type { PlayerObserver } from "./Player";
 import Session from "./Session";
 import NPC from "./NPC";
 
-type Mode = "online" | "room";
+type Mode = "online" | "room" | "sandbox";
 
 export interface SessionFacilitatorObserver {
   onSessionFacilitatorStageIdMismathed?(facilitator: SessionFacilitator, stageId: string): void;
@@ -34,6 +34,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   sessionView: SessionView;
   _observers: Array<SessionFacilitatorObserver> = [];
   npcs: NPC[] = [];
+  killCount: number = 0;
 
   constructor(ctx: Context, mode: Mode) {
     this.ctx = ctx;
@@ -65,17 +66,20 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     ge.appendModel(items);
     ge.appendModel(fieldMap);
 
-    srv.addObserver(this);
     player.addObserver(this);
 
     switch (this.mode) {
     case "online":
-      Session.load("online");
+      Session.load(this.mode);
       this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
       break;
     case "room":
       Session.load(this.roomId);
       this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
+      break;
+    case "sandbox":
+      Session.load(this.mode);
+      this.ctx.ge.uiView.roomId.innerText = "Sandbox";
       break;
     }
 
@@ -83,23 +87,38 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.controller.enable = true;
     this.ctx.ge.run();
 
-    this.ctx.srv.stageId = this.stageId;
-    this.ctx.srv.roomId = this.roomId;
+    if (this.mode == "sandbox") {
+      this.ctx.ge.queryRenderer(RankingRenderer).enable = true;
 
-    this.ctx.srv.connect();
+      setTimeout(() => {
+        player.start();
 
-    this.sessionView.state = "connecting";
+        const npc = new NPC(this.ctx.ge, this.ctx.srv);
+        this.ctx.ge.appendModel(npc);
+        this.npcs.push(npc);
+      });
+
+      this.sessionView.state = "playing";
+    } else {
+      this.ctx.srv.stageId = this.stageId;
+      this.ctx.srv.roomId = this.roomId;
+      this.ctx.srv.addObserver(this);
+      this.ctx.srv.connect();
+
+      this.sessionView.state = "connecting";
+    }
   }
 
   exit() {
     this.ctx.ge.queryModel(Player).removeObserver(this);
-    this.ctx.srv.removeObserver(this);
-
     this.ctx.ge.exit();
 
-    this.ctx.srv.send({type: "leave"});
-    this.ctx.srv.disconnectPeers();
-    this.ctx.srv.disconnect();
+    if (this.mode != "sandbox") {
+      this.ctx.srv.removeObserver(this);
+      this.ctx.srv.send({type: "leave"});
+      this.ctx.srv.disconnectPeers();
+      this.ctx.srv.disconnect();
+    }
 
     this.ctx.ge.uiView.roomId.innerText = "";
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
@@ -258,6 +277,29 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
         if (this.ctx.ge.camera.subject && this.ctx.ge.camera.subject === player) {
           player.moveToCenter();
         }
+      }
+    }
+  }
+
+  onPlayerIncrementKillCount(_player: Player) {
+    this.killCount++;
+
+    if (this.mode == "sandbox") {
+      switch (this.killCount) {
+      case 2:
+        {
+          const npc = new NPC(this.ctx.ge, this.ctx.srv);
+          this.ctx.ge.appendModel(npc);
+          this.npcs.push(npc);
+        }
+        break;
+      case 5:
+        {
+          const npc = new NPC(this.ctx.ge, this.ctx.srv);
+          this.ctx.ge.appendModel(npc);
+          this.npcs.push(npc);
+        }
+        break;
       }
     }
   }

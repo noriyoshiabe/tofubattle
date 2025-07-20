@@ -247,9 +247,6 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.switchStage.classList.remove("--hidden");
   }
 
-  onClickSandbox(_: Event) {
-  }
-
   onRoomIdInput(_: Event) {
     (async () => {
       await this.update(++this.requestSeq);

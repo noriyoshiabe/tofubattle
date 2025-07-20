@@ -20,6 +20,7 @@ export interface PlayerObserver {
   onPlayerStateChange?(player: Player): void;
   onPlayerMove?(player: Player): void;
   onPlayerStop?(player: Player): void;
+  onPlayerIncrementKillCount?(player: Player): void;
 };
 
 export interface PlayerDelegate {
@@ -275,6 +276,7 @@ export default class Player extends Tofu implements StageActor {
     this.killCountUpdatedAt = this.ge.now;
     this.killCountDisplay.value = this.killCount;
     this.ranking.updateRank();
+    this._observers.forEach((o) => o.onPlayerIncrementKillCount?.(this));
   }
 
   update({dt, now}: Engine) {
