@@ -6,19 +6,25 @@ import (
 )
 
 func (h *wsHandler) Relay(client *model.Client, message *model.Message) bool {
-	if client.Room == nil {
+	if client.RoomID == "" {
 		log.Warn("Invalid relay message before enter room.", "msg", message.Raw, "client", client)
+		return false
+	}
+
+	room := model.FindRoom(client.RoomID)
+	if room == nil {
+		log.Warn("Room to relay message does not exist.", "msg", message.Raw, "client", client)
 		return false
 	}
 
 	msg := message.RelayMessage()
 
 	if msg.To != "" {
-		if clientTo := client.Room.FindClient(msg.To); clientTo != nil {
+		if clientTo := room.FindClient(msg.To); clientTo != nil {
 			h.SendMessage(clientTo, message.Raw)
 		}
 	} else {
-		for _, clientTo := range client.Room.OtherClients(client.ID) {
+		for _, clientTo := range room.OtherClients(client.ID) {
 			h.SendMessage(clientTo, message.Raw)
 		}
 	}

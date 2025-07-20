@@ -57,7 +57,7 @@ func FindRoom(id string) *Room {
 func (r *Room) Enter(c *Client) {
 	r.mu.Lock()
 
-	c.Room = r
+	c.RoomID = r.ID
 
 	r.clients[c.ID] = c
 	r.ClientCount = len(r.clients)
@@ -72,8 +72,8 @@ func (r *Room) Enter(c *Client) {
 func (r *Room) Leave(c *Client) {
 	r.mu.Lock()
 
-	if c.Room == r {
-		c.Room = nil
+	if c.RoomID == r.ID {
+		c.RoomID = ""
 	}
 
 	delete(r.clients, c.ID)

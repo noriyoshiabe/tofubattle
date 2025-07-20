@@ -11,11 +11,7 @@ func (h *wsHandler) OnDisconnected(client *model.Client) {
 		})
 	}
 
-	room := client.Room
+	h.Leave(client, nil)
 
 	client.Destroy()
-
-	if room != nil {
-		h.AfterLeave(room)
-	}
 }

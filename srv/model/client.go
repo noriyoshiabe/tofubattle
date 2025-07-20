@@ -10,9 +10,9 @@ import (
 )
 
 type Client struct {
-	ID        string
-	Room      *Room           `json:"-"`
 	Conn      *websocket.Conn `json:"-"`
+	ID        string
+	RoomID    string
 	IPAddress string
 	UserAgent string
 	Connected time.Time
@@ -51,21 +51,13 @@ func (c *Client) Save() {
 }
 
 func (c *Client) Destroy() {
-	if c.Room != nil {
-		c.Room.Leave(c)
-	}
-
 	muClients.Lock()
 	delete(clients, c.ID)
 	muClients.Unlock()
 }
 
 func (c *Client) String() string {
-	roomID := ""
-	if c.Room != nil {
-		roomID = c.Room.ID
-	}
-	return fmt.Sprintf("[id:%s room_id:%s cp:%s ip:%s ua:%s]", c.ID, roomID, fmt.Sprintf("%p", c.Conn), c.IPAddress, c.UserAgent)
+	return fmt.Sprintf("[id:%s room_id:%s cp:%s ip:%s ua:%s]", c.ID, c.RoomID, fmt.Sprintf("%p", c.Conn), c.IPAddress, c.UserAgent)
 }
 
 func AllClients() []*Client {
