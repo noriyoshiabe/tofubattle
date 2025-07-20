@@ -48,20 +48,17 @@ export default class NPC extends Player {
   update(ge: Engine) {
     super.update(ge);
 
-    const npcOrPlayers = this.ge.queryModels(NPC) as Player[];
-    const player = this.ge.queryModel(Player);
-    if (player) {
-      npcOrPlayers.push(player);
-    }
+    const npcOrPlayers = this.ge.queryModelsByTag<Player>("Tofu");
 
     if (this.canCollide) {
       for (let npcOrPlayer of npcOrPlayers) {
         if (npcOrPlayer != this) {
           const collided = npcOrPlayer.canCollide && this.collider.collideTo(npcOrPlayer.collider);
           if (collided) {
-            npcOrPlayer.collide(this);
-            const oppositeV = npcOrPlayer.collideV.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
-            this.collide(npcOrPlayer, { collideV: oppositeV });
+            const oppositeV = npcOrPlayer.collide(this);
+            if (oppositeV) {
+              this.collide(npcOrPlayer, { collideV: oppositeV });
+            }
           }
         }
       }

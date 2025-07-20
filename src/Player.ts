@@ -149,29 +149,41 @@ export default class Player extends Tofu implements StageActor {
   }
 
   collide(another: Tofu, option: { collideV?: Vector3 } = {}) {
-    if (this.ability.type != AbilityType.Shield || another.ability.type == AbilityType.Shield) {
-      if (option.collideV) {
+    const affectV = this.ability.type != AbilityType.Shield || another.ability.type == AbilityType.Shield;
+    let oppositeV: Vector3 | null = null;
+
+    if (option.collideV) {
+      if (affectV) {
         this.collideV = option.collideV;
+      }
+    } else {
+      let v = this.position.subtract(another.position);
+      if (v.isZero()) {
+        v = Vector3.random(1.5);
+        v.y = 0;
       } else {
-        let v = this.position.subtract(another.position);
-        if (v.isZero()) {
-          v = Vector3.random(1.5);
-          v.y = 0;
-        } else {
-          v.y = 0;
-          v.normalize();
-          v.scale(1.5);
-          v.rotateY([0, 0, 0], Math.random() * 30 - 15);
-        }
+        v.y = 0;
+        v.normalize();
+        v.scale(1.5);
+        v.rotateY([0, 0, 0], Math.random() * 30 - 15);
+      }
+
+      if (affectV) {
         this.collideV = v;
       }
+
+      oppositeV = v.clone().rotateY([0, 0, 0], 180 + Math.random() * 30 - 15);
     }
 
     if (this.ability.type != AbilityType.Shield) {
       this.dropAbility();
     }
 
-    this.collidedBy = another;
+    if (affectV) {
+      this.collidedBy = another;
+    }
+
+    return oppositeV;
   }
 
   applyAbility(type: AbilityType) {
