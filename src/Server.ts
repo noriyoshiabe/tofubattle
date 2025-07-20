@@ -161,25 +161,11 @@ export default class Server implements PeerObserver, SettingObserver {
 
   sendEnterMessage(option: { matching: boolean } = { matching: false }) {
     this.connectingToPeers = true;
-
-    this.send({
-      type: "enter",
-      stage_id: this.stageId,
-      user_info: {
-        nickname: this.setting.nickname,
-      },
-      matching: option.matching,
-    });
+    this.send({ type: "enter", stage_id: this.stageId, matching: option.matching });
   }
 
   sendMatchMessage() {
-    this.send({
-      type: "match",
-      stage_id: this.stageId,
-      user_info: {
-        nickname: this.setting.nickname,
-      },
-    });
+    this.send({ type: "match", stage_id: this.stageId });
   }
 
   private get socket(): WebSocket {
@@ -221,14 +207,12 @@ export default class Server implements PeerObserver, SettingObserver {
     this.debugLog("onWebSocketOpen.", e);
 
     this.stopReconnect();
-
     this._state = "connected";
-    this._observers.forEach((o) => o.onServerConnected?.(this));
 
-    this.send({
-      type: "time",
-      client_time: performance.timeOrigin + performance.now(),
-    });
+    this.send({ type: "identify", user_info: { nickname: this.setting.nickname } });
+    this.send({ type: "time", client_time: performance.timeOrigin + performance.now() });
+
+    this._observers.forEach((o) => o.onServerConnected?.(this));
   }
 
   private onWebSocketClose(e: Event) {
@@ -418,7 +402,9 @@ export default class Server implements PeerObserver, SettingObserver {
       this.connect();
       break;
     case "hidden":
-      this.send({type: "leave"});
+      if (this.roomId) {
+        this.send({type: "leave"});
+      }
       this.disconnectPeers();
       this.disconnect();
       break;

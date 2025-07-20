@@ -1,0 +1,33 @@
+package ws
+
+import (
+	"fmt"
+	"golang.org/x/net/websocket"
+
+	"tofu/model"
+)
+
+func (h *wsHandler) Identify(client *model.Client) error {
+	var rawMessage string
+	err := websocket.Message.Receive(client.Conn, &rawMessage)
+	if err != nil {
+		return fmt.Errorf("websocket.Message.Receive() failed err=%w", err)
+	}
+
+	message, err := model.ParseMessage(rawMessage)
+	if err != nil {
+		return fmt.Errorf("ParseMessage() failed err=%w", err)
+	}
+
+	if !message.IsValid() || message.Type != "identify" {
+		return fmt.Errorf("Invalid message format. msg=%v", rawMessage)
+	}
+
+	msg := message.IdentifyMessage()
+
+	client.ID = msg.From
+	client.UserInfo = msg.UserInfo
+	client.Save()
+
+	return nil
+}

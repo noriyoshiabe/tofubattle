@@ -24,7 +24,16 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 	defer conn.Close()
 
 	client := model.NewClient(conn)
+
 	log.Info("New connection created.", "client", client)
+
+	err := h.Identify(client)
+	if err != nil {
+		log.Error("h.Identify() failed.", "err", err, "client", client)
+		return
+	}
+
+	log.Info("Client identified.", "client", client)
 
 	for {
 		var rawMessage string
@@ -50,10 +59,6 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		if !message.IsValid() {
 			log.Warn("Invalid message format.", "msg", rawMessage, "client", client)
 			continue
-		}
-
-		if client.ID == "" {
-			client.ID = message.From
 		}
 
 		handlersMap := map[string][]messageHandler{

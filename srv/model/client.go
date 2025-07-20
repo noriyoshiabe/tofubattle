@@ -13,7 +13,6 @@ type Client struct {
 	ID        string
 	Room      *Room           `json:"-"`
 	Conn      *websocket.Conn `json:"-"`
-	Session   string
 	IPAddress string
 	UserAgent string
 	Connected time.Time
@@ -36,18 +35,19 @@ func NewClient(conn *websocket.Conn) *Client {
 
 	client := &Client{
 		Conn:      conn,
-		Session:   fmt.Sprintf("%p", conn),
 		IPAddress: conn.Request().RemoteAddr,
 		UserAgent: userAgent,
 		Connected: time.Now(),
 		UserInfo:  make(map[string]interface{}),
 	}
 
-	muClients.Lock()
-	clients[client.Session] = client
-	muClients.Unlock()
-
 	return client
+}
+
+func (c *Client) Save() {
+	muClients.Lock()
+	clients[c.ID] = c
+	muClients.Unlock()
 }
 
 func (c *Client) Destroy() {
@@ -56,7 +56,7 @@ func (c *Client) Destroy() {
 	}
 
 	muClients.Lock()
-	delete(clients, c.Session)
+	delete(clients, c.ID)
 	muClients.Unlock()
 }
 
@@ -65,11 +65,7 @@ func (c *Client) String() string {
 	if c.Room != nil {
 		roomID = c.Room.ID
 	}
-	return fmt.Sprintf("[id:%s room_id:%s sp:%s ip:%s ua:%s]", c.ID, roomID, c.Session, c.IPAddress, c.UserAgent)
-}
-
-func (c *Client) UpdateUserInfo(userInfo map[string]interface{}) {
-	maps.Copy(c.UserInfo, userInfo)
+	return fmt.Sprintf("[id:%s room_id:%s cp:%s ip:%s ua:%s]", c.ID, roomID, fmt.Sprintf("%p", c.Conn), c.IPAddress, c.UserAgent)
 }
 
 func AllClients() []*Client {

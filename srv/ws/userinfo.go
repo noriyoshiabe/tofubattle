@@ -6,6 +6,6 @@ import (
 
 func (h *wsHandler) UserInfo(client *model.Client, message *model.Message) bool {
 	msg := message.UserInfoMessage()
-	client.UpdateUserInfo(msg.UserInfo)
+	client.UserInfo = msg.UserInfo
 	return true
 }

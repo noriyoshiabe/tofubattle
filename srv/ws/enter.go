@@ -6,7 +6,6 @@ import (
 
 func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
-	client.UpdateUserInfo(msg.UserInfo)
 
 	room, created := model.FindOrCreateRoom(msg.RoomID, msg.StageID, msg.Matching)
 	if old := room.FindClient(client.ID); old != nil {

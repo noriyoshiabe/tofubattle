@@ -13,12 +13,9 @@ type Message struct {
 	Raw  string
 }
 
-type EnterMessage struct {
-	Type     string                 `json:"type"`
-	From     string                 `json:"from"`
-	RoomID   string                 `json:"room_id"`
-	StageID  string                 `json:"stage_id"`
-	Matching bool                   `json:"matching"`
+type IdentifyMessage struct {
+	Type     string
+	From     string
 	UserInfo map[string]interface{} `json:"user_info"`
 }
 
@@ -26,7 +23,14 @@ type TimeMessage struct {
 	Type       string `json:"type"`
 	From       string `json:"from"`
 	ClientTime int64  `json:"client_time"`
-	ServerTime int64  `json:"server_time"`
+}
+
+type EnterMessage struct {
+	Type     string `json:"type"`
+	From     string `json:"from"`
+	RoomID   string `json:"room_id"`
+	StageID  string `json:"stage_id"`
+	Matching bool   `json:"matching"`
 }
 
 type UserInfoMessage struct {
@@ -42,10 +46,9 @@ type RelayMessage struct {
 }
 
 type MatchMessage struct {
-	Type     string                 `json:"type"`
-	From     string                 `json:"from"`
-	StageID  string                 `json:"stage_id"`
-	UserInfo map[string]interface{} `json:"user_info"`
+	Type    string `json:"type"`
+	From    string `json:"from"`
+	StageID string `json:"stage_id"`
 }
 
 func ParseMessage(raw string) (*Message, error) {
@@ -97,14 +100,20 @@ func (m *Message) IsValid() bool {
 	return m.Type != "" && m.From != ""
 }
 
-func (m *Message) EnterMessage() *EnterMessage {
-	var msg EnterMessage
+func (m *Message) IdentifyMessage() *IdentifyMessage {
+	var msg IdentifyMessage
 	_ = json.Unmarshal([]byte(m.Raw), &msg)
 	return &msg
 }
 
 func (m *Message) TimeMessage() *TimeMessage {
 	var msg TimeMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
+func (m *Message) EnterMessage() *EnterMessage {
+	var msg EnterMessage
 	_ = json.Unmarshal([]byte(m.Raw), &msg)
 	return &msg
 }

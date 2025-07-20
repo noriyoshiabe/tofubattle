@@ -48,6 +48,19 @@ func (c *Client) Connect() {
 		log.Printf("[%s] connected.", c.ID)
 	}
 
+	msg := map[string]interface{}{
+		"type": "identify",
+		"from": c.ID,
+		"user_info": map[string]interface{}{
+			"nickname": c.Nickname,
+		},
+	}
+
+	data, _ := json.Marshal(&msg)
+
+	log.Printf("[%s] send: %s\n", c.ID, string(data))
+	websocket.Message.Send(c.ws, data)
+
 	go c.recvLoop()
 }
 
@@ -102,13 +115,7 @@ func (c *Client) Enter() {
 		"from":     c.ID,
 		"room_id":  c.RoomID,
 		"stage_id": c.StageID,
-		"user_info": map[string]interface{}{
-			"nickname": c.Nickname,
-		},
-	}
-
-	if c.Matching {
-		msg["matching"] = true
+		"matching": c.Matching,
 	}
 
 	data, _ := json.Marshal(&msg)
@@ -182,9 +189,6 @@ func (c *Client) Match() {
 		"type":     "match",
 		"from":     c.ID,
 		"stage_id": c.StageID,
-		"user_info": map[string]interface{}{
-			"nickname": c.Nickname,
-		},
 	}
 
 	data, _ := json.Marshal(&msg)

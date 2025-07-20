@@ -8,7 +8,6 @@ import (
 func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 	msg := message.MatchMessage()
 
-	client.UpdateUserInfo(msg.UserInfo)
 	client.MatchInfo.StageID = msg.StageID
 
 	h.match.WithLock(func() {
