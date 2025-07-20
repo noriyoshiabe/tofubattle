@@ -1,9 +1,8 @@
 package ws
 
 import (
-	"github.com/oklog/ulid/v2"
-
 	"tofu/model"
+	"tofu/util"
 )
 
 func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
@@ -24,7 +23,7 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 		if clientInReception != nil {
 			h.match.RemoveClientFromReception(msg.StageID)
 
-			roomID := ulid.Make().String()
+			roomID := util.RandomBase36(12)
 
 			res := model.MatchResponse(roomID)
 			h.SendMessage(clientInReception, res)

@@ -1,8 +1,7 @@
-import { ulid } from "ulid";
 import "./TopView.scss";
 import html from "./TopView.html?raw";
 import type { ViewController } from "./ViewController";
-import { elementFromHTML, nullAs, bindAttributes, debounce, suppressMagnifierPopup } from "./Util";
+import { elementFromHTML, nullAs, bindAttributes, debounce, suppressMagnifierPopup, randomBase36 } from "./Util";
 import logoImgUrl from "./assets/logo.svg";
 import type { Context } from "./Context";
 import StageFactory, { StageID } from "./StageFactory";
@@ -214,7 +213,7 @@ export default class TopViewController implements ViewController, PlayerObserver
       this.notice.classList.add("--hidden");
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
-      this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
+      this.createRoom.href = "";
       this.switchStage.classList.remove("--hidden");
     }
   }
@@ -267,8 +266,14 @@ export default class TopViewController implements ViewController, PlayerObserver
     localStorage.setItem("lastRoomId", this.roomId.value);
   }
 
-  onCreateRoomClick(_: Event) {
-    localStorage.setItem("lastRoomId", this.roomId.value);
+  onCreateRoomClick(e: Event) {
+    if (!this.roomId.value) {
+      e.preventDefault();
+      this.roomId.value = randomBase36(12);
+      this.roomId.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      localStorage.setItem("lastRoomId", this.roomId.value);
+    }
   }
 
   onClickSwitchStage(_: Event) {
@@ -276,8 +281,6 @@ export default class TopViewController implements ViewController, PlayerObserver
 
     if (this.roomId.value) {
       this.createRoom.href = `/room?s=${this.stageId}#${this.roomId.value}`;
-    } else {
-      this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;
     }
 
     this.switchStageModel();
