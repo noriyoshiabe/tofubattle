@@ -3,6 +3,11 @@
     <p v-prop="message" class="message"></p>
     <a v-prop="start" class="start" v-evt="touchstart.passive:_onClickStart,mousedown:_onClickStart">Start</a>
     <a v-prop="replay" class="replay" v-evt="touchstart.passive:_onClickReplay,mousedown:_onClickReplay">Revenge</a>
+    <div v-prop="okCancel" class="okCancel">
+      <a v-evt="touchstart.passive:_onClickCancel,mousedown:_onClickCancel">Cacnel</a>
+      <a v-evt="touchstart.passive:_onClickOk,mousedown:_onClickOk">OK</a>
+    </div>
   </div>
   <p v-prop="waitingRemoteUser" class="waitingRemoteUser">Waiting for remote user...</p>
+  <span class="exitSession" v-prop="exitSession" v-evt="touchstart.passive:_onClickExit,mousedown:_onClickExit"></span>
 </div>

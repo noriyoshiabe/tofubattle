@@ -1,5 +1,5 @@
-import "./RoomView.scss";
-import html from "./RoomView.html?raw";
+import "./OnlineView.scss";
+import html from "./OnlineView.html?raw";
 import { StageID } from "./StageFactory";
 import type { ViewController } from "./ViewController";
 import SettingModal from "./SettingModal";
@@ -87,5 +87,9 @@ export default class OnlineViewController implements ViewController, SessionFaci
 
   onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator) {
     this.router.replace(`/online?s=${facilitator.stageId}`);
+  }
+
+  onSessionFacilitatorSessionExit?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
   }
 }

@@ -7,9 +7,10 @@ import Router, { RedirectError } from "./Router";
 import TopViewController from "./TopViewController";
 import type { Context } from "./Context";
 import SessionFacilitator from "./SessionFacilitator";
+import type { SessionFacilitatorObserver } from "./SessionFacilitator";
 import { elementFromHTML, nullAs, bindAttributes, suppressMagnifierPopup } from "./Util";
 
-export default class SandboxViewController implements ViewController {
+export default class SandboxViewController implements ViewController, SessionFacilitatorObserver {
   el: HTMLElement;
   router: Router;
   ctx: Context;
@@ -27,6 +28,7 @@ export default class SandboxViewController implements ViewController {
     suppressMagnifierPopup(this.el);
 
     this.facilitator = new SessionFacilitator(this.ctx, "sandbox");
+    this.facilitator.addObserver(this);
 
     this.settingModal = new SettingModal(this.ctx.ge);
     this.el.appendChild(this.settingModal.el);
@@ -59,5 +61,9 @@ export default class SandboxViewController implements ViewController {
     if (this.router.next instanceof TopViewController) {
       this.router.next.stageId = this.facilitator.stageId;
     }
+  }
+
+  onSessionFacilitatorSessionExit?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
   }
 }

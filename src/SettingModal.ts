@@ -9,7 +9,6 @@ export default class SettingModal {
   el: HTMLElement;
   overlay = nullAs<HTMLElement>();
   gear = nullAs<HTMLElement>();
-  exitLink = nullAs<HTMLAnchorElement>();
 
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
@@ -87,5 +86,9 @@ export default class SettingModal {
 
   toggleSettingModal(_: Event) {
     this.hidden = !this.hidden;
+  }
+
+  onClickClose(_: Event) {
+    this.hidden = true;
   }
 }

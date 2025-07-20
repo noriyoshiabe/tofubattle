@@ -12,11 +12,15 @@ export default class SessionView {
   start = nullAs<HTMLAnchorElement>();
   replay = nullAs<HTMLAnchorElement>();
   waitingRemoteUser = nullAs<HTMLElement>();
+  okCancel = nullAs<HTMLElement>();
+  exitSession = nullAs<HTMLElement>();
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
+  onExit: () => void = () => {};
   killer: Tofu | null = null;
   _state: State = "connecting";
   _waiting: boolean = false;
+  _exit: boolean = false;
 
   constructor() {
     this.el = elementFromHTML<HTMLElement>(html);
@@ -24,57 +28,79 @@ export default class SessionView {
     this.waitingRemoteUser.classList.add("--hidden");
   }
 
-  set state(state: State) {
-    switch (state) {
-    case "connecting":
+  updateView() {
+    if (this._exit) {
       this.overlay.classList.remove("--hidden");
       this.start.classList.add("--hidden");
       this.replay.classList.add("--hidden");
-      this.message.innerText = "Connectiong...";
-      break;
-    case "matched":
-      this.overlay.classList.remove("--hidden");
-      this.start.classList.add("--hidden");
-      this.replay.classList.add("--hidden");
-      this.message.innerText = "Matched for a session.";
-      break;
-    case "ready":
-      this.overlay.classList.remove("--hidden");
-      this.start.classList.remove("--hidden");
-      this.replay.classList.add("--hidden");
-      this.message.innerText = "Are you ready?";
-      break;
-    case "playing":
-      this.overlay.classList.add("--hidden");
-      break;
-    case "killed":
-      this.overlay.classList.remove("--hidden");
-      this.start.classList.add("--hidden");
-      this.replay.classList.remove("--hidden");
-      if (this.killer) {
-        this.message.innerText = this.killer.info.nickname + " killed you.";
-        this.replay.innerText = "Revenge";
-      } else {
-        this.message.innerText = "You are died.";
-        this.replay.innerText = "Respawn";
+      this.okCancel.classList.remove("--hidden");
+      this.message.innerText = "Exit the session?";
+      this.exitSession.classList.add("--active");
+    } else {
+      this.okCancel.classList.add("--hidden");
+      this.exitSession.classList.remove("--active");
+
+      switch (this._state) {
+      case "connecting":
+        this.overlay.classList.remove("--hidden");
+        this.start.classList.add("--hidden");
+        this.replay.classList.add("--hidden");
+        this.message.innerText = "Connectiong...";
+        break;
+      case "matched":
+        this.overlay.classList.remove("--hidden");
+        this.start.classList.add("--hidden");
+        this.replay.classList.add("--hidden");
+        this.message.innerText = "Matched for a session.";
+        break;
+      case "ready":
+        this.overlay.classList.remove("--hidden");
+        this.start.classList.remove("--hidden");
+        this.replay.classList.add("--hidden");
+        this.message.innerText = "Are you ready?";
+        break;
+      case "playing":
+        this.overlay.classList.add("--hidden");
+        break;
+      case "killed":
+        this.overlay.classList.remove("--hidden");
+        this.start.classList.add("--hidden");
+        this.replay.classList.remove("--hidden");
+        if (this.killer) {
+          this.message.innerText = this.killer.info.nickname + " killed you.";
+          this.replay.innerText = "Revenge";
+        } else {
+          this.message.innerText = "You are died.";
+          this.replay.innerText = "Respawn";
+        }
+        break;
       }
-      break;
     }
 
-    this._state = state;
-  }
-
-  set waiting(waiting: boolean) {
-    if (waiting) {
+    if (this._waiting) {
       this.waitingRemoteUser.classList.remove("--hidden");
     } else {
       this.waitingRemoteUser.classList.add("--hidden");
     }
-    this._waiting = waiting;
-  } 
+  }
+
+  set state(state: State) {
+    this._state = state;
+    this.updateView();
+  }
 
   get state() {
     return this._state;
+  }
+
+  set waiting(waiting: boolean) {
+    this._waiting = waiting;
+    this.updateView();
+  } 
+
+  set exit(exit: boolean) {
+    this._exit = exit;
+    this.updateView();
   }
 
   _onClickStart(_: Event) {
@@ -83,5 +109,20 @@ export default class SessionView {
 
   _onClickReplay(_: Event) {
     this.onClickReplay();
+  }
+
+  _onClickOk(_: Event) {
+    if (this._exit) {
+      this.onExit();
+      this.exit = false;
+    }
+  }
+
+  _onClickCancel(_: Event) {
+    this.exit = false;
+  }
+
+  _onClickExit(_: Event) {
+    this.exit = !this._exit;
   }
 }

@@ -24,6 +24,7 @@ export interface SessionFacilitatorObserver {
   onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator): void;
+  onSessionFacilitatorSessionExit?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
@@ -43,6 +44,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.sessionView = new SessionView();
     this.sessionView.onClickStart = this.onClickStart.bind(this);
     this.sessionView.onClickReplay = this.onClickReplay.bind(this);
+    this.sessionView.onExit = this.onExit.bind(this);
   }
 
   addObserver(ob: SessionFacilitatorObserver) {
@@ -318,5 +320,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.ctx.ge.camera.follow(player);
     }
     player.respawn();
+  }
+
+  onExit() {
+    this._observers.forEach((o) => o.onSessionFacilitatorSessionExit?.(this));
   }
 }

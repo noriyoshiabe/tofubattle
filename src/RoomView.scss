@@ -9,5 +9,6 @@
 
   .fullscreen {
     @include shared.fullscreen-btn;
+    bottom: 120px;
   }
 }

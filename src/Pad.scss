@@ -5,8 +5,9 @@
   align-items: center;
   padding: 10px;
   pointer-events: auto;
-  bottom: 15px;
+  bottom: 20px;
   z-index: 20;
+  transform: rotate(45deg); // For adjust touchable area.
 
   &.--hidden {
     display: none;
@@ -17,6 +18,7 @@
     height: 100px;
     border-radius: 100%;
     background-color: rgba(180, 180, 255, 0.3);
+    transform: rotate(-45deg); // Invert.
 
     display: flex;
     justify-content: center;
@@ -33,10 +35,10 @@
   }
 
   &.--left {
-    left: 15px;
+    left: 20px;
   }
 
   &.--right {
-    right: 15px;
+    right: 20px;
   }
 }
