@@ -80,4 +80,8 @@ export default class OnlineViewController implements ViewController, SessionFaci
   onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator) {
     this.router.replace(`/online?s=${facilitator.stageId}`);
   }
+
+  onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator) {
+    this.router.replace(`/online?s=${facilitator.stageId}`);
+  }
 }

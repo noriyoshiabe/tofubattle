@@ -22,6 +22,7 @@ export interface SessionFacilitatorObserver {
   onSessionFacilitatorStageIdMismathed?(facilitator: SessionFacilitator, stageId: string): void;
   onSessionFacilitatorMatchResponse?(facilitator: SessionFacilitator, roomId: string): void;
   onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator): void;
+  onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
@@ -140,10 +141,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   }
 
   onServerMatchResponse(srv: Server, roomId: string) {
-    this.roomId = roomId;
-    this.ctx.srv.roomId = this.roomId;
+    this.ctx.srv.roomId = this.roomId = roomId;
     this.ctx.ge.queryRenderer(RankingRenderer).enable = true;
-    this.ctx.ge.uiView.roomId.innerText = "Online" + (this.roomId ? " #" + this.roomId : "");
+    this.ctx.ge.uiView.roomId.innerText = "Online" + " #" + this.roomId;
 
     this.sessionView.waiting = false;
     if (this.sessionView.state != "connecting") {
@@ -174,8 +174,25 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   }
 
   onServerMatchFinishResponse(srv: Server) {
-    this._observers.forEach((o) => o.onSessionFacilitatorMatchFinishResponse?.(this));
+    this.roomId = srv.roomId = "";
     srv.sendMatchMessage();
+    this.ctx.ge.uiView.roomId.innerText = "Online";
+
+    this._observers.forEach((o) => o.onSessionFacilitatorMatchFinishResponse?.(this));
+  }
+
+  onServerNoVacancyResponse(srv: Server) {
+    switch (this.mode) {
+    case "online":
+      this.roomId = srv.roomId = "";
+      this.ctx.ge.uiView.roomId.innerText = "Online";
+      srv.sendMatchMessage();
+      break;
+    case "room":
+      // TODO
+      break;
+    }
+    this._observers.forEach((o) => o.onSessionFacilitatorNoVacancyResponse?.(this));
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {
