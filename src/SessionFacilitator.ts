@@ -93,14 +93,12 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.ctx.ge.queryRenderer(RankingRenderer).enable = true;
 
       setTimeout(() => {
-        player.start();
-
         const npc = new NPC(this.ctx.ge, this.ctx.srv);
         this.ctx.ge.appendModel(npc);
         this.npcs.push(npc);
       });
 
-      this.sessionView.state = "playing";
+      this.sessionView.state = "ready";
     } else {
       this.ctx.srv.stageId = this.stageId;
       this.ctx.srv.roomId = this.roomId;
