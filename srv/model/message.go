@@ -180,3 +180,10 @@ func NoVacancyResponse() string {
 	data, _ := json.Marshal(&res)
 	return string(data)
 }
+
+func ForbiddenResponse() string {
+	res := make(map[string]interface{})
+	res["type"] = "forbidden"
+	data, _ := json.Marshal(&res)
+	return string(data)
+}

@@ -34,9 +34,11 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 	if room != nil {
 		res["stage_id"] = room.StageID
 		res["no_vacancy"] = room.IsNoVacancy()
+		res["forbidden"] = room.Matching
 	} else {
 		res["stage_id"] = nil
 		res["no_vacancy"] = false
+		res["forbidden"] = false
 	}
 	res["users"] = users
 

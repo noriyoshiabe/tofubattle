@@ -22,7 +22,7 @@
           <p v-prop="status"></p>
           <p v-prop="connecting">Connectiong...</p>
           <p><a v-prop="enterRoom" v-evt="click:onEnterRoomClick">Join if it's okay.</a></p>
-          <p v-prop="noVacancy" class="noVacancy">No vacancy.</p>
+          <p v-prop="notice" class="notice"></p>
           <p><a v-prop="createRoom" v-evt="click:onCreateRoomClick">or create by random ID.</a></p>
           <p class="back"><a v-evt="click:onCreateBackFromRoom">Back</a></p>
         </div>

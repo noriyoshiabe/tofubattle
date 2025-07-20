@@ -13,6 +13,12 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		room.Leave(old)
 	}
 
+	if room.Matching != msg.Matching {
+		res := model.ForbiddenResponse()
+		h.SendMessage(client, res)
+		return false
+	}
+
 	if room.Matching && created {
 		h.match.WithLock(func() {
 			h.match.AddRoomForStage(room.StageID, room)

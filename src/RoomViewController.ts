@@ -80,4 +80,8 @@ export default class RoomViewController implements ViewController, SessionFacili
   onSessionFacilitatorNoVacancyResponse?(_facilitator: SessionFacilitator) {
     this.router.transit("/");
   }
+
+  onSessionFacilitatorForbiddenResponse?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
+  }
 }

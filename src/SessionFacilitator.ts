@@ -23,6 +23,7 @@ export interface SessionFacilitatorObserver {
   onSessionFacilitatorMatchResponse?(facilitator: SessionFacilitator, roomId: string): void;
   onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator): void;
+  onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
@@ -182,17 +183,23 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   }
 
   onServerNoVacancyResponse(srv: Server) {
-    switch (this.mode) {
-    case "online":
+    if (this.mode == "online") {
       this.roomId = srv.roomId = "";
       this.ctx.ge.uiView.roomId.innerText = "Online";
       srv.sendMatchMessage();
-      break;
-    case "room":
-      // TODO
-      break;
     }
+
     this._observers.forEach((o) => o.onSessionFacilitatorNoVacancyResponse?.(this));
+  }
+
+  onServerForbiddenResponse(srv: Server) {
+    if (this.mode == "online") {
+      this.roomId = srv.roomId = "";
+      this.ctx.ge.uiView.roomId.innerText = "Online";
+      srv.sendMatchMessage();
+    }
+
+    this._observers.forEach((o) => o.onSessionFacilitatorForbiddenResponse?.(this));
   }
 
   onServerPeerConnectionsConfirmed(_: Server) {

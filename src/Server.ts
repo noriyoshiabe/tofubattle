@@ -47,6 +47,7 @@ export interface ServerObserver {
   onServerMatchResponse?(server: Server, roomId: string): void;
   onServerMatchFinishResponse?(server: Server): void;
   onServerNoVacancyResponse?(server: Server): void;
+  onServerForbiddenResponse?(server: Server): void;
 };
 
 export default class Server implements PeerObserver, SettingObserver {
@@ -327,6 +328,9 @@ export default class Server implements PeerObserver, SettingObserver {
       break;
     case "no_vacancy":
       this._observers.forEach((o) => o.onServerNoVacancyResponse?.(this));
+      break;
+    case "forbidden":
+      this._observers.forEach((o) => o.onServerForbiddenResponse?.(this));
       break;
     }
 

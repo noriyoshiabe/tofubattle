@@ -27,6 +27,7 @@ type Room = {
   stage_id: string | null;
   users: User[];
   no_vacancy: boolean;
+  forbidden: boolean;
 }
 
 type Page = "mode" | "room";
@@ -42,7 +43,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   connecting = nullAs<HTMLElement>();
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
-  noVacancy = nullAs<HTMLElement>();
+  notice = nullAs<HTMLElement>();
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
   landscapeRecommendation = nullAs<HTMLElement>();
@@ -74,7 +75,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
-    this.noVacancy.classList.add("--hidden");
+    this.notice.classList.add("--hidden");
     this.createRoom.classList.add("--hidden");
     this.connecting.classList.add("--hidden");
 
@@ -145,6 +146,18 @@ export default class TopViewController implements ViewController, PlayerObserver
         return;
       }
 
+      if (room.forbidden) {
+        this.status.classList.add("--hidden");
+        this.users.classList.add("--hidden");
+        this.enterRoom.classList.add("--hidden");
+        this.notice.classList.add("--hidden");
+        this.createRoom.classList.add("--hidden");
+        this.switchStage.classList.remove("--hidden");
+        this.notice.classList.remove("--hidden");
+        this.notice.innerText = "Forbidden.";
+        return;
+      }
+
       if (users.length) {
         if (users.length == 1) {
           this.status.innerText = users.length + " user is playing.";
@@ -168,10 +181,11 @@ export default class TopViewController implements ViewController, PlayerObserver
 
         if (room.no_vacancy) {
           this.enterRoom.classList.add("--hidden");
-          this.noVacancy.classList.remove("--hidden");
+          this.notice.classList.remove("--hidden");
+          this.notice.innerText = "No vacancy.";
         } else {
           this.enterRoom.classList.remove("--hidden");
-          this.noVacancy.classList.add("--hidden");
+          this.notice.classList.add("--hidden");
         }
 
         this.createRoom.classList.add("--hidden");
@@ -185,7 +199,7 @@ export default class TopViewController implements ViewController, PlayerObserver
         this.status.innerText = "This ID is not in use now.";
         this.users.classList.add("--hidden");
         this.enterRoom.classList.add("--hidden");
-        this.noVacancy.classList.add("--hidden");
+        this.notice.classList.add("--hidden");
         this.createRoom.innerText = "Create room.";
         this.createRoom.classList.remove("--hidden");
         this.createRoom.href = `/room?s=${this.stageId}#${roomId}`;
@@ -197,7 +211,7 @@ export default class TopViewController implements ViewController, PlayerObserver
       this.status.classList.add("--hidden");
       this.users.classList.add("--hidden");
       this.enterRoom.classList.add("--hidden");
-      this.noVacancy.classList.add("--hidden");
+      this.notice.classList.add("--hidden");
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
       this.createRoom.href = `/room?s=${this.stageId}#${ulid()}`;

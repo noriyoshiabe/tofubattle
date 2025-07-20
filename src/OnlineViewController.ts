@@ -84,4 +84,8 @@ export default class OnlineViewController implements ViewController, SessionFaci
   onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator) {
     this.router.replace(`/online?s=${facilitator.stageId}`);
   }
+
+  onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator) {
+    this.router.replace(`/online?s=${facilitator.stageId}`);
+  }
 }
