@@ -3,15 +3,15 @@ package admin
 import (
 	"net/http"
 
-	"tofu/model"
+	"tofu/store"
 )
 
 type adminHandler struct {
-	match *model.Match
+	s *store.Store
 }
 
-func Handler(match *model.Match) http.Handler {
-	handler := adminHandler{match: match}
+func Handler(s *store.Store) http.Handler {
+	handler := adminHandler{s: s}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /admin/killmyself", handler.Killmyself)

@@ -14,17 +14,27 @@ func (h *wsHandler) leave(client *model.Client) bool {
 		return false
 	}
 
-	room := model.FindRoom(client.RoomID)
+	room, _ := h.s.Room.FindByID(client.RoomID)
 	if room == nil {
 		log.Warn("Room to leave does not exist.", "client", client)
 		return false
 	}
 
-	room.Leave(client)
+	if client.RoomID == room.ID {
+		_ = h.s.Room.DeleteClientIDForRoomID(room.ID, client.ID)
+		client.RoomID = ""
+		_ = h.s.Client.Save(client)
+
+		if room.Matching {
+			h.s.Match.WithLock(func() {
+				_ = h.s.Match.UpdateMatchingRoomClientCount(room)
+			})
+		}
+	}
 
 	if room.Matching && room.ClientCount == 0 {
-		h.match.WithLock(func() {
-			h.match.RemoveRoomForStageID(room.StageID, room)
+		h.s.Match.WithLock(func() {
+			h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
 		})
 	}
 

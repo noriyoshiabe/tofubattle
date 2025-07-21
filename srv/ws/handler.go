@@ -3,20 +3,27 @@ package ws
 import (
 	"golang.org/x/net/websocket"
 	"net/http"
+	"sync"
 
 	"tofu/middleware/log"
 	"tofu/model"
+	"tofu/store"
 )
 
 type wsHandler struct {
-	match *model.Match
+	s            *store.Store
+	localClients map[string]*model.Client
+	mu           sync.Mutex
 }
 
 type messageHandler func(*model.Client, *model.Message) bool
 
-func Handler(match *model.Match) http.Handler {
-	handler := wsHandler{match: match}
+func Handler(s *store.Store) http.Handler {
+	handler := wsHandler{s: s}
+
 	go handler.WatchLoop()
+	go handler.Subscribe()
+
 	return websocket.Handler(handler.Connection)
 }
 
@@ -35,6 +42,8 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 
 	log.Info("Client identified.", "client", client)
 
+	h.AddLocalClient(client)
+
 	for {
 		var rawMessage string
 		err := websocket.Message.Receive(client.Conn, &rawMessage)
@@ -42,6 +51,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			if err.Error() == "EOF" {
 				log.Info("Disconnected.", "client", client)
 				h.OnDisconnected(client)
+				h.DeleteLocalClient(client)
 				break
 			} else {
 				log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
@@ -94,14 +104,5 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				break
 			}
 		}
-	}
-}
-
-func (h *wsHandler) SendMessage(client *model.Client, msg string) {
-	log.Debug("Send message", "msg", msg, "client", client)
-
-	err := websocket.Message.Send(client.Conn, msg)
-	if err != nil {
-		log.Error("websocket.Message.Send() failed.", "to", client.ID, "err", err, "msg", msg)
 	}
 }

@@ -7,9 +7,17 @@ import (
 func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
 
-	room, created := model.FindOrCreateRoom(msg.RoomID, msg.StageID, msg.Matching)
-	if old := room.FindClient(client.ID); old != nil {
-		room.Leave(old)
+	created := false
+
+	room, _ := h.s.Room.FindByID(msg.RoomID)
+	if room == nil {
+		room = model.NewRoom(msg.RoomID, msg.StageID, msg.Matching)
+		_ = h.s.Room.Save(room)
+		created = true
+	}
+
+	if client.RoomID != room.ID {
+		_ = h.s.Room.DeleteClientIDForRoomID(client.RoomID, client.ID)
 	}
 
 	if room.Matching != msg.Matching {
@@ -19,8 +27,8 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	}
 
 	if room.Matching && created {
-		h.match.WithLock(func() {
-			h.match.AddRoomForStage(room.StageID, room)
+		h.s.Match.WithLock(func() {
+			_ = h.s.Match.AddRoomIDForStageID(room.StageID, room.ID)
 		})
 	}
 
@@ -30,12 +38,24 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		return false
 	}
 
-	res := model.RoomResponse(room)
+	clientIDs, _ := h.s.Room.FindClientIDsByRoomID(room.ID)
+
+	_ = h.s.Room.AddClientIDForRoom(room, client.ID)
+
+	client.RoomID = room.ID
+	_ = h.s.Client.Save(client)
+
+	if room.Matching {
+		h.s.Match.WithLock(func() {
+			_ = h.s.Match.UpdateMatchingRoomClientCount(room)
+		})
+	}
+
+	res := model.RoomResponse(room, clientIDs)
 	h.SendMessage(client, res)
 
 	res = model.ConfigInstance().ToMessage()
 	h.SendMessage(client, res)
 
-	room.Enter(client)
 	return true
 }

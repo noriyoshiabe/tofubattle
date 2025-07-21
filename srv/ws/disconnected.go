@@ -6,11 +6,12 @@ import (
 
 func (h *wsHandler) OnDisconnected(client *model.Client) {
 	if client.MatchInfo.Waiting {
-		h.match.WithLock(func() {
-			h.match.RemoveClientFromReception(client)
+		h.s.Match.WithLock(func() {
+			h.s.Match.DeleteClientIDFromReception(client.MatchInfo.StageID, client.ID)
 		})
 	}
 
 	h.leave(client)
-	client.Destroy()
+
+	h.s.Client.Delete(client)
 }

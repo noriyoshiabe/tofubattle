@@ -10,15 +10,18 @@ import (
 )
 
 func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
+	roomID := r.PathValue("room_id")
+
 	var clients []*model.Client
 
-	room := model.FindRoom(r.PathValue("room_id"))
+	room, _ := h.s.Room.FindByID(roomID)
 	if room != nil {
-		clientIDs := room.AllClientIDs()
-		clients = model.FindClients(clientIDs)
+		clientIDs, _ := h.s.Room.FindClientIDsByRoomID(roomID)
+		clients, _ = h.s.Client.FindByIDs(clientIDs)
 	}
 
 	users := make([]map[string]interface{}, 0, len(clients))
+
 	for _, client := range clients {
 		user := make(map[string]interface{})
 		maps.Copy(user, client.UserInfo)
@@ -31,7 +34,9 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 	})
 
 	res := make(map[string]interface{})
+
 	res["id"] = r.PathValue("room_id")
+
 	if room != nil {
 		res["stage_id"] = room.StageID
 		res["no_vacancy"] = room.IsNoVacancy()
@@ -41,6 +46,7 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 		res["no_vacancy"] = false
 		res["forbidden"] = false
 	}
+
 	res["users"] = users
 
 	json, _ := json.Marshal(res)

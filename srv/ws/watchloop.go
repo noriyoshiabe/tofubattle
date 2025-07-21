@@ -1,7 +1,6 @@
 package ws
 
 import (
-	"maps"
 	"time"
 
 	"tofu/model"
@@ -11,53 +10,67 @@ func (h *wsHandler) WatchLoop() {
 	for {
 		<-time.After(5 * time.Second)
 
-		var stageIDs []string
-		h.match.WithLock(func() {
-			for stageID := range maps.Keys(h.match.Reception) {
-				stageIDs = append(stageIDs, stageID)
-			}
-		})
+		stageIDs, _ := h.s.Match.ReceptionStageIDs()
 
 		for _, stageID := range stageIDs {
-			h.match.WithLock(func() {
-				client := h.match.ClientInReception(stageID)
+			h.s.Match.WithLock(func() {
+				clientID, _ := h.s.Match.ReceptionClientIDForStageID(stageID)
+				if clientID == "" {
+					return
+				}
 
-				if client != nil {
-					room := h.match.AvailableRoom(stageID)
+				client, _ := h.s.Client.FindByID(clientID)
 
-					if room != nil {
-						h.match.RemoveClientFromReception(client)
+				_ = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+					if model.MaximumUsersInRoom <= clientCount {
+						return false, nil
+					}
+
+					room, _ := h.s.Room.FindByID(roomID)
+					if room.IsAvailable() {
+						_ = h.s.Match.DeleteClientIDFromReception(stageID, client.ID)
+
+						client.MatchInfo.Waiting = false
+						_ = h.s.Client.Save(client)
 
 						res := model.MatchResponse(room.ID)
-						h.SendMessage(client, res)
+						_ = h.s.Client.PublishToUnicast(client.ID, res)
+						return false, nil
 					}
-				}
+
+					return true, nil
+				})
 			})
 		}
 
-		stageIDs = stageIDs[:0]
-		h.match.WithLock(func() {
-			for stageID := range maps.Keys(h.match.RoomIDsByStageID) {
-				stageIDs = append(stageIDs, stageID)
-			}
-		})
-
 		for _, stageID := range stageIDs {
-			h.match.WithLock(func() {
-				for _, room := range h.match.AloneRooms(stageID) {
-
-					clientIDs := room.AllClientIDs()
-					clients := model.FindClients(clientIDs)
-
-					for _, client := range clients {
-						room.Leave(client)
-
-						res := model.MatchFinishResponse()
-						h.SendMessage(client, res)
+			h.s.Match.WithLock(func() {
+				_ = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+					if 1 < clientCount {
+						return false, nil
 					}
 
-					h.match.RemoveRoomForStageID(stageID, room)
-				}
+					room, _ := h.s.Room.FindByID(roomID)
+					if room.IsAlone() {
+						clientIDs, _ := h.s.Room.FindClientIDsByRoomID(room.ID)
+						clients, _ := h.s.Client.FindByIDs(clientIDs)
+
+						for _, client := range clients {
+							_ = h.s.Room.DeleteClientIDForRoomID(room.ID, client.ID)
+							_ = h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
+
+							client.RoomID = ""
+							_ = h.s.Client.Save(client)
+
+							res := model.MatchFinishResponse()
+							_ = h.s.Client.PublishToUnicast(client.ID, res)
+						}
+
+						return false, nil
+					}
+
+					return true, nil
+				})
 			})
 		}
 	}

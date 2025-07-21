@@ -3,7 +3,6 @@ package admin
 import (
 	_ "embed"
 	"fmt"
-	"golang.org/x/net/websocket"
 	"html/template"
 	"net/http"
 	"strconv"
@@ -76,7 +75,7 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusMovedPermanently)
 
 	msg := config.ToMessage()
-	go broadcastConfig(msg)
+	h.s.Client.PublishToBroadcast(msg)
 }
 
 func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
@@ -96,14 +95,5 @@ func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusMovedPermanently)
 
 	msg := config.ToMessage()
-	go broadcastConfig(msg)
-}
-
-func broadcastConfig(msg string) {
-	for _, client := range model.AllClients() {
-		err := websocket.Message.Send(client.Conn, msg)
-		if err != nil {
-			log.Error("websocket.Message.Send() failed on broadcast config.", "to", client.ID, "err", err)
-		}
-	}
+	h.s.Client.PublishToBroadcast(msg)
 }

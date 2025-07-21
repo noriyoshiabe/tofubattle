@@ -40,9 +40,10 @@ type UserInfoMessage struct {
 }
 
 type RelayMessage struct {
-	Type string `json:"type"`
-	From string `json:"from"`
-	To   string `json:"to"`
+	Type   string `json:"type"`
+	From   string `json:"from"`
+	RoomID string `json:"room_id"`
+	To     string `json:"to"`
 }
 
 type MatchMessage struct {
@@ -136,9 +137,7 @@ func (m *Message) MatchMessage() *MatchMessage {
 	return &msg
 }
 
-func RoomResponse(room *Room) string {
-	clientIDs := room.AllClientIDs()
-
+func RoomResponse(room *Room, clientIDs []string) string {
 	roomInfo := make(map[string]interface{})
 	roomInfo["id"] = room.ID
 	roomInfo["stage_id"] = room.StageID

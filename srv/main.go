@@ -10,6 +10,7 @@ import (
 	"tofu/middleware/log"
 	"tofu/model"
 	"tofu/static"
+	"tofu/store"
 	"tofu/ws"
 )
 
@@ -24,12 +25,12 @@ func main() {
 		log.Warn("model.LoadConfig() failed.", "err", err)
 	}
 
-	match := model.NewMatch()
+	s := store.NewStore()
 
-	http.Handle("/ws", ws.Handler(match))
 	http.Handle("/", middleware.Logging(static.Handler()))
-	http.Handle("/api/", middleware.Logging(api.Handler()))
-	http.Handle("/admin/", middleware.Logging(admin.Handler(match)))
+	http.Handle("/ws", ws.Handler(s))
+	http.Handle("/api/", middleware.Logging(api.Handler(s)))
+	http.Handle("/admin/", middleware.Logging(admin.Handler(s)))
 
 	err = http.ListenAndServe(":"+port, nil)
 	if err != nil {
