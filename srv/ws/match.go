@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"tofu/middleware/log"
 	"tofu/model"
 	"tofu/util"
 )
@@ -8,54 +9,81 @@ import (
 func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 	msg := message.MatchMessage()
 
-	client.MatchInfo.StageID = msg.StageID
+	if msg.StageID == "" {
+		log.Warn("StageID is not set with match message.", "msg", message.Raw, "client", client)
+		return false
+	}
 
-	h.s.Match.WithLock(func() {
+	err := h.s.Match.WithLock(func() error {
+		client.MatchInfo.StageID = msg.StageID
+
 		var availableRoom *model.Room
 
-		_ = h.s.Match.RoomIDsForStageIDByLeastClientCount(msg.StageID, 10, func(roomID string, clientCount int) (bool, error) {
+		err := h.s.Match.RoomIDsForStageIDByLeastClientCount(msg.StageID, 10, func(roomID string, clientCount int) (bool, error) {
 			if model.MaximumUsersInRoom <= clientCount {
-				return false, nil
+				return true, nil
 			}
 
-			room, _ := h.s.Room.FindByID(roomID)
+			room, err := h.s.Room.FindByID(roomID)
+			h.TraceStoreError(err)
+
 			if room.IsAvailable() {
 				availableRoom = room
-				return false, nil
+				return true, nil
 			}
 
-			return true, nil
+			return false, nil
 		})
+
+		h.TraceStoreError(err)
 
 		if availableRoom != nil {
 			res := model.MatchResponse(availableRoom.ID)
 			h.SendMessage(client, res)
-			return
-		}
-
-		clientIDInReception, _ := h.s.Match.ReceptionClientIDForStageID(msg.StageID)
-		clientInReception, _ := h.s.Client.FindByID(clientIDInReception)
-		if clientInReception != nil {
-			_ = h.s.Match.DeleteClientIDFromReception(msg.StageID, clientInReception.ID)
-
-			clientInReception.MatchInfo.Waiting = false
-			_ = h.s.Client.Save(clientInReception)
-
-			roomID := util.RandomBase36(12)
-
-			res := model.MatchResponse(roomID)
-			_ = h.s.Client.PublishToUnicast(client.ID, res)
-			h.SendMessage(client, res)
 		} else {
-			_ = h.s.Match.SetClientIDToReception(msg.StageID, client.ID)
-			client.MatchInfo.Waiting = true
+			var clientInReception *model.Client
 
-			res := model.MatchWaitingResponse()
-			h.SendMessage(client, res)
+			clientIDInReception, err := h.s.Match.ReceptionClientIDForStageID(msg.StageID)
+			h.TraceStoreError(err)
+
+			if clientIDInReception != "" {
+				clientInReception, err = h.s.Client.FindByID(clientIDInReception)
+				h.TraceStoreError(err)
+			}
+
+			if clientInReception != nil {
+				err = h.s.Match.DeleteClientIDFromReception(msg.StageID)
+				h.TraceStoreError(err)
+
+				clientInReception.MatchInfo.Waiting = false
+				err = h.s.Client.Save(clientInReception)
+				h.TraceStoreError(err)
+
+				roomID := util.RandomBase36(12)
+
+				res := model.MatchResponse(roomID)
+				err = h.s.Client.PublishMessage(clientInReception.ID, res)
+				h.TraceStoreError(err)
+
+				h.SendMessage(client, res)
+			} else {
+				err = h.s.Match.SetClientIDToReception(msg.StageID, client.ID)
+				h.TraceStoreError(err)
+
+				client.MatchInfo.Waiting = true
+
+				res := model.MatchWaitingResponse()
+				h.SendMessage(client, res)
+			}
 		}
+
+		err = h.s.Client.Save(client)
+		h.TraceStoreError(err)
+
+		return nil
 	})
 
-	_ = h.s.Client.Save(client)
+	h.TraceStoreError(err)
 
 	return true
 }

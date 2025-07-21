@@ -97,6 +97,7 @@ func (c *Client) recvLoop() {
 		case "match":
 			c.RoomID = msg["room_id"].(string)
 			log.Printf("[%s] set room_id. %+v", c.ID, c)
+			c.Enter()
 		case "match_finish":
 			c.RoomID = ""
 			log.Printf("[%s] clear room_id. %+v", c.ID, c)
@@ -171,6 +172,7 @@ func (c *Client) Leave() {
 	msg := map[string]interface{}{
 		"type": "leave",
 		"from": c.ID,
+		"room_id": c.RoomID,
 	}
 
 	data, _ := json.Marshal(&msg)

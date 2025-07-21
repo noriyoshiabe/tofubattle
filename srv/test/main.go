@@ -10,6 +10,8 @@ import (
 )
 
 func main() {
+	log.SetOutput(os.Stdout)
+
 	rl, err := readline.New("")
 	if err != nil {
 		log.Fatal(err)

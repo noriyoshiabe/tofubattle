@@ -11,8 +11,8 @@ type Room struct {
 	ClientCount int
 	Matching    bool
 
-	BeAvailableAt time.Time
-	BeAloneAt     time.Time
+	AvailableAt time.Time
+	AloneAt     time.Time
 }
 
 const MaximumUsersInRoom = 4
@@ -22,11 +22,11 @@ func NewRoom(id string, stageID string, matching bool) *Room {
 }
 
 func (r *Room) IsAvailable() bool {
-	return MaximumUsersInRoom > r.ClientCount && 5*time.Second < time.Since(r.BeAvailableAt)
+	return MaximumUsersInRoom > r.ClientCount && 5*time.Second < time.Since(r.AvailableAt)
 }
 
 func (r *Room) IsAlone() bool {
-	return 1 == r.ClientCount && 5*time.Second < time.Since(r.BeAloneAt)
+	return 1 == r.ClientCount && 5*time.Second < time.Since(r.AloneAt)
 }
 
 func (r *Room) IsNoVacancy() bool {

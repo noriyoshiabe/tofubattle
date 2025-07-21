@@ -28,7 +28,8 @@ func (h *wsHandler) Identify(client *model.Client) error {
 	client.ID = msg.From
 	client.UserInfo = msg.UserInfo
 
-	_ = h.s.Client.Save(client)
+	err = h.s.Client.Save(client)
+	h.TraceStoreError(err)
 
 	return nil
 }

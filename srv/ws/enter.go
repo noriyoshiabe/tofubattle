@@ -1,23 +1,33 @@
 package ws
 
 import (
+	"tofu/middleware/log"
 	"tofu/model"
 )
 
 func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
 
-	created := false
-
-	room, _ := h.s.Room.FindByID(msg.RoomID)
-	if room == nil {
-		room = model.NewRoom(msg.RoomID, msg.StageID, msg.Matching)
-		_ = h.s.Room.Save(room)
-		created = true
+	if msg.RoomID == "" {
+		log.Warn("RoomID is not set with enter message.", "msg", message.Raw, "client", client)
+		return false
 	}
 
-	if client.RoomID != room.ID {
-		_ = h.s.Room.DeleteClientIDForRoomID(client.RoomID, client.ID)
+	room, err := h.s.Room.FindByID(msg.RoomID)
+	h.TraceStoreError(err)
+
+	if room == nil {
+		room = model.NewRoom(msg.RoomID, msg.StageID, msg.Matching)
+	}
+
+	if client.RoomID != "" && client.RoomID != room.ID {
+		anotherRoom, err := h.s.Room.FindByID(client.RoomID)
+		h.TraceStoreError(err)
+
+		if anotherRoom != nil {
+			err = h.s.Room.DeleteClientIDForRoom(anotherRoom, client.ID)
+			h.TraceStoreError(err)
+		}
 	}
 
 	if room.Matching != msg.Matching {
@@ -26,29 +36,38 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		return false
 	}
 
-	if room.Matching && created {
-		h.s.Match.WithLock(func() {
-			_ = h.s.Match.AddRoomIDForStageID(room.StageID, room.ID)
-		})
-	}
-
 	if room.IsNoVacancy() {
 		res := model.NoVacancyResponse()
 		h.SendMessage(client, res)
 		return false
 	}
 
-	clientIDs, _ := h.s.Room.FindClientIDsByRoomID(room.ID)
-
-	_ = h.s.Room.AddClientIDForRoom(room, client.ID)
-
-	client.RoomID = room.ID
-	_ = h.s.Client.Save(client)
+	clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
+	h.TraceStoreError(err)
 
 	if room.Matching {
-		h.s.Match.WithLock(func() {
-			_ = h.s.Match.UpdateMatchingRoomClientCount(room)
+		err = h.s.Match.WithLock(func() error {
+			err := h.s.Room.AddClientIDForRoom(room, client.ID)
+			h.TraceStoreError(err)
+
+			client.RoomID = room.ID
+			err = h.s.Client.Save(client)
+			h.TraceStoreError(err)
+
+			err = h.s.Match.UpsertRoomIDForStageID(room.StageID, room)
+			h.TraceStoreError(err)
+
+			return nil
 		})
+
+		h.TraceStoreError(err)
+	} else {
+		err := h.s.Room.AddClientIDForRoom(room, client.ID)
+		h.TraceStoreError(err)
+
+		client.RoomID = room.ID
+		err = h.s.Client.Save(client)
+		h.TraceStoreError(err)
 	}
 
 	res := model.RoomResponse(room, clientIDs)

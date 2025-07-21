@@ -10,68 +10,101 @@ func (h *wsHandler) WatchLoop() {
 	for {
 		<-time.After(5 * time.Second)
 
-		stageIDs, _ := h.s.Match.ReceptionStageIDs()
+		stageIDs, err := h.s.Match.ReceptionStageIDs()
+		h.TraceStoreError(err)
 
 		for _, stageID := range stageIDs {
-			h.s.Match.WithLock(func() {
-				clientID, _ := h.s.Match.ReceptionClientIDForStageID(stageID)
+			err := h.s.Match.WithLock(func() error {
+				clientID, err := h.s.Match.ReceptionClientIDForStageID(stageID)
+				h.TraceStoreError(err)
+
 				if clientID == "" {
-					return
+					return nil
 				}
 
-				client, _ := h.s.Client.FindByID(clientID)
+				client, err := h.s.Client.FindByID(clientID)
+				h.TraceStoreError(err)
 
-				_ = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+				err = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
 					if model.MaximumUsersInRoom <= clientCount {
-						return false, nil
+						return true, nil
 					}
 
-					room, _ := h.s.Room.FindByID(roomID)
+					room, err := h.s.Room.FindByID(roomID)
+					h.TraceStoreError(err)
+
 					if room.IsAvailable() {
-						_ = h.s.Match.DeleteClientIDFromReception(stageID, client.ID)
+						err = h.s.Match.DeleteClientIDFromReception(stageID)
+						h.TraceStoreError(err)
 
 						client.MatchInfo.Waiting = false
-						_ = h.s.Client.Save(client)
+						err = h.s.Client.Save(client)
+						h.TraceStoreError(err)
 
 						res := model.MatchResponse(room.ID)
-						_ = h.s.Client.PublishToUnicast(client.ID, res)
-						return false, nil
+						err = h.s.Client.PublishMessage(client.ID, res)
+						h.TraceStoreError(err)
+
+						return true, nil
 					}
 
-					return true, nil
+					return false, nil
 				})
+
+				return nil
 			})
+
+			h.TraceStoreError(err)
 		}
 
+		stageIDs, err = h.s.Match.StageIDsForMatchRoom()
+		h.TraceStoreError(err)
+
 		for _, stageID := range stageIDs {
-			h.s.Match.WithLock(func() {
-				_ = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+			err := h.s.Match.WithLock(func() error {
+				err := h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
 					if 1 < clientCount {
-						return false, nil
+						return true, nil
 					}
 
-					room, _ := h.s.Room.FindByID(roomID)
+					room, err := h.s.Room.FindByID(roomID)
+					h.TraceStoreError(err)
+
 					if room.IsAlone() {
-						clientIDs, _ := h.s.Room.FindClientIDsByRoomID(room.ID)
-						clients, _ := h.s.Client.FindByIDs(clientIDs)
+						clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
+						h.TraceStoreError(err)
+
+						clients, err := h.s.Client.FindByIDs(clientIDs)
+						h.TraceStoreError(err)
 
 						for _, client := range clients {
-							_ = h.s.Room.DeleteClientIDForRoomID(room.ID, client.ID)
-							_ = h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
+							err = h.s.Room.DeleteClientIDForRoom(room, client.ID)
+							h.TraceStoreError(err)
+
+							err = h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
+							h.TraceStoreError(err)
 
 							client.RoomID = ""
-							_ = h.s.Client.Save(client)
+							err = h.s.Client.Save(client)
+							h.TraceStoreError(err)
 
 							res := model.MatchFinishResponse()
-							_ = h.s.Client.PublishToUnicast(client.ID, res)
+							err = h.s.Client.PublishMessage(client.ID, res)
+							h.TraceStoreError(err)
 						}
 
-						return false, nil
+						return true, nil
 					}
 
-					return true, nil
+					return false, nil
 				})
+
+				h.TraceStoreError(err)
+
+				return nil
 			})
+
+			h.TraceStoreError(err)
 		}
 	}
 }

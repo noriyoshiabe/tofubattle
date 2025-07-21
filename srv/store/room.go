@@ -1,40 +1,149 @@
 package store
 
 import (
+	"fmt"
+	"time"
+
 	"tofu/model"
 )
 
 type RoomStore struct {
+	*Store
 }
 
-func (rs *RoomStore) Save(room *model.Room) error {
-	return nil
+const RoomPrefix = "room:"
+const RoomLockPrefix = "nx:room:"
+const RoomSet = "set:room"
+const RoomClientSetFormat = "set:room:%v:client"
+
+func (s *RoomStore) WithLock(roomID string, fn func() error) error {
+	err := s.rdb.SetNX(s.ctx, RoomLockPrefix+roomID, "lock", 5*time.Second).Err()
+	if err != nil {
+		return err
+	}
+
+	err = fn()
+	if err != nil {
+		return err
+	}
+
+	return s.rdb.Del(s.ctx, RoomLockPrefix+roomID).Err()
 }
 
-func (rs *RoomStore) FindByID(id string) (*model.Room, error) {
-	return nil, nil
+func (s *RoomStore) Save(room *model.Room) error {
+	return s.WithLock(room.ID, func() error {
+		err := s.rdb.Set(s.ctx, RoomPrefix+room.ID, s.Marshal(room), 0).Err()
+		if err != nil {
+			return err
+		}
+		return s.rdb.SAdd(s.ctx, RoomSet, room.ID).Err()
+	})
 }
 
-func (rs *RoomStore) FindByIDs(ids []string) ([]*model.Room, error) {
-	return nil, nil
+func (s *RoomStore) FindByID(id string) (*model.Room, error) {
+	var ret model.Room
+
+	data, err := s.rdb.Get(s.ctx, RoomPrefix+id).Result()
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.Unmarshal(&ret, data)
+
+	if err != nil {
+		return nil, err
+	} else {
+		return &ret, nil
+	}
 }
 
-func (rs *RoomStore) FindAll() ([]*model.Room, error) {
-	return nil, nil
+func (s *RoomStore) FindByIDs(ids []string) ([]*model.Room, error) {
+	// TODO: MGET
+	ret := []*model.Room{}
+
+	for _, id := range ids {
+		room, err := s.FindByID(id)
+		if err != nil {
+			return nil, err
+		}
+		ret = append(ret, room)
+	}
+
+	return ret, nil
 }
 
-func (rs *RoomStore) FindClientIDsByRoomID(roomID string) ([]string, error) {
-	return nil, nil
+func (s *RoomStore) FindAll() ([]*model.Room, error) {
+	// TODO: SSCAN
+	ids, err := s.rdb.SMembers(s.ctx, RoomSet).Result()
+	if err != nil {
+		return nil, err
+	}
+	return s.FindByIDs(ids)
 }
 
-func (rs *RoomStore) DeleteClientIDForRoomID(roomID string, clientID string) error {
-	return nil
+func (s *RoomStore) FindClientIDsByRoomID(roomID string) ([]string, error) {
+	return s.rdb.SMembers(s.ctx, fmt.Sprintf(RoomClientSetFormat, roomID)).Result()
 }
 
-func (rs *RoomStore) AddClientIDForRoom(room *model.Room, clientID string) error {
-	return nil
+func (s *RoomStore) DeleteClientIDForRoom(room *model.Room, clientID string) error {
+	return s.WithLock(room.ID, func() error {
+		prevClientCount, err := s.rdb.SCard(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID)).Result()
+		if err != nil {
+			return err
+		}
+
+		err = s.rdb.SRem(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID), clientID).Err()
+		if err != nil {
+			return err
+		}
+
+		clientCount, err := s.rdb.SCard(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID)).Result()
+		if err != nil {
+			return err
+		}
+
+		room.ClientCount = int(clientCount)
+
+		if prevClientCount == 4 && clientCount == 3 {
+			room.AvailableAt = time.Now()
+		} else if clientCount == 1 {
+			room.AloneAt = time.Now()
+		}
+
+		if 0 == room.ClientCount {
+			err := s.rdb.Del(s.ctx, RoomPrefix+room.ID).Err()
+			if err != nil {
+				return err
+			}
+		} else {
+			err := s.rdb.Set(s.ctx, RoomPrefix+room.ID, s.Marshal(room), 0).Err()
+			if err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
 }
 
-func (rs *RoomStore) PublishToRelay(roomID string, msg string) error {
-	return nil
+func (s *RoomStore) AddClientIDForRoom(room *model.Room, clientID string) error {
+	return s.WithLock(room.ID, func() error {
+		err := s.rdb.SAdd(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID), clientID).Err()
+		if err != nil {
+			return err
+		}
+
+		clientCount, err := s.rdb.SCard(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID)).Result()
+		if err != nil {
+			return err
+		}
+
+		room.ClientCount = int(clientCount)
+
+		if clientCount == 1 {
+			room.AloneAt = time.Now()
+		}
+
+		return s.rdb.Set(s.ctx, RoomPrefix+room.ID, s.Marshal(room), 0).Err()
+	})
 }

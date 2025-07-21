@@ -18,12 +18,6 @@ wait 100
 
 admin match
 
-client select 1
-send enter
-
-client select 2
-send enter
-
 wait 100
 
 admin match
@@ -35,8 +29,6 @@ client nickname user3
 connect
 send match
 wait 100
-send enter
-wait 100
 
 admin match
 
@@ -46,8 +38,6 @@ client stage_id Manaita
 client nickname user4
 connect
 send match
-wait 100
-send enter
 wait 100
 
 admin match
@@ -71,12 +61,6 @@ send match
 wait 100
 
 admin match
-
-client select 5
-send enter
-
-client select 6
-send enter
 
 wait 100
 

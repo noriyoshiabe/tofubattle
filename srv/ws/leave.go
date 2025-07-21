@@ -14,28 +14,44 @@ func (h *wsHandler) leave(client *model.Client) bool {
 		return false
 	}
 
-	room, _ := h.s.Room.FindByID(client.RoomID)
+	room, err := h.s.Room.FindByID(client.RoomID)
+	h.TraceStoreError(err)
+
 	if room == nil {
 		log.Warn("Room to leave does not exist.", "client", client)
 		return false
 	}
 
 	if client.RoomID == room.ID {
-		_ = h.s.Room.DeleteClientIDForRoomID(room.ID, client.ID)
-		client.RoomID = ""
-		_ = h.s.Client.Save(client)
-
 		if room.Matching {
-			h.s.Match.WithLock(func() {
-				_ = h.s.Match.UpdateMatchingRoomClientCount(room)
-			})
-		}
-	}
+			err = h.s.Match.WithLock(func() error {
+				err := h.s.Room.DeleteClientIDForRoom(room, client.ID)
+				h.TraceStoreError(err)
 
-	if room.Matching && room.ClientCount == 0 {
-		h.s.Match.WithLock(func() {
-			h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
-		})
+				client.RoomID = ""
+				err = h.s.Client.Save(client)
+				h.TraceStoreError(err)
+
+				if room.ClientCount == 0 {
+					err = h.s.Match.DeleteRoomIDForStageID(room.StageID, room.ID)
+					h.TraceStoreError(err)
+				} else {
+					err = h.s.Match.UpsertRoomIDForStageID(room.StageID, room)
+					h.TraceStoreError(err)
+				}
+
+				return nil
+			})
+
+			h.TraceStoreError(err)
+		} else {
+			err = h.s.Room.DeleteClientIDForRoom(room, client.ID)
+			h.TraceStoreError(err)
+
+			client.RoomID = ""
+			err = h.s.Client.Save(client)
+			h.TraceStoreError(err)
+		}
 	}
 
 	return true

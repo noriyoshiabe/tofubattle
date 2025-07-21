@@ -75,7 +75,7 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusMovedPermanently)
 
 	msg := config.ToMessage()
-	h.s.Client.PublishToBroadcast(msg)
+	go h.broadcastConfig(msg)
 }
 
 func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
@@ -95,5 +95,12 @@ func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusMovedPermanently)
 
 	msg := config.ToMessage()
-	h.s.Client.PublishToBroadcast(msg)
+	go h.broadcastConfig(msg)
+}
+
+func (h *adminHandler) broadcastConfig(msg string) {
+	clientIDs, _ := h.s.Client.FindAllIDs()
+	for _, clientID := range clientIDs {
+		h.s.Client.PublishMessage(clientID, msg)
+	}
 }

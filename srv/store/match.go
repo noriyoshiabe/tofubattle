@@ -1,51 +1,126 @@
 package store
 
 import (
+	"fmt"
+	"time"
+
 	"tofu/model"
 )
 
 type MatchStore struct {
+	*Store
 }
 
-func (ms *MatchStore) WithLock(fn func()) {
+const MatchLock = "nx:match"
+const Reception = "reception"
+const MatchStageSet = "set:match:stage"
+const MatchStageRoomSSetFormat = "sset:match:stage:%s:room"
+
+func (s *MatchStore) WithLock(fn func() error) error {
+	err := s.rdb.SetNX(s.ctx, MatchLock, "lock", 5*time.Second).Err()
+	if err != nil {
+		return err
+	}
+
+	err = fn()
+	if err != nil {
+		return err
+	}
+
+	return s.rdb.Del(s.ctx, MatchLock).Err()
 }
 
-func (ms *MatchStore) Reception() (map[string]string, error) {
-	return nil, nil
+func (s *MatchStore) Reception() (map[string]string, error) {
+	return s.rdb.HGetAll(s.ctx, Reception).Result()
 }
 
-func (ms *MatchStore) ReceptionStageIDs() ([]string, error) {
-	return nil, nil
+func (s *MatchStore) ReceptionStageIDs() ([]string, error) {
+	return s.rdb.HKeys(s.ctx, Reception).Result()
 }
 
-func (ms *MatchStore) ReceptionClientIDForStageID(stageID string) (string, error) {
-	return "", nil
+func (s *MatchStore) ReceptionClientIDForStageID(stageID string) (string, error) {
+	reception, err := s.Reception()
+	if err != nil {
+		return "", nil
+	}
+	clientID, _ := reception[stageID]
+	return clientID, nil
 }
 
-func (ms *MatchStore) UpdateMatchingRoomClientCount(room *model.Room) error {
+func (s *MatchStore) UpsertRoomIDForStageID(stageID string, room *model.Room) error {
+	err := s.rdb.ZAdd(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), s.Z(room.ID, float64(room.ClientCount))).Err()
+	if err != nil {
+		return err
+	}
+	return s.rdb.SAdd(s.ctx, MatchStageSet, stageID).Err()
+}
+
+func (s *MatchStore) SetClientIDToReception(stageID string, clientID string) error {
+	return s.rdb.HSet(s.ctx, Reception, stageID, clientID).Err()
+}
+
+func (s *MatchStore) DeleteClientIDFromReception(stageID string) error {
+	return s.rdb.HDel(s.ctx, Reception, stageID).Err()
+}
+
+func (s *MatchStore) RoomIDsForStage(stageID string) ([]string, error) {
+	// TODO Pagination
+	return s.rdb.ZRange(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), 0, -1).Result()
+}
+
+func (s *MatchStore) RoomIDsForStageIDByLeastClientCount(stageID string, pageSize int, callback func(roomID string, clientCount int) (bool, error)) error {
+	from := int64(0)
+	to := int64(pageSize - 1)
+
+	for {
+		roomIDScores, err := s.rdb.ZRangeWithScores(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), from, to).Result()
+		if err != nil {
+			return err
+		}
+
+		if 0 == len(roomIDScores) {
+			break
+		}
+
+		for _, roomIDScore := range roomIDScores {
+			stop, err := callback(roomIDScore.Member.(string), int(roomIDScore.Score))
+			if err != nil {
+				return err
+			}
+
+			if stop {
+				return nil
+			}
+		}
+
+		from += 10
+		to += 10
+	}
+
 	return nil
 }
 
-func (ms *MatchStore) SetClientIDToReception(stageID string, clientID string) error {
+func (s *MatchStore) DeleteRoomIDForStageID(stageID string, roomID string) error {
+	err := s.rdb.ZRem(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), roomID).Err()
+	if err != nil {
+		return err
+	}
+
+	count, err := s.rdb.ZCard(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID)).Result()
+	if err != nil {
+		return err
+	}
+
+	if 0 == count {
+		err = s.rdb.SRem(s.ctx, MatchStageSet, stageID).Err()
+		if err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
-func (ms *MatchStore) DeleteClientIDFromReception(stageID string, clientID string) error {
-	return nil
-}
-
-func (ms *MatchStore) RoomIDsForStage(stageID string) ([]string, error) {
-	return nil, nil
-}
-
-func (ms *MatchStore) RoomIDsForStageIDByLeastClientCount(stageID string, pageSize int, callback func(roomID string, clientCount int) (bool, error)) error {
-	return nil
-}
-
-func (ms *MatchStore) AddRoomIDForStageID(stageID string, roomID string) error {
-	return nil
-}
-
-func (ms *MatchStore) DeleteRoomIDForStageID(stageID string, roomID string) error {
-	return nil
+func (s *MatchStore) StageIDsForMatchRoom() ([]string, error) {
+	return s.rdb.SMembers(s.ctx, MatchStageSet).Result()
 }

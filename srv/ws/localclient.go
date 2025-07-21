@@ -6,8 +6,13 @@ import (
 
 func (h *wsHandler) AddLocalClient(client *model.Client) {
 	h.mu.Lock()
+	old, _ := h.localClients[client.ID]
 	h.localClients[client.ID] = client
 	h.mu.Unlock()
+
+	if old != nil {
+		old.Conn.Close()
+	}
 }
 
 func (h *wsHandler) DeleteLocalClient(client *model.Client) {

@@ -15,6 +15,7 @@ send time
 wait 100
 
 admin rooms
+admin room AAAA
 admin room AAAA clients
 
 client nickname hogehogehoge
@@ -26,6 +27,7 @@ admin room AAAA clients
 
 send leave
 disconnect
+wait 100
 
 admin room AAAA clients
 
@@ -33,5 +35,6 @@ client select 1
 
 send leave
 disconnect
+wait 100
 
 admin room AAAA clients

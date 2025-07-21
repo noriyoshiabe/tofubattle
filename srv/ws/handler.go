@@ -19,7 +19,10 @@ type wsHandler struct {
 type messageHandler func(*model.Client, *model.Message) bool
 
 func Handler(s *store.Store) http.Handler {
-	handler := wsHandler{s: s}
+	handler := wsHandler{
+		s:            s,
+		localClients: make(map[string]*model.Client),
+	}
 
 	go handler.WatchLoop()
 	go handler.Subscribe()
