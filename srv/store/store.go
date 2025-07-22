@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 
 	"github.com/redis/go-redis/v9"
@@ -16,6 +17,8 @@ type Store struct {
 	Match  *MatchStore
 	Room   *RoomStore
 }
+
+var BreakIteration = errors.New("BreakIteration")
 
 func NewStore() *Store {
 	rdb := redis.NewClient(&redis.Options{

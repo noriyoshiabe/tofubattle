@@ -6,6 +6,7 @@ import (
 	"tofu/model"
 
 	"github.com/redis/go-redis/v9"
+	"github.com/samber/lo"
 )
 
 type ClientStore struct {
@@ -13,7 +14,7 @@ type ClientStore struct {
 }
 
 const ClientPrefix = "cilent:"
-const ClientSet = "set:client"
+const ClientSSet = "sset:client"
 const ClientChannel = "ch:client"
 
 func (s *ClientStore) Save(client *model.Client) error {
@@ -21,7 +22,7 @@ func (s *ClientStore) Save(client *model.Client) error {
 	if err != nil {
 		return err
 	}
-	return s.rdb.SAdd(s.ctx, ClientSet, client.ID).Err()
+	return s.rdb.ZAdd(s.ctx, ClientSSet, s.Z(client.ID, float64(client.Connected.Unix()))).Err()
 }
 
 func (s *ClientStore) Delete(client *model.Client) error {
@@ -29,7 +30,7 @@ func (s *ClientStore) Delete(client *model.Client) error {
 	if err != nil {
 		return err
 	}
-	return s.rdb.SRem(s.ctx, ClientSet, client.ID).Err()
+	return s.rdb.ZRem(s.ctx, ClientSSet, client.ID).Err()
 }
 
 func (s *ClientStore) FindByID(id string) (*model.Client, error) {
@@ -50,23 +51,45 @@ func (s *ClientStore) FindByID(id string) (*model.Client, error) {
 }
 
 func (s *ClientStore) FindByIDs(ids []string) ([]*model.Client, error) {
-	// TODO: MGET
 	ret := []*model.Client{}
+	keys := lo.Map(ids, func(id string, _ int) string { return ClientPrefix + id })
 
-	for _, id := range ids {
-		client, err := s.FindByID(id)
-		if err != nil {
-			return nil, err
+	dataSlice, err := s.rdb.MGet(s.ctx, keys...).Result()
+	if err != nil {
+		return nil, err
+	}
+
+	for _, data := range dataSlice {
+		var c model.Client
+		switch str := data.(type) {
+		case string:
+			err := s.Unmarshal(&c, str)
+			if err != nil {
+				return nil, err
+			}
+		default:
+			continue
 		}
-		ret = append(ret, client)
+		ret = append(ret, &c)
 	}
 
 	return ret, nil
 }
 
-func (s *ClientStore) FindAllIDs() ([]string, error) {
-	// TODO: SSCAN
-	return s.rdb.SMembers(s.ctx, ClientSet).Result()
+func (s *ClientStore) FindByPagination(page int, per int) ([]*model.Client, error) {
+	from := (page - 1) * per
+	to := from + (per - 1)
+
+	ids, err := s.rdb.ZRange(s.ctx, ClientSSet, int64(from), int64(to)).Result()
+	if err != nil {
+		return nil, err
+	}
+
+	if 0 == len(ids) {
+		return []*model.Client{}, nil
+	} else {
+		return s.FindByIDs(ids)
+	}
 }
 
 func (s *ClientStore) PublishMessage(clientID string, msg string) error {

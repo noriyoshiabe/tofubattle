@@ -3,6 +3,7 @@ package ws
 import (
 	"tofu/middleware/log"
 	"tofu/model"
+	"tofu/store"
 	"tofu/util"
 )
 
@@ -19,9 +20,9 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 
 		var availableRoom *model.Room
 
-		err := h.s.Match.RoomIDsForStageIDByLeastClientCount(msg.StageID, 10, func(roomID string, clientCount int) (bool, error) {
+		err := h.s.Match.RoomIDsForStageIDByLeastClientCount(msg.StageID, 10, func(roomID string, clientCount int) error {
 			if model.MaximumUsersInRoom <= clientCount {
-				return true, nil
+				return store.BreakIteration
 			}
 
 			room, err := h.s.Room.FindByID(roomID)
@@ -29,10 +30,10 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 
 			if room.IsAvailable() {
 				availableRoom = room
-				return true, nil
+				return store.BreakIteration
 			}
 
-			return false, nil
+			return nil
 		})
 
 		h.TraceStoreError(err)

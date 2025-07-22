@@ -63,12 +63,17 @@ func (s *MatchStore) DeleteClientIDFromReception(stageID string) error {
 	return s.rdb.HDel(s.ctx, Reception, stageID).Err()
 }
 
-func (s *MatchStore) RoomIDsForStage(stageID string) ([]string, error) {
-	// TODO Pagination
-	return s.rdb.ZRange(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), 0, -1).Result()
+func (s *MatchStore) RoomIDsForStageByPagination(stageID string, page int, per int) ([]string, error) {
+	from := (page - 1) * per
+	to := from + (per - 1)
+	return s.rdb.ZRange(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID), int64(from), int64(to)).Result()
 }
 
-func (s *MatchStore) RoomIDsForStageIDByLeastClientCount(stageID string, pageSize int, callback func(roomID string, clientCount int) (bool, error)) error {
+func (s *MatchStore) RoomCountForStage(stageID string) (int64, error) {
+	return s.rdb.ZCard(s.ctx, fmt.Sprintf(MatchStageRoomSSetFormat, stageID)).Result()
+}
+
+func (s *MatchStore) RoomIDsForStageIDByLeastClientCount(stageID string, pageSize int, callback func(roomID string, clientCount int) error) error {
 	from := int64(0)
 	to := int64(pageSize - 1)
 
@@ -83,13 +88,11 @@ func (s *MatchStore) RoomIDsForStageIDByLeastClientCount(stageID string, pageSiz
 		}
 
 		for _, roomIDScore := range roomIDScores {
-			stop, err := callback(roomIDScore.Member.(string), int(roomIDScore.Score))
-			if err != nil {
-				return err
-			}
-
-			if stop {
+			err := callback(roomIDScore.Member.(string), int(roomIDScore.Score))
+			if err == BreakIteration {
 				return nil
+			} else if err != nil {
+				return err
 			}
 		}
 

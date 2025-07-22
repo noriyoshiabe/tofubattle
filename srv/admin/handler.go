@@ -17,6 +17,7 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("GET /admin/killmyself", handler.Killmyself)
 	mux.HandleFunc("GET /admin/stat", handler.Stat)
 	mux.HandleFunc("GET /admin/match", handler.Match)
+	mux.HandleFunc("GET /admin/match/{stage_id}/rooms", handler.MatchRooms)
 	mux.HandleFunc("GET /admin/rooms", handler.Rooms)
 	mux.HandleFunc("GET /admin/rooms/{room_id}", handler.Room)
 	mux.HandleFunc("GET /admin/rooms/{room_id}/clients", handler.RoomClients)

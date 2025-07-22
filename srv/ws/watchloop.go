@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"tofu/model"
+	"tofu/store"
 )
 
 func (h *wsHandler) WatchLoop() {
@@ -25,9 +26,9 @@ func (h *wsHandler) WatchLoop() {
 				client, err := h.s.Client.FindByID(clientID)
 				h.TraceStoreError(err)
 
-				err = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+				err = h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) error {
 					if model.MaximumUsersInRoom <= clientCount {
-						return true, nil
+						return store.BreakIteration
 					}
 
 					room, err := h.s.Room.FindByID(roomID)
@@ -45,10 +46,10 @@ func (h *wsHandler) WatchLoop() {
 						err = h.s.Client.PublishMessage(client.ID, res)
 						h.TraceStoreError(err)
 
-						return true, nil
+						return store.BreakIteration
 					}
 
-					return false, nil
+					return nil
 				})
 
 				return nil
@@ -62,9 +63,9 @@ func (h *wsHandler) WatchLoop() {
 
 		for _, stageID := range stageIDs {
 			err := h.s.Match.WithLock(func() error {
-				err := h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) (bool, error) {
+				err := h.s.Match.RoomIDsForStageIDByLeastClientCount(stageID, 10, func(roomID string, clientCount int) error {
 					if 1 < clientCount {
-						return true, nil
+						return store.BreakIteration
 					}
 
 					room, err := h.s.Room.FindByID(roomID)
@@ -93,10 +94,10 @@ func (h *wsHandler) WatchLoop() {
 							h.TraceStoreError(err)
 						}
 
-						return true, nil
+						return store.BreakIteration
 					}
 
-					return false, nil
+					return nil
 				})
 
 				h.TraceStoreError(err)

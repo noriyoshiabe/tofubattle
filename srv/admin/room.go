@@ -3,15 +3,42 @@ package admin
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"tofu/model"
 )
 
-func (h *adminHandler) Rooms(w http.ResponseWriter, _ *http.Request) {
-	rooms, err := h.s.Room.FindAll()
+func (h *adminHandler) Rooms(w http.ResponseWriter, r *http.Request) {
+	page := 1
+	per := 10
+
+	if p := r.URL.Query().Get("page"); p != "" {
+		n, err := strconv.Atoi(p)
+		if err == nil {
+			page = n
+		}
+	}
+
+	if p := r.URL.Query().Get("per"); p != "" {
+		n, err := strconv.Atoi(p)
+		if err == nil {
+			per = n
+		}
+	}
+
+	res := make(map[string]interface{})
+	var err error
+
+	res["Rooms"], err = h.s.Room.FindByPagination(page, per)
 	h.TraceStoreError(err)
 
-	json, _ := json.MarshalIndent(rooms, "", "  ")
+	res["RoomCount"], err = h.s.Room.Count()
+	h.TraceStoreError(err)
+
+	res["Page"] = page
+	res["Per"] = per
+
+	json, _ := json.MarshalIndent(res, "", "  ")
 	w.Write(json)
 }
 

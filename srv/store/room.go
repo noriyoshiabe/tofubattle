@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"tofu/model"
+
+	"github.com/samber/lo"
 )
 
 type RoomStore struct {
@@ -13,7 +15,7 @@ type RoomStore struct {
 
 const RoomPrefix = "room:"
 const RoomLockPrefix = "nx:room:"
-const RoomSet = "set:room"
+const RoomSSet = "sset:room"
 const RoomClientSetFormat = "set:room:%v:client"
 
 func (s *RoomStore) WithLock(roomID string, fn func() error) error {
@@ -36,7 +38,7 @@ func (s *RoomStore) Save(room *model.Room) error {
 		if err != nil {
 			return err
 		}
-		return s.rdb.SAdd(s.ctx, RoomSet, room.ID).Err()
+		return s.rdb.ZAdd(s.ctx, RoomSSet, s.Z(room.ID, float64(room.Created.Unix()))).Err()
 	})
 }
 
@@ -58,27 +60,49 @@ func (s *RoomStore) FindByID(id string) (*model.Room, error) {
 }
 
 func (s *RoomStore) FindByIDs(ids []string) ([]*model.Room, error) {
-	// TODO: MGET
 	ret := []*model.Room{}
+	keys := lo.Map(ids, func(id string, _ int) string { return RoomPrefix + id })
 
-	for _, id := range ids {
-		room, err := s.FindByID(id)
-		if err != nil {
-			return nil, err
+	dataSlice, err := s.rdb.MGet(s.ctx, keys...).Result()
+	if err != nil {
+		return nil, err
+	}
+
+	for _, data := range dataSlice {
+		var c model.Room
+		switch str := data.(type) {
+		case string:
+			err := s.Unmarshal(&c, str)
+			if err != nil {
+				return nil, err
+			}
+		default:
+			continue
 		}
-		ret = append(ret, room)
+		ret = append(ret, &c)
 	}
 
 	return ret, nil
 }
 
-func (s *RoomStore) FindAll() ([]*model.Room, error) {
-	// TODO: SSCAN
-	ids, err := s.rdb.SMembers(s.ctx, RoomSet).Result()
+func (s *RoomStore) FindByPagination(page int, per int) ([]*model.Room, error) {
+	from := (page - 1) * per
+	to := from + (per - 1)
+
+	ids, err := s.rdb.ZRange(s.ctx, RoomSSet, int64(from), int64(to)).Result()
 	if err != nil {
 		return nil, err
 	}
-	return s.FindByIDs(ids)
+
+	if 0 == len(ids) {
+		return []*model.Room{}, nil
+	} else {
+		return s.FindByIDs(ids)
+	}
+}
+
+func (s *RoomStore) Count() (int64, error) {
+	return s.rdb.ZCard(s.ctx, RoomSSet).Result()
 }
 
 func (s *RoomStore) FindClientIDsByRoomID(roomID string) ([]string, error) {
@@ -116,7 +140,7 @@ func (s *RoomStore) DeleteClientIDForRoom(room *model.Room, clientID string) err
 				return err
 			}
 
-			err = s.rdb.SRem(s.ctx, fmt.Sprintf(RoomSet), room.ID).Err()
+			err = s.rdb.ZRem(s.ctx, fmt.Sprintf(RoomSSet), room.ID).Err()
 			if err != nil {
 				return err
 			}
