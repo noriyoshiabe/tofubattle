@@ -58,6 +58,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				break
 			} else {
 				log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
+				break
 			}
 		}
 
