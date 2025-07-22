@@ -5,8 +5,7 @@ import (
 	"time"
 
 	"tofu/model"
-
-	"github.com/samber/lo"
+	"tofu/util"
 )
 
 type RoomStore struct {
@@ -61,7 +60,7 @@ func (s *RoomStore) FindByID(id string) (*model.Room, error) {
 
 func (s *RoomStore) FindByIDs(ids []string) ([]*model.Room, error) {
 	ret := []*model.Room{}
-	keys := lo.Map(ids, func(id string, _ int) string { return RoomPrefix + id })
+	keys := util.Map(ids, func(id string) string { return RoomPrefix + id })
 
 	dataSlice, err := s.rdb.MGet(s.ctx, keys...).Result()
 	if err != nil {

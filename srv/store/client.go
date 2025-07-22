@@ -4,9 +4,9 @@ import (
 	"strings"
 
 	"tofu/model"
+	"tofu/util"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/samber/lo"
 )
 
 type ClientStore struct {
@@ -65,7 +65,7 @@ func (s *ClientStore) FindByID(id string) (*model.Client, error) {
 
 func (s *ClientStore) FindByIDs(ids []string) ([]*model.Client, error) {
 	ret := []*model.Client{}
-	keys := lo.Map(ids, func(id string, _ int) string { return ClientPrefix + id })
+	keys := util.Map(ids, func(id string) string { return ClientPrefix + id })
 
 	dataSlice, err := s.rdb.MGet(s.ctx, keys...).Result()
 	if err != nil {
