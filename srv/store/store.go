@@ -39,6 +39,10 @@ func NewStore() *Store {
 	return s
 }
 
+func (s *Store) FlushDB() (string, error) {
+	return s.rdb.FlushDB(s.ctx).Result()
+}
+
 func (s *Store) Marshal(m interface{}) []byte {
 	v, _ := json.Marshal(m)
 	return v
