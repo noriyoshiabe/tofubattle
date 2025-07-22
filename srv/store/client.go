@@ -92,6 +92,10 @@ func (s *ClientStore) FindByPagination(page int, per int) ([]*model.Client, erro
 	}
 }
 
+func (s *ClientStore) Count() (int64, error) {
+	return s.rdb.ZCard(s.ctx, ClientSSet).Result()
+}
+
 func (s *ClientStore) PublishMessage(clientID string, msg string) error {
 	return s.rdb.Publish(s.ctx, ClientChannel, clientID+"|"+msg).Err()
 }
