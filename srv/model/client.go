@@ -19,6 +19,8 @@ type Client struct {
 		Waiting bool   `json:",omitempty"`
 		StageID string `json:",omitempty"`
 	}
+
+	Disconnected bool `json:"-"`
 }
 
 func NewClient(conn *websocket.Conn) *Client {

@@ -14,6 +14,7 @@ type wsHandler struct {
 	s            *store.Store
 	localClients map[string]*model.Client
 	mu           sync.Mutex
+	inShutdown   bool
 }
 
 type messageHandler func(*model.Client, *model.Message) bool
@@ -26,12 +27,17 @@ func Handler(s *store.Store) http.Handler {
 
 	go handler.WatchLoop()
 	go handler.Subscribe()
+	go handler.HandleSignal()
 
 	return websocket.Handler(handler.Connection)
 }
 
 func (h *wsHandler) Connection(conn *websocket.Conn) {
 	defer conn.Close()
+
+	if h.inShutdown {
+		return
+	}
 
 	client := model.NewClient(conn)
 
@@ -57,7 +63,9 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				h.DeleteLocalClient(client)
 				break
 			} else {
-				log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
+				if !client.Disconnected {
+					log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
+				}
 				break
 			}
 		}

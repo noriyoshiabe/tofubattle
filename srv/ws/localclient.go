@@ -11,6 +11,7 @@ func (h *wsHandler) AddLocalClient(client *model.Client) {
 	h.mu.Unlock()
 
 	if old != nil {
+		old.Disconnected = true
 		old.Conn.Close()
 	}
 }
