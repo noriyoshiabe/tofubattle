@@ -18,6 +18,8 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 
 	if room == nil {
 		room = model.NewRoom(msg.RoomID, msg.StageID, msg.Matching)
+		err := h.s.Room.Save(room)
+		h.TraceStoreError(err)
 	}
 
 	if client.RoomID != "" && client.RoomID != room.ID {

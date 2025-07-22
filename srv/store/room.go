@@ -115,6 +115,11 @@ func (s *RoomStore) DeleteClientIDForRoom(room *model.Room, clientID string) err
 			if err != nil {
 				return err
 			}
+
+			err = s.rdb.SRem(s.ctx, fmt.Sprintf(RoomSet), room.ID).Err()
+			if err != nil {
+				return err
+			}
 		} else {
 			err := s.rdb.Set(s.ctx, RoomPrefix+room.ID, s.Marshal(room), 0).Err()
 			if err != nil {
