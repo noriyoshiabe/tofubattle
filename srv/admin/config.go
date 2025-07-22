@@ -99,22 +99,21 @@ func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *adminHandler) broadcastConfig(msg string) {
-	page := 1
-	per := 100
+	var clients []*model.Client
+	var cursor uint64 = 0
+	var err error
 
 	for {
-		clients, err := h.s.Client.FindByPagination(page, per)
+		clients, cursor, err = h.s.Client.Scan(cursor, 100)
 		h.TraceStoreError(err)
-
-		if 0 == len(clients) {
-			break
-		}
 
 		for _, client := range clients {
 			err = h.s.Client.PublishMessage(client.ID, msg)
 			h.TraceStoreError(err)
 		}
 
-		page++
+		if cursor == 0 {
+			break
+		}
 	}
 }

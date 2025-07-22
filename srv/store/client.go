@@ -14,6 +14,7 @@ type ClientStore struct {
 }
 
 const ClientPrefix = "cilent:"
+const ClientSet = "set:client"
 const ClientSSet = "sset:client"
 const ClientChannel = "ch:client"
 
@@ -22,6 +23,12 @@ func (s *ClientStore) Save(client *model.Client) error {
 	if err != nil {
 		return err
 	}
+
+	err = s.rdb.SAdd(s.ctx, ClientSet, client.ID).Err()
+	if err != nil {
+		return err
+	}
+
 	return s.rdb.ZAdd(s.ctx, ClientSSet, s.Z(client.ID, float64(client.Connected.Unix()))).Err()
 }
 
@@ -30,6 +37,12 @@ func (s *ClientStore) Delete(client *model.Client) error {
 	if err != nil {
 		return err
 	}
+
+	err = s.rdb.SRem(s.ctx, ClientSet, client.ID).Err()
+	if err != nil {
+		return err
+	}
+
 	return s.rdb.ZRem(s.ctx, ClientSSet, client.ID).Err()
 }
 
@@ -94,6 +107,20 @@ func (s *ClientStore) FindByPagination(page int, per int) ([]*model.Client, erro
 
 func (s *ClientStore) Count() (int64, error) {
 	return s.rdb.ZCard(s.ctx, ClientSSet).Result()
+}
+
+func (s *ClientStore) Scan(cursor uint64, count int64) ([]*model.Client, uint64, error) {
+	ids, cur, err := s.rdb.SScan(s.ctx, ClientSet, cursor, "", count).Result()
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if 0 == len(ids) {
+		return nil, 0, err
+	} else {
+		ret, err := s.FindByIDs(ids)
+		return ret, cur, err
+	}
 }
 
 func (s *ClientStore) PublishMessage(clientID string, msg string) error {
