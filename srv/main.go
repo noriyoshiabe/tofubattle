@@ -11,6 +11,7 @@ import (
 	"tofu/model"
 	"tofu/static"
 	"tofu/store"
+	"tofu/stun"
 	"tofu/ws"
 )
 
@@ -31,6 +32,8 @@ func main() {
 	http.Handle("/ws", ws.Handler(s))
 	http.Handle("/api/", middleware.Logging(api.Handler(s)))
 	http.Handle("/admin/", middleware.Logging(admin.Handler(s)))
+
+	go stun.ListenAndServe()
 
 	err = http.ListenAndServe(":"+port, nil)
 	if err != nil {
