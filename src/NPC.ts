@@ -9,6 +9,9 @@ import { randomBase62 } from "./Util";
 import { debugView } from "./DebugView";
 import { randomInt, sample } from "./Util";
 import { firstNames } from "virtual:faker";
+import Setting from "./Setting";
+import type { SettingAttribute, SettingObserver } from "./Setting";
+import { AbilityType } from "./Ability";
 
 const Event = {
   Start: "Start",
@@ -23,6 +26,34 @@ export type Event = typeof Event[keyof typeof Event];
 type EventInfo = {
   evt: Event,
   args: any[],
+};
+
+const Difficulty = {
+  Easy: {
+    speedWeight: 0.5,
+    shotAccuracy: 0,
+  },
+  Normal: {
+    speedWeight: 0.75,
+    shotAccuracy: 0.5,
+  },
+  Hard: {
+    speedWeight: 1.0,
+    shotAccuracy: 1.0,
+  },
+
+  for(difficulty: string) {
+    switch (difficulty) {
+    case "easy":
+      return Difficulty.Easy;
+    case "normal":
+      return Difficulty.Normal;
+    case "hard":
+      return Difficulty.Hard;
+    default:
+      return Difficulty.Normal;
+    }
+  }
 };
 
 export default class NPC extends Player {
@@ -66,7 +97,7 @@ export default class NPC extends Player {
   }
 }
 
-class NPCContext implements PlayerDelegate {
+class NPCContext implements PlayerDelegate, SettingObserver {
   ge: Engine;
   state: State;
   npc: NPC = null as unknown as NPC;
@@ -77,10 +108,13 @@ class NPCContext implements PlayerDelegate {
   autoFireElapsed: number = 0;
   evtQ: Queue<EventInfo> = new Queue<EventInfo>();
   enemies: Player[] = [];
+  difficulty = Difficulty.Normal;
 
   constructor(ge: Engine) {
     this.ge = ge;
     this.state = new DeadState();
+    this.difficulty = Difficulty.for(this.ge.setting.difficulty);
+    this.ge.setting.addObserver(this);
   }
 
   start() {
@@ -148,7 +182,20 @@ class NPCContext implements PlayerDelegate {
     return this.npc._id;
   }
 
-  onDestroy() {}
+  useFixedDifficulty(difficulty: string) {
+    this.difficulty = Difficulty.for(difficulty);
+    this.ge.setting.removeObserver(this);
+  }
+
+  onSettingChange(setting: Setting, attribute: SettingAttribute) {
+    if (attribute == "difficulty") {
+      this.difficulty = Difficulty.for(setting.difficulty);
+    }
+  }
+
+  onDestroy() {
+    this.ge.setting.removeObserver(this);
+  }
 
   onStart() {
     this.onEvent(Event.Start);
@@ -177,7 +224,8 @@ class NPCContext implements PlayerDelegate {
 
   moveVector(dt: number) {
     const v = this.moveDestination.clone().subtract(this.npc.position).normalize();
-    v.normalize().scale(this.npc.speed * 0.5 * (dt / 1000) * this.speedWeight);
+    const difficultyWeight = this.npc.ability.type == AbilityType.SpeedUp ? 1 : this.difficulty.speedWeight;
+    v.normalize().scale(this.npc.speed * 0.5 * (dt / 1000) * this.speedWeight * difficultyWeight);
     return v;
   }
 
@@ -187,7 +235,8 @@ class NPCContext implements PlayerDelegate {
       if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
         this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
         const v = this.shotTarget.clone().subtract(position);
-        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * 30 * (1 - this.shotAccuracy));
+        const angleBlur = 15 + ((1 - this.difficulty.shotAccuracy) * 60);
+        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * angleBlur * (1 - this.shotAccuracy));
         return v;
       }
     }

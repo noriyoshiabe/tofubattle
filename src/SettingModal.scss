@@ -15,37 +15,53 @@
     -webkit-user-select: none;
 
     .items {
-      display: grid;
-      grid-auto-flow: column;
-      grid-template-rows: repeat(4, auto);
-      justify-content: start;
-      column-gap: 20px;
+      label {
+        margin: 12px 0 5px;
+        display: block;
+      }
+
+      input[type=range] {
+        appearance: none;
+        background-color: white;
+        margin: 5px 0 0 0;
+        padding: 0;
+        height: 10px;
+        width: 155px;
+      }
+
+      input[type=range]::-webkit-slider-thumb {
+        appearance: none;
+        background-color: white;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+      }
+
+      .difficulty {
+        &.--hidden {
+          display: none;
+        }
+
+        > div {
+          display: flex;
+          align-items: center;
+          margin-top: 10px;
+
+          input[type=radio] {
+            margin: 0 5px 0 0;
+            padding: 0;
+          }
+
+          label {
+            margin: 0 15px 0 0;
+            display: inline;
+          }
+        }
+      }
     }
 
     &.--hidden {
       display: none;
-    }
-
-    label {
-      margin: 12px 0 5px;
-      display: block;
-    }
-
-    input[type=range] {
-      appearance: none;
-      background-color: white;
-      margin: 5px 0 0 0;
-      padding: 0;
-      height: 10px;
-      width: 155px;
-    }
-
-    input[type=range]::-webkit-slider-thumb {
-      appearance: none;
-      background-color: white;
-      width: 25px;
-      height: 25px;
-      border-radius: 50%;
     }
 
     .links {

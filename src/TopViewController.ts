@@ -306,6 +306,7 @@ export default class TopViewController implements ViewController, PlayerObserver
 
       this.ctx.ge.appendModel(this.stage);
       const npc = new NPC(this.ctx.ge, this.ctx.srv);
+      npc.ctx.useFixedDifficulty("hard");
       npc.addObserver(this)
       this.ctx.ge.appendModel(npc);
       this.npcs.push(npc);
@@ -313,6 +314,7 @@ export default class TopViewController implements ViewController, PlayerObserver
 
       this.npcInterval = setInterval(() => {
         const npc = new NPC(this.ctx.ge, this.ctx.srv);
+        npc.ctx.useFixedDifficulty("hard");
         npc.addObserver(this)
         this.ctx.ge.appendModel(npc);
         this.npcs.push(npc);

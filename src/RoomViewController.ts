@@ -31,6 +31,7 @@ export default class RoomViewController implements ViewController, SessionFacili
     this.facilitator.addObserver(this);
 
     this.settingModal = new SettingModal(this.ctx.ge);
+    this.settingModal.hiddenDifficulty = true;
     this.el.appendChild(this.settingModal.el);
 
     if (!document.documentElement.requestFullscreen) {

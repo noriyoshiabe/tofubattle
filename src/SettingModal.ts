@@ -13,6 +13,11 @@ export default class SettingModal {
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
 
+  difficulty = nullAs<HTMLElement>();
+  difficultyEasy = nullAs<HTMLInputElement>();
+  difficultyNormal = nullAs<HTMLInputElement>();
+  difficultyHard = nullAs<HTMLInputElement>();
+
   _hidden: boolean = true;
 
   constructor(ge: Engine) {
@@ -37,6 +42,18 @@ export default class SettingModal {
     this.color.value = colorValue;
     this.color.style.filter = this.filterForColor(colorValue);
     this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
+
+    switch (this.ge.setting.difficulty) {
+    case "easy":
+      this.difficultyEasy.checked = true;
+      break;
+    case "normal":
+      this.difficultyNormal.checked = true;
+      break;
+    case "hard":
+      this.difficultyHard.checked = true;
+      break;
+    }
   }
 
   onNameChange(_: Event) {
@@ -54,6 +71,10 @@ export default class SettingModal {
     this.ge.setting.color = Number(this.color.value);
     this.color.style.backgroundColor = this.backgroundColorForColor(this.color.value);
     this.color.style.filter = this.filterForColor(this.color.value);
+  }
+
+  onDifficultyChange(e: InputEvent) {
+    this.ge.setting.difficulty = (e.target as HTMLInputElement).value;
   }
 
   backgroundColorForColor(c: string) {
@@ -82,6 +103,18 @@ export default class SettingModal {
 
   get hidden() {
     return this._hidden;
+  }
+
+  set hiddenDifficulty(hidden: boolean) {
+    if (hidden) {
+      this.difficulty.classList.add("--hidden");
+    } else {
+      this.difficulty.classList.remove("--hidden");
+    }
+  }
+
+  get hiddenDifficulty() {
+    return this.difficulty.classList.contains("--hidden");
   }
 
   toggleSettingModal(_: Event) {

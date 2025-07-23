@@ -9,6 +9,17 @@
         <label for="setting__color">Color:</label>
         <input id="setting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="input:onColorInput,touchmove.passive.stop" />
       </div>
+      <div class="difficulty" v-prop="difficulty">
+        <label>Difficulty:</label>
+        <div>
+          <input id="setting__difficulty__easy" type="radio" name="difficulty" value="easy" v-prop="difficultyEasy" v-evt="change:onDifficultyChange" />
+          <label for="setting__difficulty__easy">Easy</label>
+          <input id="setting__difficulty__normal" type="radio" name="difficulty" value="normal" v-prop="difficultyNormal" v-evt="change:onDifficultyChange" />
+          <label for="setting__difficulty__normal">Normal</label>
+          <input id="setting__difficulty__hard" type="radio" name="difficulty" value="hard" v-prop="difficultyHard" v-evt="change:onDifficultyChange" />
+          <label for="setting__difficulty__hard">Hard</label>
+        </div>
+      </div>
     </div>
     <div class="links">
       <a v-evt="click:onClickClose">Close setting.</a>
