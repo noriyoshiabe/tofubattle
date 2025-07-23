@@ -248,6 +248,13 @@ export default class Server implements PeerObserver, SettingObserver {
       }
     case "offer":
       {
+        const oldPeer = this._peers[message.from];
+        if (oldPeer) {
+          oldPeer.removeObserver(this);
+          oldPeer.close();
+          this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
+        }
+
         const peer = new Peer(message.from, this);
         peer.addObserver(this);
         peer.sendAnswer(message.description);
