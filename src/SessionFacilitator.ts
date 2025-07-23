@@ -166,8 +166,12 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.roomId.innerText = "Online" + " #" + this.roomId;
 
     this.sessionView.waiting = false;
+
+    let delaySendingEnter = 0;
+
     if (this.sessionView.state != "connecting") {
       this.sessionView.state = "matched";
+      delaySendingEnter = 1000;
     }
 
     const player = this.ctx.ge.queryModel(Player);
@@ -187,7 +191,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.npcs = [];
 
       srv.sendEnterMessage({ matching: true });
-    }, 1000);
+    }, delaySendingEnter);
 
 
     this._observers.forEach((o) => o.onSessionFacilitatorMatchResponse?.(this, roomId));
