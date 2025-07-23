@@ -167,11 +167,13 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     this.sessionView.waiting = false;
 
-    let delaySendingEnter = 0;
+    let delaySendingEnter;
 
     if (this.sessionView.state != "connecting") {
       this.sessionView.state = "matched";
-      delaySendingEnter = 1000;
+      delaySendingEnter = 750;
+    } else {
+      delaySendingEnter = 500;
     }
 
     const player = this.ctx.ge.queryModel(Player);
