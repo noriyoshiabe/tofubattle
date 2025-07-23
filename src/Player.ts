@@ -437,9 +437,11 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
 
     this.ge.setting.addObserver(this);
 
-    this.player.ability.type = Session.current.ability.type;
-    this.player.ability.timeLeft = Session.current.ability.timeLeft;
-    this.player.killCount = Session.current.killCount;
+    if (Session.current) {
+      this.player.ability.type = Session.current.ability.type;
+      this.player.ability.timeLeft = Session.current.ability.timeLeft;
+      this.player.killCount = Session.current.killCount;
+    }
   }
 
   get id() {
@@ -447,10 +449,12 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
   }
 
   saveSesstion() {
-    Session.current.ability.type = this.player.ability.type;
-    Session.current.ability.timeLeft = this.player.ability.timeLeft;
-    Session.current.killCount = this.player.killCount;
-    Session.save();
+    if (Session.current) {
+      Session.current.ability.type = this.player.ability.type;
+      Session.current.ability.timeLeft = this.player.ability.timeLeft;
+      Session.current.killCount = this.player.killCount;
+      Session.save();
+    }
   }
 
   makeStatusPacket() {

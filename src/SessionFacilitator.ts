@@ -64,7 +64,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.ctx.ge.uiView.roomId.innerText = "Room #" + this.roomId;
       break;
     case "sandbox":
-      Session.load(this.mode);
+      Session.clear();
       this.ctx.ge.uiView.roomId.innerText = "Sandbox";
       break;
     }

@@ -10,7 +10,7 @@ export default class Session {
   };
   killCount: number = 0;
 
-  static current: Session = new Session();
+  static current: Session | null = null;
   static id: string = "";
   static timer: number | null = null;
 
@@ -33,5 +33,10 @@ export default class Session {
     if (json) {
       Object.assign(this.current, JSON.parse(json));
     }
+  }
+
+  static clear() {
+    this.current = null;
+    this.id = "";
   }
 }
