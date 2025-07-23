@@ -3,6 +3,7 @@ package ws
 import (
 	"tofu/middleware/log"
 	"tofu/model"
+	"tofu/util"
 )
 
 func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
@@ -44,9 +45,6 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		return false
 	}
 
-	clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
-	h.TraceStoreError(err)
-
 	if room.Matching {
 		err = h.s.Match.WithLock(func() error {
 			err := h.s.Room.AddClientIDForRoom(room, client.ID)
@@ -71,6 +69,11 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		err = h.s.Client.Save(client)
 		h.TraceStoreError(err)
 	}
+
+	clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
+	h.TraceStoreError(err)
+
+	clientIDs = util.Filter(clientIDs, func(clientID string) bool { return clientID != client.ID })
 
 	res := model.RoomResponse(room, clientIDs)
 	h.SendMessage(client, res)

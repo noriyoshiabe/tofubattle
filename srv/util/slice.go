@@ -1,9 +1,19 @@
 package util
 
-func Map[S any, R any](sources []S, fn func(source S) R) []R {
-	results := make([]R, 0, len(sources))
-	for _, source := range sources {
-		results = append(results, fn(source))
+func Map[T any, R any](collection []T, convert func(item T) R) []R {
+	results := make([]R, len(collection))
+	for i := range collection {
+		results[i] = convert(collection[i])
+	}
+	return results
+}
+
+func Filter[T any](collection []T, predicate func(item T) bool) []T {
+	results := make([]T, 0, len(collection))
+	for i := range collection {
+		if predicate(collection[i]) {
+			results = append(results, collection[i])
+		}
 	}
 	return results
 }
