@@ -209,7 +209,9 @@ export function suppressMagnifierPopup(el: HTMLElement) {
   el.addEventListener("touchend", (e: Event) => {
     if (isIOS()) {
       // Suppress display selection magnifier popup on iOS mobile Safari.
-      if (!(e.target instanceof HTMLAnchorElement) && !(e.target instanceof HTMLInputElement)) {
+      if (!(e.target instanceof HTMLAnchorElement) &&
+          !(e.target instanceof HTMLInputElement) &&
+          !(e.target instanceof HTMLLabelElement)) {
         e.preventDefault();
       }
     }
