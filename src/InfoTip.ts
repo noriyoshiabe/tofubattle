@@ -6,6 +6,7 @@ import InfoTipRenderer from "./InfoTipRenderer";
 export default class InfoTip extends Model {
   target: Tofu;
   nickname: string = "";
+  stickToScreenEdge: boolean = true;
 
   constructor(ge: Engine, target: Tofu) {
     super(ge);

@@ -46,39 +46,41 @@ class View implements HTMLRenderView<InfoTip> {
   render({ camera }: Engine, model: InfoTip) {
     let point = camera.project(model.position);
 
-    const margin = 3;
-    const screenWidth = camera.screenWidth;
-    const screenHeight = camera.screenHeight;
-    const xMax = screenWidth - this.el.clientWidth - margin;
-    const yMax = screenHeight - this.el.clientHeight - margin;
+    if (model.stickToScreenEdge) {
+      const margin = 3;
+      const screenWidth = camera.screenWidth;
+      const screenHeight = camera.screenHeight;
+      const xMax = screenWidth - this.el.clientWidth - margin;
+      const yMax = screenHeight - this.el.clientHeight - margin;
 
-    const outOfView =
-      point.x < margin || xMax < point.x ||
-      point.y < margin || yMax < point.y;
+      const outOfView =
+        point.x < margin || xMax < point.x ||
+        point.y < margin || yMax < point.y;
 
-    if (outOfView) {
-      const center = camera.project(camera.center);
-      const v = point.clone().subtract(center);
+      if (outOfView) {
+        const center = camera.project(camera.center);
+        const v = point.clone().subtract(center);
 
-      if (point.x < margin) {
-        point.x = margin;
-        point.y = center.y - v.y * (center.x - margin) / v.x;
+        if (point.x < margin) {
+          point.x = margin;
+          point.y = center.y - v.y * (center.x - margin) / v.x;
+        }
+        if (screenWidth - margin < point.x) {
+          point.x = screenWidth - margin;
+          point.y = center.y + v.y * (screenWidth - margin - center.x) / v.x;
+        }
+        if (point.y < margin) {
+          point.x = center.x - v.x * (center.y - margin) / v.y;
+          point.y = margin;
+        }
+        if (screenHeight - margin < point.y) {
+          point.x = center.x + v.x * (screenHeight - margin - center.y) / v.y;
+          point.y = screenHeight - margin;
+        }
+      
+        point.x = Math.max(margin, Math.min(point.x, xMax));
+        point.y = Math.max(margin, Math.min(point.y, yMax));
       }
-      if (screenWidth - margin < point.x) {
-        point.x = screenWidth - margin;
-        point.y = center.y + v.y * (screenWidth - margin - center.x) / v.x;
-      }
-      if (point.y < margin) {
-        point.x = center.x - v.x * (center.y - margin) / v.y;
-        point.y = margin;
-      }
-      if (screenHeight - margin < point.y) {
-        point.x = center.x + v.x * (screenHeight - margin - center.y) / v.y;
-        point.y = screenHeight - margin;
-      }
-    
-      point.x = Math.max(margin, Math.min(point.x, xMax));
-      point.y = Math.max(margin, Math.min(point.y, yMax));
     }
 
     this.el.style.transform = point.cssTranslate;

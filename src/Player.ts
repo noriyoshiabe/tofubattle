@@ -91,6 +91,7 @@ export default class Player extends Tofu implements StageActor {
   exit() {
     this.gravityV = ENTRANCE_GRAVITY_V;
     this.reverseGravity = true;
+    this.info.stickToScreenEdge = false;
   }
 
   finish() {
@@ -100,6 +101,7 @@ export default class Player extends Tofu implements StageActor {
     this.life = LIFE_MAX;
     this.gravityV = 0;
     this.reverseGravity = false;
+    this.info.stickToScreenEdge = true;
   }
 
   respawn() {
