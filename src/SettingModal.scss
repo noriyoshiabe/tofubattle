@@ -1,5 +1,6 @@
 .SettingModal {
   text-align: left;
+  pointer-events: none;
 
   .overlay {
     background-color: rgba(0, 0, 16, 0.4);
@@ -8,13 +9,14 @@
     left: 0;
     width: 100dvw;
     height: 100dvh;
-    pointer-events: auto;
     z-index: 25;
     padding: 20px;
     user-select: none;
     -webkit-user-select: none;
 
     .items {
+      pointer-events: auto;
+
       label {
         margin: 12px 0 5px;
         display: block;
@@ -72,6 +74,7 @@
       text-decoration: underline;
       text-decoration-color: var(--color-text);
       text-shadow: none;
+      pointer-events: auto;
 
       a {
         padding: 5px 10px 15px 0;
