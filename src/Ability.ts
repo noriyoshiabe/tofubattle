@@ -20,7 +20,7 @@ export default class Ability extends Model {
   boundV: number = 0;
   boundY: number = 0;
   inBound: boolean = false;
-  syncTimeLeft: boolean = false;
+  sync: boolean = false;
 
   constructor(ge: Engine) {
     super(ge);
@@ -48,20 +48,22 @@ export default class Ability extends Model {
       }
     }
 
-    this.syncTimeLeft = false;
+    this.sync = false;
+
+    const prevType = this.type;
+    const prevTimeLeftInSec = Math.ceil(this.timeLeft / 1000);
 
     if (0 < this.timeLeft) {
-      const prevTimeLeftInSec = Math.ceil(this.timeLeft / 1000);
       this.timeLeft -= dt;
-      const timeLeftInSec = Math.ceil(this.timeLeft / 1000);
-
-      if (prevTimeLeftInSec != timeLeftInSec) {
-        this.syncTimeLeft = true;
-      }
     } else {
       this.type = AbilityType.None;
       this.timeLeft = 0;
-      this.syncTimeLeft = true;
+    }
+
+    const timeLeftInSec = Math.ceil(this.timeLeft / 1000);
+
+    if (prevType != this.type || prevTimeLeftInSec != timeLeftInSec) {
+      this.sync = true;
     }
   }
 

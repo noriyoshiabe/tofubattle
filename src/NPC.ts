@@ -248,7 +248,7 @@ class NPCContext implements PlayerDelegate, SettingObserver {
   }
 
   didUpdateStatus() {}
-  syncAbilityTimeLeft() {}
+  syncAbility() {}
 }
 
 abstract class State<P extends State | any = any> {

@@ -37,7 +37,7 @@ export interface PlayerDelegate {
   shotVector(position: Vector3): Vector3 | null;
   isNotAttemptToMove(): boolean;
   didUpdateStatus(): void;
-  syncAbilityTimeLeft(): void;
+  syncAbility(): void;
 }
 
 const ENTRANCE_Y = 15;
@@ -413,8 +413,8 @@ export default class Player extends Tofu implements StageActor {
       this.delegate.didUpdateStatus();
     }
 
-    if (this.ability.syncTimeLeft) {
-      this.delegate.syncAbilityTimeLeft();
+    if (this.ability.sync) {
+      this.delegate.syncAbility();
     }
   }
 }
@@ -554,7 +554,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
     this.srv.broadcast(this.makeStatusPacket());
   }
 
-  syncAbilityTimeLeft() {
+  syncAbility() {
     this.srv.broadcast(this.makeAbilityPacket());
     this.saveSesstion();
   }
