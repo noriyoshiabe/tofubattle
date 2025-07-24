@@ -2,7 +2,6 @@ import "./RoomView.scss";
 import html from "./RoomView.html?raw";
 import { StageID } from "./StageFactory";
 import type { ViewController } from "./ViewController";
-import SettingModal from "./SettingModal";
 import Router, { RedirectError } from "./Router";
 import TopViewController from "./TopViewController";
 import type { Context } from "./Context";
@@ -14,7 +13,6 @@ export default class RoomViewController implements ViewController, SessionFacili
   el: HTMLElement;
   router: Router;
   ctx: Context;
-  settingModal: SettingModal;
   fullscreen = nullAs<HTMLElement>();
   facilitator: SessionFacilitator;
 
@@ -29,10 +27,6 @@ export default class RoomViewController implements ViewController, SessionFacili
 
     this.facilitator = new SessionFacilitator(this.ctx, "room");
     this.facilitator.addObserver(this);
-
-    this.settingModal = new SettingModal(this.ctx.ge);
-    this.settingModal.hiddenDifficulty = true;
-    this.el.appendChild(this.settingModal.el);
 
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
@@ -57,7 +51,6 @@ export default class RoomViewController implements ViewController, SessionFacili
     }
 
     this.el.appendChild(this.ctx.ge.el);
-    this.settingModal.hidden = true;
 
     this.facilitator.stageId = stageId;
     this.facilitator.roomId = roomId;

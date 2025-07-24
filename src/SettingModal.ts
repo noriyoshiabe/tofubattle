@@ -105,18 +105,6 @@ export default class SettingModal {
     return this._hidden;
   }
 
-  set hiddenDifficulty(hidden: boolean) {
-    if (hidden) {
-      this.difficulty.classList.add("--hidden");
-    } else {
-      this.difficulty.classList.remove("--hidden");
-    }
-  }
-
-  get hiddenDifficulty() {
-    return this.difficulty.classList.contains("--hidden");
-  }
-
   toggleSettingModal(_: Event) {
     this.hidden = !this.hidden;
   }

@@ -15,6 +15,7 @@ import Shot from "./Shot";
 import { Items } from "./Item";
 import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
+import SettingModal from "./SettingModal";
 
 type User = {
   id: string;
@@ -49,6 +50,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   switchStage = nullAs<HTMLAnchorElement>();
   landscapeRecommendation = nullAs<HTMLElement>();
   fullscreen = nullAs<HTMLElement>();
+  settingModal: SettingModal;
 
   router: Router;
   ctx: Context;
@@ -80,11 +82,16 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.createRoom.classList.add("--hidden");
     this.connecting.classList.add("--hidden");
 
+    this.settingModal = new SettingModal(this.ctx.ge);
+    this.el.appendChild(this.settingModal.el);
+
     screen.orientation.addEventListener("change", this.onScreenOrientationChange.bind(this));
     this.onScreenOrientationChange();
 
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
+    } else {
+      this.settingModal.el.classList.add("--hasFullscreen")
     }
   }
 

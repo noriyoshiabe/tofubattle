@@ -11,19 +11,23 @@
       </div>
       <div class="difficulty" v-prop="difficulty">
         <label>Difficulty:</label>
-        <div>
+        <label for="setting__difficulty__easy">
           <input id="setting__difficulty__easy" type="radio" name="difficulty" value="easy" v-prop="difficultyEasy" v-evt="change:onDifficultyChange" />
-          <label for="setting__difficulty__easy">Easy</label>
+          Easy
+        </label>
+        <label for="setting__difficulty__normal">
           <input id="setting__difficulty__normal" type="radio" name="difficulty" value="normal" v-prop="difficultyNormal" v-evt="change:onDifficultyChange" />
-          <label for="setting__difficulty__normal">Normal</label>
+          Normal
+        </label>
+        <label for="setting__difficulty__hard">
           <input id="setting__difficulty__hard" type="radio" name="difficulty" value="hard" v-prop="difficultyHard" v-evt="change:onDifficultyChange" />
-          <label for="setting__difficulty__hard">Hard</label>
-        </div>
+          Hard
+        </label>
       </div>
     </div>
     <div class="links">
       <a v-evt="click:onClickClose">Close setting.</a>
     </div>
   </div>
-  <span class="gear" v-prop="gear"></span>
+  <a class="gear" v-prop="gear"></a>
 </div>

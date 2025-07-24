@@ -2,7 +2,6 @@ import "./OnlineView.scss";
 import html from "./OnlineView.html?raw";
 import { StageID } from "./StageFactory";
 import type { ViewController } from "./ViewController";
-import SettingModal from "./SettingModal";
 import Router, { RedirectError } from "./Router";
 import TopViewController from "./TopViewController";
 import type { Context } from "./Context";
@@ -14,7 +13,6 @@ export default class OnlineViewController implements ViewController, SessionFaci
   el: HTMLElement;
   router: Router;
   ctx: Context;
-  settingModal: SettingModal;
   fullscreen = nullAs<HTMLElement>();
   facilitator: SessionFacilitator;
 
@@ -29,9 +27,6 @@ export default class OnlineViewController implements ViewController, SessionFaci
 
     this.facilitator = new SessionFacilitator(this.ctx, "online");
     this.facilitator.addObserver(this);
-
-    this.settingModal = new SettingModal(this.ctx.ge);
-    this.el.appendChild(this.settingModal.el);
 
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
@@ -54,7 +49,6 @@ export default class OnlineViewController implements ViewController, SessionFaci
     }
 
     this.el.appendChild(this.ctx.ge.el);
-    this.settingModal.hidden = true;
 
     this.facilitator.stageId = stageId;
     this.facilitator.roomId = roomId;

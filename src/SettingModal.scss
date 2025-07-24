@@ -1,22 +1,20 @@
 .SettingModal {
   text-align: left;
-  pointer-events: none;
 
   .overlay {
-    background-color: rgba(0, 0, 16, 0.4);
+    background-color: rgba(0, 0, 16, 0.6);
     position: fixed;
     top: 0;
     left: 0;
     width: 100dvw;
     height: 100dvh;
+    pointer-events: auto;
     z-index: 25;
     padding: 20px;
     user-select: none;
     -webkit-user-select: none;
 
     .items {
-      pointer-events: auto;
-
       label {
         margin: 12px 0 5px;
         display: block;
@@ -40,23 +38,15 @@
       }
 
       .difficulty {
-        &.--hidden {
-          display: none;
-        }
-
-        > div {
+        label:nth-child(n+2) {
+          margin: 0;
+          padding: 7px 5px;
           display: flex;
           align-items: center;
-          margin-top: 5px;
+          width: 60px;
 
           input[type=radio] {
-            margin-left: 0;
-          }
-
-          label {
-            margin: 0 10px 0 0;
-            padding: 5px 5px 5px 3px;
-            display: inline;
+            margin: 0 5px 0 0;
           }
         }
       }
@@ -68,13 +58,12 @@
 
     .links {
       display: flex;
-      margin-top: 30px;
+      margin-top: 20px;
       font-size: 10px;
       color: var(--color-text);
       text-decoration: underline;
       text-decoration-color: var(--color-text);
       text-shadow: none;
-      pointer-events: auto;
 
       a {
         padding: 5px 10px 15px 0;
@@ -84,9 +73,9 @@
 
   .gear {
     position: fixed;
-    padding: 10px 15px 15px 15px;
+    padding: 10px 10px 15px 15px;
     bottom: -4px;
-    left: -3px;
+    right: 0;
     width: 20px;
     height: 20px;
     pointer-events: auto;
@@ -102,6 +91,16 @@
     &.--active {
       filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
       opacity: 1;
+    }
+  }
+
+  &.--hasFullscreen {
+    .gear {
+      right: 30px;
+
+      :-webkit-full-screen & {
+        right: 0;
+      }
     }
   }
 }
