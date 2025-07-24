@@ -11,13 +11,18 @@ import (
 )
 
 var (
-	MessageTypeBindingRequest     = []byte{0x00, 0x01}
-	MessageTypeBindingResponse    = []byte{0x01, 0x01}
-	MessageLength12               = []byte{0x00, 0x0c}
-	MagicCookie                   = []byte{0x21, 0x12, 0xA4, 0x42}
+	MessageTypeBindingRequest  = []byte{0x00, 0x01}
+	MessageTypeBindingResponse = []byte{0x01, 0x01}
+	MessageLength12            = []byte{0x00, 0x0c}
+
+	MagicCookie                  = []byte{0x21, 0x12, 0xA4, 0x42}
+	MagicCookieSignificant16bits = 0x2112
+
 	AttributeTypeXorMappedAddress = []byte{0x00, 0x20}
 	AttributeLength8              = []byte{0x00, 0x08}
 )
+
+var isDebug = os.Getenv("DEBUG") == "1"
 
 func ListenAndServe() {
 	udpAddr := &net.UDPAddr{
@@ -42,7 +47,9 @@ func ListenAndServe() {
 
 		data := buf[:n]
 
-		log.Debug("STUN Request", "from", addr.String(), "data", hex.EncodeToString(data))
+		if isDebug {
+			log.Debug("STUN Request", "from", addr.String(), "data", hex.EncodeToString(data))
+		}
 
 		if !bytes.Equal(MessageTypeBindingRequest, data[:2]) {
 			log.Debug("Packet is not binding request", "messageType", data[:2])
@@ -56,10 +63,23 @@ func ListenAndServe() {
 
 		transactionID := data[8:20]
 
-		port := make([]byte, 4)
-		binary.BigEndian.PutUint32(port, uint32(addr.Port))
+		family := make([]byte, 2)
+		isIPV4 := addr.IP.To4() != nil
+		ip := addr.IP
 
-		ip := addr.IP[12:16]
+		var xorValue []byte
+
+		if isIPV4 {
+			family[1] = 1
+			ip = addr.IP[12:16]
+			xorValue = MagicCookie
+		} else {
+			family[1] = 2
+			xorValue = bytes.Join([][]byte{MagicCookie, transactionID}, nil)
+		}
+
+		port := make([]byte, 2)
+		binary.BigEndian.PutUint16(port, uint16(addr.Port^MagicCookieSignificant16bits))
 
 		res := bytes.Join([][]byte{
 			MessageTypeBindingResponse,
@@ -68,11 +88,14 @@ func ListenAndServe() {
 			transactionID,
 			AttributeTypeXorMappedAddress,
 			AttributeLength8,
-			xor(port, MagicCookie),
-			xor(ip, MagicCookie),
+			family,
+			port,
+			xor(ip, xorValue),
 		}, nil)
 
-		log.Debug("STUN Response", "to", addr.String(), "res", hex.EncodeToString(res))
+		if isDebug {
+			log.Debug("STUN Response", "to", addr.String(), "res", hex.EncodeToString(res))
+		}
 
 		conn.WriteTo(res, addr)
 	}
