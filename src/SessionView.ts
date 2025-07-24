@@ -14,6 +14,7 @@ export default class SessionView {
   waitingRemoteUser = nullAs<HTMLElement>();
   okCancel = nullAs<HTMLElement>();
   exitSession = nullAs<HTMLElement>();
+  fullscreen = nullAs<HTMLElement>();
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
   onExit: () => void = () => {};
@@ -26,6 +27,10 @@ export default class SessionView {
     this.el = elementFromHTML<HTMLElement>(html);
     bindAttributes(this, this.el);
     this.waitingRemoteUser.classList.add("--hidden");
+
+    if (!document.documentElement.requestFullscreen) {
+      this.fullscreen.classList.add("--hidden");
+    }
   }
 
   updateView() {
@@ -129,5 +134,9 @@ export default class SessionView {
     }
 
     this.exit = !this._exit;
+  }
+
+  _onClickFullScreen(_e: Event) {
+    document.documentElement.requestFullscreen();
   }
 }

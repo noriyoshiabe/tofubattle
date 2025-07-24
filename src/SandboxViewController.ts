@@ -7,13 +7,12 @@ import TopViewController from "./TopViewController";
 import type { Context } from "./Context";
 import SessionFacilitator from "./SessionFacilitator";
 import type { SessionFacilitatorObserver } from "./SessionFacilitator";
-import { elementFromHTML, nullAs, bindAttributes, suppressMagnifierPopup } from "./Util";
+import { elementFromHTML, bindAttributes, suppressMagnifierPopup } from "./Util";
 
 export default class SandboxViewController implements ViewController, SessionFacilitatorObserver {
   el: HTMLElement;
   router: Router;
   ctx: Context;
-  fullscreen = nullAs<HTMLElement>();
   facilitator: SessionFacilitator;
 
   constructor(router: Router, ctx: Context) {
@@ -27,14 +26,6 @@ export default class SandboxViewController implements ViewController, SessionFac
 
     this.facilitator = new SessionFacilitator(this.ctx, "sandbox");
     this.facilitator.addObserver(this);
-
-    if (!document.documentElement.requestFullscreen) {
-      this.fullscreen.classList.add("--hidden");
-    }
-  }
-
-  onClickFullScreen(_e: Event) {
-    document.documentElement.requestFullscreen();
   }
 
   async viewWillAppear() {

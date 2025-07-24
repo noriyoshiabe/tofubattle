@@ -9,5 +9,6 @@
     </div>
   </div>
   <p v-prop="waitingRemoteUser" class="waitingRemoteUser">Waiting for remote user...</p>
-  <span class="exitSession" v-prop="exitSession" v-evt="touchstart.passive:_onClickExit,mousedown:_onClickExit"></span>
+  <a class="exitSession" v-prop="exitSession" v-evt="touchstart.passive:_onClickExit,mousedown:_onClickExit"></a>
+  <a class="fullscreen" v-prop="fullscreen" v-evt="click:_onClickFullScreen"></a><!-- requestFullscreen will not work except for click events. -->
 </div>

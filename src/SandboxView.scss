@@ -1,13 +1,5 @@
 @use "shared" as shared;
 
 .SandboxView {
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-
-  .fullscreen {
-    @include shared.fullscreen-btn;
-  }
+  @include shared.game-view-container;
 }
