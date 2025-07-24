@@ -1,7 +1,6 @@
 import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
-import CommTest from "./CommTest";
 import { PacketType, InitialConfirmationPacket } from "./Packet";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
@@ -76,10 +75,6 @@ export default class Server implements PeerObserver, SettingObserver {
     }
     this.id = id;
 
-    if (import.meta.env.VITE_COMM_TEST) {
-      this.addObserver(new CommTest(this));
-    }
-
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);
 
@@ -87,6 +82,10 @@ export default class Server implements PeerObserver, SettingObserver {
     this.setting.addObserver(this);
 
     this.config = config;
+
+    if (import.meta.env.VITE_DEBUG_SERVER) {
+      (window as any).DEBUG_SERVER = true;
+    }
   }
 
   destroy() {
@@ -339,8 +338,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
   private debugLog(...args: any[]) {
     if ((window as any).DEBUG_SERVER) {
-      args.unshift("DEBUG_SERVER: ");
-      console.debug(...args);
+      console.debug("SERVER: " + JSON.stringify(args));
     }
   }
 

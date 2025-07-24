@@ -27,6 +27,10 @@ export default class Peer {
     this._peer.oniceconnectionstatechange = this.onIceConnectionStateChange.bind(this);
     this._peer.onicegatheringstatechange = this.onIceGatheringStateChange.bind(this);
     this._peer.onsignalingstatechange = this.onSignalingStateChange.bind(this);
+
+    if (import.meta.env.VITE_DEBUG_PEER) {
+      (window as any).DEBUG_PEER = true;
+    }
   }
 
   addObserver(ob: PeerObserver) {
@@ -100,7 +104,7 @@ export default class Peer {
   }
 
   sendText(data: string) {
-    this.debugLog("sendText. ", data);
+    this.debugLogMessage("TX", data);
 
     if (this._dataChannel?.readyState == "open") {
       this._dataChannel.send(data);
@@ -108,7 +112,7 @@ export default class Peer {
   }
 
   sendBinary(data: ArrayBuffer) {
-    this.debugLog("sendBinary. ", data);
+    this.debugLogMessage("TX", data);
 
     if (this._dataChannel?.readyState == "open") {
       this._dataChannel.send(data);
@@ -191,7 +195,7 @@ export default class Peer {
   }
 
   onDataChannelMessage(e: MessageEvent){
-    this.debugLog("onDataChannelMessage. ", e);
+    this.debugLogMessage("RX", e.data);
 
     this._observers.forEach((o) => o.onPeerMessage?.(this, e.data));
   }
@@ -204,8 +208,17 @@ export default class Peer {
 
   private debugLog(...args: any[]) {
     if ((window as any).DEBUG_PEER) {
-      args.unshift("DEBUG_PEER: ");
-      console.debug(...args);
+      console.debug("PEER: " + JSON.stringify(args));
+    }
+  }
+
+  private debugLogMessage(type: string, data: any) {
+    if ((window as any).DEBUG_PEER_MESSAGE) {
+      if (data instanceof ArrayBuffer) {
+        console.debug(type + ": " + [...new Uint8Array(data)].map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" "));
+      } else if (data instanceof String) {
+        console.debug(type + ": " + data);
+      }
     }
   }
 }
