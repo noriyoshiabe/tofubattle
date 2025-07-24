@@ -11,7 +11,8 @@ import { PacketType, ItemPacket, ItemObtainPacket } from "./Packet";
 import Player from "./Player";
 import Enemy from "./Enemy";
 import Ability, { AbilityType } from "./Ability";
-import { randomBase62 } from "./Util";
+import { randomBase62, shuffle } from "./Util";
+import { debugView } from "./DebugView";
 
 export const ItemState = {
   Up: 0,
@@ -20,6 +21,40 @@ export const ItemState = {
   Stop: 3,
 } as const;
 export type ItemState = typeof ItemState[keyof typeof ItemState];
+
+class Lot {
+  static _abilitys: AbilityType[] = [
+    AbilityType.SpeedDown,
+    AbilityType.SpeedUp,
+    AbilityType.ShotGun,
+    AbilityType.Shield,
+    AbilityType.Magnum,
+  ];
+
+  static _lot: AbilityType[] = shuffle([...Array(20).keys()].map((n) => Lot._abilitys[n % 5]));
+  static _index: number = 0;
+
+  static _debug: Record<number, number> = {};
+
+  static next() {
+    const ret = Lot._lot[Lot._index];
+
+    Lot._index++;
+    if (Lot._lot.length <= Lot._index) {
+      Lot._index = 0;
+      Lot._lot = shuffle(Lot._lot);
+    }
+
+    if (import.meta.env.VITE_DEBUG_ITEM) {
+      Lot._debug[ret] = (Lot._debug[ret] ?? 0) + 1;
+      const itemCaunts = Object.keys(Lot._debug).map((a) => `${a}:${Lot._debug[Number(a)]}`);
+      const total = Object.values(Lot._debug).reduce((s, c) => s + c, 0);
+      debugView.log(itemCaunts.join(", ") + " total:" + total);
+    }
+
+    return ret;
+  }
+}
 
 export default class Item extends Model implements StageActor {
   id: string;
@@ -58,15 +93,7 @@ export default class Item extends Model implements StageActor {
 
     const question = !abilityType;
 
-    const lot = [
-      AbilityType.SpeedDown,
-      AbilityType.SpeedUp,
-      AbilityType.ShotGun,
-      AbilityType.Shield,
-      AbilityType.Magnum,
-    ];
-    
-    abilityType = abilityType || lot[Math.floor(Math.random() * lot.length)];
+    abilityType = abilityType || Lot.next();
     const abilityTimeLeft = Ability.timeLeftFor(abilityType);
 
     return new Item(

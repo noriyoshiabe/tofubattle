@@ -28,7 +28,7 @@ export default class Ability extends Model {
   }
 
   resetTimeLeft() {
-    this.timeLeft = Ability.timeLeftFor(this.type);;
+    this.timeLeft = Ability.timeLeftFor(this.type);
   }
 
   update({dt}: Engine) {
