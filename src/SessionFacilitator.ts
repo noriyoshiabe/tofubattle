@@ -113,6 +113,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.ge.exit();
 
+    this.npcs = [];
+
     if (this.mode != "sandbox") {
       this.ctx.srv.removeObserver(this);
       this.ctx.srv.send({type: "leave"});
@@ -154,10 +156,12 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       player.start();
     }
 
-    const npc = new NPC(this.ctx.ge, this.ctx.srv);
-    npc.shouldIncrementKillCount = false;
-    this.ctx.ge.appendModel(npc);
-    this.npcs.push(npc);
+    if (0 == this.npcs.length) {
+      const npc = new NPC(this.ctx.ge, this.ctx.srv);
+      npc.shouldIncrementKillCount = false;
+      this.ctx.ge.appendModel(npc);
+      this.npcs.push(npc);
+    }
   }
 
   onServerMatchResponse(srv: Server, roomId: string) {
