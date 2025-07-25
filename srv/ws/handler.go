@@ -59,15 +59,14 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		if err != nil {
 			if err.Error() == "EOF" {
 				log.Info("Disconnected.", "client", client)
-				h.OnDisconnected(client)
-				h.DeleteLocalClient(client)
-				break
 			} else {
 				if !client.Disconnected {
 					log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
 				}
-				break
 			}
+			h.OnDisconnected(client)
+			h.DeleteLocalClient(client)
+			break
 		}
 
 		log.Debug("Receive message", "msg", rawMessage, "client", client)
