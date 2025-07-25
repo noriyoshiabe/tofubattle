@@ -90,8 +90,8 @@ func (c *Config) Reset() {
 	c.Shot.Speed.Up = 70
 	c.AutoFire.Enable = true
 	c.AutoFire.Interval = 125
-	c.AutoRecovery.Enable = true
-	c.AutoRecovery.Interval = 200
+	c.AutoRecovery.Enable = false
+	c.AutoRecovery.Interval = 0
 }
 
 func (c *Config) ToMessage() string {

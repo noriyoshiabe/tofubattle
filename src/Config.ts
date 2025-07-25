@@ -39,7 +39,7 @@ export default class Config {
     enable: boolean;
     interval: number;
   } = {
-    enable: true,
-    interval: 200,
+    enable: false,
+    interval: 0,
   };
 }
