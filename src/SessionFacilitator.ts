@@ -112,6 +112,12 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   }
 
   exit() {
+    this.npcs.forEach((npc) => {
+      this.ctx.ge.removeModel(npc);
+      npc.destroy();
+    });
+    this.npcs = [];
+
     this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.ge.exit();
 
@@ -294,7 +300,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   onPlayerIncrementKillCount(_player: Player) {
     this.killCount++;
 
-    if (this.mode == "sandbox") {
+    switch (this.mode) {
+    case "online":
+    case "sandbox":
       switch (this.killCount) {
       case 2:
         {
@@ -311,6 +319,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
         }
         break;
       }
+      break;
     }
   }
 
