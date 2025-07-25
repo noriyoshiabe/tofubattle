@@ -35,11 +35,11 @@ const Difficulty = {
   },
   Normal: {
     speedWeight: 0.75,
-    shotAccuracy: 0.5,
+    shotAccuracy: 0.25,
   },
   Hard: {
     speedWeight: 1.0,
-    shotAccuracy: 1.0,
+    shotAccuracy: 0.5,
   },
 
   for(difficulty: string) {
