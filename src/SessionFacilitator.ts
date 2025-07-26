@@ -101,6 +101,10 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       });
 
       this.sessionView.state = "ready";
+
+      fetch("/api/config").then((r) => r.json()).then((r) => {
+        Object.assign(this.ctx.config, r.config);
+      });
     } else {
       this.ctx.srv.stageId = this.stageId;
       this.ctx.srv.roomId = this.roomId;

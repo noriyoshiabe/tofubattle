@@ -90,6 +90,9 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			"time": {
 				h.Time,
 			},
+			"config": {
+				h.Config,
+			},
 			"user_info": {
 				h.UserInfo,
 			},

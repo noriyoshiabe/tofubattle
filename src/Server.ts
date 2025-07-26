@@ -210,6 +210,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.send({ type: "identify", user_info: { nickname: this.setting.nickname } });
     this.send({ type: "time", client_time: performance.timeOrigin + performance.now() });
+    this.send({ type: "config" });
 
     this._observers.forEach((o) => o.onServerConnected?.(this));
   }

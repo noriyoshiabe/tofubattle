@@ -78,8 +78,5 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	res := model.RoomResponse(room, clientIDs)
 	h.SendMessage(client, res)
 
-	res = model.ConfigInstance().ToMessage()
-	h.SendMessage(client, res)
-
 	return true
 }
