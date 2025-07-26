@@ -91,7 +91,7 @@ func (c *Config) Reset() {
 	c.AutoFire.Enable = true
 	c.AutoFire.Interval = 125
 	c.AutoRecovery.Enable = false
-	c.AutoRecovery.Interval = 0
+	c.AutoRecovery.Interval = 200
 }
 
 func (c *Config) ToMessage() string {

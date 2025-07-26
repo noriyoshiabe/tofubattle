@@ -40,6 +40,6 @@ export default class Config {
     interval: number;
   } = {
     enable: false,
-    interval: 0,
+    interval: 200,
   };
 }
