@@ -68,4 +68,16 @@ export default class Setting {
   get difficulty() {
     return this.getItem("difficulty", defaultValues.difficulty);
   }
+
+  get isNicknameNotSet() {
+    return this.getItem("nickname", defaultValues.nickname) == defaultValues.nickname;
+  }
+
+  static backgroundColorForColor(c: string) {
+    return c == "0" ? "rgb(255, 255, 255)" : "rgb(255, 128, 128)";
+  }
+
+  static filterForColor(c: string) {
+    return c == "0" ? "none" : `hue-rotate(${c}deg)`;
+  }
 }

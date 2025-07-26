@@ -1,0 +1,14 @@
+<div class="InitialSettingDialog" v-evt="touchstart.passive:_onClickOverlay">
+  <div class="container">
+    <p>Please set a nickname and color.</p>
+    <div>
+      <label for="initialSetting__nickname">Nickname:</label>
+      <input id="initialSetting__nickname" type="text" v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />
+    </div>
+    <div>
+      <label for="initialSetting__color">Color:</label>
+      <input id="initialSetting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="input:onColorInput,touchmove.passive.stop" />
+    </div>
+    <a class="continue" v-prop="continue" v-evt="click:_onClickContinue">Continue.</a>
+  </div>
+</div>

@@ -1,11 +1,12 @@
 import "./SettingModal.scss";
 import html from "./SettingModal.html?raw";
 import { elementFromHTML } from "./Util";
-import Engine from "./Engine";
+import type { Context } from "./Context";
+import Setting from "./Setting";
 import { nullAs, bindAttributes } from "./Util";
 
 export default class SettingModal {
-  ge: Engine;
+  ctx: Context;
   el: HTMLElement;
   overlay = nullAs<HTMLElement>();
   gear = nullAs<HTMLElement>();
@@ -20,8 +21,8 @@ export default class SettingModal {
 
   _hidden: boolean = true;
 
-  constructor(ge: Engine) {
-    this.ge = ge;
+  constructor(ctx: Context) {
+    this.ctx = ctx;
     this.el = elementFromHTML<HTMLElement>(html);
 
     bindAttributes(this, this.el);
@@ -31,19 +32,17 @@ export default class SettingModal {
 
     this.el.classList.add("--hidden");
     this.overlay.classList.add("--hidden");
-
-    this.loadSettings();
   }
 
   loadSettings() {
-    this.nickname.value = this.ge.setting.nickname;
+    this.nickname.value = this.ctx.setting.nickname;
 
-    const colorValue = String(this.ge.setting.color);
+    const colorValue = String(this.ctx.setting.color);
     this.color.value = colorValue;
-    this.color.style.filter = this.filterForColor(colorValue);
-    this.color.style.backgroundColor = this.backgroundColorForColor(colorValue);
+    this.color.style.filter = Setting.filterForColor(colorValue);
+    this.color.style.backgroundColor = Setting.backgroundColorForColor(colorValue);
 
-    switch (this.ge.setting.difficulty) {
+    switch (this.ctx.setting.difficulty) {
     case "easy":
       this.difficultyEasy.checked = true;
       break;
@@ -57,7 +56,7 @@ export default class SettingModal {
   }
 
   onNameChange(_: Event) {
-    this.ge.setting.nickname = this.nickname.value;
+    this.ctx.setting.nickname = this.nickname.value;
     this.nickname.blur();
   }
 
@@ -68,21 +67,13 @@ export default class SettingModal {
   }
 
   onColorInput(_: Event) {
-    this.ge.setting.color = Number(this.color.value);
-    this.color.style.backgroundColor = this.backgroundColorForColor(this.color.value);
-    this.color.style.filter = this.filterForColor(this.color.value);
+    this.ctx.setting.color = Number(this.color.value);
+    this.color.style.backgroundColor = Setting.backgroundColorForColor(this.color.value);
+    this.color.style.filter = Setting.filterForColor(this.color.value);
   }
 
   onDifficultyChange(e: InputEvent) {
-    this.ge.setting.difficulty = (e.target as HTMLInputElement).value;
-  }
-
-  backgroundColorForColor(c: string) {
-    return c == "0" ? "rgb(255, 255, 255)" : "rgb(255, 128, 128)";
-  }
-
-  filterForColor(c: string) {
-    return c == "0" ? "none" : `hue-rotate(${c}deg)`;
+    this.ctx.setting.difficulty = (e.target as HTMLInputElement).value;
   }
 
   set hidden(hidden: boolean) {
@@ -91,13 +82,11 @@ export default class SettingModal {
     if (hidden) {
       this.overlay.classList.add("--hidden");
       this.gear.classList.remove("--active");
-
-      this.ge.controller.ignoreKeyEvent = false;
     } else {
+      this.loadSettings();
+
       this.overlay.classList.remove("--hidden");
       this.gear.classList.add("--active");
-
-      this.ge.controller.ignoreKeyEvent = true;
     }
   }
 

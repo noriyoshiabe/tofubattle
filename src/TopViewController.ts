@@ -16,6 +16,7 @@ import { Items } from "./Item";
 import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
 import SettingModal from "./SettingModal";
+import InitialSettingDialog from "./InitialSettingDialog";
 
 type User = {
   id: string;
@@ -51,6 +52,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   landscapeRecommendation = nullAs<HTMLElement>();
   fullscreen = nullAs<HTMLElement>();
   settingModal: SettingModal;
+  initialSettingDialog: InitialSettingDialog;
 
   router: Router;
   ctx: Context;
@@ -82,8 +84,11 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.createRoom.classList.add("--hidden");
     this.connecting.classList.add("--hidden");
 
-    this.settingModal = new SettingModal(this.ctx.ge);
+    this.settingModal = new SettingModal(this.ctx);
     this.el.appendChild(this.settingModal.el);
+
+    this.initialSettingDialog = new InitialSettingDialog(this.ctx);
+    this.el.appendChild(this.initialSettingDialog.el);
 
     screen.orientation.addEventListener("change", this.onScreenOrientationChange.bind(this));
     this.onScreenOrientationChange();
@@ -241,6 +246,26 @@ export default class TopViewController implements ViewController, PlayerObserver
     return this._page;
   }
 
+  onClickOnline(e: Event) {
+    this.checkSettingBeforeTransit(e, () => {});
+  }
+
+  checkSettingBeforeTransit(e: Event, callback: () => void) {
+    if (this.ctx.setting.isNicknameNotSet) {
+      e.preventDefault();
+
+      this.initialSettingDialog.show(() => {
+        callback();
+
+        if (e.target instanceof HTMLAnchorElement) {
+          this.router.transit(e.target.href);
+        }
+      });
+    } else {
+      callback();
+    }
+  }
+
   onClickRoom(_: Event) {
     this.page = "room";
 
@@ -266,8 +291,10 @@ export default class TopViewController implements ViewController, PlayerObserver
     }
   }
 
-  onEnterRoomClick(_: Event) {
-    localStorage.setItem("lastRoomId", this.roomId.value);
+  onEnterRoomClick(e: Event) {
+    this.checkSettingBeforeTransit(e, () => {
+      localStorage.setItem("lastRoomId", this.roomId.value);
+    });
   }
 
   onCreateRoomClick(e: Event) {
@@ -276,7 +303,9 @@ export default class TopViewController implements ViewController, PlayerObserver
       this.roomId.value = randomBase36(12);
       this.roomId.dispatchEvent(new Event("input", { bubbles: true }));
     } else {
-      localStorage.setItem("lastRoomId", this.roomId.value);
+      this.checkSettingBeforeTransit(e, () => {
+        localStorage.setItem("lastRoomId", this.roomId.value);
+      });
     }
   }
 
