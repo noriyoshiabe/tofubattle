@@ -149,7 +149,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
   onServerMatchWaitingResponse(_srv: Server) {
     this.sessionView.waiting = true;
-    this.sessionView.state = "playing";
+    if (this.sessionView.state != "killed") {
+      this.sessionView.state = "playing";
+    }
 
     this.ctx.ge.queryRenderer(RankingRenderer).enable = false;
 
