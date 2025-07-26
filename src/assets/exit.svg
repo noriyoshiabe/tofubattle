@@ -5,16 +5,15 @@
     <desc>Created with Sketch.</desc>
     <defs></defs>
     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g id="Group" transform="translate(168.500000, 163.000000) scale(-1, 1) translate(-168.500000, -163.000000) translate(19.000000, 18.000000)">
-            <circle id="Oval" fill="#000000" cx="178" cy="57" r="26"></circle>
-            <polyline id="Line" stroke="#000000" stroke-width="20" stroke-linecap="square" points="54.5 133.5 94.5 98.5 155.353394 98.5"></polyline>
-            <polyline id="Line" stroke="#000000" stroke-width="20" stroke-linecap="square" points="38 235.846802 96.1436157 235.846802 132.926453 202"></polyline>
-            <polyline id="Line" stroke="#000000" stroke-width="20" stroke-linecap="square" points="226.322144 286.171448 210.526184 234.247192 163.572021 206.372284"></polyline>
-            <path d="M171,112 L153,190" id="Line" stroke="#000000" stroke-width="40" stroke-linecap="square"></path>
-            <polyline id="Line" stroke="#000000" stroke-width="20" stroke-linecap="square" points="186.527222 107.419159 211.999817 148.776794 257.842468 141.75766"></polyline>
-            <polyline id="Line" stroke="#000000" stroke-width="30" stroke-linecap="square" points="73 53.5 73 0.264673383 298.607776 1.26467338 298.607776 289.337531"></polyline>
-            <path d="M0,177 C0,177 25.7114547,165.163119 37.2099669,163 C48.708479,160.836881 74.4199337,163 74.4199337,163" id="Line" stroke="#000000" stroke-width="10" stroke-linecap="square"></path>
-            <path d="M7.67108154,228.410278 C7.67108154,228.410278 29.3932077,207.838168 41.8355408,201.754333 C54.2778739,195.670499 76,195 76,195" id="Line" stroke="#000000" stroke-width="10" stroke-linecap="square"></path>
+        <g id="Group" transform="translate(-15.000000, 163.000000) scale(-1, 1) translate(15.000000, -163.000000) translate(-350.000000, 18.000000)" stroke-linecap="square" stroke="#000000">
+            <polyline id="Line" stroke-width="25" points="73 53.5 73 0.264673383 298.607776 1.26467338 298.607776 289.337531"></polyline>
+            <path d="M0.580066276,189.104301 C0.580066276,189.104301 18.5456244,185.096522 26.5800663,184.364124 C34.6145081,183.631726 52.5800663,184.364124 52.5800663,184.364124" id="Line" stroke-width="10"></path>
+            <path d="M2.3214499,237.038614 C2.3214499,237.038614 18.8525261,227.82626 28.3214499,225.101871 C37.7903737,222.377482 54.3214499,222.077228 54.3214499,222.077228" id="Line" stroke-width="10"></path>
+        </g>
+        <g id="Group" transform="translate(47.000000, 111.000000)" stroke="#000000" stroke-width="15">
+            <path d="M63.1766035,17.9217441 L192.531418,17.9217441 L145.029134,76.8788041 L15.67432,76.8788041 L63.1766035,17.9217441 Z" id="Rectangle"></path>
+            <path d="M10.9822842,82.3622356 L144.596502,82.3622356 L146.524208,170.476738 L12.9099906,170.476738 L10.9822842,82.3622356 Z" id="Rectangle"></path>
+            <path d="M152.710471,84.0316748 L198.262091,22.5662072 L198.954591,99.5535646 L153.40297,161.019032 L152.710471,84.0316748 Z" id="Rectangle"></path>
         </g>
     </g>
 </svg>
