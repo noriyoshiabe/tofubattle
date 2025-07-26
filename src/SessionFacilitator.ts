@@ -69,6 +69,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       break;
     }
 
+    this.killCount = 0;
+
     const stage = StageFactory.create(ge, this.stageId);
     const shot = new Shot(ge, srv);
     const player = new Player(ge, srv);
