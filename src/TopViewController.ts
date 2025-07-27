@@ -16,6 +16,7 @@ import { Items } from "./Item";
 import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
 import SettingModal from "./SettingModal";
+import InformationModal from "./InformationModal";
 import InitialSettingDialog from "./InitialSettingDialog";
 import I18n from "./I18n";
 
@@ -54,6 +55,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   landscapeRecommendation = nullAs<HTMLElement>();
   fullscreen = nullAs<HTMLElement>();
   settingModal: SettingModal;
+  informationModal: InformationModal;
   initialSettingDialog: InitialSettingDialog;
 
   router: Router;
@@ -89,6 +91,9 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.settingModal = new SettingModal(this.ctx);
     this.el.appendChild(this.settingModal.el);
 
+    this.informationModal = new InformationModal();
+    this.el.appendChild(this.informationModal.el);
+
     this.initialSettingDialog = new InitialSettingDialog(this.ctx);
     this.el.appendChild(this.initialSettingDialog.el);
 
@@ -112,6 +117,10 @@ export default class TopViewController implements ViewController, PlayerObserver
 
   onClickSetting(_: Event) {
     this.settingModal.show();
+  }
+
+  onClickInformation(_: Event) {
+    this.informationModal.show();
   }
 
   onClickFullScreen(_e: Event) {

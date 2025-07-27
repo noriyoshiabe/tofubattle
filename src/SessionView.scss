@@ -109,6 +109,8 @@
   }
 
   .exitSession {
+    @include shared.fillterd-icon;
+
     position: fixed;
     padding: 8px 6px 8px 10px;
     bottom: 3px;
@@ -118,17 +120,6 @@
     pointer-events: auto;
     z-index: 30;
     background-image: url(./assets/exit.svg);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-origin: content-box;
-
-    filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
-    opacity: 0.7;
-
-    &.--active {
-      filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(155%) contrast(100%);
-      opacity: 1;
-    }
   }
 
   .fullscreen {

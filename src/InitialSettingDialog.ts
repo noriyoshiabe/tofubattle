@@ -1,9 +1,8 @@
 import "./InitialSettingDialog.scss";
 import html from "./InitialSettingDialog.html?raw";
-import { elementFromHTML } from "./Util";
 import type { Context } from "./Context";
 import Setting from "./Setting";
-import { nullAs, bindAttributes } from "./Util";
+import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import applyModalMixin from "./ModalMixin";
 
 export default class InitialSettingDialog {
