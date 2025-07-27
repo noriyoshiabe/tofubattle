@@ -3,6 +3,7 @@ package admin
 import (
 	"net/http"
 
+	"tofu/middleware"
 	"tofu/store"
 )
 
@@ -27,5 +28,5 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("POST /admin/config", handler.ConfigUpdate)
 	mux.HandleFunc("POST /admin/config/reset", handler.ConfigReset)
 
-	return mux
+	return middleware.BasicAuth(mux)
 }
