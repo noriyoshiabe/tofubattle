@@ -1,10 +1,10 @@
-import { ulid } from "ulid";
 import Peer from "./Peer";
 import type { PeerObserver } from "./Peer";
 import { PacketType, InitialConfirmationPacket } from "./Packet";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import Config from "./Config";
+import Session from "./Session";
 
 const RECONNECT_INTERVAL = 5000;
 
@@ -68,12 +68,7 @@ export default class Server implements PeerObserver, SettingObserver {
   config: Config;
 
   constructor(setting: Setting, config: Config) {
-    let id = this.idStorage.getItem("id");
-    if (!id) {
-      id = ulid();
-      this.idStorage.setItem("id", id);
-    }
-    this.id = id;
+    this.id = Session.userId;
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);
@@ -91,14 +86,6 @@ export default class Server implements PeerObserver, SettingObserver {
   destroy() {
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.setting.removeObserver(this);
-  }
-
-  get idStorage() {
-    if (import.meta.env.VITE_SAVE_ID_TO_SESSION_STORAGE) {
-      return sessionStorage;
-    } else {
-      return localStorage;
-    }
   }
 
   addObserver(ob: ServerObserver) {

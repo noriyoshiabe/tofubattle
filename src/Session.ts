@@ -1,3 +1,4 @@
+import { ulid } from "ulid";
 import sha1 from "crypto-js/sha1";
 import { AbilityType } from "./Ability";
 
@@ -15,9 +16,22 @@ export default class Session {
   killCount: number = 0;
   updated: number = 0;
 
+  static _userId: string | null = null;
+
   static current: Session | null = null;
-  static id: string = "";
+  static sessionId: string = "";
   static timer: number | null = null;
+
+  static get userId() {
+    if (!this._userId) {
+      this._userId = localStorage.getItem("id");
+      if (!this._userId) {
+        this._userId = ulid();
+        localStorage.setItem("id", this._userId);
+      }
+    }
+    return this._userId;
+  }
 
   static save() {
     if (this.timer) {
@@ -31,16 +45,16 @@ export default class Session {
         this.current.updated = new Date().getTime();
         const json = JSON.stringify(this.current)
         const verifier = this.calcVerifier(json);
-        localStorage.setItem("session#" + this.id, verifier + doNotHack + ":" + json);
+        localStorage.setItem("session#" + this.sessionId, verifier + doNotHack + ":" + json);
       }
     });
   }
 
-  static load(id: string) {
+  static load(sessionId: string) {
     this.current = new Session();
-    this.id = id;
+    this.sessionId = sessionId;
 
-    const item = localStorage.getItem("session#" + this.id);
+    const item = localStorage.getItem("session#" + this.sessionId);
     if (item) {
       const index = item.indexOf(":");
       const [verifier, json] = [item.slice(0, 8), item.slice(index + 1)];
@@ -62,7 +76,7 @@ export default class Session {
 
   static clear() {
     this.current = null;
-    this.id = "";
+    this.sessionId = "";
   }
 
   static calcVerifier(json: string) {
