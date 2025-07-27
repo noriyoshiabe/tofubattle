@@ -1,0 +1,36 @@
+@use "shared" as shared;
+
+.InformationView {
+  .back {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding-left: 25px;
+    height: 20px;
+    line-height: 20px;
+
+    &:before {
+      content: "";
+      display: inline-block;
+      position: absolute;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      background-image: url(./assets/logo.svg);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-origin: content-box;
+    }
+  }
+
+  .content {
+    @include shared.markdown;
+    padding: 50px 20px 20px;
+  }
+
+  .languageSW {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+}

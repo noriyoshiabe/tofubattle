@@ -1,6 +1,11 @@
 .LanguageSwitcher {
-  a.--active {
-    pointer-events: none;
-    text-decoration: none;
+  a {
+    height: 20px;
+    line-height: 20px;
+
+    &.--active {
+      pointer-events: none;
+      text-decoration: none;
+    }
   }
 }
