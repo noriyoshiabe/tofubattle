@@ -158,6 +158,8 @@ export default class TopViewController implements ViewController, PlayerObserver
       clearInterval(this.npcInterval);
       this.npcInterval = null;
     }
+
+    this.informationModal.close();
   }
 
   async update(seq: number) {

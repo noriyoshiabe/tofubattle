@@ -17,6 +17,10 @@ export default class InformationModal {
     this.el.classList.remove("--hidden");
   }
 
+  close() {
+    this.el.classList.add("--hidden");
+  }
+
   onClickClose(_: Event) {
     this.el.classList.add("--hidden");
   }
