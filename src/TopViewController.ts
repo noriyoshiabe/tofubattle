@@ -232,7 +232,7 @@ export default class TopViewController implements ViewController, PlayerObserver
         this.users.classList.add("--hidden");
         this.enterRoom.classList.add("--hidden");
         this.notice.classList.add("--hidden");
-        this.createRoom.innerText = "Create room.";
+        this.createRoom.innerText = "Create room";
         this.createRoom.classList.remove("--hidden");
         this.createRoom.href = `/room?s=${this.stageId}#${roomId}`;
         this.switchStage.classList.remove("--hidden");
