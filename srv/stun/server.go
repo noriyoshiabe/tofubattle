@@ -13,13 +13,11 @@ import (
 var (
 	MessageTypeBindingRequest  = []byte{0x00, 0x01}
 	MessageTypeBindingResponse = []byte{0x01, 0x01}
-	MessageLength12            = []byte{0x00, 0x0c}
 
 	MagicCookie                  = []byte{0x21, 0x12, 0xA4, 0x42}
 	MagicCookieSignificant16bits = 0x2112
 
 	AttributeTypeXorMappedAddress = []byte{0x00, 0x20}
-	AttributeLength8              = []byte{0x00, 0x08}
 )
 
 var isDebug = os.Getenv("DEBUG") == "1"
@@ -78,19 +76,22 @@ func ListenAndServe() {
 			xorValue = bytes.Join([][]byte{MagicCookie, transactionID}, nil)
 		}
 
+		messageLength := []byte{0, byte(8 + len(ip))}
+		attributeLength := []byte{0, byte(4 + len(ip))}
+
 		port := make([]byte, 2)
 		binary.BigEndian.PutUint16(port, uint16(addr.Port^MagicCookieSignificant16bits))
 
 		res := bytes.Join([][]byte{
 			MessageTypeBindingResponse,
-			MessageLength12,
+			messageLength,
 			MagicCookie,
 			transactionID,
 			AttributeTypeXorMappedAddress,
-			AttributeLength8,
+			attributeLength,
 			family,
 			port,
-			xor(ip, xorValue),
+			xorBytes(ip, xorValue),
 		}, nil)
 
 		if isDebug {
@@ -101,7 +102,7 @@ func ListenAndServe() {
 	}
 }
 
-func xor(a, b []byte) []byte {
+func xorBytes(a, b []byte) []byte {
 	result := make([]byte, len(a))
 
 	for i := range a {
