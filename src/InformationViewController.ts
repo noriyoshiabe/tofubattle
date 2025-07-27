@@ -12,6 +12,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 export default abstract class InformationViewController implements ViewController {
   el: HTMLElement;
   content = nullAs<HTMLElement>();
+  back = nullAs<HTMLAnchorElement>();
   md: Record<Lang, string>;
   languageSwitcher?: LanguageSwitcher;
 
@@ -30,11 +31,13 @@ export default abstract class InformationViewController implements ViewControlle
   }
 
   async viewWillAppear() {
+    this.back.innerText = I18n.t("BACK_TO_TOP_PAGE");
     this.languageSwitcher?.updateView();
     this.content.innerHTML = marked(this.md[I18n.lang]) as string;
   }
 
   onSwitchLang(lang: Lang) {
+    this.back.innerText = I18n.t("BACK_TO_TOP_PAGE");
     this.content.innerHTML = marked(this.md[lang]) as string;
   }
 }

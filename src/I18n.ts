@@ -3,9 +3,11 @@ export type Lang = "en" | "ja";
 const translations: Record<Lang, Record<string, string>> = {
   "en": {
     "TERMS": "Terms of Service",
+    "BACK_TO_TOP_PAGE": "Back to top page",
   },
   "ja": {
     "TERMS": "利用規約",
+    "BACK_TO_TOP_PAGE": "トップに戻る",
   },
 }
 
