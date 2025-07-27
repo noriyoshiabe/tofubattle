@@ -10,11 +10,13 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
+    "@types/crypto-js": "^4.2.2",
     "sass": "^1.89.0",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
   },
   "dependencies": {
+    "crypto-js": "^4.2.0",
     "gl-matrix": "^3.4.3",
     "ulid": "^3.0.0"
   }
