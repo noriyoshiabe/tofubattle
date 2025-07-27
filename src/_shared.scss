@@ -154,6 +154,7 @@
   }
 
   h2 {
+    margin-top: 20px;
     font-size: 12px;
     line-height: 18px;
   }
@@ -166,5 +167,12 @@
     margin: 30px 0 20px;
     border-top: none;
     border-bottom: 1px solid white;
+  }
+
+  pre {
+    background-color: rgba(80, 80, 128, 0.3);
+    padding: 10px;
+    white-space: pre-wrap;
+    font-size: 8px;
   }
 }
