@@ -43,8 +43,14 @@
 
     .version {
       display: block;
-      margin: 5px 0 10px;
+      margin: 5px 0 2px;
       font-size: 8px;
+    }
+
+    .terms {
+      font-size: 6px;
+      height: 10px;
+      line-height: 10px;
     }
 
     .pages {
@@ -52,6 +58,7 @@
       align-items: start;
       transform: translateX(50vw);
       transition: transform 0.2s;
+      height: 100px;
 
       > div {
         width: 100vw;

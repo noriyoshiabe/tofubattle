@@ -1,0 +1,14 @@
+@use "shared" as shared;
+
+.TermsView {
+  .content {
+    @include shared.markdown;
+    padding: 20px;
+  }
+
+  .languageSW {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+}

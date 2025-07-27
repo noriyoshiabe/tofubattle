@@ -17,6 +17,7 @@ import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
 import SettingModal from "./SettingModal";
 import InitialSettingDialog from "./InitialSettingDialog";
+import I18n from "./I18n";
 
 type User = {
   id: string;
@@ -45,6 +46,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   users = nullAs<HTMLElement>();
   enterRoom = nullAs<HTMLAnchorElement>();
   notice = nullAs<HTMLElement>();
+  terms = nullAs<HTMLAnchorElement>();
   online = nullAs<HTMLAnchorElement>();
   sandbox = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
@@ -113,6 +115,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   async viewWillAppear() {
+    this.terms.innerText = I18n.t("TERMS");
     this.upateLinkStageId();
     this.setupPreview();
 
