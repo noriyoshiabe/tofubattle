@@ -236,7 +236,35 @@
     }
   }
 
+  .setting {
+    position: fixed;
+    padding: 10px 10px 15px 15px;
+    bottom: -4px;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    pointer-events: auto;
+    z-index: 30;
+    background-image: url(./assets/gear.svg);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-origin: content-box;
+
+    filter: invert(51%) sepia(21%) saturate(730%) hue-rotate(195deg) brightness(105%) contrast(100%);
+    opacity: 0.7;
+  }
+
   .fullscreen {
     @include shared.fullscreen-btn;
+  }
+
+  &.--hasFullscreen {
+    .setting {
+      right: 30px;
+
+      :-webkit-full-screen & {
+        right: 0;
+      }
+    }
   }
 }

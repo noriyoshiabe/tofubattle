@@ -4,6 +4,7 @@ import { elementFromHTML } from "./Util";
 import type { Context } from "./Context";
 import Setting from "./Setting";
 import { nullAs, bindAttributes } from "./Util";
+import applyModalMixin from "./ModalMixin";
 
 export default class InitialSettingDialog {
   ctx: Context;
@@ -18,8 +19,7 @@ export default class InitialSettingDialog {
     this.el = elementFromHTML<HTMLElement>(html);
 
     bindAttributes(this, this.el);
-
-    this.el.classList.add("--hidden");
+    applyModalMixin(this);
   }
 
   loadSettings() {

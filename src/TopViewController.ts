@@ -98,7 +98,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
     } else {
-      this.settingModal.el.classList.add("--hasFullscreen")
+      this.el.classList.add("--hasFullscreen")
     }
   }
 
@@ -108,6 +108,10 @@ export default class TopViewController implements ViewController, PlayerObserver
     } else {
       this.landscapeRecommendation.classList.remove("--hidden");
     }
+  }
+
+  onClickSetting(_: Event) {
+    this.settingModal.show();
   }
 
   onClickFullScreen(_e: Event) {

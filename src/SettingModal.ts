@@ -4,12 +4,11 @@ import { elementFromHTML } from "./Util";
 import type { Context } from "./Context";
 import Setting from "./Setting";
 import { nullAs, bindAttributes } from "./Util";
+import applyModalMixin from "./ModalMixin";
 
 export default class SettingModal {
   ctx: Context;
   el: HTMLElement;
-  overlay = nullAs<HTMLElement>();
-  gear = nullAs<HTMLElement>();
 
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
@@ -19,19 +18,12 @@ export default class SettingModal {
   difficultyNormal = nullAs<HTMLInputElement>();
   difficultyHard = nullAs<HTMLInputElement>();
 
-  _hidden: boolean = true;
-
   constructor(ctx: Context) {
     this.ctx = ctx;
     this.el = elementFromHTML<HTMLElement>(html);
 
     bindAttributes(this, this.el);
-
-    const buttonEvent = "ontouchstart" in window ? "touchstart" : "mousedown";
-    this.gear.addEventListener(buttonEvent, this.toggleSettingModal.bind(this), { passive: true });
-
-    this.el.classList.add("--hidden");
-    this.overlay.classList.add("--hidden");
+    applyModalMixin(this);
   }
 
   loadSettings() {
@@ -41,7 +33,9 @@ export default class SettingModal {
     this.color.value = colorValue;
     this.color.style.filter = Setting.filterForColor(colorValue);
     this.color.style.backgroundColor = Setting.backgroundColorForColor(colorValue);
+  }
 
+  updateView() {
     switch (this.ctx.setting.difficulty) {
     case "easy":
       this.difficultyEasy.checked = true;
@@ -76,29 +70,13 @@ export default class SettingModal {
     this.ctx.setting.difficulty = (e.target as HTMLInputElement).value;
   }
 
-  set hidden(hidden: boolean) {
-    this._hidden = hidden;
-
-    if (hidden) {
-      this.overlay.classList.add("--hidden");
-      this.gear.classList.remove("--active");
-    } else {
-      this.loadSettings();
-
-      this.overlay.classList.remove("--hidden");
-      this.gear.classList.add("--active");
-    }
-  }
-
-  get hidden() {
-    return this._hidden;
-  }
-
-  toggleSettingModal(_: Event) {
-    this.hidden = !this.hidden;
+  show() {
+    this.loadSettings();
+    this.updateView();
+    this.el.classList.remove("--hidden");
   }
 
   onClickClose(_: Event) {
-    this.hidden = true;
+    this.el.classList.add("--hidden");
   }
 }

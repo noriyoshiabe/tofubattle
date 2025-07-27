@@ -2,6 +2,96 @@
   font-family: Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, Android Emoji, EmojiSymbols, EmojiOne Mozilla, Twemoji Mozilla, Segoe UI Symbol, Noto Color Emoji Compat, emoji;
 }
 
+@mixin modal {
+  text-align: left;
+
+  background-color: rgba(0, 0, 16, 0.4);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  pointer-events: auto;
+  z-index: 35;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &.--hidden {
+    display: none;
+  }
+
+  .container {
+    padding: 20px;
+
+    > p {
+      margin: 0 -8px 0 0;
+      text-align: center;
+    }
+
+    > h2 {
+      margin: 0;
+      text-align: center;
+      color: white;
+      font-size: 12px;
+    }
+  }
+}
+
+@mixin required-setting {
+  background-color: rgba(0, 0, 16, 0.8);
+  border: 1px solid var(--color-text);
+  border-radius: 5px;
+
+  > div {
+    margin: 0 auto;
+    width: 155px;
+  }
+
+  label {
+    margin: 12px 0 5px;
+    display: block;
+  }
+
+  input[type=range] {
+    appearance: none;
+    background-color: white;
+    margin: 5px 0 0 0;
+    padding: 0;
+    height: 10px;
+    width: 155px;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    background-color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+  }
+
+  a:last-child {
+    display: block;
+    width: 100px;
+    text-align: center;
+    margin: 10px auto -10px;
+    padding: 10px;
+    font-size: 10px;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-text);
+    text-shadow: none;
+
+    &.--disabled {
+      pointer-events: none;
+      cursor: none;
+      opacity: 0.5;
+    }
+  }
+}
+
 @mixin fullscreen-btn {
   position: fixed;
   padding: 10px;
