@@ -142,7 +142,7 @@
 @mixin markdown {
   color: var(--color-text-opaque);
 
-  h1, h2 {
+  h1, h2, h3 {
     color: white;
   }
 
@@ -157,6 +157,12 @@
     margin-top: 20px;
     font-size: 12px;
     line-height: 18px;
+  }
+
+  h3 {
+    margin-top: 20px;
+    font-size: 11px;
+    line-height: 17px;
   }
 
   p {
@@ -174,5 +180,9 @@
     padding: 10px;
     white-space: pre-wrap;
     font-size: 8px;
+  }
+
+  ul {
+    padding-left: 19px;
   }
 }
