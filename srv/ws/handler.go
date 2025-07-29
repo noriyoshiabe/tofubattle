@@ -51,6 +51,8 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 
 	log.Info("Client identified.", "client", client)
 
+	h.SessionLog(SessionEventConnect, client, nil)
+
 	h.AddLocalClient(client)
 
 	for {
@@ -64,8 +66,11 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 					log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
 				}
 			}
+
 			h.OnDisconnected(client)
 			h.DeleteLocalClient(client)
+
+			h.SessionLog(SessionEventDisconnect, client, nil)
 			break
 		}
 
