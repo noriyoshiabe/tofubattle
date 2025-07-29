@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"golang.org/x/net/websocket"
+
+	"tofu/util"
 )
 
 type Client struct {
@@ -24,16 +26,12 @@ type Client struct {
 }
 
 func NewClient(conn *websocket.Conn) *Client {
-	userAgent := ""
-	arr, _ := conn.Request().Header["User-Agent"]
-	if 0 < len(arr) {
-		userAgent = arr[0]
-	}
+	r := conn.Request()
 
 	client := &Client{
 		Conn:      conn,
-		IPAddress: conn.Request().RemoteAddr,
-		UserAgent: userAgent,
+		IPAddress: util.RemoteAddr(r),
+		UserAgent: r.Header.Get("User-Agent"),
 		Connected: time.Now(),
 		UserInfo:  make(map[string]interface{}),
 	}
