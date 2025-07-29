@@ -78,7 +78,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 
 		message, err := model.ParseMessage(rawMessage)
 		if err != nil {
-			log.Warn("ParseMessage() failed in Recive loop.", "err", err, "client", client)
+			log.Warn("model.ParseMessage() failed in Recive loop.", "err", err, "client", client)
 			continue
 		}
 
