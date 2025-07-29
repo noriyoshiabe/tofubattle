@@ -1,0 +1,19 @@
+.AdView {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 300px;
+  height: 50px;
+  overflow: hidden;
+  z-index: 1000;
+  opacity: 0.7;
+
+  @media (orientation: landscape) {
+    top: 10px;
+  }
+
+  @media (orientation: portrait) {
+    top: 20px;
+  }
+}

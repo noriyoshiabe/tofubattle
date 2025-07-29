@@ -7,6 +7,7 @@ import { Items } from "./Item";
 import FieldMap from "./FieldMap";
 import RankingRenderer from "./RankingRenderer";
 import SessionView from "./SessionView";
+import AdView from "./AdView";
 
 import type { Context } from "./Context";
 import Server from "./Server";
@@ -33,6 +34,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   roomId: string = "";
   mode: Mode = "online";
   sessionView: SessionView;
+  adView: AdView;
   _observers: Array<SessionFacilitatorObserver> = [];
   npcs: NPC[] = [];
   killCount: number = 0;
@@ -45,6 +47,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.sessionView.onClickStart = this.onClickStart.bind(this);
     this.sessionView.onClickReplay = this.onClickReplay.bind(this);
     this.sessionView.onExit = this.onExit.bind(this);
+
+    this.adView = new AdView();
   }
 
   addObserver(ob: SessionFacilitatorObserver) {
@@ -113,6 +117,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
       this.sessionView.state = "connecting";
     }
+
+    document.body.appendChild(this.adView.el);
   }
 
   exit() {
@@ -130,6 +136,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     this.ctx.ge.uiView.roomId.innerText = "";
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
+
+    document.body.removeChild(this.adView.el);
   }
 
   onServerConnected(srv: Server) {
