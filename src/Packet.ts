@@ -251,11 +251,16 @@ export class AbilityInquiryPacket {
 };
 
 export class KilledPacket {
-  static encode() {
+  static encode(hash: string) {
     const header = new ArrayBuffer(1);
     const headerView = new DataView(header);
     headerView.setUint8(0, PacketType.Killed);
-    return header;
+    const hashBuffer = new TextEncoder().encode(hash).buffer;
+    return concatBuffers(header, hashBuffer);
+  }
+
+  static decode(data: ArrayBuffer) {
+    return new TextDecoder().decode(data);
   }
 };
 

@@ -516,7 +516,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
 
   onDead() {
     if (this.player.killer instanceof Enemy) {
-      this.srv.unicast(this.player.killer.id, KilledPacket.encode());
+      this.srv.unicast(this.player.killer.id, KilledPacket.encode(Session.deviceIdHash));
     }
     if (this.player.killer instanceof NPC && this.player.killer.shouldIncrementKillCount) {
       this.player.killer.incrementKillCount();
@@ -591,9 +591,14 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
       }
       break;
     case PacketType.Killed:
-      this.player.incrementKillCount();
-      this.saveSesstion();
-      this.srv.broadcast(this.makeKillCountPacket());
+      {
+        const hash = KilledPacket.decode(message.data);
+        if (Session.deviceIdHash != hash) {
+          this.player.incrementKillCount();
+          this.saveSesstion();
+          this.srv.broadcast(this.makeKillCountPacket());
+        }
+      }
       break;
     }
   }

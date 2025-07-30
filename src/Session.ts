@@ -4,6 +4,7 @@ import { AbilityType } from "./Ability";
 
 const sessionExpirationMillis = 24 * 60 * 60 * 1000;
 const doNotHack = "[Please don't hack.]"
+const doNotCheat = "[Please don't cheat.]"
 
 export default class Session {
   ability: {
@@ -20,6 +21,7 @@ export default class Session {
 
   static _clientId: string | null = null;
   static _deviceId: string | null = null;
+  static _deviceIdHash: string | null = null;
 
   static current: Session | null = null;
   static sessionId: string = "";
@@ -45,6 +47,13 @@ export default class Session {
       }
     }
     return this._deviceId;
+  }
+
+  static get deviceIdHash() {
+    if (!this._deviceIdHash) {
+      this._deviceIdHash = sha1(this.deviceId + doNotCheat).toString();
+    }
+    return this._deviceIdHash;
   }
 
   static save() {
