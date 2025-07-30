@@ -15,6 +15,7 @@ import Shot from "./Shot";
 import { Items } from "./Item";
 import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
+import Session from "./Session";
 import SettingModal from "./SettingModal";
 import InformationModal from "./InformationModal";
 import InitialSettingDialog from "./InitialSettingDialog";
@@ -171,7 +172,7 @@ export default class TopViewController implements ViewController, PlayerObserver
         room.stage_id = StageID.Space;
       }
 
-      const selfId = localStorage.getItem("id");
+      const selfId = Session.clientId;
       const users = room.users.filter((u) => u.id != selfId);
 
       if (seq != this.requestSeq) {
