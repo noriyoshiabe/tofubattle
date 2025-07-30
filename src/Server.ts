@@ -68,7 +68,7 @@ export default class Server implements PeerObserver, SettingObserver {
   config: Config;
 
   constructor(setting: Setting, config: Config) {
-    this.id = Session.userId;
+    this.id = Session.clientId;
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);

@@ -447,7 +447,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
   }
 
   get id() {
-    return Session.userId;
+    return Session.clientId;
   }
 
   saveSesstion() {

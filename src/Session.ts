@@ -16,21 +16,21 @@ export default class Session {
   killCount: number = 0;
   updated: number = 0;
 
-  static _userId: string | null = null;
+  static _clientId: string | null = null;
 
   static current: Session | null = null;
   static sessionId: string = "";
   static timer: number | null = null;
 
-  static get userId() {
-    if (!this._userId) {
-      this._userId = localStorage.getItem("id");
-      if (!this._userId) {
-        this._userId = ulid();
-        localStorage.setItem("id", this._userId);
+  static get clientId() {
+    if (!this._clientId) {
+      this._clientId = sessionStorage.getItem("clientId");
+      if (!this._clientId) {
+        this._clientId = ulid();
+        sessionStorage.setItem("id", this._clientId);
       }
     }
-    return this._userId;
+    return this._clientId;
   }
 
   static save() {
