@@ -19,7 +19,6 @@ class View implements HTMLRenderView<Ranking> {
   }
 
   reset() {
-    this.el.style.display = "none";
     this.nickname.style.textShadow = this.textShadowForColor(0);
   }
 
@@ -32,12 +31,6 @@ class View implements HTMLRenderView<Ranking> {
   }
 
   render(_: Engine, model: Ranking) {
-    if (!model.target.ready) {
-      this.el.style.display = "none";
-    } else {
-      this.el.style.display = "initial";
-    }
-
     this.nickname.innerText = model.target.info.nickname;
     this.nickname.style.textShadow = this.textShadowForColor(model.target.hue);
     this.killCount.innerText = String(model.target.killCount);

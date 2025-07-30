@@ -14,7 +14,7 @@ export default class Ranking extends Model {
   }
 
   updateRank() {
-    const users: Tofu[] = this.ge.queryModelsByTag<Tofu>("Tofu").filter((u) => u.ready);
+    const users: Tofu[] = this.ge.queryModelsByTag<Tofu>("Tofu");
 
     users.sort((a, b) => {
       if (a.killCount != b.killCount) {
