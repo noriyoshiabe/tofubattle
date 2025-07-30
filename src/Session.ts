@@ -19,6 +19,7 @@ export default class Session {
   updated: number = 0;
 
   static _clientId: string | null = null;
+  static _deviceId: string | null = null;
 
   static current: Session | null = null;
   static sessionId: string = "";
@@ -33,6 +34,17 @@ export default class Session {
       }
     }
     return this._clientId;
+  }
+
+  static get deviceId() {
+    if (!this._deviceId) {
+      this._deviceId = localStorage.getItem("deviceId");
+      if (!this._deviceId) {
+        this._deviceId = ulid();
+        localStorage.setItem("deviceId", this._deviceId);
+      }
+    }
+    return this._deviceId;
   }
 
   static save() {

@@ -136,7 +136,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     if (this.mode != "sandbox") {
       this.ctx.srv.removeObserver(this);
-      this.ctx.srv.roomId && this.ctx.srv.send({type: "leave"});
+      this.ctx.srv.sendLeaveMessage();
       this.ctx.srv.disconnectPeers();
       this.ctx.srv.disconnect();
     }

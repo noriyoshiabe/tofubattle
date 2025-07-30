@@ -154,6 +154,10 @@ export default class Server implements PeerObserver, SettingObserver {
     this.send({ type: "match", stage_id: this.stageId });
   }
 
+  sendLeaveMessage() {
+    this.roomId && this.send({type: "leave"});
+  }
+
   private get socket(): WebSocket {
     const port = import.meta.env.MODE == "production" ? "80" : "8080";
     return this._socket ||= new WebSocket(`ws://${location.hostname}:${port}/ws`);
@@ -195,7 +199,7 @@ export default class Server implements PeerObserver, SettingObserver {
     this.stopReconnect();
     this._state = "connected";
 
-    this.send({ type: "identify", user_info: { nickname: this.setting.nickname } });
+    this.send({ type: "identify", device_id: Session.deviceId, user_info: { nickname: this.setting.nickname } });
     this.send({ type: "time", client_time: performance.timeOrigin + performance.now() });
     this.send({ type: "config" });
 
@@ -395,9 +399,7 @@ export default class Server implements PeerObserver, SettingObserver {
       this.connect();
       break;
     case "hidden":
-      if (this.roomId) {
-        this.send({type: "leave"});
-      }
+      this.sendLeaveMessage();
       this.disconnectPeers();
       this.disconnect();
       break;

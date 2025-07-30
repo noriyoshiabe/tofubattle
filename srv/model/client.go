@@ -12,6 +12,7 @@ import (
 type Client struct {
 	Conn      *websocket.Conn `json:"-"`
 	ID        string
+	DeviceID  string
 	RoomID    string
 	IPAddress string
 	UserAgent string

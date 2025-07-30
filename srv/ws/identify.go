@@ -26,6 +26,7 @@ func (h *wsHandler) Identify(client *model.Client) error {
 	msg := message.IdentifyMessage()
 
 	client.ID = msg.From
+	client.DeviceID = msg.DeviceID
 	client.UserInfo = msg.UserInfo
 
 	err = h.s.Client.Save(client)

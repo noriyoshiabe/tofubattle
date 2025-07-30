@@ -14,8 +14,9 @@ type Message struct {
 }
 
 type IdentifyMessage struct {
-	Type     string
-	From     string
+	Type     string                 `json:"type"`
+	From     string                 `json:"from"`
+	DeviceID string                 `json:"device_id"`
 	UserInfo map[string]interface{} `json:"user_info"`
 }
 
