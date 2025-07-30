@@ -4,16 +4,20 @@ import (
 	"tofu/model"
 )
 
-func (h *wsHandler) AddLocalClient(client *model.Client) {
+func (h *wsHandler) AddLocalClient(client *model.Client) bool {
 	h.mu.Lock()
-	old, _ := h.localClients[client.ID]
-	h.localClients[client.ID] = client
-	h.mu.Unlock()
 
-	if old != nil {
-		old.Disconnected = true
-		old.Conn.Close()
+	_, exist := h.localClients[client.ID]
+
+	if exist {
+		h.mu.Unlock()
+		return false
 	}
+
+	h.localClients[client.ID] = client
+
+	h.mu.Unlock()
+	return true
 }
 
 func (h *wsHandler) DeleteLocalClient(client *model.Client) {
