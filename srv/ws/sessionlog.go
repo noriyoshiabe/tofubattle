@@ -12,7 +12,7 @@ import (
 type SessionLog struct {
 	Timestamp int64       `json:"timestamp"`
 	Event     string      `json:"event"`
-	UserID    string      `json:"user_id"`
+	DeviceID  string      `json:"device_id"`
 	Nickname  interface{} `json:"nickname"`
 	RoomID    *string     `json:"room_id"`
 	StageID   *string     `json:"stage_id"`
@@ -36,7 +36,7 @@ func (h *wsHandler) SessionLog(event string, client *model.Client, room *model.R
 		sessionLog := &SessionLog{
 			Timestamp: time.Now().Unix(),
 			Event:     event,
-			UserID:    client.ID,
+			DeviceID:  client.DeviceID,
 			Nickname:  client.UserInfo["nickname"],
 			IPAddress: client.IPAddress,
 			UserAgent: client.UserAgent,
