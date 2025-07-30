@@ -38,6 +38,7 @@ export interface PlayerDelegate {
   isNotAttemptToMove(): boolean;
   didUpdateStatus(): void;
   syncAbility(): void;
+  reloadSession(): void;
 }
 
 const ENTRANCE_Y = 15;
@@ -439,15 +440,24 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
 
     this.ge.setting.addObserver(this);
 
-    if (Session.current) {
-      this.player.ability.type = Session.current.ability.type;
-      this.player.ability.timeLeft = Session.current.ability.timeLeft;
-      this.player.killCount = Session.current.killCount;
-    }
+    this.loadSession();
   }
 
   get id() {
     return Session.clientId;
+  }
+
+  loadSession() {
+    if (Session.current) {
+      this.player.ability.type = Session.current.ability.type;
+      this.player.ability.timeLeft = Session.current.ability.timeLeft;
+      this.player.killCount = Session.current.killCount;
+      this.player.killCountUpdatedAt = Session.current.killCountUpdatedAt;
+    }
+  }
+
+  reloadSession() {
+    this.loadSession();
   }
 
   saveSesstion() {
@@ -455,6 +465,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
       Session.current.ability.type = this.player.ability.type;
       Session.current.ability.timeLeft = this.player.ability.timeLeft;
       Session.current.killCount = this.player.killCount;
+      Session.current.killCountUpdatedAt = this.player.killCountUpdatedAt;
       Session.save();
     }
   }

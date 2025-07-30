@@ -14,6 +14,8 @@ export default class Session {
     timeLeft: 0,
   };
   killCount: number = 0;
+  killCountUpdatedAt: number = 0;
+
   updated: number = 0;
 
   static _clientId: string | null = null;
@@ -27,7 +29,7 @@ export default class Session {
       this._clientId = sessionStorage.getItem("clientId");
       if (!this._clientId) {
         this._clientId = ulid();
-        sessionStorage.setItem("id", this._clientId);
+        sessionStorage.setItem("clientId", this._clientId);
       }
     }
     return this._clientId;
@@ -71,6 +73,12 @@ export default class Session {
       }
 
       Object.assign(this.current, session);
+    }
+  }
+
+  static reload() {
+    if (this.current) {
+      this.load(this.sessionId);
     }
   }
 

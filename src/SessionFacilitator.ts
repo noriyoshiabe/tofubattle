@@ -36,6 +36,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   sessionView: SessionView;
   adView: AdView;
   _observers: Array<SessionFacilitatorObserver> = [];
+  player: Player | null = null;
   npcs: NPC[] = [];
   killCount: number = 0;
 
@@ -90,6 +91,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     ge.appendModel(fieldMap);
 
     player.addObserver(this);
+    this.player = player;
 
     this.ctx.ge.uiView.el.appendChild(this.sessionView.el);
     this.ctx.ge.controller.enable = true;
@@ -119,11 +121,16 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     }
 
     document.body.appendChild(this.adView.el);
+
+    this.onVisibilityChange = this.onVisibilityChange.bind(this)
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
   }
 
   exit() {
-    this.ctx.ge.queryModel(Player).removeObserver(this);
     this.ctx.ge.exit();
+
+    this.player?.removeObserver(this);
+    this.player = null;
 
     this.npcs = [];
 
@@ -138,6 +145,20 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
 
     document.body.removeChild(this.adView.el);
+
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
+  }
+
+  onVisibilityChange() {
+    switch (document.visibilityState) {
+    case "visible":
+      Session.reload();
+      this.player?.delegate?.reloadSession();
+      break;
+    case "hidden":
+      Session.save();
+      break;
+    }
   }
 
   onServerConnected(srv: Server) {
