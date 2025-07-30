@@ -1,9 +1,11 @@
 package ws
 
 import (
+	"errors"
 	"fmt"
 	"golang.org/x/net/websocket"
 
+	"tofu/middleware/log"
 	"tofu/model"
 )
 
@@ -29,8 +31,40 @@ func (h *wsHandler) Identify(client *model.Client) error {
 	client.DeviceID = msg.DeviceID
 	client.UserInfo = msg.UserInfo
 
-	err = h.s.Client.Save(client)
-	h.TraceStoreError(err)
+	err = h.s.Client.WithLock(func() error {
+		alreadyExists, err := h.s.Client.Exsits(client.ID)
+		h.TraceStoreError(err)
 
-	return nil
+		if alreadyExists {
+			return errors.New("Client already exists.")
+		}
+
+		err = h.s.Client.Save(client)
+		h.TraceStoreError(err)
+
+		h.AddLocalClient(client)
+
+		return nil
+	})
+
+	if err != nil {
+		h.handleDuplicateConnection(client)
+	}
+
+	return err
+}
+
+func (h *wsHandler) handleDuplicateConnection(client *model.Client) {
+	for {
+		var msg string
+		err := websocket.Message.Receive(client.Conn, &msg)
+		if err != nil {
+			if err.Error() == "EOF" {
+				log.Debug("Disconnected duplicate connection.", "client", client)
+			} else {
+				log.Debug("websocket.Message.Receive() failed in handleDuplicateConnection.", "client", client)
+			}
+			break
+		}
+	}
 }

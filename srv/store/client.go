@@ -2,6 +2,7 @@ package store
 
 import (
 	"strings"
+	"time"
 
 	"tofu/model"
 	"tofu/util"
@@ -14,9 +15,24 @@ type ClientStore struct {
 }
 
 const ClientPrefix = "cilent:"
+const ClientLock = "nx:cilent"
 const ClientSet = "set:client"
 const ClientSSet = "sset:client"
 const ClientChannel = "ch:client"
+
+func (s *ClientStore) WithLock(fn func() error) error {
+	err := s.rdb.SetNX(s.ctx, ClientLock, "lock", 5*time.Second).Err()
+	if err != nil {
+		return err
+	}
+
+	err = fn()
+	if err != nil {
+		return err
+	}
+
+	return s.rdb.Del(s.ctx, ClientLock).Err()
+}
 
 func (s *ClientStore) Save(client *model.Client) error {
 	err := s.rdb.Set(s.ctx, ClientPrefix+client.ID, s.Marshal(client), 0).Err()
@@ -61,6 +77,11 @@ func (s *ClientStore) FindByID(id string) (*model.Client, error) {
 	} else {
 		return &ret, nil
 	}
+}
+
+func (s *ClientStore) Exsits(id string) (bool, error) {
+	client, err := s.FindByID(id)
+	return client != nil, err
 }
 
 func (s *ClientStore) FindByIDs(ids []string) ([]*model.Client, error) {

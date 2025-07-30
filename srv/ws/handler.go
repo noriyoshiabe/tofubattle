@@ -45,24 +45,11 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 
 	err := h.Identify(client)
 	if err != nil {
-		log.Error("h.Identify() failed.", "err", err, "client", client)
+		log.Warn("h.Identify() failed.", "err", err, "client", client)
 		return
 	}
 
 	log.Info("Client identified.", "client", client)
-
-	if !h.AddLocalClient(client) {
-		log.Debug("Duplicate connection.", "client", client)
-		for {
-			var msg string
-			err := websocket.Message.Receive(client.Conn, &msg)
-			if err != nil {
-				log.Debug("websocket.Message.Receive() failed in duplicate connection.", "client", client)
-				break
-			}
-		}
-		return
-	}
 
 	h.SessionLog(SessionEventConnect, client, nil)
 
