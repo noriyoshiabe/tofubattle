@@ -1,6 +1,6 @@
 .Toast {
   position: fixed;
-  bottom: 50px;
+  bottom: 12%;
   padding: 7px 12px;
   left: 50vw;
   transform: translate(-50%);
@@ -14,7 +14,6 @@
   font-size: 10px;
   font-weight: bold;
   line-height: 14px;
-  overflow-wrap: break-word;
   text-align: center;
   opacity: 0;
 

@@ -26,6 +26,7 @@ export interface SessionFacilitatorObserver {
   onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorSessionExit?(facilitator: SessionFacilitator): void;
+  onSessionFacilitatorOnSessionTimeout?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
@@ -39,6 +40,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   player: Player | null = null;
   npcs: NPC[] = [];
   killCount: number = 0;
+
+  sessionTimeout: number = 0;
 
   constructor(ctx: Context, mode: Mode) {
     this.ctx = ctx;
@@ -149,14 +152,39 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
   }
 
+  setSessionTimeout() {
+    this.clearSessionTimeout();
+
+    this.sessionTimeout = setTimeout(() => {
+      this.sessionTimeout = 0;
+      this._observers.forEach((o) => o.onSessionFacilitatorOnSessionTimeout?.(this));
+    }, 30000);
+  }
+
+  clearSessionTimeout() {
+    if (this.sessionTimeout) {
+      clearTimeout(this.sessionTimeout);
+      this.sessionTimeout = 0;
+    }
+  }
+
   onVisibilityChange() {
     switch (document.visibilityState) {
     case "visible":
       Session.reload();
       this.player?.delegate?.reloadSession();
+
+      switch (this.sessionView.state) {
+      case "ready":
+      case "killed":
+        this.setSessionTimeout();
+        break;
+      }
+
       break;
     case "hidden":
       Session.save();
+      this.clearSessionTimeout();
       break;
     }
   }
@@ -199,6 +227,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.ctx.ge.appendModel(npc);
       this.npcs.push(npc);
     }
+
+    this.clearSessionTimeout();
   }
 
   onServerMatchResponse(srv: Server, roomId: string) {
@@ -273,6 +303,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.sessionView.state = "ready";
       const player = this.ctx.ge.queryModel(Player);
       this.ctx.ge.camera.follow(player);
+      this.setSessionTimeout();
     }
   }
 
@@ -298,6 +329,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
         if (player.killer) {
           this.ctx.ge.camera.follow(player.killer);
         }
+
+        this.setSessionTimeout();
       }
     }
   }
@@ -310,6 +343,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
           this.ctx.ge.camera.follow(player);
         }
       }
+
+      this.clearSessionTimeout();
     }
   }
 
@@ -325,6 +360,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
           player.moveToCenter();
         }
       }
+
+      this.setSessionTimeout();
     }
   }
 
@@ -354,6 +391,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   onClickStart() {
     this.sessionView.state = "playing";
     this.ctx.ge.queryModel(Player).start();
+    this.clearSessionTimeout();
   }
 
   onClickReplay() {
@@ -365,6 +403,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.ctx.ge.camera.follow(player);
     }
     player.respawn();
+
+    this.clearSessionTimeout();
   }
 
   onExit() {

@@ -8,6 +8,7 @@ import type { Context } from "./Context";
 import SessionFacilitator from "./SessionFacilitator";
 import type { SessionFacilitatorObserver } from "./SessionFacilitator";
 import { elementFromHTML, bindAttributes, suppressMagnifierPopup } from "./Util";
+import I18n from "./I18n";
 
 export default class OnlineViewController implements ViewController, SessionFacilitatorObserver {
   el: HTMLElement;
@@ -76,5 +77,10 @@ export default class OnlineViewController implements ViewController, SessionFaci
 
   onSessionFacilitatorSessionExit?(_facilitator: SessionFacilitator) {
     this.router.transit("/");
+  }
+
+  onSessionFacilitatorOnSessionTimeout?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
+    this.ctx.notification.notice(I18n.t("SESSION_TIMEOUT"));
   }
 }
