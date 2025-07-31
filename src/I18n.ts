@@ -14,7 +14,16 @@ const translations: Record<Lang, Record<string, string>> = {
 }
 
 export default class I18n {
-  static lang: Lang = Object.keys(translations).includes(navigator.language) ? navigator.language as Lang : "en";
+  static _lang: Lang = localStorage.getItem("lang") as Lang || (Object.keys(translations).includes(navigator.language) ? navigator.language as Lang : "en");
+
+  static get lang() {
+    return this._lang;
+  }
+
+  static set lang(lang: Lang) {
+    this._lang = lang;
+    localStorage.setItem("lang", lang);
+  }
 
   static t(key: string) {
     return translations[this.lang][key];
