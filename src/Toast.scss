@@ -1,0 +1,41 @@
+.Toast {
+  position: fixed;
+  bottom: 50px;
+  padding: 7px 12px;
+  left: 50vw;
+  transform: translate(-50%);
+  z-index: 900;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  display: inline-block;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 14px;
+  overflow-wrap: break-word;
+  text-align: center;
+  opacity: 0;
+
+  &.--alert {
+    background-color: rgba(255, 100, 100, 0.5);
+  }
+
+  &.--warning {
+    background-color: rgba(255, 255, 100, 0.5);
+  }
+
+  &.--notice {
+    background-color: rgba(100, 100, 255, 0.5);
+  }
+
+  &.--active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &.--fade {
+    transition: opacity 0.3s;
+  }
+}

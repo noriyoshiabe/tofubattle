@@ -2,6 +2,7 @@ import Engine from "./Engine";
 import Server from "./Server";
 import Setting from "./Setting";
 import Config from "./Config";
+import Notification from "./Notification";
 
 import SpaceStageRenderer from "./SpaceStageRenderer";
 import ManaitaStageRenderer from "./ManaitaStageRenderer";
@@ -22,11 +23,13 @@ export type Context = {
   srv: Server;
   setting: Setting;
   config: Config;
+  notification: Notification;
 };
 
 export function createContext(): Context {
   const setting = new Setting();
   const config = new Config();
+  const notification = new Notification();
   const srv = new Server(setting, config);
   const ge = new Engine(setting, config);
 
@@ -49,5 +52,6 @@ export function createContext(): Context {
     srv,
     setting,
     config,
+    notification,
   };
 };

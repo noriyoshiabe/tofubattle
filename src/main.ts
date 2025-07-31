@@ -26,3 +26,7 @@ router.routes["/third-party-licenses"] = new ThirdPartyLicensesViewController(ro
 router.routes["*"] = new NotFoundViewController(router, ctx);
 
 router.start();
+
+import Toast from "./Toast";
+const toast = new Toast(ctx);
+document.body.appendChild(toast.el);
