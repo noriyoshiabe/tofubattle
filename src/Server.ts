@@ -212,7 +212,7 @@ export default class Server implements PeerObserver, SettingObserver {
     this.disposeSocket();
 
     if (this._state == "connected") {
-      this.connect();
+      setTimeout(() => this.connect(), RECONNECT_INTERVAL);
     }
   }
 

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"golang.org/x/net/websocket"
 
-	"tofu/middleware/log"
 	"tofu/model"
 )
 
@@ -47,24 +46,5 @@ func (h *wsHandler) Identify(client *model.Client) error {
 		return nil
 	})
 
-	if err != nil {
-		h.handleDuplicateConnection(client)
-	}
-
 	return err
-}
-
-func (h *wsHandler) handleDuplicateConnection(client *model.Client) {
-	for {
-		var msg string
-		err := websocket.Message.Receive(client.Conn, &msg)
-		if err != nil {
-			if err.Error() == "EOF" {
-				log.Debug("Disconnected duplicate connection.", "client", client)
-			} else {
-				log.Debug("websocket.Message.Receive() failed in handleDuplicateConnection.", "client", client)
-			}
-			break
-		}
-	}
 }
