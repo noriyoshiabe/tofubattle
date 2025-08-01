@@ -199,7 +199,7 @@ export default class Server implements PeerObserver, SettingObserver {
     this.stopReconnect();
     this._state = "connected";
 
-    this.send({ type: "identify", device_id: Session.deviceId, user_info: { nickname: this.setting.nickname } });
+    this.send({ type: "identify", device_id: Session.deviceId, user_info: { nickname: Setting.limitNickname(this.setting.nickname) } });
     this.send({ type: "time", client_time: performance.timeOrigin + performance.now() });
     this.send({ type: "config" });
 
@@ -409,7 +409,7 @@ export default class Server implements PeerObserver, SettingObserver {
   onSettingChange(setting: Setting, attribute: SettingAttribute) {
     switch (attribute) {
     case "nickname":
-      this.send({ type: "user_info", user_info: { nickname: setting.nickname } });
+      this.send({ type: "user_info", user_info: { nickname: Setting.limitNickname(setting.nickname) } });
       break;
     }
   }

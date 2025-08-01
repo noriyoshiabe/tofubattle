@@ -52,6 +52,10 @@ export default class Setting {
     return this.getItem("nickname", defaultValues.nickname);
   }
 
+  static limitNickname(nickname: string) {
+    return nickname.slice(0, 20);
+  }
+
   set color(color: number) {
     this.setItem("color", String(color));
   }

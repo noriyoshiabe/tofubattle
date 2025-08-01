@@ -3,7 +3,7 @@
     <p>Please set a nickname and color.</p>
     <div>
       <label for="initialSetting__nickname">Nickname:</label>
-      <input id="initialSetting__nickname" type="text" v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />
+      <input id="initialSetting__nickname" type="text" maxlength=20 v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />
     </div>
     <div>
       <label for="initialSetting__color">Color:</label>

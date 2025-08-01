@@ -475,7 +475,7 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
   }
 
   makeProfilePacket() {
-    return ProfilePacket.encode(this.player.info.nickname, this.player.hue);
+    return ProfilePacket.encode(Setting.limitNickname(this.player.info.nickname), this.player.hue);
   }
 
   makeAbilityPacket(obtained: boolean = false) {

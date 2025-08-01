@@ -3,7 +3,7 @@
     <h2>Settings</h2>
     <div>
       <label for="setting__nickname">Nickname:</label>
-      <input id="setting__nickname" type="text" v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />
+      <input id="setting__nickname" type="text" maxlength="20" v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />
     </div>
     <div>
       <label for="setting__color">Color:</label>
