@@ -39,6 +39,14 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 		h.TraceStoreError(err)
 
 		if availableRoom != nil {
+			clientIDs, err := h.s.Room.FindClientIDsByRoomID(availableRoom.ID)
+			h.TraceStoreError(err)
+
+			isClientDuplicatedConnection := util.Any(clientIDs, func (clientID string) bool { return clientID == client.ID } )
+			if isClientDuplicatedConnection {
+				return nil
+			}
+
 			res := model.MatchResponse(availableRoom.ID)
 			h.SendMessage(client, res)
 		} else {
@@ -46,6 +54,11 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 
 			clientIDInReception, err := h.s.Match.ReceptionClientIDForStageID(msg.StageID)
 			h.TraceStoreError(err)
+
+			if clientIDInReception == client.ID {
+				// Most likely duplicated connection
+				return nil
+			}
 
 			if clientIDInReception != "" {
 				clientInReception, err = h.s.Client.FindByID(clientIDInReception)

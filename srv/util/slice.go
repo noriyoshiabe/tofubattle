@@ -17,3 +17,13 @@ func Filter[T any](collection []T, predicate func(item T) bool) []T {
 	}
 	return results
 }
+
+func Any[T any](collection []T, predicate func(item T) bool) bool {
+	for i := range collection {
+		if predicate(collection[i]) {
+			return true
+		}
+	}
+	return false
+}
+
