@@ -24,6 +24,7 @@ type Client struct {
 	}
 
 	Disconnected bool `json:"-"`
+	Disposed     bool `json:"-"`
 }
 
 func NewClient(conn *websocket.Conn) *Client {

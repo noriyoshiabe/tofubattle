@@ -18,7 +18,15 @@ func (h *wsHandler) Subscribe() {
 					return
 				}
 
-				if message.Type == "match_finish" {
+				switch message.Type {
+				case "dispose_connection":
+					log.Debug("Receive dispose_connection message. Dispose.", "client", client)
+					client.Disconnected = true
+					client.Disposed = true
+					client.Conn.Close()
+					h.DeleteLocalClient(client)
+					return
+				case "match_finish":
 					client.RoomID = ""
 				}
 

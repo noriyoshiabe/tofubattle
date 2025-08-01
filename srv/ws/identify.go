@@ -1,10 +1,10 @@
 package ws
 
 import (
-	"errors"
 	"fmt"
 	"golang.org/x/net/websocket"
 
+	"tofu/middleware/log"
 	"tofu/model"
 )
 
@@ -35,7 +35,23 @@ func (h *wsHandler) Identify(client *model.Client) error {
 		h.TraceStoreError(err)
 
 		if alreadyExists {
-			return errors.New("Client already exists.")
+			log.Debug("Client already exists.", "client", client)
+
+			localClient := h.LocalClient(client.ID)
+
+			if localClient != nil {
+				log.Debug("Local client exists. Dispose.", "localClient", localClient)
+
+				localClient.Disconnected = true
+				localClient.Disposed = true
+				localClient.Conn.Close()
+				h.DeleteLocalClient(localClient)
+			} else {
+				log.Debug("Local client does not exist. Publish dispose message.", "clientID", client.ID)
+
+				err = h.s.Client.PublishMessage(client.ID, `{"type": "dispose_connection"}`)
+				h.TraceStoreError(err)
+			}
 		}
 
 		err = h.s.Client.Save(client)
