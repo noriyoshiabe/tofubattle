@@ -72,10 +72,7 @@ func (h *wsHandler) WatchLoop() {
 					h.TraceStoreError(err)
 
 					if room.IsAlone() {
-						clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
-						h.TraceStoreError(err)
-
-						clients, err := h.s.Client.FindByIDs(clientIDs)
+						clients, err := h.s.Room.FindClientsByRoomID(room.ID)
 						h.TraceStoreError(err)
 
 						for _, client := range clients {

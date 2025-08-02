@@ -16,8 +16,7 @@ func (h *apiHandler) Room(w http.ResponseWriter, r *http.Request) {
 
 	room, _ := h.s.Room.FindByID(roomID)
 	if room != nil {
-		clientIDs, _ := h.s.Room.FindClientIDsByRoomID(roomID)
-		clients, _ = h.s.Client.FindByIDs(clientIDs)
+		clients, _ = h.s.Room.FindClientsByRoomID(roomID)
 	}
 
 	users := make([]map[string]interface{}, 0, len(clients))

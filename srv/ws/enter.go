@@ -70,12 +70,12 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		h.TraceStoreError(err)
 	}
 
-	clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
+	roomClients, err := h.s.Room.FindClientsByRoomID(room.ID)
 	h.TraceStoreError(err)
 
-	clientIDs = util.Filter(clientIDs, func(clientID string) bool { return clientID != client.ID })
+	roomClients = util.Filter(roomClients, func(c *model.Client) bool { return c.ID != client.ID })
 
-	res := model.RoomResponse(room, clientIDs)
+	res := model.RoomResponse(room, roomClients)
 	h.SendMessage(client, res)
 
 	h.SessionLog(SessionEventEnter, client, room)

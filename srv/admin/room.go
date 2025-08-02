@@ -60,10 +60,7 @@ func (h *adminHandler) RoomClients(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clientIDs, err := h.s.Room.FindClientIDsByRoomID(room.ID)
-	h.TraceStoreError(err)
-
-	clients, err := h.s.Client.FindByIDs(clientIDs)
+	clients, err := h.s.Room.FindClientsByRoomID(room.ID)
 	h.TraceStoreError(err)
 
 	json, _ := json.MarshalIndent(clients, "", "  ")

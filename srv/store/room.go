@@ -108,6 +108,19 @@ func (s *RoomStore) FindClientIDsByRoomID(roomID string) ([]string, error) {
 	return s.rdb.SMembers(s.ctx, fmt.Sprintf(RoomClientSetFormat, roomID)).Result()
 }
 
+func (s *RoomStore) FindClientsByRoomID(roomID string) ([]*model.Client, error) {
+	clientIDs, err := s.FindClientIDsByRoomID(roomID)
+	if err != nil {
+		return nil, err
+	}
+
+	if 0 == len(clientIDs) {
+		return []*model.Client{}, nil
+	} else {
+		return s.Client.FindByIDs(clientIDs)
+	}
+}
+
 func (s *RoomStore) DeleteClientIDForRoom(room *model.Room, clientID string) error {
 	return s.WithLock(room.ID, func() error {
 		prevClientCount, err := s.rdb.SCard(s.ctx, fmt.Sprintf(RoomClientSetFormat, room.ID)).Result()

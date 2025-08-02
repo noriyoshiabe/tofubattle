@@ -42,7 +42,7 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 			clientIDs, err := h.s.Room.FindClientIDsByRoomID(availableRoom.ID)
 			h.TraceStoreError(err)
 
-			isClientDuplicatedConnection := util.Any(clientIDs, func (clientID string) bool { return clientID == client.ID } )
+			isClientDuplicatedConnection := util.Any(clientIDs, func(clientID string) bool { return clientID == client.ID })
 			if isClientDuplicatedConnection {
 				return nil
 			}

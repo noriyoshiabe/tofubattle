@@ -5,6 +5,8 @@ import (
 	"io"
 	"strings"
 	"time"
+
+	"tofu/util"
 )
 
 type Message struct {
@@ -54,7 +56,7 @@ type MatchMessage struct {
 }
 
 type DisposeMessage struct {
-	Type    string `json:"type"`
+	Type   string  `json:"type"`
 	Client *Client `json:"client"`
 }
 
@@ -149,11 +151,17 @@ func (m *Message) DisposeMessage() *DisposeMessage {
 	return &msg
 }
 
-func RoomResponse(room *Room, clientIDs []string) string {
+func RoomResponse(room *Room, clients []*Client) string {
 	roomInfo := make(map[string]interface{})
 	roomInfo["id"] = room.ID
 	roomInfo["stage_id"] = room.StageID
-	roomInfo["client_ids"] = clientIDs
+
+	roomInfo["clients"] = util.Map(clients, func(client *Client) map[string]interface{} {
+		return map[string]interface{}{
+			"id":       client.ID,
+			"nickname": client.UserInfo["nickname"],
+		}
+	})
 
 	res := make(map[string]interface{})
 	res["type"] = "room"
