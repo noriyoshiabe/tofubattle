@@ -27,6 +27,7 @@ export interface SessionFacilitatorObserver {
   onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorSessionExit?(facilitator: SessionFacilitator): void;
   onSessionFacilitatorOnSessionTimeout?(facilitator: SessionFacilitator): void;
+  onSessionFacilitatorClouldNotEstablishWebRTCConnection?(facilitator: SessionFacilitator): void;
 }
 
 export default class SessionFacilitator implements ServerObserver, PlayerObserver {
@@ -38,6 +39,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   adView: AdView;
   _observers: Array<SessionFacilitatorObserver> = [];
   player: Player | null = null;
+  enemies: Enemies | null = null;
   npcs: NPC[] = [];
   killCount: number = 0;
 
@@ -95,6 +97,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     player.addObserver(this);
     this.player = player;
+
+    this.enemies = enemies;
 
     this.ctx.ge.uiView.el.appendChild(this.sessionView.el);
     this.ctx.ge.controller.enable = true;
@@ -242,9 +246,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     if (this.sessionView.state != "connecting") {
       this.sessionView.state = "matched";
-      delaySendingEnter = 750;
+      delaySendingEnter = 250;
     } else {
-      delaySendingEnter = 500;
+      delaySendingEnter = 750;
     }
 
     const player = this.ctx.ge.queryModel(Player);
@@ -298,12 +302,19 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this._observers.forEach((o) => o.onSessionFacilitatorForbiddenResponse?.(this));
   }
 
-  onServerPeerConnectionsConfirmed(_: Server) {
+  onServerPeerConnectionsConfirmed(_: Server, confirmedAll: boolean) {
     if (["connecting", "matched"].includes(this.sessionView.state)) {
-      this.sessionView.state = "ready";
-      const player = this.ctx.ge.queryModel(Player);
-      this.ctx.ge.camera.follow(player);
-      this.setSessionTimeout();
+      if (!confirmedAll && this.enemies?.isNotConnectedAllEnemies) {
+        this._observers.forEach((o) => o.onSessionFacilitatorClouldNotEstablishWebRTCConnection?.(this));
+        return;
+      }
+
+      setTimeout(() => {
+        this.sessionView.state = "ready";
+        const player = this.ctx.ge.queryModel(Player);
+        this.ctx.ge.camera.follow(player);
+        this.setSessionTimeout();
+      }, this.sessionView.state == "matched" ? 500 : 0);
     }
   }
 

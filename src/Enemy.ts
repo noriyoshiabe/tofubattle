@@ -22,6 +22,11 @@ export class Enemies extends Model implements ServerObserver {
     this.srv.removeObserver(this);
   }
 
+  get isNotConnectedAllEnemies() {
+    const enemies = Object.values(this.enemies) as Enemy[];
+    return enemies.length && enemies.every((e) => !e.connected);
+  }
+
   onServerCreatedPeer(_: Server, peer: Peer) {
     this.enemies[peer.id]?.destroy();
     this.enemies[peer.id] = new Enemy(this.ge, this.srv, peer.id);

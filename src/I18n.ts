@@ -5,11 +5,13 @@ const translations: Record<Lang, Record<string, string>> = {
     "TERMS": "Terms of Service",
     "BACK_TO_TOP_PAGE": "Back to top page",
     "SESSION_TIMEOUT": "Session exited because there was no operation for a certain period of time.",
+    "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": "WebRTC connection could not be established due to your or opponent's network environment.",
   },
   "ja": {
     "TERMS": "利用規約",
     "BACK_TO_TOP_PAGE": "トップに戻る",
     "SESSION_TIMEOUT": "一定時間操作がなかったためセッションを終了しました。",
+    "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": "あなたか対戦相手のネットワーク環境によりWebRTCの接続が確立できませんでした。",
   },
 }
 

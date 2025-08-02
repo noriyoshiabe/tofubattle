@@ -55,7 +55,7 @@ export interface ServerObserver {
   onServerConnectedPeer?(server: Server, peer: Peer): void;
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
-  onServerPeerConnectionsConfirmed?(server: Server): void;
+  onServerPeerConnectionsConfirmed?(server: Server, confirmedAll: boolean): void;
   onServerStageIdMismathed?(server: Server, stageId: string): void;
   onServerTimeOffset?(server: Server, offset: number): void;
   onServerMatchWaitingResponse?(server: Server): void;
@@ -280,11 +280,11 @@ export default class Server implements PeerObserver, SettingObserver {
         this.unconfirmedPeerIds = new Set(response.room.clients.map((c) => c.id));
 
         if (!this.unconfirmedPeerIds.size) {
-          this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+          this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this, true));
         } else {
           this.confirmPeerConnectionTimer = setTimeout(() => {
             this.unconfirmedPeerIds = new Set();
-            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this, false));
             this.confirmPeerConnectionTimer = null;
             this.connectingToPeers = false;
           }, 5000);
@@ -387,7 +387,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
           if (!this.unconfirmedPeerIds.size) {
             this.connectingToPeers = false;
-            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
+            this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this, true));
 
             if (this.confirmPeerConnectionTimer) {
               clearTimeout(this.confirmPeerConnectionTimer);

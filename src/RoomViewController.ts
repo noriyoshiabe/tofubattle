@@ -79,4 +79,9 @@ export default class RoomViewController implements ViewController, SessionFacili
     this.router.transit("/");
     this.ctx.notification.notice(I18n.t("SESSION_TIMEOUT"));
   }
+
+  onSessionFacilitatorClouldNotEstablishWebRTCConnection?(_facilitator: SessionFacilitator) {
+    this.router.transit("/");
+    this.ctx.notification.notice(I18n.t("ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION"));
+  }
 }
