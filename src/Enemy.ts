@@ -104,6 +104,8 @@ export default class Enemy extends Tofu {
 
     this.id = id;
     this.ge.appendModel(this);
+
+    this.ranking.targetNotConnected = true;
   }
 
   update(ge: Engine) {
@@ -116,6 +118,8 @@ export default class Enemy extends Tofu {
       }
       return;
     }
+
+    this.ranking.targetNotConnected = false;
 
     if (this.statusMessage) {
       this.statusReceived = true;

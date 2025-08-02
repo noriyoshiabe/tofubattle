@@ -6,6 +6,7 @@ import RankingRenderer from "./RankingRenderer";
 export default class Ranking extends Model {
   target: Tofu;
   rank: number = 0;
+  targetNotConnected: boolean = false;
 
   constructor(ge: Engine, target: Tofu) {
     super(ge);
@@ -27,10 +28,5 @@ export default class Ranking extends Model {
     users.forEach((user, index) => {
       user.ranking.rank = index + 1;
     });
-  }
-
-  get targetNotConnected() {
-    return this.target.constructor.name == "Enemy" && // Avoid the error "ReferenceError: Cannot access uninitialized"
-      !(this.target as any).connected;
   }
 }
