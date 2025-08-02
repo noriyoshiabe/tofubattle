@@ -8,12 +8,27 @@ import Session from "./Session";
 
 const RECONNECT_INTERVAL = 5000;
 
+export type Client = {
+  id: string;
+  user_info: {
+    nickname: string;
+  };
+};
+
+export type APIRoomResponse = {
+  id: string;
+  stage_id: string | null;
+  clients: Client[];
+  no_vacancy: boolean;
+  forbidden: boolean;
+};
+
 export type ServerRoomResponse = {
   type: string;
   room: {
     id: string;
     stage_id: string;
-    client_ids: string[];
+    clients: Client[];
   }
 };
 
@@ -259,7 +274,7 @@ export default class Server implements PeerObserver, SettingObserver {
           this._observers.forEach((o) => o.onServerStageIdMismathed?.(this, response.room.stage_id));
         }
 
-        this.unconfirmedPeerIds = new Set(response.room.client_ids);
+        this.unconfirmedPeerIds = new Set(response.room.clients.map((c) => c.id));
 
         if (!this.unconfirmedPeerIds.size) {
           this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));

@@ -26,4 +26,3 @@ func Any[T any](collection []T, predicate func(item T) bool) bool {
 	}
 	return false
 }
-

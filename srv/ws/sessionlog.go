@@ -37,7 +37,7 @@ func (h *wsHandler) SessionLog(event string, client *model.Client, room *model.R
 			Timestamp: time.Now().Unix(),
 			Event:     event,
 			DeviceID:  client.DeviceID,
-			Nickname:  client.UserInfo["nickname"],
+			Nickname:  client.UserInfo.Nickname,
 			IPAddress: client.IPAddress,
 			UserAgent: client.UserAgent,
 		}

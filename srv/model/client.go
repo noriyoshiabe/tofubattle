@@ -17,7 +17,7 @@ type Client struct {
 	IPAddress string
 	UserAgent string
 	Connected time.Time
-	UserInfo  map[string]interface{}
+	UserInfo  UserInfo
 	MatchInfo struct {
 		Waiting bool   `json:",omitempty"`
 		StageID string `json:",omitempty"`
@@ -25,6 +25,10 @@ type Client struct {
 
 	Disconnected bool `json:"-"`
 	Disposed     bool `json:"-"`
+}
+
+type UserInfo struct {
+	Nickname string `json:"nickname"`
 }
 
 func NewClient(conn *websocket.Conn) *Client {
@@ -35,7 +39,6 @@ func NewClient(conn *websocket.Conn) *Client {
 		IPAddress: util.RemoteAddr(r),
 		UserAgent: r.Header.Get("User-Agent"),
 		Connected: time.Now(),
-		UserInfo:  make(map[string]interface{}),
 	}
 
 	return client

@@ -16,23 +16,11 @@ import { Items } from "./Item";
 import RankingRenderer from "./RankingRenderer";
 import Router from "./Router";
 import Session from "./Session";
+import type { APIRoomResponse } from "./Server";
 import SettingModal from "./SettingModal";
 import InformationModal from "./InformationModal";
 import InitialSettingDialog from "./InitialSettingDialog";
 import I18n from "./I18n";
-
-type User = {
-  id: string;
-  nickname: string;
-};
-
-type Room = {
-  id: string;
-  stage_id: string | null;
-  users: User[];
-  no_vacancy: boolean;
-  forbidden: boolean;
-}
 
 type Page = "mode" | "room";
 
@@ -167,13 +155,13 @@ export default class TopViewController implements ViewController, PlayerObserver
     if (this.roomId.value) {
       const roomId = this.roomId.value;
 
-      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ users: [], stage_id: StageID.Space })) as Room;
+      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ clients: [] })) as APIRoomResponse;
       if (!room.stage_id) {
         room.stage_id = StageID.Space;
       }
 
       const selfId = Session.clientId;
-      const users = room.users.filter((u) => u.id != selfId);
+      const clients = room.clients.filter((u) => u.id != selfId);
 
       if (seq != this.requestSeq) {
         return;
@@ -191,20 +179,20 @@ export default class TopViewController implements ViewController, PlayerObserver
         return;
       }
 
-      if (users.length) {
-        if (users.length == 1) {
-          this.status.innerText = users.length + " user is playing.";
+      if (clients.length) {
+        if (clients.length == 1) {
+          this.status.innerText = clients.length + " user is playing.";
         } else {
-          this.status.innerText = users.length + " users are playing.";
+          this.status.innerText = clients.length + " users are playing.";
         }
 
         while (this.users.lastChild) {
           this.users.removeChild(this.users.lastChild);
         }
 
-        users.forEach((u) => {
+        clients.forEach((c) => {
           const li = document.createElement("li");
-          li.innerText = u.nickname;
+          li.innerText = c.user_info.nickname;
           this.users.appendChild(li);
         });
 

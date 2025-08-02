@@ -16,10 +16,10 @@ type Message struct {
 }
 
 type IdentifyMessage struct {
-	Type     string                 `json:"type"`
-	From     string                 `json:"from"`
-	DeviceID string                 `json:"device_id"`
-	UserInfo map[string]interface{} `json:"user_info"`
+	Type     string   `json:"type"`
+	From     string   `json:"from"`
+	DeviceID string   `json:"device_id"`
+	UserInfo UserInfo `json:"user_info"`
 }
 
 type TimeMessage struct {
@@ -37,9 +37,9 @@ type EnterMessage struct {
 }
 
 type UserInfoMessage struct {
-	Type     string                 `json:"type"`
-	From     string                 `json:"from"`
-	UserInfo map[string]interface{} `json:"user_info"`
+	Type     string   `json:"type"`
+	From     string   `json:"from"`
+	UserInfo UserInfo `json:"user_info"`
 }
 
 type RelayMessage struct {
@@ -157,10 +157,7 @@ func RoomResponse(room *Room, clients []*Client) string {
 	roomInfo["stage_id"] = room.StageID
 
 	roomInfo["clients"] = util.Map(clients, func(client *Client) map[string]interface{} {
-		return map[string]interface{}{
-			"id":       client.ID,
-			"nickname": client.UserInfo["nickname"],
-		}
+		return RoomResponseClient(client)
 	})
 
 	res := make(map[string]interface{})
@@ -169,6 +166,13 @@ func RoomResponse(room *Room, clients []*Client) string {
 
 	data, _ := json.Marshal(&res)
 	return string(data)
+}
+
+func RoomResponseClient(client *Client) map[string]interface{} {
+	res := make(map[string]interface{})
+	res["id"] = client.ID
+	res["user_info"] = client.UserInfo
+	return res
 }
 
 func TimeResponse(msg *TimeMessage) string {
