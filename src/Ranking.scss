@@ -19,6 +19,20 @@
     text-shadow: 0 0 2px var(--color-text), 0 0 2px var(--color-text);
   }
 
+  .connecting {
+    display: none;
+  }
+
+  &.--connecting {
+    .nickname, .star, .killCount {
+      display: none;
+    }
+
+    .connecting {
+      display: initial;
+    }
+  }
+
   --ranking-offset: 12px;
 
   transition: transform 0.5s;

@@ -51,6 +51,7 @@ export type Message = {
 export interface ServerObserver {
   onServerConnected?(server: Server): void;
   onServerDisonnected?(server: Server): void;
+  onServerCreatedPeer?(server: Server, peer: Peer): void;
   onServerConnectedPeer?(server: Server, peer: Peer): void;
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
@@ -250,6 +251,7 @@ export default class Server implements PeerObserver, SettingObserver {
         peer.addObserver(this);
         peer.sendOffer();
         this._peers[peer.id] = peer;
+        this._observers.forEach((o) => o.onServerCreatedPeer?.(this, peer));
         break;
       }
     case "offer":
@@ -265,6 +267,7 @@ export default class Server implements PeerObserver, SettingObserver {
         peer.addObserver(this);
         peer.sendAnswer(message.description);
         this._peers[peer.id] = peer;
+        this._observers.forEach((o) => o.onServerCreatedPeer?.(this, peer));
         break;
       }
     case "room":
@@ -284,7 +287,7 @@ export default class Server implements PeerObserver, SettingObserver {
             this._observers.forEach((o) => o.onServerPeerConnectionsConfirmed?.(this));
             this.confirmPeerConnectionTimer = null;
             this.connectingToPeers = false;
-          }, 3000);
+          }, 5000);
         }
       }
       break;

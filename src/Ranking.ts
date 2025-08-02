@@ -28,4 +28,9 @@ export default class Ranking extends Model {
       user.ranking.rank = index + 1;
     });
   }
+
+  get targetNotConnected() {
+    return this.target.constructor.name == "Enemy" && // Avoid the error "ReferenceError: Cannot access uninitialized"
+      !(this.target as any).connected;
+  }
 }

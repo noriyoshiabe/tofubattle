@@ -20,6 +20,7 @@ class View implements HTMLRenderView<Ranking> {
 
   reset() {
     this.nickname.style.textShadow = this.textShadowForColor(0);
+    this.el.classList.remove("--connecting");
   }
 
   textShadowForColor(c: number) {
@@ -31,9 +32,17 @@ class View implements HTMLRenderView<Ranking> {
   }
 
   render(_: Engine, model: Ranking) {
-    this.nickname.innerText = model.target.info.nickname;
-    this.nickname.style.textShadow = this.textShadowForColor(model.target.hue);
-    this.killCount.innerText = String(model.target.killCount);
+    
+    if (model.targetNotConnected) {
+      this.el.classList.add("--connecting");
+    } else {
+      this.el.classList.remove("--connecting");
+
+      this.nickname.innerText = model.target.info.nickname;
+      this.nickname.style.textShadow = this.textShadowForColor(model.target.hue);
+      this.killCount.innerText = String(model.target.killCount);
+    }
+
     setTimeout(() => this.el.dataset.rank = String(model.rank));
   }
 }

@@ -41,6 +41,10 @@ export default class Peer {
     this._observers = this._observers.filter((o) => o !== ob);
   }
 
+  get connected() {
+    return this._connected;
+  }
+
   async sendOffer() {
     this.debugLog("sendOffer.");
 

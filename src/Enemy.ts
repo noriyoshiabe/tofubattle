@@ -22,9 +22,15 @@ export class Enemies extends Model implements ServerObserver {
     this.srv.removeObserver(this);
   }
 
-  onServerConnectedPeer(_: Server, peer: Peer) {
+  onServerCreatedPeer(_: Server, peer: Peer) {
     this.enemies[peer.id]?.destroy();
     this.enemies[peer.id] = new Enemy(this.ge, this.srv, peer.id);
+  }
+
+  onServerConnectedPeer(_: Server, peer: Peer) {
+    if (this.enemies[peer.id]) {
+      this.enemies[peer.id]!.connected = peer.connected;
+    }
   }
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
@@ -64,6 +70,8 @@ export class Enemies extends Model implements ServerObserver {
 export default class Enemy extends Tofu {
   srv: Server;
   id: string;
+  connected: boolean = false;
+  _initalRankUpdated: boolean = false;
   statusMessage: Message | null = null; 
   statusReceived: boolean = false;
   statusInquiriedAt: number = 0;
@@ -86,6 +94,14 @@ export default class Enemy extends Tofu {
 
   update(ge: Engine) {
     super.update(ge);
+
+    if (!this.connected) {
+      if (!this._initalRankUpdated) {
+        this.ranking.updateRank();
+        this._initalRankUpdated = true;
+      }
+      return;
+    }
 
     if (this.statusMessage) {
       this.statusReceived = true;
