@@ -27,6 +27,10 @@ export class Enemies extends Model implements ServerObserver {
     return enemies.length && enemies.every((e) => !e.connected);
   }
 
+  get count() {
+    return Object.keys(this.enemies).length;
+  }
+
   onServerCreatedPeer(_: Server, peer: Peer) {
     this.enemies[peer.id]?.destroy();
     this.enemies[peer.id] = new Enemy(this.ge, this.srv, peer.id);
@@ -39,6 +43,11 @@ export class Enemies extends Model implements ServerObserver {
   }
 
   onServerDisonnectedPeer(_: Server, peer: Peer) {
+    this.enemies[peer.id]?.destroy();
+    delete this.enemies[peer.id];
+  }
+
+  onServerAbortConnectedToPeer(_: Server, peer: Peer) {
     this.enemies[peer.id]?.destroy();
     delete this.enemies[peer.id];
   }

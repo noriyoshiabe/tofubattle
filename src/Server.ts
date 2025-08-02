@@ -54,6 +54,7 @@ export interface ServerObserver {
   onServerCreatedPeer?(server: Server, peer: Peer): void;
   onServerConnectedPeer?(server: Server, peer: Peer): void;
   onServerDisonnectedPeer?(server: Server, peer: Peer): void;
+  onServerAbortConnectedToPeer?(server: Server, peer: Peer): void;
   onServerPeerMessage?(server: Server, peer: Peer, message: Message): void;
   onServerPeerConnectionsConfirmed?(server: Server, confirmedAll: boolean): void;
   onServerStageIdMismathed?(server: Server, stageId: string): void;
@@ -309,7 +310,11 @@ export default class Server implements PeerObserver, SettingObserver {
         if (oldPeer) {
           oldPeer.removeObserver(this);
           oldPeer.close();
-          this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
+          if (oldPeer.connected) {
+            this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, oldPeer));
+          } else {
+            this._observers.forEach((o) => o.onServerAbortConnectedToPeer?.(this, oldPeer));
+          }
         }
         delete this._peers[message.from];
       }

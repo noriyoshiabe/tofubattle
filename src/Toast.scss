@@ -34,7 +34,15 @@
     pointer-events: auto;
   }
 
+  transition: bottom 0.3s;
+
   &.--fade {
-    transition: opacity 0.3s;
+    transition: bottom 0.3s, opacity 0.3s;
+  }
+
+  body.--in-session & {
+    @media (orientation: portrait) {
+      bottom: 150px;
+    }
   }
 }

@@ -11,6 +11,7 @@ import AdView from "./AdView";
 
 import type { Context } from "./Context";
 import Server from "./Server";
+import I18n from "./I18n";
 import Peer from "./Peer";
 import type { ServerObserver } from "./Server";
 import type { PlayerObserver } from "./Player";
@@ -128,6 +129,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     }
 
     document.body.appendChild(this.adView.el);
+    document.body.classList.add("--in-session");
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);
@@ -152,6 +154,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
 
     document.body.removeChild(this.adView.el);
+    document.body.classList.remove("--in-session");
 
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
   }
@@ -315,6 +318,12 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
         this.ctx.ge.camera.follow(player);
         this.setSessionTimeout();
       }, this.sessionView.state == "matched" ? 500 : 0);
+    }
+  }
+
+  onServerAbortConnectedToPeer(_server: Server, _peer: Peer) {
+    if (!this.enemies?.count) {
+      this.ctx.notification.notice(I18n.t("ClOULD_NOT_ESTABLISH_CONNECTION_TO_OPPONENT"));
     }
   }
 
