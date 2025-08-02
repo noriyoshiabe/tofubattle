@@ -7,7 +7,7 @@ import { elementFromHTML, bindAttributes, nullAs, suppressMagnifierPopup } from 
 
 export default class Toast implements NotificationObserver {
   el: HTMLElement;
-  text = nullAs<HTMLElement>();
+  content = nullAs<HTMLElement>();
   hiddenTimer: number = 0;
 
   constructor(ctx: Context) {
@@ -15,17 +15,13 @@ export default class Toast implements NotificationObserver {
     bindAttributes(this, this.el);
     suppressMagnifierPopup(this.el);
 
+    this.el.addEventListener("click", this.handleAnchorClick.bind(this));
+
     ctx.notification.addObserver(this);
   }
 
   onMessage(message: Message) {
-    while (this.text.lastChild) {
-      this.text.removeChild(this.text.lastChild);
-    }
-
-    message.text.split("\n").map((t) => document.createTextNode(t)).
-      flatMap((n) => [n, document.createElement("br")]).slice(0, -1).
-      forEach((e) => this.text.appendChild(e));
+    this.content.innerHTML = message.content;
     
     this.el.classList.remove(...MessageTypes.map((t) => "--" + t));
     this.el.classList.add("--" + message.type);
@@ -33,15 +29,30 @@ export default class Toast implements NotificationObserver {
     this.el.classList.remove("--active", "--fade");
     setTimeout(() => this.el.classList.add("--active", "--fade"));
 
+    this.clearHiddenTimer();
     this.hiddenTimer = setTimeout(() => {
       this.el.classList.remove("--active");
       this.hiddenTimer = 0;
-    }, 5000);
+    }, message.options.timeout);
   }
 
-  onClick(_: Event) {
-    this.el.classList.remove("--active");
+  onClick(e: Event) {
+    if (e.target instanceof HTMLAnchorElement) {
+      return;
+    }
 
+    this.el.classList.remove("--active");
+    this.clearHiddenTimer();
+  }
+
+  handleAnchorClick(e: Event) {
+    if (e.target instanceof HTMLAnchorElement) {
+      this.el.classList.remove("--active");
+      this.clearHiddenTimer();
+    }
+  }
+
+  clearHiddenTimer() {
     if (this.hiddenTimer) {
       clearTimeout(this.hiddenTimer);
       this.hiddenTimer = 0;

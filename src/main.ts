@@ -8,6 +8,7 @@ import AboutViewController from "./AboutViewController";
 import PrivacyPolicyViewController from "./PrivacyPolicyViewController";
 import TermsViewController from "./TermsViewController";
 import ThirdPartyLicensesViewController from "./ThirdPartyLicensesViewController";
+import WebRTCViewController from "./WebRTCViewController";
 import NotFoundViewController from "./NotFoundViewController";
 import { createContext } from "./Context";
 
@@ -23,6 +24,7 @@ router.routes["/about"] = new AboutViewController(router, ctx);
 router.routes["/privacy"] = new PrivacyPolicyViewController(router, ctx);
 router.routes["/terms"] = new TermsViewController(router, ctx);
 router.routes["/third-party-licenses"] = new ThirdPartyLicensesViewController(router, ctx);
+router.routes["/webrtc"] = new WebRTCViewController(router, ctx);
 router.routes["*"] = new NotFoundViewController(router, ctx);
 
 router.start();

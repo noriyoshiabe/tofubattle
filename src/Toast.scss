@@ -17,6 +17,13 @@
   text-align: center;
   opacity: 0;
 
+  .content {
+    a {
+      color: white;
+      text-decoration-color: white;
+    }
+  }
+
   &.--alert {
     background-color: rgba(255, 100, 100, 0.5);
   }
@@ -34,10 +41,8 @@
     pointer-events: auto;
   }
 
-  transition: bottom 0.3s;
-
   &.--fade {
-    transition: bottom 0.3s, opacity 0.3s;
+    transition: opacity 0.3s;
   }
 
   body.--in-session & {

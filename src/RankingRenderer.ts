@@ -32,7 +32,6 @@ class View implements HTMLRenderView<Ranking> {
   }
 
   render(_: Engine, model: Ranking) {
-    
     if (model.targetNotConnected) {
       this.el.classList.add("--connecting");
     } else {

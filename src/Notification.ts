@@ -7,7 +7,12 @@ export type MessageType = typeof MessageTypes[number];
 
 export type Message = {
   type: MessageType;
-  text: string;
+  content: string;
+  options: MessageOptions;
+};
+
+export type MessageOptions = {
+  timeout: number;
 };
 
 export interface NotificationObserver {
@@ -25,15 +30,15 @@ export default class Notification {
     this._observers = this._observers.filter((o) => o !== ob);
   }
 
-  alert(text: string) {
-    this._observers.forEach((o) => o.onMessage({ type: "alert", text }));
+  alert(content: string, options: MessageOptions = { timeout: 5000 }) {
+    this._observers.forEach((o) => o.onMessage({ type: "alert", content, options }));
   }
 
-  warning(text: string) {
-    this._observers.forEach((o) => o.onMessage({ type: "warning", text }));
+  warning(content: string, options: MessageOptions = { timeout: 5000 }) {
+    this._observers.forEach((o) => o.onMessage({ type: "warning", content, options }));
   }
 
-  notice(text: string) {
-    this._observers.forEach((o) => o.onMessage({ type: "notice", text }));
+  notice(content: string, options: MessageOptions = { timeout: 5000 }) {
+    this._observers.forEach((o) => o.onMessage({ type: "notice", content, options }));
   }
 }

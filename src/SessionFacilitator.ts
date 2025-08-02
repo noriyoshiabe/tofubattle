@@ -308,6 +308,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   onServerPeerConnectionsConfirmed(_: Server, confirmedAll: boolean) {
     if (["connecting", "matched"].includes(this.sessionView.state)) {
       if (!confirmedAll && this.enemies?.isNotConnectedAllEnemies) {
+        this.clearSessionTimeout();
         this._observers.forEach((o) => o.onSessionFacilitatorClouldNotEstablishWebRTCConnection?.(this));
         return;
       }

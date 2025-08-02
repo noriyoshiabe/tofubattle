@@ -86,6 +86,6 @@ export default class OnlineViewController implements ViewController, SessionFaci
 
   onSessionFacilitatorClouldNotEstablishWebRTCConnection?(_facilitator: SessionFacilitator) {
     this.router.transit("/");
-    this.ctx.notification.notice(I18n.t("ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION"));
+    this.ctx.notification.notice(I18n.t("ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION"), { timeout: 15000 });
   }
 }
