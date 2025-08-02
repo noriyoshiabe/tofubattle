@@ -53,6 +53,11 @@ type MatchMessage struct {
 	StageID string `json:"stage_id"`
 }
 
+type DisposeMessage struct {
+	Type    string `json:"type"`
+	Client *Client `json:"client"`
+}
+
 func ParseMessage(raw string) (*Message, error) {
 	var msg Message
 
@@ -138,6 +143,12 @@ func (m *Message) MatchMessage() *MatchMessage {
 	return &msg
 }
 
+func (m *Message) DisposeMessage() *DisposeMessage {
+	var msg DisposeMessage
+	_ = json.Unmarshal([]byte(m.Raw), &msg)
+	return &msg
+}
+
 func RoomResponse(room *Room, clientIDs []string) string {
 	roomInfo := make(map[string]interface{})
 	roomInfo["id"] = room.ID
@@ -193,6 +204,14 @@ func NoVacancyResponse() string {
 func ForbiddenResponse() string {
 	res := make(map[string]interface{})
 	res["type"] = "forbidden"
+	data, _ := json.Marshal(&res)
+	return string(data)
+}
+
+func DisposeMessageToOtherServer(client *Client) string {
+	res := make(map[string]interface{})
+	res["type"] = "dispose"
+	res["client"] = client
 	data, _ := json.Marshal(&res)
 	return string(data)
 }

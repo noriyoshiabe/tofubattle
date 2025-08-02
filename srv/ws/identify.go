@@ -47,9 +47,9 @@ func (h *wsHandler) Identify(client *model.Client) error {
 				localClient.Conn.Close()
 				h.DeleteLocalClient(localClient)
 			} else {
-				log.Debug("Local client does not exist. Publish dispose message.", "clientID", client.ID)
+				log.Debug("Local client does not exist. Publish dispose message.", "client", client)
 
-				err = h.s.Client.PublishMessage(client.ID, `{"type": "dispose_connection"}`)
+				err = h.s.Client.PublishMessage(client.ID, model.DisposeMessageToOtherServer(client))
 				h.TraceStoreError(err)
 			}
 		}
