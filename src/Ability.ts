@@ -9,6 +9,7 @@ export const AbilityType = {
   ShotGun: 3,
   Shield: 4,
   Magnum: 5,
+  AutoRecovery: 6,
 } as const;
 export type AbilityType = typeof AbilityType[keyof typeof AbilityType];
 

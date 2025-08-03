@@ -29,9 +29,10 @@ class Lot {
     AbilityType.ShotGun,
     AbilityType.Shield,
     AbilityType.Magnum,
+    AbilityType.AutoRecovery,
   ];
 
-  static _lot: AbilityType[] = shuffle([...Array(20).keys()].map((n) => Lot._abilitys[n % 5]));
+  static _lot: AbilityType[] = shuffle([...Array(24).keys()].map((n) => Lot._abilitys[n % 6]));
   static _index: number = 0;
 
   static _debug: Record<number, number> = {};

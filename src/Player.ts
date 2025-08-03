@@ -303,7 +303,7 @@ export default class Player extends Tofu implements StageActor {
 
     switch (this.state) {
     case TofuState.Alive:
-      if (this.ge.config.autoRecovery.enable) {
+      if (this.ability.type == AbilityType.AutoRecovery) {
         this.recoveryTime += dt;
         if (this.ge.config.autoRecovery.interval < this.recoveryTime) {
           const prevLife = this.life;

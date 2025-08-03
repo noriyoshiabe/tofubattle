@@ -163,11 +163,13 @@ class View implements HTMLRenderView<FieldMap> {
       case AbilityType.SpeedUp:
         return "rgb(255, 128, 0)";
       case AbilityType.ShotGun:
-        return "rgb(255, 255, 0)";
+        return "rgb(255, 200, 0)";
       case AbilityType.Shield:
         return "rgb(0, 255, 255)";
       case AbilityType.Magnum:
         return "rgb(255, 0, 0)";
+      case AbilityType.AutoRecovery:
+        return "rgb(200, 255, 0)";
       default:
         return "rgb(255, 255, 255)";
       }

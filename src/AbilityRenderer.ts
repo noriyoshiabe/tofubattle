@@ -179,6 +179,8 @@ export default class AbilityRenderer extends GLRenderer {
         return [0, 0.25];
       case AbilityType.Magnum:
         return [0.25, 0.25];
+      case AbilityType.AutoRecovery:
+        return [0.5, 0.25];
       }
     }
     return [0, 0];
