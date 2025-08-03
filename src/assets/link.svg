@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="116px" height="116px" viewBox="0 0 116 116" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>link</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group" transform="translate(58.000000, 58.000000) rotate(-45.000000) translate(-58.000000, -58.000000) translate(-1.000000, 35.000000)" stroke="#000000">
+            <path d="M42.9688416,0.403076172 L23.7876179,0.403076172 C11.0977173,0.403076172 0.491021239,12.2432455 0.615352263,23.5753418 C0.739683288,34.9074381 10.5216675,45.2395343 24.2795448,45.2395343 L43.1476079,45.2395343" id="Path" stroke-width="15"></path>
+            <path d="M116.968842,0.403076172 L97.7876179,0.403076172 C85.0977173,0.403076172 74.4910212,12.2432455 74.6153523,23.5753418 C74.7396833,34.9074381 84.5216675,45.2395343 98.2795448,45.2395343 L117.147608,45.2395343" id="Path" stroke-width="15" transform="translate(95.880939, 22.821305) scale(-1, 1) translate(-95.880939, -22.821305) "></path>
+            <path d="M31.0376587,23 L88.7444394,23" id="Path-2" stroke-width="14"></path>
+        </g>
+    </g>
+</svg>

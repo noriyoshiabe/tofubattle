@@ -7,11 +7,12 @@ import TopViewController from "./TopViewController";
 import type { Context } from "./Context";
 import SessionFacilitator from "./SessionFacilitator";
 import type { SessionFacilitatorObserver } from "./SessionFacilitator";
-import { elementFromHTML, bindAttributes, suppressMagnifierPopup } from "./Util";
+import { elementFromHTML, bindAttributes, suppressMagnifierPopup, nullAs, canUseHttpsFuture } from "./Util";
 import I18n from "./I18n";
 
 export default class RoomViewController implements ViewController, SessionFacilitatorObserver {
   el: HTMLElement;
+  copyURL = nullAs<HTMLAnchorElement>();
   router: Router;
   ctx: Context;
   facilitator: SessionFacilitator;
@@ -27,6 +28,10 @@ export default class RoomViewController implements ViewController, SessionFacili
 
     this.facilitator = new SessionFacilitator(this.ctx, "room");
     this.facilitator.addObserver(this);
+
+    if (!canUseHttpsFuture()) {
+      this.copyURL.classList.add("--hidden");
+    }
   }
 
   async viewWillAppear() {
@@ -56,6 +61,13 @@ export default class RoomViewController implements ViewController, SessionFacili
       this.router.next.page = "room";
       this.router.next.stageId = this.facilitator.stageId;
       this.router.next.roomId.value = this.facilitator.roomId;
+    }
+  }
+
+  onClickCopyURL(_: Event) {
+    if (canUseHttpsFuture()) {
+      navigator.clipboard.writeText(location.href);
+      this.ctx.notification.notice(I18n.t("URL_COPIED"), { timeout: 10000 });
     }
   }
 

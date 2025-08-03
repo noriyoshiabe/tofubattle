@@ -7,6 +7,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "SESSION_TIMEOUT": "Session exited because there was no operation for a certain period of time.",
     "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": `WebRTC connection could not be established due to your or opponent's network environment. <a href="/webrtc">Detail</a>`,
     "ClOULD_NOT_ESTABLISH_CONNECTION_TO_OPPONENT": "Could not establish connection with opponent.",
+    "URL_COPIED": "Copied the URL of this room. Share it with your friends to join the game immediately. Please note that there are only 4 players per room.",
   },
   "ja": {
     "TERMS": "利用規約",
@@ -14,6 +15,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "SESSION_TIMEOUT": "一定時間操作がなかったためセッションを終了しました。",
     "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": `あなたか対戦相手のネットワーク環境によりWebRTCの接続が確立できませんでした。 <a href="/webrtc">詳しく</a>`,
     "ClOULD_NOT_ESTABLISH_CONNECTION_TO_OPPONENT": "対戦相手との接続を確立できませんでした。",
+    "URL_COPIED": "このルームのURLをコピーしました。友達にシェアするとすぐにゲームに参加できます。1ルーム4人までなのでご注意ください。",
   },
 }
 
