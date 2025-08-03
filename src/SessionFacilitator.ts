@@ -157,6 +157,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     document.body.classList.remove("--in-session");
 
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
+
+    this.clearSessionTimeout();
   }
 
   setSessionTimeout() {
