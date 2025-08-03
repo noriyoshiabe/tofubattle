@@ -26,16 +26,8 @@
       <td><input name="Shot_Speed_Up" type="range" min="10" max="100" step="5" value="{{ .Shot.Speed.Up }}" /><span></span></td>
     </tr>
     <tr>
-      <th><label>AutoFire.Enable:</label></th>
-      <td><input name="AutoFire_Enable" type="checkbox" value="1" {{ .AutoFire.Enable | ternary "checked" "" }} /><span></span></td>
-    </tr>
-    <tr>
       <th><label>AutoFire.Interval:</label></th>
       <td><input name="AutoFire_Interval" type="range" min="50" max="500" step="25" value="{{ .AutoFire.Interval }}" /><span></span></td>
-    </tr>
-    <tr>
-      <th><label>AutoRecovery.Enable:</label></th>
-      <td><input name="AutoRecovery_Enable" type="checkbox" value="1" {{ .AutoRecovery.Enable | ternary "checked" "" }} /><span></span></td>
     </tr>
     <tr>
       <th><label>AutoRecovery.Interval:</label></th>
@@ -52,14 +44,6 @@
 
     el.addEventListener("input", (e) => {
       el.nextSibling.innerText = el.value;
-    });
-  });
-
-  document.querySelectorAll("input[type=checkbox]").forEach((el) => {
-    el.nextSibling.innerText = el.checked ? "Enable" : "Disable";
-
-    el.addEventListener("change", (e) => {
-      el.nextSibling.innerText = el.checked ? "Enable" : "Disable";
     });
   });
 </script>
@@ -86,10 +70,6 @@ input[type=range]::-webkit-slider-thumb {
   width: 25px;
   height: 25px;
   border-radius: 50%;
-}
-
-input[type=checkbox] {
-  margin-right: 5px;
 }
 
 </style>

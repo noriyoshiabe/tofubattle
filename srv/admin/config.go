@@ -46,10 +46,6 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 		return v
 	}
 
-	boolValue := func(r *http.Request, name string) bool {
-		return r.FormValue(name) == "1"
-	}
-
 	config := model.ConfigInstance()
 
 	config.Player.Speed.Default = intValue(r, "Player_Speed_Default")
@@ -58,9 +54,7 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	config.Shot.Speed.Default = intValue(r, "Shot_Speed_Default")
 	config.Shot.Speed.Down = intValue(r, "Shot_Speed_Down")
 	config.Shot.Speed.Up = intValue(r, "Shot_Speed_Up")
-	config.AutoFire.Enable = boolValue(r, "AutoFire_Enable")
 	config.AutoFire.Interval = intValue(r, "AutoFire_Interval")
-	config.AutoRecovery.Enable = boolValue(r, "AutoRecovery_Enable")
 	config.AutoRecovery.Interval = intValue(r, "AutoRecovery_Interval")
 
 	err := config.Save()

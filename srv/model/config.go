@@ -27,13 +27,11 @@ type Config struct {
 	} `json:"shot" yaml:"Shot"`
 
 	AutoFire struct {
-		Enable   bool `json:"enable" yaml:"Enable"`
-		Interval int  `json:"interval" yaml:"Interval"`
+		Interval int `json:"interval" yaml:"Interval"`
 	} `json:"autoFire" yaml:"AutoFire"`
 
 	AutoRecovery struct {
-		Enable   bool `json:"enable" yaml:"Enable"`
-		Interval int  `json:"interval" yaml:"Interval"`
+		Interval int `json:"interval" yaml:"Interval"`
 	} `json:"autoRecovery" yaml:"AutoRecovery"`
 }
 
@@ -88,9 +86,7 @@ func (c *Config) Reset() {
 	c.Shot.Speed.Default = 50
 	c.Shot.Speed.Down = 10
 	c.Shot.Speed.Up = 70
-	c.AutoFire.Enable = true
 	c.AutoFire.Interval = 125
-	c.AutoRecovery.Enable = false
 	c.AutoRecovery.Interval = 200
 }
 

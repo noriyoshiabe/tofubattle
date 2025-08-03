@@ -149,17 +149,15 @@ export default class Controller {
     this.padL.update(ge);
     this.padR.update(ge);
 
-    if (this.ge.config.autoFire.enable) {
-      this.autoFireElapsed += ge.dt;
-      if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
-        if (this.keys["Space"]) {
-          this.keys["Space"]++;
-        }
-        if (this.padR.inTouch) {
-          this.padR.seq++;
-        }
-        this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
+    this.autoFireElapsed += ge.dt;
+    if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
+      if (this.keys["Space"]) {
+        this.keys["Space"]++;
       }
+      if (this.padR.inTouch) {
+        this.padR.seq++;
+      }
+      this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
     }
   }
 }

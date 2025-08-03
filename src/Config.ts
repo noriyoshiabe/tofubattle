@@ -28,18 +28,14 @@ export default class Config {
   };
 
   autoFire: {
-    enable: boolean;
     interval: number;
   } = {
-    enable: true,
     interval: 125,
   };
 
   autoRecovery: {
-    enable: boolean;
     interval: number;
   } = {
-    enable: false,
     interval: 200,
   };
 }
