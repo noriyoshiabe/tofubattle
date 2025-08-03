@@ -30,7 +30,10 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.Handle("/", static.Handler())
+	if os.Getenv("STATIC_FILE_SERVE") == "1" {
+		mux.Handle("/", static.Handler())
+	}
+
 	mux.Handle("/api/", api.Handler(s))
 	mux.Handle("/admin/", admin.Handler(s))
 
