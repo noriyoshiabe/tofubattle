@@ -28,10 +28,17 @@ func main() {
 
 	s := store.NewStore()
 
-	http.Handle("/", middleware.Logging(static.Handler()))
+	mux := http.NewServeMux()
+
+	mux.Handle("/", static.Handler())
+	mux.Handle("/api/", api.Handler(s))
+	mux.Handle("/admin/", admin.Handler(s))
+
+	srv := middleware.Logging(mux)
+	srv = middleware.GZip(srv)
+
+	http.Handle("/", srv)
 	http.Handle("/ws", ws.Handler(s))
-	http.Handle("/api/", middleware.Logging(api.Handler(s)))
-	http.Handle("/admin/", middleware.Logging(admin.Handler(s)))
 
 	go stun.ListenAndServe()
 
