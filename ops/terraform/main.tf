@@ -27,7 +27,16 @@ module "storage" {
 }
 
 module "bigquery" {
-  source   = "./bigquery"
+  source = "./bigquery"
+
   env      = var.env
   location = var.bigquery_location
+}
+
+module "pubsub" {
+  source = "./pubsub"
+
+  access_log_table  = module.bigquery.access_log_table
+  session_log_table = module.bigquery.session_log_table
+  service_account   = module.service_account.web
 }

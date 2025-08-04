@@ -1,3 +1,5 @@
+data "google_project" "project" {}
+
 resource "google_bigquery_dataset" "dataset" {
   dataset_id = "tofu_${var.env}"
   location   = var.location
@@ -29,4 +31,10 @@ resource "google_bigquery_table" "session_log" {
   }
 
   require_partition_filter = true
+}
+
+resource "google_bigquery_dataset_iam_member" "pubsub_data_editor" {
+  dataset_id = google_bigquery_dataset.dataset.dataset_id
+  role       = "roles/bigquery.dataEditor"
+  member     = "serviceAccount:service-${data.google_project.project.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
 }
