@@ -1,0 +1,32 @@
+[
+  {
+    "name": "timestamp",
+    "type": "TIMESTAMP",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "method",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "status_code",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "request_uri",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "ip_address",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "user_agent",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  }
+]

@@ -10,15 +10,15 @@ import (
 )
 
 type SessionLog struct {
-	Timestamp int64       `json:"timestamp"`
-	Event     string      `json:"event"`
-	DeviceID  string      `json:"device_id"`
-	Nickname  interface{} `json:"nickname"`
-	RoomID    *string     `json:"room_id"`
-	StageID   *string     `json:"stage_id"`
-	IsMatch   *bool       `json:"is_match"`
-	IPAddress string      `json:"ip_address"`
-	UserAgent string      `json:"user_agent"`
+	Timestamp int64   `json:"timestamp"`
+	Event     string  `json:"event"`
+	DeviceID  string  `json:"device_id"`
+	Nickname  string  `json:"nickname"`
+	RoomID    *string `json:"room_id"`
+	StageID   *string `json:"stage_id"`
+	IsMatch   *bool   `json:"is_match"`
+	IPAddress string  `json:"ip_address"`
+	UserAgent string  `json:"user_agent"`
 }
 
 const (

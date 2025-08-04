@@ -25,3 +25,9 @@ module "storage" {
   project  = var.project
   location = var.storage_location
 }
+
+module "bigquery" {
+  source   = "./bigquery"
+  env      = var.env
+  location = var.bigquery_location
+}
