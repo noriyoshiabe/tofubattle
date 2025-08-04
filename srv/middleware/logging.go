@@ -38,7 +38,7 @@ func Logging(next http.Handler) http.Handler {
 
 		if recordAccessLog {
 			err := pubsub.Publish(accessLogTopicID, &AccessLog{
-				Timestamp:  requested.Unix(),
+				Timestamp:  requested.UnixMicro(),
 				Method:     r.Method,
 				StatusCode: ww.statusCode,
 				RequestURI: r.RequestURI,

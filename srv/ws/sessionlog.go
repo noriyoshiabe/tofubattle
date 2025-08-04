@@ -34,7 +34,7 @@ var sessionLogTopicID = os.Getenv("SESSION_LOG_TOPIC_ID")
 func (h *wsHandler) SessionLog(event string, client *model.Client, room *model.Room) {
 	if recordSessionLog {
 		sessionLog := &SessionLog{
-			Timestamp: time.Now().Unix(),
+			Timestamp: time.Now().UnixMicro(),
 			Event:     event,
 			DeviceID:  client.DeviceID,
 			Nickname:  client.UserInfo.Nickname,
