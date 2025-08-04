@@ -1,11 +1,11 @@
 data "google_project" "project" {}
 
 resource "google_pubsub_topic" "access_log" {
-  name = "access_log"
+  name = "${var.prefix}-access_log"
 }
 
 resource "google_pubsub_subscription" "access_log" {
-  name  = "access_log"
+  name  = "${var.prefix}-access_log"
   topic = google_pubsub_topic.access_log.name
 
   bigquery_config {
@@ -25,11 +25,11 @@ resource "google_pubsub_subscription" "access_log" {
 }
 
 resource "google_pubsub_topic" "access_log_dead_letter" {
-  name = "access_log_dead_letter"
+  name = "${var.prefix}-access_log_dead_letter"
 }
 
 resource "google_pubsub_subscription" "access_log_dead_letter" {
-  name  = "access_log_dead_letter"
+  name  = "${var.prefix}-access_log_dead_letter"
   topic = google_pubsub_topic.access_log_dead_letter.name
 
   expiration_policy {
@@ -38,11 +38,11 @@ resource "google_pubsub_subscription" "access_log_dead_letter" {
 }
 
 resource "google_pubsub_topic" "session_log" {
-  name = "session_log"
+  name = "${var.prefix}-session_log"
 }
 
 resource "google_pubsub_subscription" "session_log" {
-  name  = "session_log"
+  name  = "${var.prefix}-session_log"
   topic = google_pubsub_topic.session_log.name
 
   bigquery_config {
@@ -62,11 +62,11 @@ resource "google_pubsub_subscription" "session_log" {
 }
 
 resource "google_pubsub_topic" "session_log_dead_letter" {
-  name = "session_log_dead_letter"
+  name = "${var.prefix}-session_log_dead_letter"
 }
 
 resource "google_pubsub_subscription" "session_log_dead_letter" {
-  name  = "session_log_dead_letter"
+  name  = "${var.prefix}-session_log_dead_letter"
   topic = google_pubsub_topic.session_log_dead_letter.name
 
   expiration_policy {

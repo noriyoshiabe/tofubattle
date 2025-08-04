@@ -36,6 +36,7 @@ module "bigquery" {
 module "pubsub" {
   source = "./pubsub"
 
+  prefix            = local.prefix
   access_log_table  = module.bigquery.access_log_table
   session_log_table = module.bigquery.session_log_table
   service_account   = module.service_account.web
