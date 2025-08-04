@@ -3,7 +3,7 @@
 set -e
 
 (
-  cd `dirname $0`/../
+  cd `dirname $0`/../../
 
   (cd srv/ && GOOS=linux GOARCH=386 go build -o server)
 
