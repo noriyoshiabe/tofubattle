@@ -1,1 +1,2 @@
 variable "prefix" {}
+variable "region" {}
