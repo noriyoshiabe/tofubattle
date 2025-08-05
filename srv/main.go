@@ -39,9 +39,13 @@ func main() {
 
 	srv := middleware.Logging(mux)
 	srv = middleware.GZip(srv)
+	srv = middleware.PanicHTTP(srv)
+
+	wsSrv := ws.Handler(s)
+	wsSrv = middleware.PanicWS(wsSrv)
 
 	http.Handle("/", srv)
-	http.Handle("/ws", ws.Handler(s))
+	http.Handle("/ws", wsSrv)
 
 	go stun.ListenAndServe()
 

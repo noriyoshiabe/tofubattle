@@ -8,6 +8,7 @@ import (
 )
 
 type adminHandler struct {
+	middleware.Handler
 	s *store.Store
 }
 

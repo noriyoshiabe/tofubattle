@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -34,7 +35,7 @@ func Logging(next http.Handler) http.Handler {
 		remoteAddr := util.RemoteAddr(r)
 		userAgent := r.Header.Get("User-Agent")
 
-		log.Info(fmt.Sprintf("%s %d %s %s %s", r.Method, ww.statusCode, r.RequestURI, remoteAddr, userAgent))
+		logHttpRequest(r.Method, ww.statusCode, ww.size, r.RequestURI, remoteAddr, userAgent, requested)
 
 		if recordAccessLog {
 			err := pubsub.Publish(accessLogTopicID, &AccessLog{
@@ -53,12 +54,43 @@ func Logging(next http.Handler) http.Handler {
 	})
 }
 
+func logHttpRequest(requestMethod string, statusCode, responseSize int, requestURI, remoteAddr, userAgent string, requested time.Time) {
+	latency := time.Since(requested).String()
+
+	if os.Getenv("GCP_LOGGING") == "1" {
+		httpRequest := map[string]interface{}{
+			"severity": "INFO",
+			"httpRequest": map[string]interface{}{
+				"requestMethod": requestMethod,
+				"requestUrl":    requestURI,
+				"status":        statusCode,
+				"responseSize":  fmt.Sprintf("%d", responseSize),
+				"userAgent":     userAgent,
+				"remoteIp":      remoteAddr,
+				"latency":       latency,
+			},
+		}
+
+		bytes, _ := json.Marshal(httpRequest)
+		fmt.Fprintln(os.Stdout, string(bytes))
+	} else {
+		log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", requestMethod, statusCode, responseSize, latency, requestURI, remoteAddr, userAgent))
+	}
+}
+
 type responseWriterWrapper struct {
 	http.ResponseWriter
 	statusCode int
+	size       int
 }
 
 func (w *responseWriterWrapper) WriteHeader(statusCode int) {
 	w.statusCode = statusCode
 	w.ResponseWriter.WriteHeader(statusCode)
+}
+
+func (w *responseWriterWrapper) Write(data []byte) (int, error) {
+	written, err := w.ResponseWriter.Write(data)
+	w.size += written
+	return written, err
 }

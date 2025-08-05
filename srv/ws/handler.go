@@ -5,12 +5,15 @@ import (
 	"net/http"
 	"sync"
 
+	"tofu/middleware"
 	"tofu/middleware/log"
 	"tofu/model"
 	"tofu/store"
 )
 
 type wsHandler struct {
+	middleware.Handler
+
 	s            *store.Store
 	localClients map[string]*model.Client
 	mu           sync.Mutex
@@ -61,7 +64,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				log.Info("Disconnected.", "client", client)
 			} else {
 				if !client.Disconnected {
-					log.Error("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
+					log.Warn("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
 				}
 			}
 

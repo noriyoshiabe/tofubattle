@@ -3,10 +3,12 @@ package api
 import (
 	"net/http"
 
+	"tofu/middleware"
 	"tofu/store"
 )
 
 type apiHandler struct {
+	middleware.Handler
 	s *store.Store
 }
 
