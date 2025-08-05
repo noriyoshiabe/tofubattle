@@ -32,7 +32,10 @@ func (h *adminHandler) ConfigEdit(w http.ResponseWriter, r *http.Request) {
 	tmpl = template.Must(tmpl.Parse(templateLayout))
 	tmpl = template.Must(tmpl.Parse(templateAdminConfig))
 
-	err := tmpl.Execute(w, model.ConfigInstance())
+	config, err := h.s.Config.LoadOrNew()
+	h.TraceStoreError(err)
+
+	err = tmpl.Execute(w, config)
 	if err != nil {
 		log.Error("tmpl.Execute() failed.", "err", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -46,7 +49,8 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 		return v
 	}
 
-	config := model.ConfigInstance()
+	config, err := h.s.Config.LoadOrNew()
+	h.TraceStoreError(err)
 
 	config.Player.Speed.Default = intValue(r, "Player_Speed_Default")
 	config.Player.Speed.Down = intValue(r, "Player_Speed_Down")
@@ -57,7 +61,9 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	config.AutoFire.Interval = intValue(r, "AutoFire_Interval")
 	config.AutoRecovery.Interval = intValue(r, "AutoRecovery_Interval")
 
-	err := config.Save()
+	err = h.s.Config.Save(config)
+	h.TraceStoreError(err)
+
 	if err != nil {
 		log.Error("config.Save() failed.", "err", err)
 		w.WriteHeader(http.StatusInternalServerError)
@@ -73,11 +79,14 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *adminHandler) ConfigReset(w http.ResponseWriter, r *http.Request) {
-	config := model.ConfigInstance()
+	config, err := h.s.Config.LoadOrNew()
+	h.TraceStoreError(err)
 
 	config.Reset()
 
-	err := config.Save()
+	err = h.s.Config.Save(config)
+	h.TraceStoreError(err)
+
 	if err != nil {
 		log.Error("config.Save() failed.", "err", err)
 		w.WriteHeader(http.StatusInternalServerError)

@@ -6,7 +6,6 @@ require (
 	cloud.google.com/go/pubsub v1.50.0
 	github.com/redis/go-redis/v9 v9.11.0
 	golang.org/x/net v0.42.0
-	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (

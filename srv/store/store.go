@@ -16,6 +16,7 @@ type Store struct {
 	Client *ClientStore
 	Match  *MatchStore
 	Room   *RoomStore
+	Config *ConfigStore
 }
 
 var BreakIteration = errors.New("BreakIteration")
@@ -35,6 +36,7 @@ func NewStore() *Store {
 	s.Client = &ClientStore{s}
 	s.Match = &MatchStore{s}
 	s.Room = &RoomStore{s}
+	s.Config = &ConfigStore{s}
 
 	return s
 }

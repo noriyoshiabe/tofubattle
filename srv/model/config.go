@@ -2,81 +2,38 @@ package model
 
 import (
 	"encoding/json"
-	"fmt"
-	"gopkg.in/yaml.v3"
-	"os"
 )
-
-var config *Config
 
 type Config struct {
 	Player struct {
 		Speed struct {
-			Default int `json:"default" yaml:"Default"`
-			Down    int `json:"down" yaml:"Down"`
-			Up      int `json:"up" yaml:"Up"`
-		} `json:"speed" yaml:"Speed"`
-	} `json:"player" yaml:"Player"`
+			Default int `json:"default"`
+			Down    int `json:"down"`
+			Up      int `json:"up"`
+		} `json:"speed"`
+	} `json:"player"`
 
 	Shot struct {
 		Speed struct {
-			Default int `json:"default" yaml:"Default"`
-			Down    int `json:"down" yaml:"Down"`
-			Up      int `json:"up" yaml:"Up"`
-		} `json:"speed" yaml:"Speed"`
-	} `json:"shot" yaml:"Shot"`
+			Default int `json:"default"`
+			Down    int `json:"down"`
+			Up      int `json:"up"`
+		} `json:"speed"`
+	} `json:"shot"`
 
 	AutoFire struct {
-		Interval int `json:"interval" yaml:"Interval"`
-	} `json:"autoFire" yaml:"AutoFire"`
+		Interval int `json:"interval"`
+	} `json:"autoFire"`
 
 	AutoRecovery struct {
-		Interval int `json:"interval" yaml:"Interval"`
-	} `json:"autoRecovery" yaml:"AutoRecovery"`
+		Interval int `json:"interval"`
+	} `json:"autoRecovery"`
 }
 
-func ConfigInstance() *Config {
-	return config
-}
-
-func LoadConfig() error {
-	config = &Config{}
-
-	file, err := os.ReadFile("./config.yaml")
-	if err != nil {
-		err = fmt.Errorf("os.ReadFile() failed. err=%w", err)
-		goto Reset
-	}
-
-	err = yaml.Unmarshal(file, config)
-	if err != nil {
-		err = fmt.Errorf("yaml.Unmarshal() failed. err=%w", err)
-		goto Reset
-	}
-
-	return nil
-
-Reset:
-	config.Reset()
-	return err
-}
-
-func (c *Config) Save() error {
-	file, err := os.Create("./config.yaml")
-	if err != nil {
-		return fmt.Errorf("os.Create() failed. err=%w", err)
-	}
-	defer file.Close()
-
-	encoder := yaml.NewEncoder(file)
-	encoder.SetIndent(2)
-
-	err = encoder.Encode(c)
-	if err != nil {
-		return fmt.Errorf("encoder.Encode() failed. err=%w", err)
-	}
-
-	return nil
+func NewConfig() *Config {
+	c := &Config{}
+	c.Reset()
+	return c
 }
 
 func (c *Config) Reset() {
