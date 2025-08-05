@@ -41,3 +41,9 @@ module "pubsub" {
   session_log_table = module.bigquery.session_log_table
   service_account   = module.service_account.web
 }
+
+module "artifact_registry" {
+  source = "./artifact_registry"
+
+  repository_id = local.prefix
+}
