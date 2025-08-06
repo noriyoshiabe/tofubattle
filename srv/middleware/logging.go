@@ -54,39 +54,15 @@ func Logging(next http.Handler) http.Handler {
 }
 
 func logHttpRequest(r *http.Request, statusCode, responseSize int, remoteAddr, userAgent string, requested time.Time) {
-	duration := time.Since(requested)
-
-	milliseconds := duration.Nanoseconds() / 1e6
-	latency := fmt.Sprintf("%fs", float64(milliseconds)/1000)
+	latency := time.Since(requested).String()
 
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
 	}
+	url := fmt.Sprintf("%s://%s%s", scheme, r.Host, r.RequestURI)
 
-	if os.Getenv("GCP_LOGGING") == "1" {
-		httpRequest := map[string]interface{}{
-			"requestMethod":                  r.Method,
-			"requestUrl":                     fmt.Sprintf("%s://%s%s", scheme, r.Host, r.RequestURI),
-			"requestSize":                    "0",
-			"status":                         statusCode,
-			"responseSize":                   fmt.Sprintf("%d", responseSize),
-			"userAgent":                      userAgent,
-			"remoteIp":                       remoteAddr,
-			"serverIp":                       "127.0.0.1",
-			"latency":                        latency,
-			"referer":                        r.Referer(),
-			"cacheLookup":                    false,
-			"cacheHit":                       false,
-			"cacheValidatedWithOriginServer": false,
-			"cacheFillBytes":                 "0",
-			"protocol":                       "HTTP/1.1",
-		}
-
-		log.Info(fmt.Sprintf("%s %s %d", r.Method, r.RequestURI, statusCode), "httpRequest", httpRequest)
-	} else {
-		log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", r.Method, statusCode, responseSize, latency, r.RequestURI, remoteAddr, userAgent))
-	}
+	log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", r.Method, statusCode, responseSize, latency, url, remoteAddr, userAgent))
 }
 
 type responseWriterWrapper struct {
