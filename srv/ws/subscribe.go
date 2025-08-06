@@ -20,7 +20,7 @@ func (h *wsHandler) Subscribe() {
 
 				switch message.Type {
 				case "dispose":
-					log.Debug("Receive dispose message.", "msg", rawMessage)
+					log.Debug("Receive dispose message.", "rawMessage", rawMessage)
 
 					msg := message.DisposeMessage()
 					if msg.Client.Connected.Equal(client.Connected) {

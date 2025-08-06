@@ -10,7 +10,7 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	msg := message.EnterMessage()
 
 	if msg.RoomID == "" {
-		log.Warn("RoomID is not set with enter message.", "msg", message.Raw, "client", client)
+		log.Warn("RoomID is not set with enter message.", "rawMessage", message.Raw, "client", client)
 		return false
 	}
 

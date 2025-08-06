@@ -77,7 +77,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			break
 		}
 
-		log.Debug("Receive message", "msg", rawMessage, "client", client)
+		log.Debug("Receive message", "rawMessage", rawMessage, "client", client)
 
 		message, err := model.ParseMessage(rawMessage)
 		if err != nil {
@@ -86,7 +86,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		}
 
 		if !message.IsValid() {
-			log.Warn("Invalid message format.", "msg", rawMessage, "client", client)
+			log.Warn("Invalid message format.", "rawMessage", rawMessage, "client", client)
 			continue
 		}
 

@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -35,7 +34,7 @@ func Logging(next http.Handler) http.Handler {
 		remoteAddr := util.RemoteAddr(r)
 		userAgent := r.Header.Get("User-Agent")
 
-		logHttpRequest(r.Method, ww.statusCode, ww.size, r.RequestURI, remoteAddr, userAgent, requested)
+		logHttpRequest(r, ww.statusCode, ww.size, remoteAddr, userAgent, requested)
 
 		if recordAccessLog {
 			err := pubsub.Publish(accessLogTopicID, &AccessLog{
@@ -54,27 +53,39 @@ func Logging(next http.Handler) http.Handler {
 	})
 }
 
-func logHttpRequest(requestMethod string, statusCode, responseSize int, requestURI, remoteAddr, userAgent string, requested time.Time) {
-	latency := time.Since(requested).String()
+func logHttpRequest(r *http.Request, statusCode, responseSize int, remoteAddr, userAgent string, requested time.Time) {
+	duration := time.Since(requested)
+
+	milliseconds := duration.Nanoseconds() / 1e6
+	latency := fmt.Sprintf("%fs", float64(milliseconds)/1000)
+
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
 
 	if os.Getenv("GCP_LOGGING") == "1" {
 		httpRequest := map[string]interface{}{
-			"severity": "INFO",
-			"httpRequest": map[string]interface{}{
-				"requestMethod": requestMethod,
-				"requestUrl":    requestURI,
-				"status":        statusCode,
-				"responseSize":  fmt.Sprintf("%d", responseSize),
-				"userAgent":     userAgent,
-				"remoteIp":      remoteAddr,
-				"latency":       latency,
-			},
+			"requestMethod":                  r.Method,
+			"requestUrl":                     fmt.Sprintf("%s://%s%s", scheme, r.Host, r.RequestURI),
+			"requestSize":                    "0",
+			"status":                         statusCode,
+			"responseSize":                   fmt.Sprintf("%d", responseSize),
+			"userAgent":                      userAgent,
+			"remoteIp":                       remoteAddr,
+			"serverIp":                       "127.0.0.1",
+			"latency":                        latency,
+			"referer":                        r.Referer(),
+			"cacheLookup":                    false,
+			"cacheHit":                       false,
+			"cacheValidatedWithOriginServer": false,
+			"cacheFillBytes":                 "0",
+			"protocol":                       "HTTP/1.1",
 		}
 
-		bytes, _ := json.Marshal(httpRequest)
-		fmt.Fprintln(os.Stdout, string(bytes))
+		log.Info(fmt.Sprintf("%s %s %d", r.Method, r.RequestURI, statusCode), "httpRequest", httpRequest)
 	} else {
-		log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", requestMethod, statusCode, responseSize, latency, requestURI, remoteAddr, userAgent))
+		log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", r.Method, statusCode, responseSize, latency, r.RequestURI, remoteAddr, userAgent))
 	}
 }
 

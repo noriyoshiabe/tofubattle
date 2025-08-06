@@ -8,10 +8,10 @@ import (
 )
 
 func (h *wsHandler) SendMessage(client *model.Client, msg string) {
-	log.Debug("Send message", "msg", msg, "client", client)
+	log.Debug("Send message", "rawMessage", msg, "client", client)
 
 	err := websocket.Message.Send(client.Conn, msg)
 	if err != nil {
-		log.Error("websocket.Message.Send() failed.", "to", client.ID, "err", err, "msg", msg)
+		log.Error("websocket.Message.Send() failed.", "to", client.ID, "err", err, "rawMessage", msg)
 	}
 }

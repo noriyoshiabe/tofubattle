@@ -7,14 +7,14 @@ import (
 
 func (h *wsHandler) Relay(client *model.Client, message *model.Message) bool {
 	if client.RoomID == "" {
-		log.Warn("Invalid relay message before enter room.", "msg", message.Raw, "client", client)
+		log.Warn("Invalid relay message before enter room.", "rawMessage", message.Raw, "client", client)
 		return false
 	}
 
 	msg := message.RelayMessage()
 
 	if client.RoomID != msg.RoomID {
-		log.Warn("Invalid relay message for differnt room that client not blongs to.", "msg", message.Raw, "client", client)
+		log.Warn("Invalid relay message for differnt room that client not blongs to.", "rawMessage", message.Raw, "client", client)
 		return false
 	}
 
@@ -22,7 +22,7 @@ func (h *wsHandler) Relay(client *model.Client, message *model.Message) bool {
 	h.TraceStoreError(err)
 
 	if room == nil {
-		log.Warn("Room to relay message does not exist.", "msg", message.Raw, "client", client)
+		log.Warn("Room to relay message does not exist.", "rawMessage", message.Raw, "client", client)
 		return false
 	}
 

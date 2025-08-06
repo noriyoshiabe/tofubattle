@@ -11,7 +11,7 @@ func (h *wsHandler) Match(client *model.Client, message *model.Message) bool {
 	msg := message.MatchMessage()
 
 	if msg.StageID == "" {
-		log.Warn("StageID is not set with match message.", "msg", message.Raw, "client", client)
+		log.Warn("StageID is not set with match message.", "rawMessage", message.Raw, "client", client)
 		return false
 	}
 
