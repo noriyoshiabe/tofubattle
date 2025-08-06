@@ -19,3 +19,17 @@ locals {
     "roles/monitoring.metricWriter",
   ]
 }
+
+resource "google_project_iam_member" "redis" {
+  project = google_service_account.redis.project
+  count   = length(local.redis_roles)
+  role    = element(local.redis_roles, count.index)
+  member  = "serviceAccount:${google_service_account.redis.email}"
+}
+
+locals {
+  redis_roles = [
+    "roles/logging.logWriter",
+    "roles/monitoring.metricWriter",
+  ]
+}
