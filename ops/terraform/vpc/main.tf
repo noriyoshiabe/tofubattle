@@ -43,3 +43,15 @@ resource "google_compute_firewall" "internal" {
 
   source_ranges = ["10.0.0.0/9"]
 }
+
+resource "google_compute_firewall" "stun" {
+  name    = "${var.prefix}-allow-stun"
+  network = google_compute_network.vpc.name
+
+  allow {
+    protocol = "udp"
+    ports    = ["3478"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+}
