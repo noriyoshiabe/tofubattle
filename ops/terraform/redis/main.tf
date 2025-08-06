@@ -8,7 +8,7 @@ resource "google_compute_instance" "redis" {
     }
   }
 
-  metadata_startup_script = "sudo apt install redis-server -y"
+  metadata_startup_script = file("${path.module}/startup.sh")
 
   network_interface {
     subnetwork = var.subnet.name
