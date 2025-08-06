@@ -45,5 +45,6 @@ module "pubsub" {
 module "artifact_registry" {
   source = "./artifact_registry"
 
-  repository_id = local.prefix
+  repository_id   = local.prefix
+  service_account = module.service_account.web
 }
