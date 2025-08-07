@@ -27,8 +27,8 @@ func (h *wsHandler) Subscribe() {
 						log.Debug("Connected timestamp matches to local client. Then dispose.", "localClient", client)
 
 						client.Disconnected = true
-						client.Disposed = true
 						client.Conn.Close()
+						h.OnDisconnected(client)
 						h.DeleteLocalClient(client)
 					}
 

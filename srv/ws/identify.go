@@ -43,7 +43,6 @@ func (h *wsHandler) Identify(client *model.Client) error {
 				log.Debug("Local client exists. Dispose.", "localClient", localClient)
 
 				localClient.Disconnected = true
-				localClient.Disposed = true
 				localClient.Conn.Close()
 				h.DeleteLocalClient(localClient)
 			} else {

@@ -64,7 +64,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				}
 			}
 
-			if !client.Disposed {
+			if !client.Disconnected {
 				h.OnDisconnected(client)
 				h.DeleteLocalClient(client)
 			}

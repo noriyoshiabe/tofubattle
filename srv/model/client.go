@@ -24,7 +24,6 @@ type Client struct {
 	}
 
 	Disconnected bool `json:"-"`
-	Disposed     bool `json:"-"`
 }
 
 type UserInfo struct {
