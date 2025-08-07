@@ -54,7 +54,7 @@ func (h *wsHandler) leave(client *model.Client) bool {
 		}
 	}
 
-	h.SessionLog(SessionEventLeave, client, room)
+	log.Info("Client left room.", "client", client, "room", room)
 
 	return true
 }

@@ -26,22 +26,6 @@ module "storage" {
   location = var.storage_location
 }
 
-module "bigquery" {
-  source = "./bigquery"
-
-  env      = var.env
-  location = var.bigquery_location
-}
-
-module "pubsub" {
-  source = "./pubsub"
-
-  prefix            = local.prefix
-  access_log_table  = module.bigquery.access_log_table
-  session_log_table = module.bigquery.session_log_table
-  service_account   = module.service_account.web
-}
-
 module "artifact_registry" {
   source = "./artifact_registry"
 

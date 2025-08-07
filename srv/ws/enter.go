@@ -78,7 +78,7 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	res := model.RoomResponse(room, roomClients)
 	h.SendMessage(client, res)
 
-	h.SessionLog(SessionEventEnter, client, room)
+	log.Info("Client enter room.", "client", client, "room", room)
 
 	return true
 }

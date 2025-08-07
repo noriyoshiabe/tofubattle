@@ -44,7 +44,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 
 	client := model.NewClient(conn)
 
-	log.Info("New connection created.", "client", client)
+	log.Debug("New client created.", "client", client)
 
 	err := h.Identify(client)
 	if err != nil {
@@ -52,17 +52,13 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		return
 	}
 
-	log.Info("Client identified.", "client", client)
-
-	h.SessionLog(SessionEventConnect, client, nil)
+	log.Info("New connection created.", "client", client)
 
 	for {
 		var rawMessage string
 		err := websocket.Message.Receive(client.Conn, &rawMessage)
 		if err != nil {
-			if err.Error() == "EOF" {
-				log.Info("Disconnected.", "client", client)
-			} else {
+			if err.Error() != "EOF" {
 				if !client.Disconnected {
 					log.Warn("websocket.Message.Receive() failed in Recive loop.", "err", err, "client", client)
 				}
@@ -73,7 +69,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				h.DeleteLocalClient(client)
 			}
 
-			h.SessionLog(SessionEventDisconnect, client, nil)
+			log.Info("Disconnected.", "client", client)
 			break
 		}
 
