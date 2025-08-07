@@ -15,8 +15,8 @@ resource "google_project_iam_member" "web" {
 
 locals {
   web_roles = [
-    #"roles/logging.logWriter",
-    #"roles/monitoring.metricWriter",
+    "roles/logging.logWriter",
+    "roles/monitoring.metricWriter",
   ]
 }
 
@@ -29,7 +29,7 @@ resource "google_project_iam_member" "redis" {
 
 locals {
   redis_roles = [
-    #"roles/logging.logWriter",
-    #"roles/monitoring.metricWriter",
+    "roles/logging.logWriter",
+    "roles/monitoring.metricWriter",
   ]
 }
