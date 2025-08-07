@@ -21,14 +21,8 @@ module "redis" {
 module "storage" {
   source = "./storage"
 
-  prefix   = local.prefix
-  project  = var.project
-  location = var.storage_location
-}
-
-module "artifact_registry" {
-  source = "./artifact_registry"
-
-  repository_id   = local.prefix
+  prefix          = local.prefix
+  project         = var.project
+  location        = var.storage_location
   service_account = module.service_account.web
 }
