@@ -23,7 +23,7 @@ func init() {
 	if os.Getenv("GCP_LOGGING") == "1" {
 		client, _ := logging.NewClient(context.Background(), logging.DetectProjectID)
 		if client != nil {
-			gcpLogger = client.Logger("tofu-web")
+			gcpLogger = client.Logger("tofu-web", logging.CommonLabels(map[string]string{"role": "web"}))
 		}
 	}
 
