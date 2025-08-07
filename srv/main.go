@@ -31,9 +31,9 @@ func main() {
 	mux.Handle("/api/", api.Handler(s))
 	mux.Handle("/admin/", admin.Handler(s))
 
-	srv := middleware.Logging(mux)
+	srv := middleware.PanicHTTP(mux)
+	srv = middleware.Logging(srv)
 	srv = middleware.GZip(srv)
-	srv = middleware.PanicHTTP(srv)
 
 	wsSrv := ws.Handler(s)
 	wsSrv = middleware.PanicWS(wsSrv)

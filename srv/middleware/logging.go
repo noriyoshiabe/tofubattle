@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"fmt"
 	"net/http"
 	"os"
 	"time"
@@ -32,9 +31,7 @@ func Logging(next http.Handler) http.Handler {
 		next.ServeHTTP(ww, r)
 
 		remoteAddr := util.RemoteAddr(r)
-		userAgent := r.Header.Get("User-Agent")
-
-		logHttpRequest(r, ww.statusCode, ww.size, remoteAddr, userAgent, requested)
+		log.HTTP(r, ww.statusCode, ww.size, remoteAddr, requested)
 
 		if recordAccessLog {
 			err := pubsub.Publish(accessLogTopicID, &AccessLog{
@@ -43,7 +40,7 @@ func Logging(next http.Handler) http.Handler {
 				StatusCode: ww.statusCode,
 				RequestURI: r.RequestURI,
 				IPAddress:  remoteAddr,
-				UserAgent:  userAgent,
+				UserAgent:  r.Header.Get("User-Agent"),
 			})
 
 			if err != nil {
@@ -51,18 +48,6 @@ func Logging(next http.Handler) http.Handler {
 			}
 		}
 	})
-}
-
-func logHttpRequest(r *http.Request, statusCode, responseSize int, remoteAddr, userAgent string, requested time.Time) {
-	latency := time.Since(requested).String()
-
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
-	url := fmt.Sprintf("%s://%s%s", scheme, r.Host, r.RequestURI)
-
-	log.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", r.Method, statusCode, responseSize, latency, url, remoteAddr, userAgent))
 }
 
 type responseWriterWrapper struct {

@@ -1,11 +1,18 @@
 package log
 
 import (
+	"context"
+	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
+	"time"
+
+	"cloud.google.com/go/logging"
 )
 
 var logger *slog.Logger
+var gcpLogger *logging.Logger
 
 func init() {
 	level := slog.LevelInfo
@@ -14,30 +21,13 @@ func init() {
 	}
 
 	if os.Getenv("GCP_LOGGING") == "1" {
-		logger = slog.New(
-			slog.NewJSONHandler(
-				os.Stdout, &slog.HandlerOptions{
-					Level: level,
-					ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
-						switch {
-						case attr.Key == slog.MessageKey:
-							return slog.String("message", attr.Value.String())
-						case attr.Key == slog.LevelKey:
-							if attr.Value.String() == slog.LevelWarn.String() {
-								return slog.String("severity", "WARNING")
-							} else {
-								return slog.String("severity", attr.Value.String())
-							}
-						}
-						return attr
-					},
-				},
-			),
-		)
-	} else {
-		logger = slog.Default()
-		slog.SetLogLoggerLevel(level)
+		client, _ := logging.NewClient(context.Background(), logging.DetectProjectID)
+		if client != nil {
+			gcpLogger = client.Logger("tofu-web")
+		}
 	}
+
+	logger = slog.New(NewHandler(level))
 }
 
 func Debug(msg string, args ...any) {
@@ -54,4 +44,43 @@ func Warn(msg string, args ...any) {
 
 func Error(msg string, args ...any) {
 	logger.Error(msg, args...)
+}
+
+func HTTP(r *http.Request, statusCode int, responseSize int, remoteAddr string, requested time.Time) {
+	latency := time.Since(requested)
+
+	if gcpLogger == nil {
+		scheme := "http"
+		if r.TLS != nil {
+			scheme = "https"
+		}
+		url := fmt.Sprintf("%s://%s%s", scheme, r.Host, r.RequestURI)
+
+		userAgent := r.Header.Get("User-Agent")
+
+		logger.Info(fmt.Sprintf("%s %d %d B %s %s %s %s", r.Method, statusCode, responseSize, latency.String(), url, remoteAddr, userAgent))
+	} else {
+		httpRequest := &logging.HTTPRequest{
+			Request:      r,
+			Status:       statusCode,
+			ResponseSize: int64(responseSize),
+			Latency:      latency,
+			RemoteIP:     remoteAddr,
+		}
+
+		var severity string
+		if 500 <= statusCode {
+			severity = "ERROR"
+		} else if 400 <= statusCode {
+			severity = "WARNING"
+		} else {
+			severity = "INFO"
+		}
+
+		gcpLogger.Log(logging.Entry{
+			Timestamp:   requested,
+			Severity:    logging.ParseSeverity(severity),
+			HTTPRequest: httpRequest,
+		})
+	}
 }

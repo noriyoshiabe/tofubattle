@@ -1,0 +1,7 @@
+logging:
+  receivers: {}
+  processors: {}
+  service:
+    pipelines:
+      default_pipeline:
+        receivers: []

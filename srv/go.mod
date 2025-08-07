@@ -3,6 +3,7 @@ module tofu
 go 1.24
 
 require (
+	cloud.google.com/go/logging v1.13.0
 	cloud.google.com/go/pubsub v1.50.0
 	github.com/redis/go-redis/v9 v9.11.0
 	golang.org/x/net v0.42.0
@@ -14,6 +15,7 @@ require (
 	cloud.google.com/go/auth/oauth2adapt v0.2.8 // indirect
 	cloud.google.com/go/compute/metadata v0.7.0 // indirect
 	cloud.google.com/go/iam v1.5.2 // indirect
+	cloud.google.com/go/longrunning v0.6.7 // indirect
 	cloud.google.com/go/pubsub/v2 v2.0.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f // indirect
