@@ -24,7 +24,7 @@ module "storage" {
   prefix          = local.prefix
   project         = var.project
   location        = var.storage_location
-  service_account = module.service_account.web
+  service_account = module.service_account.backend
 }
 
 module "bigquery" {
@@ -39,5 +39,5 @@ module "pubsub" {
 
   prefix            = local.prefix
   session_log_table = module.bigquery.session_log_table
-  service_account   = module.service_account.web
+  service_account   = module.service_account.backend
 }

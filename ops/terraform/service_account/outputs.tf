@@ -1,5 +1,5 @@
-output "web" {
-  value = google_service_account.web
+output "backend" {
+  value = google_service_account.backend
 }
 
 output "redis" {
