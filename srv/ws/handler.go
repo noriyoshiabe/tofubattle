@@ -52,7 +52,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 		return
 	}
 
-	log.Info("New connection created.", "client", client)
+	log.Debug("New connection created.", "client", client)
 	h.SessionLog(SessionEventConnect, client, nil)
 
 	for {
@@ -70,7 +70,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 				h.DeleteLocalClient(client)
 			}
 
-			log.Info("Disconnected.", "client", client)
+			log.Debug("Disconnected.", "client", client)
 			h.SessionLog(SessionEventDisconnect, client, nil)
 			break
 		}

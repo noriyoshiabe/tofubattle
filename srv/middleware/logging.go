@@ -21,6 +21,17 @@ func Logging(next http.Handler) http.Handler {
 	})
 }
 
+func LoggingWS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requested := time.Now()
+
+		next.ServeHTTP(w, r)
+
+		remoteAddr := util.RemoteAddr(r)
+		log.HTTP(r, -1, -1, remoteAddr, requested)
+	})
+}
+
 type responseWriterWrapper struct {
 	http.ResponseWriter
 	statusCode int

@@ -39,6 +39,7 @@ func main() {
 
 	wsSrv := ws.Handler(s)
 	wsSrv = middleware.PanicWS(wsSrv)
+	wsSrv = middleware.LoggingWS(wsSrv)
 
 	http.Handle("/", srv)
 	http.Handle("/ws", wsSrv)
