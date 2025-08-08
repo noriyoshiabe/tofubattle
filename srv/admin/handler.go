@@ -10,6 +10,8 @@ import (
 type adminHandler struct {
 	middleware.Handler
 	s *store.Store
+
+	inBusy bool
 }
 
 func Handler(s *store.Store) http.Handler {
@@ -20,6 +22,8 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("GET /admin/flushdb", handler.FlushDB)
 	mux.HandleFunc("GET /admin/stat", handler.Stat)
 	mux.HandleFunc("GET /admin/crash", handler.Crash)
+	mux.HandleFunc("GET /admin/busy/start", handler.BusyStart)
+	mux.HandleFunc("GET /admin/busy/stop", handler.BusyStop)
 	mux.HandleFunc("GET /admin/clients", handler.Clients)
 	mux.HandleFunc("GET /admin/match", handler.Match)
 	mux.HandleFunc("GET /admin/match/{stage_id}/rooms", handler.MatchRooms)
