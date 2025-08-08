@@ -26,3 +26,18 @@ module "storage" {
   location        = var.storage_location
   service_account = module.service_account.web
 }
+
+module "bigquery" {
+  source = "./bigquery"
+
+  env      = var.env
+  location = var.bigquery_location
+}
+
+module "pubsub" {
+  source = "./pubsub"
+
+  prefix            = local.prefix
+  session_log_table = module.bigquery.session_log_table
+  service_account   = module.service_account.web
+}

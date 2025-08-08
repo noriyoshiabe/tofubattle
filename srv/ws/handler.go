@@ -53,6 +53,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 	}
 
 	log.Info("New connection created.", "client", client)
+	h.SessionLog(SessionEventConnect, client, nil)
 
 	for {
 		var rawMessage string
@@ -70,6 +71,7 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			}
 
 			log.Info("Disconnected.", "client", client)
+			h.SessionLog(SessionEventDisconnect, client, nil)
 			break
 		}
 
