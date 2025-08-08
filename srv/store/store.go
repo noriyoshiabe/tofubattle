@@ -13,10 +13,11 @@ type Store struct {
 	rdb *redis.Client
 	ctx context.Context
 
-	Client *ClientStore
-	Match  *MatchStore
-	Room   *RoomStore
-	Config *ConfigStore
+	Client      *ClientStore
+	Match       *MatchStore
+	Room        *RoomStore
+	Config      *ConfigStore
+	Maintenance *MaintenanceStore
 }
 
 var BreakIteration = errors.New("BreakIteration")
@@ -37,6 +38,7 @@ func NewStore() *Store {
 	s.Match = &MatchStore{s}
 	s.Room = &RoomStore{s}
 	s.Config = &ConfigStore{s}
+	s.Maintenance = &MaintenanceStore{s}
 
 	return s
 }
