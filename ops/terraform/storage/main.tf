@@ -23,6 +23,13 @@ resource "google_storage_bucket" "deploy" {
 resource "google_storage_bucket_iam_member" "deploy_access" {
   bucket = google_storage_bucket.deploy.name
   role   = "roles/storage.objectViewer"
-  member = "serviceAccount:${var.service_account.email}"
+  count  = length(local.members)
+  member = element(local.members, count.index)
 }
 
+locals {
+  members = [
+    "serviceAccount:${var.service_account.app.email}",
+    "serviceAccount:${var.service_account.stun.email}",
+  ]
+}

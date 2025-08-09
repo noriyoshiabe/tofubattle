@@ -1,34 +1,38 @@
-resource "google_service_account" "backend" {
-  account_id = "tofu-backend"
+resource "google_service_account" "app" {
+  account_id = "tofu-app"
 }
 
 resource "google_service_account" "redis" {
   account_id = "tofu-redis"
 }
 
-resource "google_project_iam_member" "backend" {
-  project = google_service_account.backend.project
-  count   = length(local.web_roles)
-  role    = element(local.web_roles, count.index)
-  member  = "serviceAccount:${google_service_account.backend.email}"
+resource "google_service_account" "stun" {
+  account_id = "tofu-stun"
 }
 
-locals {
-  web_roles = [
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-  ]
+resource "google_project_iam_member" "app" {
+  project = google_service_account.app.project
+  count   = length(local.common_roles)
+  role    = element(local.common_roles, count.index)
+  member  = "serviceAccount:${google_service_account.app.email}"
 }
 
 resource "google_project_iam_member" "redis" {
   project = google_service_account.redis.project
-  count   = length(local.redis_roles)
-  role    = element(local.redis_roles, count.index)
+  count   = length(local.common_roles)
+  role    = element(local.common_roles, count.index)
   member  = "serviceAccount:${google_service_account.redis.email}"
 }
 
+resource "google_project_iam_member" "stun" {
+  project = google_service_account.stun.project
+  count   = length(local.common_roles)
+  role    = element(local.common_roles, count.index)
+  member  = "serviceAccount:${google_service_account.stun.email}"
+}
+
 locals {
-  redis_roles = [
+  common_roles = [
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
   ]

@@ -40,7 +40,7 @@ resource "google_pubsub_subscription" "session_log_dead_letter" {
 resource "google_pubsub_topic_iam_member" "session_log" {
   topic  = google_pubsub_topic.session_log.name
   role   = "roles/pubsub.publisher"
-  member = "serviceAccount:${var.service_account.email}"
+  member = "serviceAccount:${var.service_account.app.email}"
 }
 
 resource "google_project_iam_member" "pubsub_service_account_publisher" {

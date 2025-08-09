@@ -17,7 +17,7 @@ resource "google_compute_instance" "redis" {
   }
 
   service_account {
-    email  = var.service_account.email
+    email  = var.service_account.redis.email
     scopes = ["cloud-platform"]
   }
 }

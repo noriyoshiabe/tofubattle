@@ -21,7 +21,7 @@ module "redis" {
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
-  service_account = module.service_account.redis
+  service_account = module.service_account
   machine_type    = var.redis_machine_type
 }
 
@@ -30,7 +30,7 @@ module "stun" {
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
-  service_account = module.service_account.backend
+  service_account = module.service_account
   machine_type    = var.stun_machine_type
   bucket          = module.storage.deploy
   address         = module.ip.address
@@ -42,7 +42,7 @@ module "storage" {
   prefix          = local.prefix
   project         = var.project
   location        = var.storage_location
-  service_account = module.service_account.backend
+  service_account = module.service_account
 }
 
 module "bigquery" {
@@ -57,5 +57,5 @@ module "pubsub" {
 
   prefix            = local.prefix
   session_log_table = module.bigquery.session_log_table
-  service_account   = module.service_account.backend
+  service_account   = module.service_account
 }
