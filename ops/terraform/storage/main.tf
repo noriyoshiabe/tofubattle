@@ -6,6 +6,8 @@ resource "google_storage_bucket" "frontend" {
     main_page_suffix = "index.html"
     not_found_page   = "index.html"
   }
+
+  uniform_bucket_level_access = true
 }
 
 resource "google_storage_bucket_iam_member" "public_access_member" {
@@ -17,6 +19,8 @@ resource "google_storage_bucket_iam_member" "public_access_member" {
 resource "google_storage_bucket" "deploy" {
   name     = "${var.project}_${var.prefix}-deploy"
   location = var.location
+
+  uniform_bucket_level_access = true
 }
 
 
