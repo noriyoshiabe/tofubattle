@@ -18,6 +18,8 @@ resource "google_compute_instance" "stun01" {
     }
   }
 
+  tags = ["stun-server"]
+
   service_account {
     email  = var.service_account.stun.email
     scopes = ["cloud-platform"]

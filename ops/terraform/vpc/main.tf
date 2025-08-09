@@ -44,6 +44,19 @@ resource "google_compute_firewall" "internal" {
   source_ranges = ["10.0.0.0/9"]
 }
 
+resource "google_compute_firewall" "http" {
+  name    = "${var.prefix}-allow-http"
+  network = google_compute_network.vpc.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["80"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["http-server"]
+}
+
 resource "google_compute_firewall" "stun" {
   name    = "${var.prefix}-allow-stun"
   network = google_compute_network.vpc.name
@@ -54,4 +67,5 @@ resource "google_compute_firewall" "stun" {
   }
 
   source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["stun-server"]
 }

@@ -16,6 +16,16 @@ module "service_account" {
   source = "./service_account"
 }
 
+module "app" {
+  source = "./app"
+
+  prefix          = local.prefix
+  subnet          = module.vpc.subnet
+  service_account = module.service_account
+  machine_type    = var.app_machine_type
+  bucket          = module.storage.deploy
+}
+
 module "redis" {
   source = "./redis"
 
