@@ -4,6 +4,7 @@ set -e
 
 ssh $IP "sudo apt install rsync -y"
 ssh $IP "sudo mkdir -p /var/tofu && sudo chown $USER:$USER /var/tofu"
+ssh $IP "sudo mkdir -p /var/tofu/public && sudo chown $USER:$USER /var/tofu/public"
 
 (
   cd `dirname $0`

@@ -2,8 +2,8 @@
 
 set -e
 
-ssh $IP "sudo mkdir -p /var/tofu && sudo chown $USER:$USER /var/tofu"
-ssh $IP "touch /var/tofu/env"
+ssh $IP "sudo mkdir -p /var/tofu/app && sudo chown $USER:$USER /var/tofu/app"
+ssh $IP "touch /var/tofu/app/env"
 
 (
   cd `dirname $0`

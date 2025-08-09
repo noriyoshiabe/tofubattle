@@ -3,7 +3,7 @@ Description=Tofu application server daemon
 After=network.target
 
 [Service]
-EnvironmentFile=/var/tofu/env
-WorkingDirectory=/var/tofu
-ExecStart=/var/tofu/server
+EnvironmentFile=/var/tofu/app/env
+WorkingDirectory=/var/tofu/app
+ExecStart=/var/tofu/app/server
 Restart=always
