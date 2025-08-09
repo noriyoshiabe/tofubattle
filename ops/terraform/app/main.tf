@@ -26,7 +26,7 @@ resource "google_compute_instance_template" "app" {
   }
 }
 
-resource "google_compute_instance_group_manager" "app" {
+resource "google_compute_region_instance_group_manager" "app" {
   name = "${var.prefix}-app"
 
   base_instance_name = "${var.prefix}-app"
