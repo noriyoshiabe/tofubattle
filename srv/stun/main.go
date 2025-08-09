@@ -1,37 +1,30 @@
-package stun
+package main
 
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/hex"
+	"fmt"
+	"log"
 	"net"
 	"os"
-
-	"tofu/middleware/log"
+	"strings"
 )
 
 var (
-	MessageTypeBindingRequest  = []byte{0x00, 0x01}
-	MessageTypeBindingResponse = []byte{0x01, 0x01}
-
-	MagicCookie                  = []byte{0x21, 0x12, 0xA4, 0x42}
-	MagicCookieSignificant16bits = 0x2112
-
+	MessageTypeBindingRequest     = []byte{0x00, 0x01}
+	MessageTypeBindingResponse    = []byte{0x01, 0x01}
+	MagicCookie                   = []byte{0x21, 0x12, 0xA4, 0x42}
 	AttributeTypeXorMappedAddress = []byte{0x00, 0x20}
 )
 
 var isDebug = os.Getenv("DEBUG") == "1"
 
-func ListenAndServe() {
-	udpAddr := &net.UDPAddr{
-		IP:   net.ParseIP("0.0.0.0"),
-		Port: 3478,
-	}
+func main() {
+	udpAddr := &net.UDPAddr{IP: net.ParseIP("0.0.0.0"), Port: 3478}
 
 	conn, err := net.ListenUDP("udp", udpAddr)
 	if err != nil {
-		log.Error("net.ListenUDP()", "err", err)
-		os.Exit(1)
+		log.Fatalf("net.ListenUDP() err=%v", err)
 	}
 
 	buf := make([]byte, 1024)
@@ -39,23 +32,26 @@ func ListenAndServe() {
 	for {
 		n, addr, err := conn.ReadFromUDP(buf)
 		if err != nil {
-			log.Error("conn.ReadFromUDP()", "err", err)
-			os.Exit(1)
+			log.Fatalf("conn.ReadFromUDP() err=%v", err)
 		}
 
 		data := buf[:n]
 
 		if isDebug {
-			log.Debug("STUN Request", "from", addr.String(), "data", hex.EncodeToString(data))
+			log.Printf("RX %s %s", addr.String(), toHexString(data))
 		}
 
 		if !bytes.Equal(MessageTypeBindingRequest, data[:2]) {
-			log.Debug("Packet is not binding request", "messageType", data[:2])
+			if isDebug {
+				log.Printf("Packet is not binding request. messageType=%02X%02X", data[0], data[1])
+			}
 			continue
 		}
 
 		if 20 > len(data) {
-			log.Debug("Invalid binding request", "len", len(data))
+			if isDebug {
+				log.Printf("Invalid binding request. len=%v", len(data))
+			}
 			continue
 		}
 
@@ -80,7 +76,7 @@ func ListenAndServe() {
 		attributeLength := []byte{0, byte(4 + len(ip))}
 
 		port := make([]byte, 2)
-		binary.BigEndian.PutUint16(port, uint16(addr.Port^MagicCookieSignificant16bits))
+		binary.BigEndian.PutUint16(port, uint16(addr.Port))
 
 		res := bytes.Join([][]byte{
 			MessageTypeBindingResponse,
@@ -90,12 +86,12 @@ func ListenAndServe() {
 			AttributeTypeXorMappedAddress,
 			attributeLength,
 			family,
-			port,
+			xorBytes(port, xorValue),
 			xorBytes(ip, xorValue),
 		}, nil)
 
 		if isDebug {
-			log.Debug("STUN Response", "to", addr.String(), "res", hex.EncodeToString(res))
+			log.Printf("TX %s %s", addr.String(), toHexString(res))
 		}
 
 		conn.WriteTo(res, addr)
@@ -110,4 +106,14 @@ func xorBytes(a, b []byte) []byte {
 	}
 
 	return result
+}
+
+func toHexString(bytes []byte) string {
+	hexes := make([]string, 0, len(bytes))
+
+	for _, b := range bytes {
+		hexes = append(hexes, fmt.Sprintf("%02X", b))
+	}
+
+	return strings.Join(hexes, " ")
 }

@@ -10,5 +10,5 @@ set -e
   scp srv/server $IP:/tmp/server
   ssh $IP "mv /tmp/server /var/tofu/server"
 
-  ssh $IP "sudo systemctl restart tofu-web.service"
+  ssh $IP "sudo systemctl restart tofu-app.service"
 )

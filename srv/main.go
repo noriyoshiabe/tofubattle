@@ -11,7 +11,6 @@ import (
 	"tofu/middleware/log"
 	"tofu/static"
 	"tofu/store"
-	"tofu/stun"
 	"tofu/ws"
 )
 
@@ -43,8 +42,6 @@ func main() {
 
 	http.Handle("/", srv)
 	http.Handle("/ws", wsSrv)
-
-	go stun.ListenAndServe()
 
 	err := http.ListenAndServe(":"+port, nil)
 	if err != nil {

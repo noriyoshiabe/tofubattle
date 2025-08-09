@@ -7,5 +7,5 @@ set -e
 
   (cd srv/ && GOOS=linux GOARCH=386 go build -o server)
 
-  gsutil cp srv/server gs://$BUCKET/server
+  gsutil cp srv/server gs://$BUCKET/app/server
 )

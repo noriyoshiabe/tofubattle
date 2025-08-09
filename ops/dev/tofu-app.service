@@ -1,5 +1,5 @@
 [Unit]
-Description=Tofu webserver daemon
+Description=Tofu application server daemon
 After=network.target
 
 [Service]
