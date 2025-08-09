@@ -2,13 +2,13 @@
 
 set -e
 
-ssh $IP "sudo mkdir -p /var/tofu/app && sudo chown $USER:$USER /var/tofu/app"
-ssh $IP "touch /var/tofu/app/env"
-
 (
-  cd `dirname $0`
+  cd `dirname $0`/../../
 
-  scp tofu-app.service $IP:/tmp/tofu-app.service
+  ssh $IP "sudo mkdir -p /var/tofu/app && sudo chown $USER:$USER /var/tofu/app"
+  ssh $IP "touch /var/tofu/app/env"
+
+  scp ops/shared/tofu-app.service $IP:/tmp/tofu-app.service
   ssh $IP "sudo mv /tmp/tofu-app.service /etc/systemd/system"
   ssh $IP "sudo chown root:root /etc/systemd/system/tofu-app.service"
   ssh $IP "sudo chmod 644 /etc/systemd/system/tofu-app.service"
