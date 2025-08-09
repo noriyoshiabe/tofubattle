@@ -5,6 +5,13 @@ module "vpc" {
   region = var.region
 }
 
+module "ip" {
+  source = "./ip"
+
+  prefix = local.prefix
+  region = var.region
+}
+
 module "service_account" {
   source = "./service_account"
 }
@@ -12,10 +19,21 @@ module "service_account" {
 module "redis" {
   source = "./redis"
 
-  prefix             = local.prefix
-  subnet             = module.vpc.subnet
-  service_account    = module.service_account.redis
-  redis_machine_type = var.redis_machine_type
+  prefix          = local.prefix
+  subnet          = module.vpc.subnet
+  service_account = module.service_account.redis
+  machine_type    = var.redis_machine_type
+}
+
+module "stun" {
+  source = "./stun"
+
+  prefix          = local.prefix
+  subnet          = module.vpc.subnet
+  service_account = module.service_account.backend
+  machine_type    = var.stun_machine_type
+  bucket          = module.storage.deploy
+  address         = module.ip.address
 }
 
 module "storage" {
