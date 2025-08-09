@@ -34,6 +34,7 @@ resource "google_storage_bucket_iam_member" "deploy_access" {
 locals {
   members = [
     "serviceAccount:${var.service_account.app.email}",
+    "serviceAccount:${var.service_account.redis.email}",
     "serviceAccount:${var.service_account.stun.email}",
   ]
 }

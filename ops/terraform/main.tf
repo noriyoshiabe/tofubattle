@@ -33,6 +33,7 @@ module "redis" {
   subnet          = module.vpc.subnet
   service_account = module.service_account
   machine_type    = var.redis_machine_type
+  bucket          = module.storage.deploy
 }
 
 module "stun" {

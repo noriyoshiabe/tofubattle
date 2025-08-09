@@ -8,7 +8,7 @@ resource "google_compute_instance" "redis" {
     }
   }
 
-  metadata_startup_script = file("${path.module}/startup.sh")
+  metadata_startup_script = replace(file("${path.module}/startup.sh"), "{BUCKET}", var.bucket.name)
 
   network_interface {
     subnetwork = var.subnet.name
