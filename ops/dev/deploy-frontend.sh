@@ -5,6 +5,6 @@ set -e
 (
   cd `dirname $0`/../../
 
-  yarn build --mode development
+  yarn build --mode devserver
   rsync -av --delete dist/ $IP:/var/tofu/public
 )
