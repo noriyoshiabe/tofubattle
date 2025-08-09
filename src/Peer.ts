@@ -19,7 +19,7 @@ export default class Peer {
     this.id = id;
     this.server = server;
 
-    this._peer = new RTCPeerConnection({iceServers: [{urls: `stun:${location.hostname}:3478`}]});
+    this._peer = new RTCPeerConnection({iceServers: [{urls: `stun:${import.meta.env.VITE_STUN_ADDRESS}`}]});
     this._peer.onconnectionstatechange = this.onConnectionStateChange.bind(this);
     this._peer.ondatachannel = this.onDataChannel.bind(this);
     this._peer.onicecandidate = this.onIceCandidate.bind(this);
