@@ -12,8 +12,14 @@ module "ip" {
   region = var.region
 }
 
-module "service_account" {
-  source = "./service_account"
+module "lb" {
+  source = "./lb"
+
+  prefix         = local.prefix
+  address        = module.ip.address
+  domain         = var.domain
+  instance_group = module.app.instance_group
+  bucket         = module.storage.frontend
 }
 
 module "app" {
@@ -69,4 +75,8 @@ module "pubsub" {
   prefix            = local.prefix
   session_log_table = module.bigquery.session_log_table
   service_account   = module.service_account
+}
+
+module "service_account" {
+  source = "./service_account"
 }

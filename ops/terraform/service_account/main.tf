@@ -20,8 +20,8 @@ resource "google_project_iam_member" "app" {
 
 resource "google_project_iam_member" "metric_writer" {
   project = data.google_project.project.project_id
-  role   = "roles/monitoring.metricWriter"
-  member = each.key
+  role    = "roles/monitoring.metricWriter"
+  member  = each.key
 
   for_each = toset([
     "serviceAccount:${google_service_account.app.email}",

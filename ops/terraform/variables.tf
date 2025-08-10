@@ -2,6 +2,7 @@ variable "env" {}
 variable "project" {}
 variable "region" {}
 variable "zone" {}
+variable "domain" {}
 variable "app_machine_type" {}
 variable "redis_machine_type" {}
 variable "stun_machine_type" {}
