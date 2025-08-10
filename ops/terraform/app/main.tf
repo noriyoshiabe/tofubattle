@@ -30,7 +30,6 @@ resource "google_compute_instance_group_manager" "app" {
   name = "${var.prefix}-app"
 
   base_instance_name = "${var.prefix}-app"
-  target_size        = var.min_replicas
 
   version {
     instance_template = google_compute_instance_template.app.id
@@ -44,6 +43,13 @@ resource "google_compute_instance_group_manager" "app" {
   named_port {
     name = "http"
     port = 80
+  }
+
+  update_policy {
+    type                  = "PROACTIVE"
+    minimal_action        = "REPLACE"
+    max_surge_fixed       = 2
+    max_unavailable_fixed = 2
   }
 }
 
@@ -69,7 +75,5 @@ resource "google_compute_autoscaler" "default" {
     cpu_utilization {
       target = 0.7
     }
-
-    cooldown_period = 300
   }
 }
