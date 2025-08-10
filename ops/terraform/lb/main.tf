@@ -57,6 +57,7 @@ resource "google_compute_backend_service" "web_app" {
     group = var.instance_group
   }
 
+  timeout_sec   = 600
   health_checks = [google_compute_health_check.web_app.id]
 }
 
