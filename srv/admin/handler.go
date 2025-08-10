@@ -13,7 +13,8 @@ type adminHandler struct {
 	middleware.Handler
 	s *store.Store
 
-	inBusy bool
+	inBusy   bool
+	pressure [][]byte
 
 	statID string
 	stats  []*AdminStat
@@ -42,9 +43,11 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("POST /admin/maintenance", handler.MaintenanceUpdate)
 	mux.HandleFunc("GET /admin/operation/flushdb", handler.OperationFlushDB)
 	mux.HandleFunc("GET /admin/operation/killmyself", handler.OperationKillmyself)
-	mux.HandleFunc("GET /admin/crash", handler.Crash)
-	mux.HandleFunc("GET /admin/busy/start", handler.BusyStart)
-	mux.HandleFunc("GET /admin/busy/stop", handler.BusyStop)
+	mux.HandleFunc("GET /admin/test/crash", handler.TestCrash)
+	mux.HandleFunc("GET /admin/test/busy", handler.TestBusy)
+	mux.HandleFunc("GET /admin/test/busy/cancel", handler.TestBusyCancel)
+	mux.HandleFunc("GET /admin/test/pressure", handler.TestPressure)
+	mux.HandleFunc("GET /admin/test/pressure/cancel", handler.TestPressureCancel)
 
 	go handler.Subscribe()
 
