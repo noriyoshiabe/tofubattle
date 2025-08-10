@@ -17,3 +17,11 @@ func (s *MaintenanceStore) IsMaintenance() (bool, error) {
 	}
 	return isMaintenace == 1, nil
 }
+
+func (s *MaintenanceStore) MaintenanceOn() error {
+	return s.rdb.Set(s.ctx, Maintenance, "1", 0).Err()
+}
+
+func (s *MaintenanceStore) MaintenanceOff() error {
+	return s.rdb.Set(s.ctx, Maintenance, "0", 0).Err()
+}

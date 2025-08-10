@@ -27,13 +27,6 @@ func Handler(s *store.Store) http.Handler {
 	handler := adminHandler{s: s}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /admin/killmyself", handler.Killmyself)
-	mux.HandleFunc("GET /admin/flushdb", handler.FlushDB)
-	mux.HandleFunc("GET /admin/stat/vm", handler.StatVM)
-	mux.HandleFunc("GET /admin/stat/redis", handler.StatRedis)
-	mux.HandleFunc("GET /admin/crash", handler.Crash)
-	mux.HandleFunc("GET /admin/busy/start", handler.BusyStart)
-	mux.HandleFunc("GET /admin/busy/stop", handler.BusyStop)
 	mux.HandleFunc("GET /admin/clients", handler.Clients)
 	mux.HandleFunc("GET /admin/match", handler.Match)
 	mux.HandleFunc("GET /admin/match/{stage_id}/rooms", handler.MatchRooms)
@@ -43,6 +36,15 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("GET /admin/config", handler.ConfigEdit)
 	mux.HandleFunc("POST /admin/config", handler.ConfigUpdate)
 	mux.HandleFunc("POST /admin/config/reset", handler.ConfigReset)
+	mux.HandleFunc("GET /admin/stat/vm", handler.StatVM)
+	mux.HandleFunc("GET /admin/stat/redis", handler.StatRedis)
+	mux.HandleFunc("GET /admin/maintenance", handler.Maintenance)
+	mux.HandleFunc("POST /admin/maintenance", handler.MaintenanceUpdate)
+	mux.HandleFunc("GET /admin/operation/flushdb", handler.OperationFlushDB)
+	mux.HandleFunc("GET /admin/operation/killmyself", handler.OperationKillmyself)
+	mux.HandleFunc("GET /admin/crash", handler.Crash)
+	mux.HandleFunc("GET /admin/busy/start", handler.BusyStart)
+	mux.HandleFunc("GET /admin/busy/stop", handler.BusyStop)
 
 	go handler.Subscribe()
 

@@ -2,6 +2,7 @@ package admin
 
 import (
 	"encoding/json"
+	"os"
 	"time"
 
 	"tofu/middleware/log"
@@ -37,6 +38,9 @@ func (h *adminHandler) Subscribe() {
 					h.stats = append(h.stats, &stat)
 				}
 				h.mu.Unlock()
+
+			case AdminKillmyself:
+				os.Exit(0)
 			}
 		})
 
