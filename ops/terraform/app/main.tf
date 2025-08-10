@@ -30,7 +30,7 @@ resource "google_compute_region_instance_group_manager" "app" {
   name = "${var.prefix}-app"
 
   base_instance_name = "${var.prefix}-app"
-  target_size        = 1
+  target_size        = var.min_replicas
 
   version {
     instance_template = google_compute_instance_template.app.id
@@ -63,8 +63,8 @@ resource "google_compute_autoscaler" "default" {
   target = google_compute_region_instance_group_manager.app.id
 
   autoscaling_policy {
-    min_replicas = 1
-    max_replicas = 3
+    min_replicas = var.min_replicas
+    max_replicas = var.max_replicas
 
     cpu_utilization {
       target = 0.7

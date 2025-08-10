@@ -30,6 +30,8 @@ module "app" {
   service_account = module.service_account
   machine_type    = var.app_machine_type
   bucket          = module.storage.deploy
+  min_replicas    = var.app_min_replicas
+  max_replicas    = var.app_max_replicas
 }
 
 module "redis" {
