@@ -6,13 +6,40 @@ PROJECT_ID=$(gcloud config get-value project)
 INSTANCE_ID=$(curl -s "http://metadata.google.internal/computeMetadata/v1/instance/id" -H "Metadata-Flavor: Google")
 ZONE=$(curl -s "http://metadata.google.internal/computeMetadata/v1/instance/zone" -H "Metadata-Flavor: Google" | cut -d'/' -f4)
 
+VALUES=$(vmstat 1 2 | tail -1 | awk '{print $14, $15}')
+IOWAIT=$(echo $VALUES | awk '{print $1}')
+IDLE=$(echo $VALUES | awk '{print $2}')
+CPU_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", 100 - ($IOWAIT + $IDLE)}")
+
 MEM_TOTAL_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 MEM_AVAILABLE_KB=$(grep MemAvailable /proc/meminfo | awk '{print $2}')
 MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", (($MEM_TOTAL_KB - $MEM_AVAILABLE_KB) / $MEM_TOTAL_KB) * 100}")
 
+TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
 JSON_PAYLOAD=$(cat << EOF_JSON
 {
   "timeSeries": [
+    {
+      "metric": {
+        "type": "custom.googleapis.com/cpu/utilization",
+        "labels": { "unit": "percent" }
+      },
+      "resource": {
+        "type": "gce_instance",
+        "labels": {
+          "project_id": "$PROJECT_ID",
+          "instance_id": "$INSTANCE_ID",
+          "zone": "$ZONE"
+        }
+      },
+      "points": [
+        {
+          "interval": { "endTime": "$TIMESTAMP" },
+          "value": { "doubleValue": "$CPU_UTILIZATION" }
+        }
+      ]
+    },
     {
       "metric": {
         "type": "custom.googleapis.com/memory/utilization",
@@ -28,7 +55,7 @@ JSON_PAYLOAD=$(cat << EOF_JSON
       },
       "points": [
         {
-          "interval": { "endTime": "$(date -u +%Y-%m-%dT%H:%M:%SZ)" },
+          "interval": { "endTime": "$TIMESTAMP" },
           "value": { "doubleValue": "$MEM_UTILIZATION" }
         }
       ]
