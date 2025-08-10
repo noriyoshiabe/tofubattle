@@ -43,18 +43,30 @@ resource "google_compute_url_map" "web" {
         "/ws",
       ]
 
-      service = google_compute_backend_service.app.id
+      service = google_compute_backend_service.web_app.id
     }
   }
 }
 
-resource "google_compute_backend_service" "app" {
+resource "google_compute_backend_service" "web_app" {
   name                  = "${var.prefix}-web-app"
   load_balancing_scheme = "EXTERNAL_MANAGED"
   session_affinity      = "GENERATED_COOKIE"
 
   backend {
     group = var.instance_group
+  }
+
+  health_checks = [google_compute_health_check.web_app.id]
+}
+
+resource "google_compute_health_check" "web_app" {
+  name = "${var.prefix}-web-app"
+
+  unhealthy_threshold = 10
+
+  tcp_health_check {
+    port = 80
   }
 }
 
