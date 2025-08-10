@@ -81,7 +81,7 @@ resource "google_compute_url_map" "http_redirect" {
 }
 
 resource "google_compute_backend_bucket" "frontend" {
-  name = "${var.prefix}-web-frontend"
+  name        = "${var.prefix}-web-frontend"
   bucket_name = var.bucket.name
   enable_cdn  = true
 }

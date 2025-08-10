@@ -80,3 +80,7 @@ module "pubsub" {
 module "service_account" {
   source = "./service_account"
 }
+
+module "monitoring" {
+  source = "./monitoring"
+}

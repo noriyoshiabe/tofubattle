@@ -1,0 +1,105 @@
+resource "google_logging_metric" "gce_instance_error_count" {
+  name   = "custom/gce_instance_error_count"
+  filter = "resource.type=gce_instance AND severity>=ERROR"
+  metric_descriptor {
+    metric_kind = "DELTA"
+    value_type  = "INT64"
+  }
+}
+
+resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
+  combiner     = "OR"
+  display_name = "GCE CPU Utilization"
+
+  alert_strategy {
+    notification_prompts = [
+      "OPENED",
+    ]
+  }
+
+  conditions {
+    display_name = "VM Instance - custom/cpu/utilization"
+
+    condition_threshold {
+      comparison      = "COMPARISON_GT"
+      duration        = "0s"
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/cpu/utilization\""
+      threshold_value = 90
+
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MEAN"
+      }
+
+      trigger {
+        count   = 1
+        percent = 0
+      }
+    }
+  }
+}
+
+resource "google_monitoring_alert_policy" "gce_memory_utilization" {
+  display_name = "GCE Memory Utilization"
+  combiner     = "OR"
+
+  alert_strategy {
+    notification_prompts = [
+      "OPENED",
+    ]
+  }
+
+  conditions {
+    display_name = "VM Instance - custom/memory/utilization"
+
+    condition_threshold {
+      comparison      = "COMPARISON_GT"
+      duration        = "0s"
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/memory/utilization\""
+      threshold_value = 80
+
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MEAN"
+      }
+
+      trigger {
+        count   = 1
+        percent = 0
+      }
+    }
+  }
+}
+
+resource "google_monitoring_alert_policy" "gce_error_log" {
+  display_name = "GCE Error Log"
+  combiner     = "OR"
+
+  alert_strategy {
+    auto_close = "1800s"
+    notification_prompts = [
+      "OPENED",
+    ]
+  }
+
+  conditions {
+    display_name = "VM Instance - logging/user/custom/gce_instance_error_count"
+
+    condition_threshold {
+      comparison      = "COMPARISON_GT"
+      duration        = "0s"
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"logging.googleapis.com/user/custom/gce_instance_error_count\""
+      threshold_value = 0
+
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_DELTA"
+      }
+
+      trigger {
+        count   = 1
+        percent = 0
+      }
+    }
+  }
+}
