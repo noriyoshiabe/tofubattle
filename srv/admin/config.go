@@ -11,9 +11,6 @@ import (
 	"tofu/model"
 )
 
-//go:embed template/layout.html
-var templateLayout string
-
 //go:embed template/config.html
 var templateAdminConfig string
 

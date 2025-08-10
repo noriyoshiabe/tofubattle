@@ -1,0 +1,22 @@
+{{ define "main" }}
+
+{{ range . }}
+<h2>{{- .Hostname }}</h2>
+
+<h3>vmstat</h3>
+<pre>
+{{- .VMStat }}
+</pre>
+
+<h3>/proc/meminfo</h3>
+<pre>
+{{- .MemInfo }}
+</pre>
+
+<h3>df</h3>
+<pre>
+{{- .DF }}
+</pre>
+{{ end }}
+
+{{ end }}

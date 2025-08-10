@@ -18,6 +18,7 @@ type Store struct {
 	Room        *RoomStore
 	Config      *ConfigStore
 	Maintenance *MaintenanceStore
+	Admin       *AdminStore
 }
 
 var BreakIteration = errors.New("BreakIteration")
@@ -39,6 +40,7 @@ func NewStore() *Store {
 	s.Room = &RoomStore{s}
 	s.Config = &ConfigStore{s}
 	s.Maintenance = &MaintenanceStore{s}
+	s.Admin = &AdminStore{s}
 
 	return s
 }
