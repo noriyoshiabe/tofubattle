@@ -32,6 +32,7 @@ module "app" {
   bucket          = module.storage.deploy
   min_replicas    = var.app_min_replicas
   max_replicas    = var.app_max_replicas
+  metric          = module.monitoring.metric
 }
 
 module "redis" {

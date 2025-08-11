@@ -5,3 +5,4 @@ variable "machine_type" {}
 variable "bucket" {}
 variable "min_replicas" {}
 variable "max_replicas" {}
+variable "metric" {}

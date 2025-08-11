@@ -72,8 +72,11 @@ resource "google_compute_autoscaler" "default" {
     min_replicas = var.min_replicas
     max_replicas = var.max_replicas
 
-    cpu_utilization {
-      target = 0.85
+    metric {
+      name   = var.metric.custom_memory.type
+      filter = "resource.type = \"gce_instance\""
+      target = 0.8
+      type   = "GAUGE"
     }
   }
 }
