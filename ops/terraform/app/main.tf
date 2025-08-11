@@ -77,7 +77,7 @@ resource "google_compute_autoscaler" "default" {
     max_replicas = var.max_replicas
 
     cpu_utilization {
-      target = 0.7
+      target = 0.85
     }
   }
 }

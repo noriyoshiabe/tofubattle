@@ -37,7 +37,7 @@ resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
       comparison      = "COMPARISON_GT"
       duration        = "0s"
       filter          = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\""
-      threshold_value = 0.8
+      threshold_value = 0.9
 
       aggregations {
         alignment_period   = "60s"
