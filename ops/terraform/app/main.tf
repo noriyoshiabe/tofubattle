@@ -1,5 +1,5 @@
 resource "google_compute_instance_template" "app" {
-  name_prefix  = "${var.prefix}-app"
+  name_prefix  = "${var.prefix}-app-"
   machine_type = var.machine_type
 
   disk {
@@ -50,10 +50,6 @@ resource "google_compute_instance_group_manager" "app" {
     minimal_action        = "REPLACE"
     max_surge_fixed       = 2
     max_unavailable_fixed = 2
-  }
-
-  lifecycle {
-    ignore_changes = [version["name"]]
   }
 }
 
