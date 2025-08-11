@@ -9,11 +9,11 @@ ZONE=$(curl -s "http://metadata.google.internal/computeMetadata/v1/instance/zone
 VALUES=$(vmstat 1 2 | tail -1 | awk '{print $14, $15}')
 IOWAIT=$(echo $VALUES | awk '{print $1}')
 IDLE=$(echo $VALUES | awk '{print $2}')
-CPU_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", 100 - ($IOWAIT + $IDLE)}")
+CPU_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", (100 - ($IOWAIT + $IDLE)) / 100}")
 
 MEM_TOTAL_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 MEM_AVAILABLE_KB=$(grep MemAvailable /proc/meminfo | awk '{print $2}')
-MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", (($MEM_TOTAL_KB - $MEM_AVAILABLE_KB) / $MEM_TOTAL_KB) * 100}")
+MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", ($MEM_TOTAL_KB - $MEM_AVAILABLE_KB) / $MEM_TOTAL_KB}")
 
 TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -22,8 +22,7 @@ JSON_PAYLOAD=$(cat << EOF_JSON
   "timeSeries": [
     {
       "metric": {
-        "type": "custom.googleapis.com/cpu/utilization",
-        "labels": { "unit": "percent" }
+        "type": "custom.googleapis.com/cpu/utilization"
       },
       "resource": {
         "type": "gce_instance",
@@ -33,6 +32,9 @@ JSON_PAYLOAD=$(cat << EOF_JSON
           "zone": "$ZONE"
         }
       },
+      "metricKind": "GAUGE",
+      "valueType": "DOUBLE",
+      "unit": "10^2.%",
       "points": [
         {
           "interval": { "endTime": "$TIMESTAMP" },
@@ -42,8 +44,7 @@ JSON_PAYLOAD=$(cat << EOF_JSON
     },
     {
       "metric": {
-        "type": "custom.googleapis.com/memory/utilization",
-        "labels": { "unit": "percent" }
+        "type": "custom.googleapis.com/memory/utilization"
       },
       "resource": {
         "type": "gce_instance",
@@ -53,6 +54,9 @@ JSON_PAYLOAD=$(cat << EOF_JSON
           "zone": "$ZONE"
         }
       },
+      "metricKind": "GAUGE",
+      "valueType": "DOUBLE",
+      "unit": "10^2.%",
       "points": [
         {
           "interval": { "endTime": "$TIMESTAMP" },
