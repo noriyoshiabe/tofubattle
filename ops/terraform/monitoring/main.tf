@@ -7,6 +7,18 @@ resource "google_logging_metric" "gce_instance_error_count" {
   }
 }
 
+resource "google_monitoring_metric_descriptor" "custom_memory" {
+  type        = "custom.googleapis.com/memory/utilization"
+  metric_kind = "GAUGE"
+  unit        = "10^2.%"
+  value_type  = "DOUBLE"
+
+  metadata {
+    sample_period = "60s"
+    ingest_delay  = "30s"
+  }
+}
+
 resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
   combiner     = "OR"
   display_name = "GCE CPU Utilization"
@@ -18,13 +30,13 @@ resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
   }
 
   conditions {
-    display_name = "VM Instance - custom/cpu/utilization"
+    display_name = "VM Instance - compute/instance/cpu/utilization"
 
     condition_threshold {
       comparison      = "COMPARISON_GT"
       duration        = "0s"
-      filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/cpu/utilization\""
-      threshold_value = 90
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\""
+      threshold_value = 0.8
 
       aggregations {
         alignment_period   = "60s"
@@ -56,7 +68,7 @@ resource "google_monitoring_alert_policy" "gce_memory_utilization" {
       comparison      = "COMPARISON_GT"
       duration        = "0s"
       filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/memory/utilization\""
-      threshold_value = 80
+      threshold_value = 0.8
 
       aggregations {
         alignment_period   = "60s"
