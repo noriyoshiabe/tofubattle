@@ -109,6 +109,9 @@ func (h *wsHandler) Connection(conn *websocket.Conn) {
 			"match": {
 				h.Match,
 			},
+			"ping": {
+				h.Ping,
+			},
 			"*": {
 				h.Relay,
 			},

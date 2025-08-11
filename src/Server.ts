@@ -7,6 +7,7 @@ import Config from "./Config";
 import Session from "./Session";
 
 const RECONNECT_INTERVAL = 5000;
+const PING_INTERVAL = 30000;
 
 export type Client = {
   id: string;
@@ -74,6 +75,7 @@ export default class Server implements PeerObserver, SettingObserver {
   _socket: WebSocket | null = null;
   _state: "disconnected" | "connecting" | "connected" = "disconnected";
   _reconnect: number | null = null;
+  _ping: number | null = null;
   _peers: Record<string, Peer | undefined> = {};
   _observers: Array<ServerObserver> = [];
 
@@ -118,6 +120,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.disposeSocket();
     this.stopReconnect();
+    this.stopPing();
 
     this.socket.onopen = this.onWebSocketOpen.bind(this);
     this.socket.onmessage = this.onWebSocketMessage.bind(this);
@@ -128,6 +131,10 @@ export default class Server implements PeerObserver, SettingObserver {
     this.startReconnect();
   }
 
+  ping() {
+    this.send({ type: "ping" });
+  }
+
   disconnect() {
     this.debugLog("disconnect.");
 
@@ -135,6 +142,7 @@ export default class Server implements PeerObserver, SettingObserver {
     this._state = "disconnected";
 
     this.stopReconnect();
+    this.stopPing();
   }
 
   disconnectPeers() {
@@ -213,6 +221,19 @@ export default class Server implements PeerObserver, SettingObserver {
     }
   }
 
+  private startPing() {
+    this.stopPing();
+
+    this._ping = setInterval(this.ping.bind(this), PING_INTERVAL);
+  }
+
+  private stopPing() {
+    if (this._ping) {
+      clearInterval(this._ping);
+      this._ping = null;
+    }
+  }
+
   private onWebSocketOpen(e: Event) {
     this.debugLog("onWebSocketOpen.", e);
 
@@ -224,12 +245,15 @@ export default class Server implements PeerObserver, SettingObserver {
     this.send({ type: "config" });
 
     this._observers.forEach((o) => o.onServerConnected?.(this));
+
+    this.startPing();
   }
 
   private onWebSocketClose(e: Event) {
     this.debugLog("onWebSocketClose. ", e);
 
     this.disposeSocket();
+    this.stopPing();
 
     if (this._state == "connected") {
       setTimeout(() => this.connect(), RECONNECT_INTERVAL);
@@ -339,6 +363,9 @@ export default class Server implements PeerObserver, SettingObserver {
       break;
     case "forbidden":
       this._observers.forEach((o) => o.onServerForbiddenResponse?.(this));
+      break;
+    case "pong":
+      this.debugLog("Receive pong.");
       break;
     }
 

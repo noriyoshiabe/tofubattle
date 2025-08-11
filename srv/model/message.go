@@ -220,6 +220,13 @@ func ForbiddenResponse() string {
 	return string(data)
 }
 
+func PingResponse() string {
+	res := make(map[string]interface{})
+	res["type"] = "pong"
+	data, _ := json.Marshal(&res)
+	return string(data)
+}
+
 func DisposeMessageToOtherServer(client *Client) string {
 	res := make(map[string]interface{})
 	res["type"] = "dispose"
