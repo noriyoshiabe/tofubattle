@@ -44,9 +44,14 @@ func (h *wsHandler) Identify(client *model.Client) error {
 
 				localClient.Disconnected = true
 				localClient.Conn.Close()
+				h.OnDisconnected(localClient)
 				h.DeleteLocalClient(localClient)
 			} else {
 				log.Debug("Local client does not exist. Publish dispose message.", "client", client)
+
+				// In advance clear client infomation from Redis.
+				// Other server disposes only local connection.
+				h.OnDisconnected(client)
 
 				err = h.s.Client.PublishMessage(client.ID, model.DisposeMessageToOtherServer(client))
 				h.TraceStoreError(err)

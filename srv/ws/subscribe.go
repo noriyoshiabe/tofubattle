@@ -28,7 +28,6 @@ func (h *wsHandler) Subscribe() {
 
 						client.Disconnected = true
 						client.Conn.Close()
-						h.OnDisconnected(client)
 						h.DeleteLocalClient(client)
 					}
 
