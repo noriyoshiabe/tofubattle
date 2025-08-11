@@ -38,6 +38,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   notice = nullAs<HTMLElement>();
   terms = nullAs<HTMLAnchorElement>();
   online = nullAs<HTMLAnchorElement>();
+  room = nullAs<HTMLAnchorElement>();
   sandbox = nullAs<HTMLAnchorElement>();
   createRoom = nullAs<HTMLAnchorElement>();
   switchStage = nullAs<HTMLAnchorElement>();
@@ -127,6 +128,19 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   async viewDidAppear() {
+    if (import.meta.env.VITE_MAINTENANCE || import.meta.env.VITE_SYSTEM_FAILURE) {
+      this.online.classList.add("--hidden");
+      this.room.classList.add("--hidden");
+
+      if (import.meta.env.VITE_SYSTEM_FAILURE) {
+        this.ctx.notification.alert(I18n.t("SYSTEM_FAILURE_NOTICE"), { timeout: 0 });
+      } else {
+        this.ctx.notification.warning(I18n.t("MAINTENANCE_NOTICE"), { timeout: 0 });
+      }
+
+      this.page = "mode";
+    }
+
     this.preview.appendChild(this.ctx.ge.el);
 
     if (this.page == "room") {

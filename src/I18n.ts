@@ -8,6 +8,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": `WebRTC connection could not be established due to your or opponent's network environment. <a href="/webrtc">Detail</a>`,
     "ClOULD_NOT_ESTABLISH_CONNECTION_TO_OPPONENT": "Could not establish connection with opponent.",
     "URL_COPIED": "Copied the URL of this room. Share it with your friends to join the game immediately. Please note that there are only 4 players per room.",
+    "MAINTENANCE_NOTICE": "The service is currently under maintenance. Please wait a moment until it resumes.",
+    "SYSTEM_FAILURE_NOTICE": "There is currently a system failure. Please wait a while until it recovers.",
   },
   "ja": {
     "TERMS": "利用規約",
@@ -16,6 +18,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "ClOULD_NOT_ESTABLISH_WEBRTC_CONNECTION": `あなたか対戦相手のネットワーク環境によりWebRTCの接続が確立できませんでした。 <a href="/webrtc">詳しく</a>`,
     "ClOULD_NOT_ESTABLISH_CONNECTION_TO_OPPONENT": "対戦相手との接続を確立できませんでした。",
     "URL_COPIED": "このルームのURLをコピーしました。友達にシェアするとすぐにゲームに参加できます。1ルーム4人までなのでご注意ください。",
+    "MAINTENANCE_NOTICE": "メンテナンス中です。<br />再開まで今しばらくお待ちください。",
+    "SYSTEM_FAILURE_NOTICE": "システムで障害が発生しています。<br />復旧まで今しばらくお待ちください。",
   },
 }
 

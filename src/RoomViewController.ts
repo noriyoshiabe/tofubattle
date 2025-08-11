@@ -35,6 +35,10 @@ export default class RoomViewController implements ViewController, SessionFacili
   }
 
   async viewWillAppear() {
+    if (import.meta.env.VITE_MAINTENANCE || import.meta.env.VITE_SYSTEM_FAILURE) {
+      throw new RedirectError("/");
+    }
+
     let roomId;
     if (location.hash.match(/^#./)) {
       roomId = location.hash.substring(1);

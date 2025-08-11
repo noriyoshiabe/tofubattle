@@ -30,10 +30,13 @@ export default class Toast implements NotificationObserver {
     setTimeout(() => this.el.classList.add("--active", "--fade"));
 
     this.clearHiddenTimer();
-    this.hiddenTimer = setTimeout(() => {
-      this.el.classList.remove("--active");
-      this.hiddenTimer = 0;
-    }, message.options.timeout);
+
+    if (message.options.timeout) {
+      this.hiddenTimer = setTimeout(() => {
+        this.el.classList.remove("--active");
+        this.hiddenTimer = 0;
+      }, message.options.timeout);
+    }
   }
 
   onClick(e: Event) {

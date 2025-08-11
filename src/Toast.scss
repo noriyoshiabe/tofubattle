@@ -25,11 +25,11 @@
   }
 
   &.--alert {
-    background-color: rgba(255, 100, 100, 0.5);
+    background-color: rgba(255, 70, 100, 0.5);
   }
 
   &.--warning {
-    background-color: rgba(255, 255, 100, 0.5);
+    background-color: rgba(225, 255, 100, 0.5);
   }
 
   &.--notice {
@@ -43,6 +43,10 @@
 
   &.--fade {
     transition: opacity 0.3s;
+  }
+
+  @media (orientation: portrait) {
+    margin-right: -10vw;
   }
 
   body.--in-session & {
