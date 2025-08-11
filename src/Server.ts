@@ -184,10 +184,14 @@ export default class Server implements PeerObserver, SettingObserver {
   }
 
   private get socket(): WebSocket {
-    if (import.meta.env.MODE == "development") {
-      return this._socket ||= new WebSocket(`ws://${location.hostname}:8080/ws`);
+    if (import.meta.env.VITE_WS_URL) {
+      return this._socket ||= new WebSocket(import.meta.env.VITE_WS_URL);
     } else {
-      return this._socket ||= new WebSocket(`wss://${location.hostname}/ws`);
+      if (import.meta.env.MODE == "development") {
+        return this._socket ||= new WebSocket(`ws://${location.hostname}:8080/ws`);
+      } else {
+        return this._socket ||= new WebSocket(`wss://${location.hostname}/ws`);
+      }
     }
   }
 
