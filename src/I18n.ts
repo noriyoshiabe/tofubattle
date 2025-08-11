@@ -23,7 +23,24 @@ const translations: Record<Lang, Record<string, string>> = {
   },
 }
 
+export interface I18nObserver {
+  onChangeLang(lang: Lang): void;
+}
+
+export class I18nTranslation {
+  key: string;
+
+  constructor(key: string) {
+    this.key = key;
+  }
+
+  toString() {
+    return translations[I18n._lang][this.key];
+  }
+};
+
 export default class I18n {
+  static _observers: Array<I18nObserver> = [];
   static _lang: Lang = localStorage.getItem("lang") as Lang || (Object.keys(translations).includes(navigator.language) ? navigator.language as Lang : "en");
 
   static get lang() {
@@ -33,9 +50,18 @@ export default class I18n {
   static set lang(lang: Lang) {
     this._lang = lang;
     localStorage.setItem("lang", lang);
+    this._observers.forEach((o) => o.onChangeLang(lang));
   }
 
-  static t(key: string) {
-    return translations[this.lang][key];
+  static t(key: string): string {
+    return new I18nTranslation(key) as unknown as string;
+  }
+
+  static addObserver(ob: I18nObserver) {
+    this._observers.push(ob);
+  }
+
+  static removeObserver(ob: I18nObserver) {
+    this._observers = this._observers.filter((o) => o !== ob);
   }
 }

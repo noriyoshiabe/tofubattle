@@ -1,3 +1,5 @@
+import { I18nTranslation } from "./I18n";
+
 export const MessageTypes = [
   "alert",
   "warning",
@@ -7,7 +9,7 @@ export type MessageType = typeof MessageTypes[number];
 
 export type Message = {
   type: MessageType;
-  content: string;
+  content: string | I18nTranslation;
   options: MessageOptions;
 };
 
@@ -30,15 +32,15 @@ export default class Notification {
     this._observers = this._observers.filter((o) => o !== ob);
   }
 
-  alert(content: string, options: MessageOptions = { timeout: 5000 }) {
+  alert(content: string | I18nTranslation, options: MessageOptions = { timeout: 5000 }) {
     this._observers.forEach((o) => o.onMessage({ type: "alert", content, options }));
   }
 
-  warning(content: string, options: MessageOptions = { timeout: 5000 }) {
+  warning(content: string | I18nTranslation, options: MessageOptions = { timeout: 5000 }) {
     this._observers.forEach((o) => o.onMessage({ type: "warning", content, options }));
   }
 
-  notice(content: string, options: MessageOptions = { timeout: 5000 }) {
+  notice(content: string | I18nTranslation, options: MessageOptions = { timeout: 5000 }) {
     this._observers.forEach((o) => o.onMessage({ type: "notice", content, options }));
   }
 }
