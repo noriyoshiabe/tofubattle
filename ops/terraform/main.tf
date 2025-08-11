@@ -85,4 +85,6 @@ module "service_account" {
 
 module "monitoring" {
   source = "./monitoring"
+
+  email = var.notification_email
 }

@@ -26,6 +26,7 @@ resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
   alert_strategy {
     notification_prompts = [
       "OPENED",
+      "CLOSED",
     ]
   }
 
@@ -49,6 +50,8 @@ resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
       }
     }
   }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
 }
 
 resource "google_monitoring_alert_policy" "gce_memory_utilization" {
@@ -58,6 +61,7 @@ resource "google_monitoring_alert_policy" "gce_memory_utilization" {
   alert_strategy {
     notification_prompts = [
       "OPENED",
+      "CLOSED",
     ]
   }
 
@@ -81,6 +85,8 @@ resource "google_monitoring_alert_policy" "gce_memory_utilization" {
       }
     }
   }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
 }
 
 resource "google_monitoring_alert_policy" "gce_error_log" {
@@ -113,5 +119,15 @@ resource "google_monitoring_alert_policy" "gce_error_log" {
         percent = 0
       }
     }
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+resource "google_monitoring_notification_channel" "email" {
+  display_name = var.email
+  type         = "email"
+  labels = {
+    email_address = var.email
   }
 }
