@@ -51,6 +51,10 @@ resource "google_compute_instance_group_manager" "app" {
     max_surge_fixed       = 2
     max_unavailable_fixed = 2
   }
+
+  lifecycle {
+    ignore_changes = [version["name"]]
+  }
 }
 
 resource "google_compute_health_check" "app" {
