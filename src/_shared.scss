@@ -73,6 +73,12 @@
     display: block;
   }
 
+  input[type=text] {
+    width: 155px;
+    box-sizing: border-box;
+    font-size: 11px;
+  }
+
   input[type=range] {
     appearance: none;
     background-color: white;
