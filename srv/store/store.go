@@ -17,7 +17,6 @@ type Store struct {
 	Match       *MatchStore
 	Room        *RoomStore
 	Config      *ConfigStore
-	Maintenance *MaintenanceStore
 	Admin       *AdminStore
 }
 
@@ -39,7 +38,6 @@ func NewStore() *Store {
 	s.Match = &MatchStore{s}
 	s.Room = &RoomStore{s}
 	s.Config = &ConfigStore{s}
-	s.Maintenance = &MaintenanceStore{s}
 	s.Admin = &AdminStore{s}
 
 	return s

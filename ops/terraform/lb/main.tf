@@ -39,7 +39,6 @@ resource "google_compute_url_map" "web" {
       paths = [
         "/api/*",
         "/admin/*",
-        "/health/*",
         "/ws",
       ]
 

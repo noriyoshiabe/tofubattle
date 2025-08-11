@@ -39,8 +39,6 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("POST /admin/config/reset", handler.ConfigReset)
 	mux.HandleFunc("GET /admin/stat/vm", handler.StatVM)
 	mux.HandleFunc("GET /admin/stat/redis", handler.StatRedis)
-	mux.HandleFunc("GET /admin/maintenance", handler.Maintenance)
-	mux.HandleFunc("POST /admin/maintenance", handler.MaintenanceUpdate)
 	mux.HandleFunc("GET /admin/operation/flushdb", handler.OperationFlushDB)
 	mux.HandleFunc("GET /admin/operation/killmyself", handler.OperationKillmyself)
 	mux.HandleFunc("GET /admin/test/crash", handler.TestCrash)

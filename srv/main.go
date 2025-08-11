@@ -6,7 +6,6 @@ import (
 
 	"tofu/admin"
 	"tofu/api"
-	"tofu/health"
 	"tofu/middleware"
 	"tofu/middleware/log"
 	"tofu/static"
@@ -30,7 +29,6 @@ func main() {
 
 	mux.Handle("/api/", api.Handler(s))
 	mux.Handle("/admin/", admin.Handler(s))
-	mux.Handle("/health/", health.Handler(s))
 
 	srv := middleware.PanicHTTP(mux)
 	srv = middleware.Logging(srv)
