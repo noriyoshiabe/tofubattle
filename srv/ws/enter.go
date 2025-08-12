@@ -14,6 +14,12 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 		return false
 	}
 
+	if 26 < len(msg.RoomID) {
+		log.Warn("RoomID exceeds the maximum number of characters.", "rawMessage", message.Raw, "client", client)
+		h.SendMessage(client, model.ForbiddenResponse())
+		return false
+	}
+
 	room, err := h.s.Room.FindByID(msg.RoomID)
 	h.TraceStoreError(err)
 
@@ -34,8 +40,8 @@ func (h *wsHandler) Enter(client *model.Client, message *model.Message) bool {
 	}
 
 	if room.Matching != msg.Matching {
-		res := model.ForbiddenResponse()
-		h.SendMessage(client, res)
+		log.Warn("Mathing flag mismatch from existing room on enter message.", "rawMessage", message.Raw, "client", client)
+		h.SendMessage(client, model.ForbiddenResponse())
 		return false
 	}
 
