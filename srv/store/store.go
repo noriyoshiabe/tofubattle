@@ -13,11 +13,11 @@ type Store struct {
 	rdb *redis.Client
 	ctx context.Context
 
-	Client      *ClientStore
-	Match       *MatchStore
-	Room        *RoomStore
-	Config      *ConfigStore
-	Admin       *AdminStore
+	Client *ClientStore
+	Match  *MatchStore
+	Room   *RoomStore
+	Config *ConfigStore
+	Admin  *AdminStore
 }
 
 var BreakIteration = errors.New("BreakIteration")
