@@ -32,3 +32,6 @@ router.start();
 import Toast from "./Toast";
 const toast = new Toast(ctx);
 document.body.appendChild(toast.el);
+
+import Session from "./Session";
+Session.cleanupOldSessions();

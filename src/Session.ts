@@ -77,19 +77,20 @@ export default class Session {
     this.current = new Session();
     this.sessionId = sessionId;
 
-    const item = localStorage.getItem("session#" + this.sessionId);
+    const key = "session#" + this.sessionId
+    const item = localStorage.getItem(key);
     if (item) {
-      const index = item.indexOf(":");
-      const [verifier, json] = [item.slice(0, 8), item.slice(index + 1)];
+      const [verifier, json, session] = this.parseSession(item);
 
       if (verifier != this.calcVerifier(json)) {
+        localStorage.removeItem(key);
         return;
       }
 
       const now = new Date().getTime();
-      const session = JSON.parse(json);
 
       if (sessionExpirationMillis < now - session.updated) {
+        localStorage.removeItem(key);
         return;
       }
 
@@ -97,6 +98,12 @@ export default class Session {
     }
 
     this.save(); // Touch updated
+  }
+
+  static parseSession(item: string) {
+    const index = item.indexOf(":");
+    const [verifier, json] = [item.slice(0, 8), item.slice(index + 1)];
+    return [verifier, json, JSON.parse(json)];
   }
 
   static reload() {
@@ -114,5 +121,23 @@ export default class Session {
     const hash = sha1(json).toString();
     const ret = Array(8).fill(0).map((_, i) => hash.charAt(Number("0x" + hash.charAt(i)))).join("");
     return ret;
+  }
+
+  static cleanupOldSessions() {
+    const now = new Date().getTime();
+
+    Object.keys(localStorage).filter((k) => k.startsWith("session#")).forEach((key) => {
+      setTimeout(() => {
+        const item = localStorage.getItem(key);
+
+        if (item) {
+          const [_verifier, _json, session] = this.parseSession(item);
+
+          if (sessionExpirationMillis < now - session.updated) {
+            localStorage.removeItem(key);
+          }
+        }
+      });
+    });
   }
 }
