@@ -95,6 +95,8 @@ export default class Session {
 
       Object.assign(this.current, session);
     }
+
+    this.save(); // Touch updated
   }
 
   static reload() {
