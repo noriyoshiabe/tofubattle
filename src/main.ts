@@ -10,6 +10,7 @@ import TermsViewController from "./TermsViewController";
 import ThirdPartyLicensesViewController from "./ThirdPartyLicensesViewController";
 import WebRTCViewController from "./WebRTCViewController";
 import NotFoundViewController from "./NotFoundViewController";
+import DebugViewController from "./DebugViewController";
 import { createContext } from "./Context";
 
 const ctx = createContext();
@@ -26,6 +27,10 @@ router.routes["/terms"] = new TermsViewController(router, ctx);
 router.routes["/third-party-licenses"] = new ThirdPartyLicensesViewController(router, ctx);
 router.routes["/webrtc"] = new WebRTCViewController(router, ctx);
 router.routes["*"] = new NotFoundViewController(router, ctx);
+
+if (import.meta.env.VITE_DEBUG_VIEW) {
+  router.routes["/debug"] = new DebugViewController(router, ctx);
+}
 
 router.start();
 

@@ -12,7 +12,7 @@ import Player from "./Player";
 import Enemy from "./Enemy";
 import Ability, { AbilityType } from "./Ability";
 import { randomBase62, shuffle } from "./Util";
-import { debugView } from "./DebugView";
+import { __debug } from "./DebugLog";
 
 export const ItemState = {
   Up: 0,
@@ -50,7 +50,7 @@ class Lot {
       Lot._debug[ret] = (Lot._debug[ret] ?? 0) + 1;
       const itemCaunts = Object.keys(Lot._debug).map((a) => `${a}:${Lot._debug[Number(a)]}`);
       const total = Object.values(Lot._debug).reduce((s, c) => s + c, 0);
-      debugView.log(itemCaunts.join(", ") + " total:" + total);
+      __debug(itemCaunts.join(", ") + " total:" + total);
     }
 
     return ret;

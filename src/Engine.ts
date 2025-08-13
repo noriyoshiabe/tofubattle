@@ -5,7 +5,6 @@ import Setting from "./Setting";
 import Config from "./Config";
 import type { Renderer } from "./Renderer";
 import Model from "./Model";
-import { debugView } from "./DebugView";
 
 export default class Engine {
   gl: WebGL2RenderingContext;
@@ -61,10 +60,6 @@ export default class Engine {
 
     this.el.appendChild(this.canvas);
     this.el.appendChild(this.uiView.el);
-
-    if (import.meta.env.VITE_DEBUG_VIEW) {
-      this.el.appendChild(debugView.el);
-    }
   }
 
   destroy() {

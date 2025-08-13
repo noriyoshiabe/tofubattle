@@ -1,0 +1,13 @@
+.DebugLog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvw;
+  height: 100dvh;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: monospace;
+  font-size: 10px;
+  pointer-events: none;
+  -webkit-text-size-adjust: none;
+  z-index: 10000;
+}

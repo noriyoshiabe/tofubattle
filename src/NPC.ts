@@ -6,12 +6,12 @@ import type { PlayerDelegate } from "./Player";
 import Server from "./Server";
 import Queue from "./Queue";
 import { randomBase62 } from "./Util";
-import { debugView } from "./DebugView";
 import { randomInt, sample } from "./Util";
 import { firstNames } from "virtual:faker";
 import Setting from "./Setting";
 import type { SettingAttribute, SettingObserver } from "./Setting";
 import { AbilityType } from "./Ability";
+import { __debug } from "./DebugLog";
 
 const Event = {
   Start: "Start",
@@ -155,7 +155,7 @@ class NPCContext implements PlayerDelegate, SettingObserver {
 
   changeState(next: State) {
     if (import.meta.env.VITE_DEBUG_NPC) {
-      debugView.log(`[NPC-${this.npc.id}] ${this.state.constructor.name} -> ${next.constructor.name}`)
+      __debug(`[NPC-${this.npc.id}] ${this.state.constructor.name} -> ${next.constructor.name}`)
     }
     this.state.exit(this);
     this.state = next;
@@ -164,7 +164,7 @@ class NPCContext implements PlayerDelegate, SettingObserver {
 
   onEvent(evt: Event, ...args: any[]) {
     if (import.meta.env.VITE_DEBUG_NPC) {
-      debugView.log(`[NPC-${this.npc.id}] Event - ${evt}`)
+      __debug(`[NPC-${this.npc.id}] Event - ${evt}`)
     }
     this.evtQ.enqueue({ evt, args });
   }
@@ -294,7 +294,7 @@ abstract class State<P extends State | any = any> {
   changeState(ctx: NPCContext, next: State) {
     if (import.meta.env.VITE_DEBUG_NPC) {
       if (this._child) {
-        debugView.log(`[NPC-${ctx.npc.id}] ${this._child.constructor.name} -> ${next.constructor.name}`)
+        __debug(`[NPC-${ctx.npc.id}] ${this._child.constructor.name} -> ${next.constructor.name}`)
       }
     }
     if (!next._parent) {
