@@ -3,8 +3,8 @@ package middleware
 import (
 	"fmt"
 	"net/http"
-	"os"
 	"runtime"
+	"strings"
 
 	"tofu/middleware/log"
 )
@@ -17,11 +17,7 @@ func PanicHTTP(next http.Handler) http.Handler {
 				stack := make([]byte, 64<<10)
 				stack = stack[:runtime.Stack(stack, false)]
 
-				if os.Getenv("GCP_LOGGING") == "1" {
-					log.Error(fmt.Sprintf("%v", err), "stack_trace", string(stack))
-				} else {
-					log.Error(fmt.Sprintf("%v\n%s", err, string(stack)))
-				}
+				log.Error(fmt.Sprintf("%v\n%s", err, omitFirstFrame(stack)))
 
 				w.WriteHeader(http.StatusInternalServerError)
 				w.Write([]byte(`{"error": "InternalServerError"}`))
@@ -40,14 +36,15 @@ func PanicWS(next http.Handler) http.Handler {
 				stack := make([]byte, 64<<10)
 				stack = stack[:runtime.Stack(stack, false)]
 
-				if os.Getenv("GCP_LOGGING") == "1" {
-					log.Error(fmt.Sprintf("%v", err), "stack_trace", string(stack))
-				} else {
-					log.Error(fmt.Sprintf("%v\n%s", err, stack))
-				}
+				log.Error(fmt.Sprintf("%v\n%s", err, omitFirstFrame(stack)))
 			}
 		}()
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+func omitFirstFrame(stack []byte) string {
+	lines := strings.Split(string(stack), "\n")
+	return strings.Join(append(lines[0:1], lines[3:]...), "\n")
 }

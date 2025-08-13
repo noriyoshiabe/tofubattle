@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "crypto-js": "^4.2.0",
+    "error-stack-parser": "^2.1.4",
     "gl-matrix": "^3.4.3",
     "marked": "^16.1.1",
     "ulid": "^3.0.0"

@@ -2,15 +2,15 @@ package api
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"tofu/middleware/log"
 )
 
 type ErrorInfo struct {
-	Message string `json:"message"`
-	Stack   string `json:"stack"`
+	Message        string                 `json:"message"`
+	Context        map[string]interface{} `json:"context"`
+	ServiceContext map[string]interface{} `json:"serviceContext"`
 }
 
 func (h *apiHandler) Error(w http.ResponseWriter, r *http.Request) {
@@ -23,5 +23,5 @@ func (h *apiHandler) Error(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Error(fmt.Sprintf("[FRONT] %s", errorInfo.Message), "stack_trace", errorInfo.Stack)
+	log.Error(errorInfo.Message, "context", errorInfo.Context, "serviceContext", errorInfo.ServiceContext)
 }

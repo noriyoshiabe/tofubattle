@@ -42,4 +42,4 @@ import Session from "./Session";
 Session.cleanupOldSessions();
 
 import { errorReporting } from "./Util";
-errorReporting({ url: "/api/error" });
+errorReporting({ url: "/api/error", service: "frontend", version: __VERSION__, user: Session.deviceId });
