@@ -246,7 +246,10 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.send({ type: "identify", device_id: Session.deviceId, user_info: { nickname: Setting.limitNickname(this.setting.nickname) } });
     this.send({ type: "time", client_time: performance.timeOrigin + performance.now() });
-    this.send({ type: "config" });
+
+    if (import.meta.env.VITE_ENABLE_CONFIG) {
+      this.send({ type: "config" });
+    }
 
     this._observers.forEach((o) => o.onServerConnected?.(this));
 
@@ -324,7 +327,9 @@ export default class Server implements PeerObserver, SettingObserver {
       }
       break;
     case "config":
-      Object.assign(this.config, message.config);
+      if (import.meta.env.VITE_ENABLE_CONFIG) {
+        Object.assign(this.config, message.config);
+      }
       break;
     case "time":
       {
