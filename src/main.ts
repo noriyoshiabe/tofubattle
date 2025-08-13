@@ -35,3 +35,6 @@ document.body.appendChild(toast.el);
 
 import Session from "./Session";
 Session.cleanupOldSessions();
+
+import { errorReporting } from "./Util";
+errorReporting({ url: "/api/error" });

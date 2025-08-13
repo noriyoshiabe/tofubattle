@@ -225,3 +225,22 @@ export function shuffle<T>(array: T[]): T[] {
 export function canUseHttpsFuture() {
   return location.protocol == "https:" || location.hostname == "localhost";
 }
+
+export function errorReporting(options: { url: string; } = { url: "" }) {
+  if (!options.url) {
+    throw new Error("Options for errorReport() requires url attribute.");
+  }
+
+  window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => window.reportError(e.reason));
+
+  window.addEventListener("error", (e: ErrorEvent) => {
+    fetch(options.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: e.message,
+        stack: e.error.stack || `${e.filename}:${e.lineno}:${e.colno}`,
+      }),
+    });
+  });
+}
