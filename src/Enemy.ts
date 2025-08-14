@@ -22,7 +22,7 @@ export class Enemies extends Model implements ServerObserver {
     this.srv.removeObserver(this);
   }
 
-  get isNotConnectedAllEnemies() {
+  get isNotConnectedToAllEnemies() {
     const enemies = Object.values(this.enemies) as Enemy[];
     return enemies.length && enemies.every((e) => !e.connected);
   }
