@@ -62,7 +62,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   npcInterval: number | null = null;
   _page: Page = "mode";
   connectivityChecker = new ConnectivityChecker();
-  isSTUNAvailable = true;
+  isSTUNUnreachable = false;
 
   constructor(router: Router, ctx: Context) {
     this.router = router;
@@ -284,11 +284,11 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   onClickOnline(e: Event) {
-    if (this.isSTUNAvailable) {
-      this.checkSettingBeforeTransit(e, () => {});
-    } else {
+    if (this.isSTUNUnreachable) {
       e.preventDefault();
       this.stunModal.show();
+    } else {
+      this.checkSettingBeforeTransit(e, () => {});
     }
   }
 
@@ -449,12 +449,16 @@ export default class TopViewController implements ViewController, PlayerObserver
 
   checkConnectivity() {
     this.connectivityChecker.check((ok: boolean) => {
-      this.isSTUNAvailable = ok;
-
       if (ok) {
-        this.connectivity.classList.remove("--unavailable");
+        this.isSTUNUnreachable = false;
+        this.connectivity.classList.remove("--unreachable");
       } else {
-        this.connectivity.classList.add("--unavailable");
+        fetch("/api/status").then((r) => r.json()).then((res) => {
+          if (res.stun == "OK") {
+            this.isSTUNUnreachable = true;
+            this.connectivity.classList.add("--unreachable");
+          }
+        });
       }
     }, 1500);
   }

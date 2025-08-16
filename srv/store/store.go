@@ -43,6 +43,10 @@ func NewStore() *Store {
 	return s
 }
 
+func (s *Store) Ping() (string, error) {
+	return s.rdb.Ping(s.ctx).Result()
+}
+
 func (s *Store) FlushDB() (string, error) {
 	return s.rdb.FlushDB(s.ctx).Result()
 }
