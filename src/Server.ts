@@ -67,6 +67,10 @@ export interface ServerObserver {
   onServerForbiddenResponse?(server: Server): void;
 };
 
+if (import.meta.env.VITE_DEBUG_SERVER) {
+  (window as any).DEBUG_SERVER = true;
+}
+
 export default class Server implements PeerObserver, SettingObserver {
   id: string;
   roomId: string = "";
@@ -96,10 +100,6 @@ export default class Server implements PeerObserver, SettingObserver {
     this.setting.addObserver(this);
 
     this.config = config;
-
-    if (import.meta.env.VITE_DEBUG_SERVER) {
-      (window as any).DEBUG_SERVER = true;
-    }
   }
 
   destroy() {

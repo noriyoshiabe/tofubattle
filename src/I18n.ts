@@ -10,6 +10,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "URL_COPIED": "Copied the URL of this room. Share it with your friends to join the game immediately. Please note that there are only 4 players per room.",
     "MAINTENANCE_NOTICE": "The service is currently under maintenance. Please wait a moment until it resumes.",
     "SYSTEM_FAILURE_NOTICE": "There is currently a system failure. Please wait a while until it recovers.",
+    "CANNOT_CONNECT_TO_STUN": "Cannot connect to STUN server.",
+    "WHAT_IS_THIS": "What's this?",
   },
   "ja": {
     "TERMS": "利用規約",
@@ -20,6 +22,8 @@ const translations: Record<Lang, Record<string, string>> = {
     "URL_COPIED": "このルームのURLをコピーしました。友達にシェアするとすぐにゲームに参加できます。1ルーム4人までなのでご注意ください。",
     "MAINTENANCE_NOTICE": "メンテナンス中です。<br />再開まで今しばらくお待ちください。",
     "SYSTEM_FAILURE_NOTICE": "システムで障害が発生しています。<br />復旧まで今しばらくお待ちください。",
+    "CANNOT_CONNECT_TO_STUN": "STUNサーバーに接続できません。",
+    "WHAT_IS_THIS": "は？なにそれ？",
   },
 }
 

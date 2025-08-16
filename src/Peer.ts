@@ -7,6 +7,10 @@ export interface PeerObserver {
   onPeerMessage?(peer: Peer, data: object): void;
 };
 
+if (import.meta.env.VITE_DEBUG_PEER) {
+  (window as any).DEBUG_PEER = true;
+}
+
 export default class Peer {
   id: string;
   server: Server;
@@ -19,9 +23,7 @@ export default class Peer {
     this.id = id;
     this.server = server;
 
-    const stunHost = import.meta.env.VITE_STUN_HOST || location.hostname;
-
-    this._peer = new RTCPeerConnection({iceServers: [{urls: `stun:${stunHost}:3478`}]});
+    this._peer = new RTCPeerConnection({ iceServers: [{ urls: this.stunURL }] });
     this._peer.onconnectionstatechange = this.onConnectionStateChange.bind(this);
     this._peer.ondatachannel = this.onDataChannel.bind(this);
     this._peer.onicecandidate = this.onIceCandidate.bind(this);
@@ -29,10 +31,6 @@ export default class Peer {
     this._peer.oniceconnectionstatechange = this.onIceConnectionStateChange.bind(this);
     this._peer.onicegatheringstatechange = this.onIceGatheringStateChange.bind(this);
     this._peer.onsignalingstatechange = this.onSignalingStateChange.bind(this);
-
-    if (import.meta.env.VITE_DEBUG_PEER) {
-      (window as any).DEBUG_PEER = true;
-    }
   }
 
   addObserver(ob: PeerObserver) {
@@ -41,6 +39,15 @@ export default class Peer {
 
   removeObserver(ob: PeerObserver) {
     this._observers = this._observers.filter((o) => o !== ob);
+  }
+
+  get stunURL() {
+    return Peer.stunURL;
+  }
+
+  static get stunURL() {
+    const host = import.meta.env.VITE_STUN_HOST || location.hostname;
+    return `stun:${host}:3478`;
   }
 
   get connected() {
@@ -213,12 +220,20 @@ export default class Peer {
   }
 
   private debugLog(...args: any[]) {
+    Peer.debugLog(...args);
+  }
+
+  private static debugLog(...args: any[]) {
     if ((window as any).DEBUG_PEER) {
-      console.debug("PEER: " + JSON.stringify(args));
+      console.debug("PEER: ", ...args);
     }
   }
 
   private debugLogMessage(type: string, data: any) {
+    Peer.debugLogMessage(type, data);
+  }
+
+  private static debugLogMessage(type: string, data: any) {
     if ((window as any).DEBUG_PEER_MESSAGE) {
       if (data instanceof ArrayBuffer) {
         console.debug(type + ": " + [...new Uint8Array(data)].map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" "));

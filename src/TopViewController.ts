@@ -19,8 +19,10 @@ import Session from "./Session";
 import type { APIRoomResponse } from "./Server";
 import SettingModal from "./SettingModal";
 import InformationModal from "./InformationModal";
+import STUNModal from "./STUNModal";
 import InitialSettingDialog from "./InitialSettingDialog";
 import I18n from "./I18n";
+import ConnectivityChecker from "./ConnectivityChecker";
 
 type Page = "mode" | "room";
 
@@ -46,6 +48,8 @@ export default class TopViewController implements ViewController, PlayerObserver
   fullscreen = nullAs<HTMLElement>();
   settingModal: SettingModal;
   informationModal: InformationModal;
+  stunModal: STUNModal;
+  connectivity = nullAs<HTMLElement>();
   initialSettingDialog: InitialSettingDialog;
 
   router: Router;
@@ -57,6 +61,8 @@ export default class TopViewController implements ViewController, PlayerObserver
   models: Model[] = [];
   npcInterval: number | null = null;
   _page: Page = "mode";
+  connectivityChecker = new ConnectivityChecker();
+  isSTUNAvailable = true;
 
   constructor(router: Router, ctx: Context) {
     this.router = router;
@@ -83,6 +89,9 @@ export default class TopViewController implements ViewController, PlayerObserver
 
     this.informationModal = new InformationModal();
     this.el.appendChild(this.informationModal.el);
+
+    this.stunModal = new STUNModal();
+    this.el.appendChild(this.stunModal.el);
 
     this.initialSettingDialog = new InitialSettingDialog(this.ctx);
     this.el.appendChild(this.initialSettingDialog.el);
@@ -113,6 +122,10 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.informationModal.show();
   }
 
+  onClickSTUN(_: Event) {
+    this.stunModal.show();
+  }
+
   onClickFullScreen(_e: Event) {
     document.documentElement.requestFullscreen();
   }
@@ -125,6 +138,8 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.ctx.ge.controller.enable = false;
     this.ctx.ge.timeOffset = 0;
     this.ctx.ge.run();
+
+    this.checkConnectivity();
   }
 
   async viewDidAppear() {
@@ -163,6 +178,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     }
 
     this.informationModal.close();
+    this.stunModal.close();
   }
 
   async update(seq: number) {
@@ -268,7 +284,12 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   onClickOnline(e: Event) {
-    this.checkSettingBeforeTransit(e, () => {});
+    if (this.isSTUNAvailable) {
+      this.checkSettingBeforeTransit(e, () => {});
+    } else {
+      e.preventDefault();
+      this.stunModal.show();
+    }
   }
 
   checkSettingBeforeTransit(e: Event, callback: () => void) {
@@ -424,5 +445,17 @@ export default class TopViewController implements ViewController, PlayerObserver
         this.ctx.ge.camera.follow(another);
       }
     }
+  }
+
+  checkConnectivity() {
+    this.connectivityChecker.check((ok: boolean) => {
+      this.isSTUNAvailable = ok;
+
+      if (ok) {
+        this.connectivity.classList.remove("--unavailable");
+      } else {
+        this.connectivity.classList.add("--unavailable");
+      }
+    }, 1500);
   }
 }
