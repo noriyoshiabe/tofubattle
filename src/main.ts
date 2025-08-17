@@ -43,3 +43,10 @@ Session.cleanupOldSessions();
 
 import { errorReporting } from "./Util";
 errorReporting({ url: "/api/error", service: "frontend", version: __VERSION__, user: Session.deviceId });
+
+import { isPC } from "./Util";
+import I18n from "./I18n";
+
+if (isPC())  {
+  ctx.notification.notice(I18n.t("PC_BROWSER_IS_NOT_RECCOMENDED"), { timeout: 0 });
+}
