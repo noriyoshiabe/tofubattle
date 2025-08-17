@@ -1,6 +1,7 @@
 <div class="InitialSettingDialog">
   <div class="container">
     <p>Please set a nickname and color.</p>
+    <a class="terms" v-prop="terms" href="/terms" target="_blank"></a>
     <div>
       <label for="initialSetting__nickname">Nickname:</label>
       <input id="initialSetting__nickname" type="text" maxlength=20 v-prop="nickname" v-evt="change:onNameChange,keydown:onNameKeyDown" />

@@ -9,6 +9,7 @@ import SessionFacilitator from "./SessionFacilitator";
 import type { SessionFacilitatorObserver } from "./SessionFacilitator";
 import { elementFromHTML, bindAttributes, suppressMagnifierPopup, nullAs, canUseHttpsFuture } from "./Util";
 import I18n from "./I18n";
+import InitialSettingDialog from "./InitialSettingDialog";
 
 export default class RoomViewController implements ViewController, SessionFacilitatorObserver {
   el: HTMLElement;
@@ -16,6 +17,7 @@ export default class RoomViewController implements ViewController, SessionFacili
   router: Router;
   ctx: Context;
   facilitator: SessionFacilitator;
+  initialSettingDialog: InitialSettingDialog;
 
   constructor(router: Router, ctx: Context) {
     this.router = router;
@@ -28,6 +30,9 @@ export default class RoomViewController implements ViewController, SessionFacili
 
     this.facilitator = new SessionFacilitator(this.ctx, "room");
     this.facilitator.addObserver(this);
+
+    this.initialSettingDialog = new InitialSettingDialog(this.ctx, { showTerms: true, closeOnClickOverray: false });
+    this.el.appendChild(this.initialSettingDialog.el);
 
     if (!canUseHttpsFuture()) {
       this.copyURL.classList.add("--hidden");
@@ -56,6 +61,16 @@ export default class RoomViewController implements ViewController, SessionFacili
     this.facilitator.stageId = stageId;
     this.facilitator.roomId = roomId;
     this.facilitator.start();
+
+    if (this.ctx.setting.isNicknameNotSet) {
+      this.ctx.ge.controller.ignoreKeyEvent = true;
+      this.facilitator.sessionView.hidden = true;
+
+      this.initialSettingDialog.show(() => {
+        this.ctx.ge.controller.ignoreKeyEvent = false;
+        this.facilitator.sessionView.hidden = false;
+      });
+    }
   }
 
   async viewWillDisappear() {

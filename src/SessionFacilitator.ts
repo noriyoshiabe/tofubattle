@@ -166,6 +166,10 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   setSessionTimeout() {
     this.clearSessionTimeout();
 
+    if (this.sessionView.hidden) {
+      return;
+    }
+
     this.sessionTimeout = setTimeout(() => {
       this.sessionTimeout = 0;
       this._observers.forEach((o) => o.onSessionFacilitatorOnSessionTimeout?.(this));

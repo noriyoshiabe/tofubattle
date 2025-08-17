@@ -4,6 +4,12 @@ import type { Context } from "./Context";
 import Setting from "./Setting";
 import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import applyModalMixin from "./ModalMixin";
+import I18n from "./I18n";
+
+type Options = {
+  showTerms: boolean;
+  closeOnClickOverray: boolean;
+};
 
 export default class InitialSettingDialog {
   ctx: Context;
@@ -11,14 +17,23 @@ export default class InitialSettingDialog {
   nickname = nullAs<HTMLInputElement>();
   color = nullAs<HTMLInputElement>();
   continue = nullAs<HTMLAnchorElement>();
+  terms = nullAs<HTMLAnchorElement>();
   onClickContinue: () => void = () => {};
 
-  constructor(ctx: Context) {
+  constructor(ctx: Context, options: Options = { showTerms: false, closeOnClickOverray: true }) {
     this.ctx = ctx;
     this.el = elementFromHTML<HTMLElement>(html);
 
     bindAttributes(this, this.el);
     applyModalMixin(this);
+
+    if (!options.showTerms) {
+      this.terms.classList.add("--hidden");
+    }
+
+    if (!options.closeOnClickOverray) {
+      this.el.classList.add("--disableClickOverray");
+    }
   }
 
   loadSettings() {
@@ -58,6 +73,7 @@ export default class InitialSettingDialog {
     this.loadSettings();
     this.updateView();
     this.nickname.value = "";
+    this.terms.innerText = I18n.t("TERMS");
 
     this.onClickContinue = onClickContinue;
     this.el.classList.remove("--hidden");
@@ -66,11 +82,5 @@ export default class InitialSettingDialog {
   _onClickContinue(_: Event) {
     this.onClickContinue();
     this.el.classList.add("--hidden");
-  }
-
-  _onClickOverlay(e: Event) {
-    if (e.target == this.el) {
-      this.el.classList.add("--hidden");
-    }
   }
 }

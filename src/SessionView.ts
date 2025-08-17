@@ -108,6 +108,18 @@ export default class SessionView {
     this.updateView();
   }
 
+  set hidden(hidden: boolean) {
+    if (hidden) {
+      this.el.classList.add("--hidden");
+    } else {
+      this.el.classList.remove("--hidden");
+    }
+  }
+
+  get hidden() {
+    return this.el.classList.contains("--hidden");
+  }
+
   _onClickStart(_: Event) {
     this.onClickStart();
   }

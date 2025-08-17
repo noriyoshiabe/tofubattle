@@ -3,7 +3,26 @@
 .InitialSettingDialog {
   @include shared.modal;
 
+  &.--disableClickOverray {
+    pointer-events: none;
+  }
+
   .container {
     @include shared.required-setting;
+    pointer-events: auto;
+
+    .terms {
+      font-size: 6px;
+      height: 10px;
+      line-height: 10px;
+
+      margin-top: 5px;
+      display: block;
+      text-align: center;
+
+      &.--hidden {
+        display: none;
+      }
+    }
   }
 }
