@@ -1,3 +1,11 @@
+varying lowp vec3 _lighting;
+varying lowp vec2 _textureCoord;
+
+uniform sampler2D texture;
+
+precision mediump float;
+
 void main() {
-  gl_FragColor = vec4(0.5, 0.5, 0.8, 1.0);
+  vec4 color = texture2D(texture, _textureCoord);
+  gl_FragColor = vec4(color.rgb * _lighting, color.a);
 }

@@ -14,17 +14,20 @@ export const Bounds: {
   maxY: number;
   minZ: number;
   maxZ: number;
+  rotateAngle: number;
   rotateMatrix: Matrix4;
   inverseRotateMatrix: Matrix4;
 } = (() => {
   const minX = -14, maxX = 14, minY = 0, maxY = Infinity, minZ = -20, maxZ = 20;
 
   const rad = new Vector2(maxX, minZ).angle(new Vector2(maxX, minX));
-  const rotateMatrix = Matrix4.fromRotation(-rad * 180 / Math.PI, [0, 1, 0]);
+  const rotateAngle = -rad * 180 / Math.PI;
+  const rotateMatrix = Matrix4.fromRotation(rotateAngle, [0, 1, 0]);
   const inverseRotateMatrix = rotateMatrix.clone().invert();
 
   return {
     minX, maxX, minY, maxY, minZ, maxZ,
+    rotateAngle,
     rotateMatrix,
     inverseRotateMatrix,
   };
