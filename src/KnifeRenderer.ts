@@ -1,54 +1,132 @@
+import { Matrix4 } from "./Matrix";
 import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
-import Knife, { gltf } from "./Knife";
+import Knife, { BladeBounds } from "./Knife";
 
 import type { BufferInfo, ProgramInfo } from "./Renderer";
-import vertShaderSrc from "./Knife.vert?raw";
-import fragShaderSrc from "./Knife.frag?raw";
+import vertShaderSrcBlade from "./KnifeBlade.vert?raw";
+import fragShaderSrcBlade from "./KnifeBlade.frag?raw";
+import vertShaderSrcHandle from "./KnifeHandle.vert?raw";
+import fragShaderSrcHandle from "./KnifeHandle.frag?raw";
+
+import gltf from "./assets/Knife.glb";
 import { vertexFromGLTF, indexFromGLTF } from "./GLTFHelper";
 
-const Attributes = [
+const AttributesBlade = [
   "position",
+  "normal",
 ] as const;
-type Attribute = typeof Attributes[number];
+type AttributeBlade = typeof AttributesBlade[number];
 
-const Uniforms = [
+const UniformsBlade = [
   "projectViewMatrix",
   "modelMatrix",
+  "transformMatrix",
+  "normalMatrix",
 ] as const;
-type Uniform = typeof Uniforms[number];
+type UniformBlade = typeof UniformsBlade[number];
 
-type VertexAttr = "position";
+type VertexAttrBlade = AttributeBlade;
+
+const AttributesHandle = [
+  "position",
+  "normal",
+] as const;
+type AttributeHandle = typeof AttributesHandle[number];
+
+const UniformsHandle = [
+  "projectViewMatrix",
+  "modelMatrix",
+  "transformMatrix",
+  "normalMatrix",
+] as const;
+type UniformHandle = typeof UniformsHandle[number];
+
+type VertexAttrHandle = AttributeHandle;
 
 export default class KnifeRenderer extends GLRenderer {
-  programInfo: ProgramInfo<Attribute, Uniform>;
-  bufferInfo: BufferInfo<VertexAttr>;
+  programInfoBlade: ProgramInfo<AttributeBlade, UniformBlade>;
+  bufferInfoBlade: BufferInfo<VertexAttrBlade>;
+  transformMatrixBlade: Matrix4;
+  normalMatrixBlade: Matrix4;
+  programInfoHandle: ProgramInfo<AttributeHandle, UniformHandle>;
+  bufferInfoHandle: BufferInfo<VertexAttrHandle>;
+  transformMatrixHandle: Matrix4;
+  normalMatrixHandle: Matrix4;
 
   constructor(ge: Engine) {
     super(ge);
 
-    const position = vertexFromGLTF(gltf, 0);
-    const index = indexFromGLTF(gltf, 1);
+    this.normalMatrixBlade = new Matrix4();
+    this.normalMatrixBlade.scale([1, -1, -1]);
+    this.normalMatrixBlade.translate([0, -4, -5]);
 
-    this.programInfo = this.initShader({
-      vertShaderSrc,
-      fragShaderSrc,
-      attributes: Attributes,
-      uniforms: Uniforms,
+    this.normalMatrixHandle = new Matrix4();
+    this.normalMatrixHandle.translate([5, 1, -5]);
+    this.normalMatrixHandle.rotate(10, [0, 1, 0]);
+
+    this.transformMatrixBlade = new Matrix4();
+    this.transformMatrixBlade.scale([BladeBounds.maxX, BladeBounds.maxY, BladeBounds.maxZ + 0.1]);
+    this.transformMatrixBlade.translate([0, 1, 0]);
+
+    const positionBlade = vertexFromGLTF(gltf, 0);
+    const normalBlade = vertexFromGLTF(gltf, 1);
+    const indexBlade = indexFromGLTF(gltf, 3);
+
+    this.programInfoBlade = this.initShader({
+      vertShaderSrc: vertShaderSrcBlade,
+      fragShaderSrc: fragShaderSrcBlade,
+      attributes: AttributesBlade,
+      uniforms: UniformsBlade,
     });
 
-    this.bufferInfo = this.initBuffer<VertexAttr>({
+    this.bufferInfoBlade = this.initBuffer<VertexAttrBlade>({
       vertex: {
-        position,
+        position: positionBlade,
+        normal: normalBlade,
       },
-      index,
+      index: indexBlade,
       instance: {},
       attributeLocation: {
-        position: this.programInfo.attributes.position,
+        position: this.programInfoBlade.attributes.position,
+        normal: this.programInfoBlade.attributes.normal,
       },
       attributeSize: {
         position: 3,
+        normal: 3,
+      },
+    });
+
+    this.transformMatrixHandle = new Matrix4();
+    this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.4, BladeBounds.maxZ + 0.5]);
+    this.transformMatrixHandle.translate([-2.38, 1 * 4, 0]);
+
+    const positionHandle = vertexFromGLTF(gltf, 4);
+    const normalHandle = vertexFromGLTF(gltf, 5);
+    const indexHandle = indexFromGLTF(gltf, 7);
+
+    this.programInfoHandle = this.initShader({
+      vertShaderSrc: vertShaderSrcHandle,
+      fragShaderSrc: fragShaderSrcHandle,
+      attributes: AttributesHandle,
+      uniforms: UniformsHandle,
+    });
+
+    this.bufferInfoHandle = this.initBuffer<VertexAttrHandle>({
+      vertex: {
+        position: positionHandle,
+        normal: normalHandle,
+      },
+      index: indexHandle,
+      instance: {},
+      attributeLocation: {
+        position: this.programInfoHandle.attributes.position,
+        normal: this.programInfoHandle.attributes.normal,
+      },
+      attributeSize: {
+        position: 3,
+        normal: 3,
       },
     });
   }
@@ -59,13 +137,26 @@ export default class KnifeRenderer extends GLRenderer {
     const { gl, camera } = ge; 
     const knife = models[0] as Knife;
 
-    gl.useProgram(this.programInfo.program);
+    gl.useProgram(this.programInfoBlade.program);
 
-    gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, knife.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.modelMatrix, false, knife.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.transformMatrix, false, this.transformMatrixBlade);
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.normalMatrix, false, this.normalMatrixBlade);
 
-    gl.bindVertexArray(this.bufferInfo.vertexArray);
-    gl.drawElements(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(this.bufferInfoBlade.vertexArray);
+    gl.drawElements(gl.TRIANGLES, this.bufferInfoBlade.index.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(null);
+
+    gl.useProgram(this.programInfoHandle.program);
+
+    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
+    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.modelMatrix, false, knife.modelMatrix);
+    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.transformMatrix, false, this.transformMatrixHandle);
+    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.normalMatrix, false, this.normalMatrixHandle);
+
+    gl.bindVertexArray(this.bufferInfoHandle.vertexArray);
+    gl.drawElements(gl.TRIANGLES, this.bufferInfoHandle.index.count, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(null);
   }
 }

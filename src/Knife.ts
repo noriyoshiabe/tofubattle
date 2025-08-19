@@ -6,25 +6,36 @@ import { Bounds } from "./ManaitaStage";
 import { PlaneCollider } from "./Collider";
 import NPC from "./NPC";
 import Player from "./Player";
-import gltf from "./assets/Knife.glb";
 
-export { gltf };
+export const BladeBounds: {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+  points: Vector3[];
+} = (() => {
+  const minX = -10.5, maxX = 10.5, minY = 0, maxY = 5, minZ = 0, maxZ = 0;
+  const points: Vector3[] = [
+    [minX, minY, minZ],
+    [minX, maxY, minZ],
+    [maxX, maxY, minZ],
+    [maxX, minY, minZ],
+  ].map((p) => new Vector3(p[0], p[1], p[2]));
+
+  return {
+    minX, maxX, minY, maxY, minZ, maxZ,
+    points,
+  };
+})();
 
 export default class Knife extends Model {
   collider: PlaneCollider;
 
   constructor(ge: Engine) {
     super(ge);
-
-    const points: Vector3[] = [
-      [-10.5, 0, 0],
-      [-10.5, 5, 0],
-      [ 10.5, 5, 0],
-      [ 10.5, 0, 0],
-    ].map((p) => new Vector3(p[0], p[1], p[2]));
-
-    this.collider = new PlaneCollider(this, points);
-
+    this.collider = new PlaneCollider(this, BladeBounds.points);
     this.rendererClass = KnifeRenderer;
   }
 
