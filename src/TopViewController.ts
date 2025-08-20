@@ -140,8 +140,6 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.ctx.ge.run();
 
     this.checkConnectivity();
-
-    document.body.dataset.stageId = this.stageId;
   }
 
   async viewDidAppear() {
@@ -181,8 +179,6 @@ export default class TopViewController implements ViewController, PlayerObserver
 
     this.informationModal.close();
     this.stunModal.close();
-
-    delete document.body.dataset.stageId;
   }
 
   async update(seq: number) {
@@ -359,8 +355,6 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.stageId = StageID.next(this.stageId);
     this.upateLinkStageId();
     this.switchStageModel();
-
-    document.body.dataset.stageId = this.stageId;
   }
 
   upateLinkStageId() {
