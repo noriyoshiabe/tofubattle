@@ -132,6 +132,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     document.body.appendChild(this.adView.el);
     document.body.classList.add("--in-session");
+    document.body.dataset.stageId = this.stageId;
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);
@@ -157,6 +158,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     document.body.removeChild(this.adView.el);
     document.body.classList.remove("--in-session");
+    delete document.body.dataset.stageId;
 
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
 
