@@ -16,9 +16,20 @@ type GLTFNode = {
 type GLTFMesh = {
   name: string;
   primitives: {
-    attributes: Record<string. number>;
+    attributes: Record<string, number>;
     indices: number;
   }[];
+};
+
+type GLTFMaterial = {
+  name: string;
+  pbrMetallicRoughness: GLTFPBRMetallicRoughness;
+}
+
+type GLTFPBRMetallicRoughness = {
+  baseColorFactor: [number, number, number, number];
+  metallicFactor: number;
+  roughnessFactor: number;
 };
 
 type GLTFAccessor = {
@@ -48,6 +59,7 @@ type GLTFStructuredJSONContent = {
   scenes: GLTFScene[];
   nodes: GLTFNode[];
   meshes: GLTFMesh[];
+  materials: GLTFMaterial[];
   accessors: GLTFAccessor[];
   bufferViews: GLTFBufferView[];
   buffers: GLTFBuffer[];

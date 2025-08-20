@@ -3,8 +3,11 @@ import Model from "./Model";
 import AxisRenderer from "./AxisRenderer";
 
 export default class Axis extends Model {
-  constructor(ge: Engine) {
+  liftXZ: boolean;
+
+  constructor(ge: Engine, { liftXZ }: { liftXZ: boolean; } = { liftXZ: false }) {
     super(ge);
     this.rendererClass = AxisRenderer;
+    this.liftXZ = liftXZ;
   }
 }

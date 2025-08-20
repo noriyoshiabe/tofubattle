@@ -26,7 +26,7 @@ export default class WokStage extends Stage {
   constructor(ge: Engine) {
     super(ge);
     this.rendererClass = WokStageRenderer;
-    this.appendChild(new Axis(ge));
+    this.appendChild(new Axis(ge, { liftXZ: true }));
   }
 
   clampPosition(actor: StageActor, p: Vector3) {
