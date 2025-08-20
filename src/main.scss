@@ -29,6 +29,7 @@ a {
   text-decoration: underline;
   text-decoration-color: var(--color-text);
   color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
 }
 
 p {
