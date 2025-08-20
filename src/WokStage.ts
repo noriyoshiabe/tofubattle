@@ -1,6 +1,5 @@
 import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
-import Axis from "./Axis";
 import WokStageRenderer from "./WokStageRenderer"
 import { Path3D, createCirclePath } from "./Path";
 import Stage from "./Stage";
@@ -26,7 +25,6 @@ export default class WokStage extends Stage {
   constructor(ge: Engine) {
     super(ge);
     this.rendererClass = WokStageRenderer;
-    this.appendChild(new Axis(ge, { liftXZ: true }));
   }
 
   clampPosition(actor: StageActor, p: Vector3) {

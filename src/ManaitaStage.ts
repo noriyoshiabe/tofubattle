@@ -1,6 +1,5 @@
 import { Vector3, Vector2, Matrix4 } from "./Matrix";
 import Engine from "./Engine";
-import Axis from "./Axis";
 import ManaitaStageRenderer from "./ManaitaStageRenderer";
 import { Path3D } from "./Path";
 import Stage from "./Stage";
@@ -48,7 +47,6 @@ export default class ManaitaStage extends Stage {
   constructor(ge: Engine) {
     super(ge);
     this.rendererClass = ManaitaStageRenderer;
-    this.appendChild(new Axis(ge));
     this.appendChild(new Knife(ge));
 
     this.fieldPaths[0].points.forEach((p) => p.transformMat4(Bounds.rotateMatrix));

@@ -24,49 +24,9 @@ type VertexAttr = "position" | "color";
 export default class StageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
-  bufferInfoLiftXZ: BufferInfo<VertexAttr>;
 
   constructor(ge: Engine) {
     super(ge);
-
-    const position = [
-      0.0, 0.01, 0.0,
-      7.0, 0.01, 0.0,
-
-      0.0, 0.0, 0.0,
-      0.0, 7.0, 0.0,
-
-      0.0, 0.01, 0.0,
-      0.0, 0.01, 7.0,
-    ];
-
-    const positionLiftXZ = [
-      0.0, 0.01, 0.0,
-      7.0, 0.61, 0.0,
-
-      0.0, 0.0, 0.0,
-      0.0, 7.0, 0.0,
-
-      0.0, 0.01, 0.0,
-      0.0, 0.61, 7.0,
-    ];
-
-    const color = [
-      1.0, 0.0, 0.0, 1.0,
-      1.0, 0.0, 0.0, 1.0,
-
-      0.0, 1.0, 0.0, 1.0,
-      0.0, 1.0, 0.0, 1.0,
-
-      0.0, 0.0, 1.0, 1.0,
-      0.0, 0.0, 1.0, 1.0,
-    ];
-
-    const index = [
-      0, 1,
-      2, 3,
-      4, 5,
-    ];
 
     this.programInfo = this.initShader({
       vertShaderSrc,
@@ -77,27 +37,32 @@ export default class StageRenderer extends GLRenderer {
 
     this.bufferInfo = this.initBuffer<VertexAttr>({
       vertex: {
-        position,
-        color,
-      },
-      index,
-      instance: {},
-      attributeLocation: {
-        position: this.programInfo.attributes.position,
-        color: this.programInfo.attributes.color,
-      },
-      attributeSize: {
-        position: 3,
-        color: 4,
-      },
-    });
+        position: [
+          0.0, 0.01, 0.0,
+          7.0, 0.01, 0.0,
 
-    this.bufferInfoLiftXZ = this.initBuffer<VertexAttr>({
-      vertex: {
-        position: positionLiftXZ,
-        color,
+          0.0, 0.0, 0.0,
+          0.0, 7.0, 0.0,
+
+          0.0, 0.01, 0.0,
+          0.0, 0.01, 7.0,
+        ],
+        color: [
+          1.0, 0.0, 0.0, 1.0,
+          1.0, 0.0, 0.0, 1.0,
+
+          0.0, 1.0, 0.0, 1.0,
+          0.0, 1.0, 0.0, 1.0,
+
+          0.0, 0.0, 1.0, 1.0,
+          0.0, 0.0, 1.0, 1.0,
+        ],
       },
-      index,
+      index: [
+        0, 1,
+        2, 3,
+        4, 5,
+      ],
       instance: {},
       attributeLocation: {
         position: this.programInfo.attributes.position,
@@ -121,14 +86,8 @@ export default class StageRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, axis.modelMatrix);
 
-    if (axis.liftXZ) {
-      gl.bindVertexArray(this.bufferInfoLiftXZ.vertexArray);
-      gl.drawElements(gl.LINES, this.bufferInfoLiftXZ.index.count, gl.UNSIGNED_SHORT, 0);
-    } else {
-      gl.bindVertexArray(this.bufferInfo.vertexArray);
-      gl.drawElements(gl.LINES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
-    }
-
+    gl.bindVertexArray(this.bufferInfo.vertexArray);
+    gl.drawElements(gl.LINES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(null);
   }
 }
