@@ -28,6 +28,10 @@ type Config struct {
 	AutoRecovery struct {
 		Interval int `json:"interval"`
 	} `json:"autoRecovery"`
+
+	MovingCycle struct {
+		Knife int `json:"knife"`
+	} `json:"movingCycle"`
 }
 
 func NewConfig() *Config {
@@ -45,6 +49,7 @@ func (c *Config) Reset() {
 	c.Shot.Speed.Up = 70
 	c.AutoFire.Interval = 125
 	c.AutoRecovery.Interval = 200
+	c.MovingCycle.Knife = 8000
 }
 
 func (c *Config) ToMessage() string {

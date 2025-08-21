@@ -38,4 +38,10 @@ export default class Config {
   } = {
     interval: 200,
   };
+
+  movingCycle: {
+    knife: number;
+  } = {
+    knife: 8000,
+  };
 }

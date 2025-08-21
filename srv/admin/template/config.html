@@ -33,6 +33,10 @@
       <th><label>AutoRecovery.Interval:</label></th>
       <td><input name="AutoRecovery_Interval" type="range" min="50" max="1000" step="25" value="{{ .AutoRecovery.Interval }}" /><span></span></td>
     </tr>
+    <tr>
+      <th><label>MovingCycle.Knife:</label></th>
+      <td><input name="MovingCycle_Knife" type="range" min="1000" max="100000" step="1000" value="{{ .MovingCycle.Knife }}" /><span></span></td>
+    </tr>
   <table>
   <br />
   <input type="submit" name="submit" value="Update">

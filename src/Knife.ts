@@ -68,12 +68,17 @@ export default class Knife extends Model {
   }
 
   degreeForClock(ct: number) {
-    const t = ct % 250;
-    const r = t % 100 / 100;
+    const degreeCycle = this.ge.config.movingCycle.knife / 32;
+    const step1 = degreeCycle / 5;
+    const step2 = step1 * 2;
+    const step4 = step1 * 4;
 
-    if (t < 100) {
+    const t = ct % degreeCycle;
+    const r = t % step2 / step2;
+
+    if (t < step2) {
       return 45 * r;
-    } else if (t < 200) {
+    } else if (t < step4) {
       return 45 - 45 * r;
     } else {
       return 0;
@@ -81,14 +86,19 @@ export default class Knife extends Model {
   }
 
   zForClock(ct: number) {
-    const t = ct % 8000;
-    const r = t % 2000 / 2000;
+    const zCycle = this.ge.config.movingCycle.knife;
+    const step1 = zCycle / 4;
+    const step2 = step1 * 2;
+    const step3 = step1 * 3;
 
-    if (t < 2000) {
+    const t = ct % zCycle;
+    const r = t % step1 / step1;
+
+    if (t < step1) {
       return Bounds.maxZ * r
-    } else if (t < 4000) {
+    } else if (t < step2) {
       return Bounds.maxZ - Bounds.maxZ * r;
-    } else if (t < 6000) {
+    } else if (t < step3) {
       return Bounds.minZ * r;
     } else {
       return Bounds.minZ - Bounds.minZ * r;

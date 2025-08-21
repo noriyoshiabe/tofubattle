@@ -57,6 +57,7 @@ func (h *adminHandler) ConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	config.Shot.Speed.Up = intValue(r, "Shot_Speed_Up")
 	config.AutoFire.Interval = intValue(r, "AutoFire_Interval")
 	config.AutoRecovery.Interval = intValue(r, "AutoRecovery_Interval")
+	config.MovingCycle.Knife = intValue(r, "MovingCycle_Knife")
 
 	err = h.s.Config.Save(config)
 	h.TraceStoreError(err)
