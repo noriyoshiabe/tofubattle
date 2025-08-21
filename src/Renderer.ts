@@ -38,9 +38,9 @@ export type BufferInfo<VertexAttr extends string, InstanceAttr extends string = 
 };
 
 export type InitBufferParams<VertexAttr extends string, InstanceAttr extends string = string> = {
-  vertex: Record<VertexAttr, number[]>;
-  index: number[];
-  instance: Record<InstanceAttr, number[]>;
+  vertex: Record<VertexAttr, number[] | Float32Array>;
+  index: number[] | Uint16Array;
+  instance: Record<InstanceAttr, number[] | Float32Array>;
   attributeLocation: Record<VertexAttr | InstanceAttr, number>;
   attributeSize: Record<VertexAttr | InstanceAttr, number>;
 };
@@ -111,10 +111,10 @@ export abstract class GLRenderer implements Renderer {
     info.vertex.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, info.vertex.buffer);
 
-    let vertex: number[] = [];
+    let vertex: Float32Array = new Float32Array();
     for (let name in params.vertex) {
       info.vertex.offset[name] = vertex.length * 4;
-      vertex = vertex.concat(params.vertex[name]);
+      vertex = Float32Array.of(...vertex, ...params.vertex[name]);
 
       if (4 < params.attributeSize[name]) { 
         for (let i = 0; i < params.attributeSize[name] / 4; ++i) {
@@ -127,22 +127,22 @@ export abstract class GLRenderer implements Renderer {
       }
     }
 
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertex), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, vertex, gl.STATIC_DRAW);
 
     info.index.buffer = gl.createBuffer();
     info.index.count = params.index.length;
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, info.index.buffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(params.index), gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, params.index instanceof Uint16Array ? params.index : new Uint16Array(params.index), gl.STATIC_DRAW);
 
     if (params.instance) {
       info.instance.buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, info.instance.buffer);
 
-      let instanceVertex: number[] = [];
+      let instanceVertex: Float32Array = new Float32Array();
       for (let name in params.instance) {
         info.instance.offset[name] = instanceVertex.length * 4;
-        instanceVertex = instanceVertex.concat(params.instance[name]);
+        instanceVertex = Float32Array.of(...instanceVertex, ...params.instance[name]);
 
         if (4 < params.attributeSize[name]) { 
           for (let i = 0; i < params.attributeSize[name] / 4; ++i) {
@@ -157,7 +157,7 @@ export abstract class GLRenderer implements Renderer {
         }
       }
 
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(instanceVertex), gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, instanceVertex, gl.DYNAMIC_DRAW);
     }
 
     gl.bindVertexArray(null);
