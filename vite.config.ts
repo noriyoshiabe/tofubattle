@@ -21,5 +21,20 @@ export default defineConfig(({ mode }) => {
     define: {
       __VERSION__: JSON.stringify(process.env.npm_package_version),
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules")) {
+              return "vendor";
+            }
+            if (id.endsWith(".glb")) {
+              return "gltf";
+            }
+            return null;
+          },
+        },
+      },
+    },
   };
 });
