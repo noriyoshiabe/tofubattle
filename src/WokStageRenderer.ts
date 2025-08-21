@@ -91,7 +91,6 @@ export default class WokStageRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfo.uniforms.transformMatrix, false, this.transformMatrix);
 
     gl.uniform4f(this.programInfo.uniforms.baseColorFactor, ...this.pbrMetallicRoughness.baseColorFactor);
-
     gl.uniform1f(this.programInfo.uniforms.metallicFactor, this.pbrMetallicRoughness.metallicFactor);
     gl.uniform1f(this.programInfo.uniforms.roughnessFactor, this.pbrMetallicRoughness.roughnessFactor);
 

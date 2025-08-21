@@ -39,7 +39,9 @@ const UniformsHandle = [
   "projectViewMatrix",
   "modelMatrix",
   "transformMatrix",
-  "normalMatrix",
+  "baseColorFactor",
+  "metallicFactor",
+  "roughnessFactor",
 ] as const;
 type UniformHandle = typeof UniformsHandle[number];
 
@@ -54,6 +56,7 @@ export default class KnifeRenderer extends GLRenderer {
   bufferInfoHandle: BufferInfo<VertexAttrHandle>;
   transformMatrixHandle: Matrix4;
   normalMatrixHandle: Matrix4;
+  pbrMetallicRoughnessHandle: GLTFPBRMetallicRoughness;
 
   constructor(ge: Engine) {
     super(ge);
@@ -72,7 +75,7 @@ export default class KnifeRenderer extends GLRenderer {
 
     const positionBlade = vertexFromGLTF(gltf, 0);
     const normalBlade = vertexFromGLTF(gltf, 1);
-    const indexBlade = indexFromGLTF(gltf, 3);
+    const indexBlade = indexFromGLTF(gltf, 2);
 
     this.programInfoBlade = this.initShader({
       vertShaderSrc: vertShaderSrcBlade,
@@ -102,9 +105,9 @@ export default class KnifeRenderer extends GLRenderer {
     this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.4, BladeBounds.maxZ + 0.5]);
     this.transformMatrixHandle.translate([-2.38, 1 * 4, 0]);
 
-    const positionHandle = vertexFromGLTF(gltf, 4);
-    const normalHandle = vertexFromGLTF(gltf, 5);
-    const indexHandle = indexFromGLTF(gltf, 7);
+    const positionHandle = vertexFromGLTF(gltf, 3);
+    const normalHandle = vertexFromGLTF(gltf, 4);
+    const indexHandle = indexFromGLTF(gltf, 5);
 
     this.programInfoHandle = this.initShader({
       vertShaderSrc: vertShaderSrcHandle,
@@ -129,6 +132,8 @@ export default class KnifeRenderer extends GLRenderer {
         normal: 3,
       },
     });
+
+    this.pbrMetallicRoughnessHandle = gltf.content.materials[1].pbrMetallicRoughness;
   }
 
   render(ge: Engine, models: Model[]) {
@@ -153,7 +158,10 @@ export default class KnifeRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.modelMatrix, false, knife.modelMatrix);
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.transformMatrix, false, this.transformMatrixHandle);
-    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.normalMatrix, false, this.normalMatrixHandle);
+
+    gl.uniform4f(this.programInfoHandle.uniforms.baseColorFactor, ...this.pbrMetallicRoughnessHandle.baseColorFactor);
+    gl.uniform1f(this.programInfoHandle.uniforms.metallicFactor, this.pbrMetallicRoughnessHandle.metallicFactor);
+    gl.uniform1f(this.programInfoHandle.uniforms.roughnessFactor, this.pbrMetallicRoughnessHandle.roughnessFactor);
 
     gl.bindVertexArray(this.bufferInfoHandle.vertexArray);
     gl.drawElements(gl.TRIANGLES, this.bufferInfoHandle.index.count, gl.UNSIGNED_SHORT, 0);
