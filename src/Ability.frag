@@ -1,9 +1,9 @@
-varying lowp float _alpha;
-varying lowp vec2 _textureCoord;
+precision mediump float;
+
+varying float _alpha;
+varying vec2 _textureCoord;
 
 uniform sampler2D texture;
-
-precision mediump float;
 
 void main() {
   vec4 color = texture2D(texture, _textureCoord);

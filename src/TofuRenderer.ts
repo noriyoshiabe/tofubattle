@@ -1,4 +1,4 @@
-import { Matrix4, Vector3 } from "./Matrix";
+import { Vector3 } from "./Matrix";
 import Engine from "./Engine";
 import { GLRenderer } from "./Renderer";
 import Model from "./Model";
@@ -8,6 +8,7 @@ import { concatBuffers } from "./Util";
 import type { BufferInfo, ProgramInfo } from "./Renderer";
 import vertShaderSrc from "./Tofu.vert?raw";
 import fragShaderSrc from "./Tofu.frag?raw";
+import directionalLightingFragShaderSrc from "./_directionalLighting.frag?raw";
 
 import Tofu from "./Tofu";
 
@@ -24,7 +25,6 @@ type Attribute = typeof Attributes[number];
 
 const Uniforms = [
   "projectViewMatrix",
-  "normalMatrix",
 ] as const;
 type Uniform = typeof Uniforms[number];
 
@@ -32,20 +32,15 @@ type VertexAttr = "position" | "normal";
 type InstanceAttr = "modelMatrix" | "state" | "damage" | "alpha" | "hue";
 
 export default class TofuRenderer extends GLRenderer {
-  normalMatrix: Matrix4;
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr, InstanceAttr>;
 
   constructor(ge: Engine) {
     super(ge);
 
-    this.normalMatrix = new Matrix4();
-    this.normalMatrix.translate([5, 1, -5]);
-    this.normalMatrix.rotate(10, [0, 1, 0]);
-
     this.programInfo = this.initShader({
       vertShaderSrc,
-      fragShaderSrc,
+      fragShaderSrc: directionalLightingFragShaderSrc + "\n" + fragShaderSrc,
       attributes: Attributes,
       uniforms: Uniforms,
     });
@@ -125,7 +120,6 @@ export default class TofuRenderer extends GLRenderer {
     gl.useProgram(this.programInfo.program);
 
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
-    gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
 
     gl.bindVertexArray(this.bufferInfo.vertexArray);
     gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, tofus.length);

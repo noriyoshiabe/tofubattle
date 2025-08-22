@@ -9,6 +9,8 @@ import vertShaderSrcBlade from "./KnifeBlade.vert?raw";
 import fragShaderSrcBlade from "./KnifeBlade.frag?raw";
 import vertShaderSrcHandle from "./KnifeHandle.vert?raw";
 import fragShaderSrcHandle from "./KnifeHandle.frag?raw";
+import directionalLightingFragShaderSrc from "./_directionalLighting.frag?raw";
+import pbrMatrialFragShaderSrc from "./_pbrMaterial.frag?raw";
 
 import gltf from "./assets/Knife.glb";
 import { vertexFromGLTF, indexFromGLTF } from "./GLTFHelper";
@@ -23,7 +25,6 @@ const UniformsBlade = [
   "projectViewMatrix",
   "modelMatrix",
   "transformMatrix",
-  "normalMatrix",
 ] as const;
 type UniformBlade = typeof UniformsBlade[number];
 
@@ -39,6 +40,7 @@ const UniformsHandle = [
   "projectViewMatrix",
   "modelMatrix",
   "transformMatrix",
+  "normalMatrix",
   "baseColorFactor",
   "metallicFactor",
   "roughnessFactor",
@@ -51,7 +53,6 @@ export default class KnifeRenderer extends GLRenderer {
   programInfoBlade: ProgramInfo<AttributeBlade, UniformBlade>;
   bufferInfoBlade: BufferInfo<VertexAttrBlade>;
   transformMatrixBlade: Matrix4;
-  normalMatrixBlade: Matrix4;
   programInfoHandle: ProgramInfo<AttributeHandle, UniformHandle>;
   bufferInfoHandle: BufferInfo<VertexAttrHandle>;
   transformMatrixHandle: Matrix4;
@@ -60,14 +61,6 @@ export default class KnifeRenderer extends GLRenderer {
 
   constructor(ge: Engine) {
     super(ge);
-
-    this.normalMatrixBlade = new Matrix4();
-    this.normalMatrixBlade.scale([1, -1, -1]);
-    this.normalMatrixBlade.translate([0, -4, -5]);
-
-    this.normalMatrixHandle = new Matrix4();
-    this.normalMatrixHandle.translate([5, 1, -5]);
-    this.normalMatrixHandle.rotate(10, [0, 1, 0]);
 
     this.transformMatrixBlade = new Matrix4();
     this.transformMatrixBlade.scale([BladeBounds.maxX, BladeBounds.maxY, BladeBounds.maxZ + 0.1]);
@@ -79,7 +72,7 @@ export default class KnifeRenderer extends GLRenderer {
 
     this.programInfoBlade = this.initShader({
       vertShaderSrc: vertShaderSrcBlade,
-      fragShaderSrc: fragShaderSrcBlade,
+      fragShaderSrc: directionalLightingFragShaderSrc + "\n" + fragShaderSrcBlade,
       attributes: AttributesBlade,
       uniforms: UniformsBlade,
     });
@@ -105,13 +98,15 @@ export default class KnifeRenderer extends GLRenderer {
     this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.4, BladeBounds.maxZ + 0.5]);
     this.transformMatrixHandle.translate([-2.38, 1 * 4, 0]);
 
+    this.normalMatrixHandle = this.transformMatrixHandle.clone().invert().transpose();
+
     const positionHandle = vertexFromGLTF(gltf, 3);
     const normalHandle = vertexFromGLTF(gltf, 4);
     const indexHandle = indexFromGLTF(gltf, 5);
 
     this.programInfoHandle = this.initShader({
       vertShaderSrc: vertShaderSrcHandle,
-      fragShaderSrc: fragShaderSrcHandle,
+      fragShaderSrc: pbrMatrialFragShaderSrc + "\n" + fragShaderSrcHandle,
       attributes: AttributesHandle,
       uniforms: UniformsHandle,
     });
@@ -147,7 +142,6 @@ export default class KnifeRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfoBlade.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfoBlade.uniforms.modelMatrix, false, knife.modelMatrix);
     gl.uniformMatrix4fv(this.programInfoBlade.uniforms.transformMatrix, false, this.transformMatrixBlade);
-    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.normalMatrix, false, this.normalMatrixBlade);
 
     gl.bindVertexArray(this.bufferInfoBlade.vertexArray);
     gl.drawElements(gl.TRIANGLES, this.bufferInfoBlade.index.count, gl.UNSIGNED_SHORT, 0);
@@ -158,6 +152,7 @@ export default class KnifeRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.modelMatrix, false, knife.modelMatrix);
     gl.uniformMatrix4fv(this.programInfoHandle.uniforms.transformMatrix, false, this.transformMatrixHandle);
+    gl.uniformMatrix4fv(this.programInfoHandle.uniforms.normalMatrix, false, this.normalMatrixHandle);
 
     gl.uniform4f(this.programInfoHandle.uniforms.baseColorFactor, ...this.pbrMetallicRoughnessHandle.baseColorFactor);
     gl.uniform1f(this.programInfoHandle.uniforms.metallicFactor, this.pbrMetallicRoughnessHandle.metallicFactor);

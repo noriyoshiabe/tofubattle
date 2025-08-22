@@ -7,6 +7,7 @@ import WokStage, { Bounds } from "./WokStage";
 import type { BufferInfo, ProgramInfo } from "./Renderer";
 import vertShaderSrc from "./WokStage.vert?raw";
 import fragShaderSrc from "./WokStage.frag?raw";
+import pbrMatrialFragShaderSrc from "./_pbrMaterial.frag?raw";
 
 import gltf from "./assets/Wok.glb";
 import { vertexFromGLTF, indexFromGLTF } from "./GLTFHelper";
@@ -21,6 +22,7 @@ const Uniforms = [
   "projectViewMatrix",
   "modelMatrix",
   "transformMatrix",
+  "normalMatrix",
   "baseColorFactor",
   "metallicFactor",
   "roughnessFactor",
@@ -33,6 +35,7 @@ export default class WokStageRenderer extends GLRenderer {
   programInfo: ProgramInfo<Attribute, Uniform>;
   bufferInfo: BufferInfo<VertexAttr>;
   transformMatrix: Matrix4;
+  normalMatrix: Matrix4;
   pbrMetallicRoughness: GLTFPBRMetallicRoughness;
 
   constructor(ge: Engine) {
@@ -47,13 +50,15 @@ export default class WokStageRenderer extends GLRenderer {
     this.transformMatrix.scale([scaleXZ, scaleY, scaleXZ]);
     this.transformMatrix.translate([0, translateY, 0]);
 
+    this.normalMatrix = this.transformMatrix.clone().invert().transpose();
+
     const position = vertexFromGLTF(gltf, 0);
     const normal = vertexFromGLTF(gltf, 1);
     const index = indexFromGLTF(gltf, 2);
 
     this.programInfo = this.initShader({
       vertShaderSrc,
-      fragShaderSrc,
+      fragShaderSrc: pbrMatrialFragShaderSrc + "\n" + fragShaderSrc,
       attributes: Attributes,
       uniforms: Uniforms,
     });
@@ -89,6 +94,7 @@ export default class WokStageRenderer extends GLRenderer {
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.modelMatrix, false, stage.modelMatrix);
     gl.uniformMatrix4fv(this.programInfo.uniforms.transformMatrix, false, this.transformMatrix);
+    gl.uniformMatrix4fv(this.programInfo.uniforms.normalMatrix, false, this.normalMatrix);
 
     gl.uniform4f(this.programInfo.uniforms.baseColorFactor, ...this.pbrMetallicRoughness.baseColorFactor);
     gl.uniform1f(this.programInfo.uniforms.metallicFactor, this.pbrMetallicRoughness.metallicFactor);

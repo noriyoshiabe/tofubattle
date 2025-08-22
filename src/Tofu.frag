@@ -1,10 +1,11 @@
-varying highp vec3 _lighting;
-varying lowp float _state;
-varying lowp float _damage;
-varying lowp float _alpha;
-varying lowp float _hue;
-
 precision mediump float;
+
+varying vec3 _normal;
+
+varying float _state;
+varying float _damage;
+varying float _alpha;
+varying float _hue;
 
 vec3 hsvToRgb(int h, float s, float v) {
   // h: 0 - 360, s: 0.0 - 1.0, v: 0.0 - 1.0
@@ -31,21 +32,23 @@ vec3 hsvToRgb(int h, float s, float v) {
 }
 
 void main() {
-  vec4 color = vec4(1.0, 1.0, 1.0, 1.0);
+  vec4 color;
 
-  if (1 == int(_state)) {
-    if (int(_damage) < 5) {
-      gl_FragColor = vec4(color.rgb * _lighting, color.a * _alpha);
-    } else {
-      gl_FragColor = vec4(vec3(1, 0, 0) * _lighting, color.a * _alpha);
-    }
+  if (1 == int(_state) && 5 <= int(_damage)) {
+    color = vec4(1.0, 0.0, 0.0, _alpha);
   } else {
     if (0 == int(_hue)) {
-      gl_FragColor = vec4(color.rgb * _lighting, color.a * _alpha);
+      color = vec4(1.0, 1.0, 1.0, _alpha);
     } else {
-      gl_FragColor = vec4(hsvToRgb(int(_hue), 0.15, 1.0) * _lighting, color.a * _alpha);
+      color = vec4(hsvToRgb(int(_hue), 0.15, 1.0), _alpha);
     }
   }
+
+  vec3 ambientLightColor = vec3(0.6, 0.6, 0.6);
+  vec3 directionalLightColor = vec3(0.5, 0.5, 0.75);
+  vec3 directionalVector = vec3(-0.6, 2, -0.4);
+
+  gl_FragColor = directionalLighting(_normal, color, ambientLightColor, directionalLightColor, directionalVector);
 
   if (gl_FragColor.a == 0.0) {
     discard;

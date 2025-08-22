@@ -250,6 +250,10 @@ export class Matrix4 extends Float32Array {
     return mat4.invert(this, this) as Matrix4;
   }
 
+  transpose() {
+    return mat4.transpose(this, this) as Matrix4;
+  }
+
   translate(v: Vector3Type) {
     return mat4.translate(this, this, v) as Matrix4;
   }
