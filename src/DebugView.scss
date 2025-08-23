@@ -1,9 +1,26 @@
-.DebugView {
-  padding: 20px;
+@use "shared" as shared;
 
-  h1 {
-    margin-top: 0;
-    color: white;
-    border-bottom: 1px solid white;
+.DebugView {
+  @include shared.game-view-container;
+
+  .content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    padding: 20px;
+
+    h1 {
+      margin-top: 0;
+      color: white;
+      border-bottom: 1px solid white;
+    }
+
+    a {
+      display: block;
+      margin-top: 5px;
+      pointer-events: auto;
+    }
   }
 }
