@@ -4,7 +4,7 @@
  * - https://thebookofshaders.com/13/
  */
 
-precision mediump float;
+precision highp float;
 
 uniform float time;
  
