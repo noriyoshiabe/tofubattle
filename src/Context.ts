@@ -8,6 +8,7 @@ import SpaceStageRenderer from "./SpaceStageRenderer";
 import ManaitaStageRenderer from "./ManaitaStageRenderer";
 import KnifeRenderer from "./KnifeRenderer";
 import WokStageRenderer from "./WokStageRenderer";
+import FireRenderer from "./FireRenderer";
 import AxisRenderer from "./AxisRenderer";
 import ShotRenderer from "./ShotRenderer";
 import TofuRenderer from "./TofuRenderer";
@@ -37,6 +38,7 @@ export function createContext(): Context {
   ge.registerRenderer(new ManaitaStageRenderer(ge));
   ge.registerRenderer(new KnifeRenderer(ge));
   ge.registerRenderer(new WokStageRenderer(ge));
+  ge.registerRenderer(new FireRenderer(ge));
   ge.registerRenderer(new AxisRenderer(ge));
   ge.registerRenderer(new ShotRenderer(ge));
   ge.registerRenderer(new TofuRenderer(ge));
