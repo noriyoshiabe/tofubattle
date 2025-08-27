@@ -5,6 +5,7 @@ import { Path3D, createCirclePath } from "./Path";
 import Stage from "./Stage";
 import type { StageActor } from "./Stage";
 import Fire from "./Fire";
+import Water from "./Water";
 
 export const Bounds = {
   minY: 0,
@@ -27,6 +28,7 @@ export default class WokStage extends Stage {
     super(ge);
     this.rendererClass = WokStageRenderer;
     this.appendChild(new Fire(ge));
+    this.appendChild(new Water(ge));
   }
 
   clampPosition(actor: StageActor, p: Vector3) {

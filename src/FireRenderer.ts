@@ -73,7 +73,7 @@ export default class FireRenderer extends GLRenderer {
     gl.useProgram(this.programInfo.program);
 
     gl.uniformMatrix4fv(this.programInfo.uniforms.projectViewMatrix, false, camera.projectViewMatrix);
-    gl.uniform1f(this.programInfo.uniforms.time, ge.now / 1000.0);
+    gl.uniform1f(this.programInfo.uniforms.time, (ge.now % (1000 * 60)) / 1000.0);
 
     gl.bindVertexArray(this.bufferInfo.vertexArray);
     gl.drawElementsInstanced(gl.TRIANGLES, this.bufferInfo.index.count, gl.UNSIGNED_SHORT, 0, models.length);
