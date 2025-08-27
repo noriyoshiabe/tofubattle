@@ -44,11 +44,11 @@ float fbm(vec2 pos) {
 
 void main() {
   vec2 scaledCoord = vec2((_position.x + 1.0) / 2.0, (_position.y + 1.0) / 2.0);
-  float u_flowRate = 7.0;
+  float flowRate = 7.0;
 
   vec2 fbmCoord = scaledCoord * vec2(10., 2.);
 
-  fbmCoord += vec2(0, -time * u_flowRate);
+  fbmCoord += vec2(0, -time * flowRate);
 
   vec3 color = fbm(fbmCoord) * 2.5 * (1.0 - scaledCoord.y) * vec3(0.9765, 0.4784 - 0.2, 0. + 0.2);
 
