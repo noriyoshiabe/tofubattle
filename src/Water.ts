@@ -10,7 +10,7 @@ export default class Water extends Model {
     super(ge);
     this.rendererClass = WaterRenderer;
 
-    this.modelMatrix.translate([0, 1, 0]);
+    this.modelMatrix.translate([0, 1.05, 0]);
     this.modelMatrix.scale([10, 1, 10]);
 
     this.modelMatrixSteam = new Matrix4();
