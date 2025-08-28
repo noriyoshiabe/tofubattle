@@ -66,7 +66,7 @@ export default class WokStage extends Stage {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     const horizontalMagnitude = pHorizontal.magnitude();
     if (Bounds.radius > horizontalMagnitude) {
-      return p.y + 2.0 * (1 - Math.pow(horizontalMagnitude / Bounds.radius, 10)) < this.minYFromHorizontalDistanceFromCenter(horizontalMagnitude);
+      return p.y + 2.0 * (1 - Math.pow(horizontalMagnitude / Bounds.radius, 5)) < this.minYFromHorizontalDistanceFromCenter(horizontalMagnitude);
     } else {
       return horizontalMagnitude > Bounds.radius + 10 || this.yCoodinateForOutOfState > p.y;
     }
@@ -79,7 +79,7 @@ export default class WokStage extends Stage {
   }
 
   minYFromHorizontalDistanceFromCenter(distance: number) {
-    return (1 - Math.sin(Math.acos(0.7 / 20 * distance))) * 20;
+    return (1 - Math.sin(Math.acos(0.7 / 20 * distance))) * 20 * 0.92;
   }
 
   minYFromHorizontalDistanceFromCenterWithActor(distance: number, actor: StageActor) {
