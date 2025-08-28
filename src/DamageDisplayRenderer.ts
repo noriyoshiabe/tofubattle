@@ -12,6 +12,7 @@ class View implements HTMLRenderView<DamageDisplay> {
   el: HTMLElement;
   damage = nullAs<HTMLElement>();
   scream = nullAs<HTMLElement>();
+  screamHot = nullAs<HTMLElement>();
 
   constructor() {
     this.el = (tmpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
@@ -27,6 +28,7 @@ class View implements HTMLRenderView<DamageDisplay> {
     this.damage.style.textShadow = this.damageShadow(0);
     this.damage.classList.remove("--active");
     this.scream.classList.remove("--active");
+    this.screamHot.classList.remove("--active");
   }
 
   damageColor(v: number) {
@@ -70,13 +72,22 @@ class View implements HTMLRenderView<DamageDisplay> {
 
       if (10 <= model.value) {
         this.scream.classList.remove("--active");
-        setTimeout(() => this.scream.classList.add("--active"));
+        this.screamHot.classList.remove("--active");
+
+        if (model.target.extra["ByDamagedWater"]) {
+          setTimeout(() => this.screamHot.classList.add("--active"));
+        } else {
+          setTimeout(() => this.scream.classList.add("--active"));
+        }
       }
+
+      delete model.target.extra["ByDamagedWater"];
     }
 
     if (model.target.state == TofuState.Dead) {
       this.damage.classList.remove("--active");
       this.scream.classList.remove("--active");
+      this.screamHot.classList.remove("--active");
     }
   }
 }

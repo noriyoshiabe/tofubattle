@@ -49,20 +49,11 @@ export default class Knife extends Model {
       return 100 < ge.now - (m.extra["KnifeDamagedAt"] ?? 0);
     }
 
-    const player = ge.queryModel(Player);
-    if (player) {
-      if (player.canCollide && elappsedDamageInterval(player) && this.collider.collideTo(player.collider)) {
-        const damage = Math.ceil((1 - player.collider.velocity) * 15);
-        player.endamage(damage, null);
-        player.extra["KnifeDamagedAt"] = ge.now;
-      }
-    }
-
-    ge.queryModels(NPC).forEach((npc) => {
-      if (npc.canCollide && elappsedDamageInterval(npc) && this.collider.collideTo(npc.collider)) {
-        const damage = Math.ceil((1 - npc.collider.velocity) * 15);
-        npc.endamage(damage, null);
-        npc.extra["KnifeDamagedAt"] = ge.now;
+    [ge.queryModel(Player), ...ge.queryModels(NPC)].filter(Boolean).forEach((playerOrNpc) => {
+      if (playerOrNpc.canCollide && elappsedDamageInterval(playerOrNpc) && this.collider.collideTo(playerOrNpc.collider)) {
+        const damage = Math.ceil((1 - playerOrNpc.collider.velocity) * 10);
+        playerOrNpc.endamage(damage, null);
+        playerOrNpc.extra["WaterDamagedAt"] = ge.now;
       }
     });
   }
