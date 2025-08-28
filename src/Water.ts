@@ -39,11 +39,9 @@ export default class Water extends Model {
 
     [ge.queryModel(Player), ...ge.queryModels(NPC)].filter(Boolean).forEach((playerOrNpc) => {
       if (playerOrNpc.canCollide && elappsedDamageInterval(playerOrNpc) && this.collider.collideTo(playerOrNpc.collider)) {
-        if (!playerOrNpc.extra["WaterTouched"]) {
-          playerOrNpc.extra["WaterTouched"] = true;
+        if (0 != playerOrNpc.gravityV) {
           return;
         }
-        delete playerOrNpc.extra["WaterTouched"];
 
         const damage = playerOrNpc.collider.velocity < 0.3 ? 10 : Math.ceil((1 - (playerOrNpc.collider.velocity - 0.3)) * 10);
         playerOrNpc.endamage(damage, null);

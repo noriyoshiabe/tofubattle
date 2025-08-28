@@ -6,6 +6,8 @@ import Stage from "./Stage";
 import type { StageActor } from "./Stage";
 import Fire from "./Fire";
 import Water from "./Water";
+import Tofu from "./Tofu";
+import { AbilityType } from "./Ability";
 
 export const Bounds = {
   minY: 0,
@@ -39,7 +41,7 @@ export default class WokStage extends Stage {
 
     const prevFrameY = actor.extra["WokStagePrevFrameY"] ?? p.y;
 
-    const minY = this.minYFromHorizontalDistanceFromCenter(horizontalDistanceFromCenter);
+    const minY = this.minYFromHorizontalDistanceFromCenterWithActor(horizontalDistanceFromCenter, actor);
     if (minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
       p.y = Math.max(p.y, minY + actor.clampBuffer);
       p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
@@ -73,6 +75,14 @@ export default class WokStage extends Stage {
 
   minYFromHorizontalDistanceFromCenter(distance: number) {
     return (1 - Math.sin(Math.acos(0.7 / 20 * distance))) * 20;
+  }
+
+  minYFromHorizontalDistanceFromCenterWithActor(distance: number, actor: StageActor) {
+    if (actor instanceof Tofu && actor.ability.type == AbilityType.Shield && 10.0 >= distance) {
+      return 1.051;
+    } else {
+      return this.minYFromHorizontalDistanceFromCenter(distance);
+    }
   }
 
   randomWalk(actor: StageActor): Vector3 {
