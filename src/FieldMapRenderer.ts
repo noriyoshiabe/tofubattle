@@ -81,7 +81,11 @@ class View implements HTMLRenderView<FieldMap> {
       el.style.backgroundColor = this.backgroundColorForUser(user);
 
       if (user.state == TofuState.Dying) {
-        el.classList.add("--blinking");
+        if (100 > ge.now % 200) {
+          el.classList.add("--blinking");
+        } else {
+          el.classList.remove("--blinking");
+        }
       } else {
         el.classList.remove("--blinking");
       }
@@ -113,7 +117,11 @@ class View implements HTMLRenderView<FieldMap> {
       el.style.backgroundColor = this.backgroundColorForItem(item);
 
       if (3000 >= item.ability.timeLeft) {
-        el.classList.add("--blinking");
+        if (100 < item.ability.timeLeft % 200) {
+          el.classList.add("--blinking");
+        } else {
+          el.classList.remove("--blinking");
+        }
       } else {
         el.classList.remove("--blinking");
       }

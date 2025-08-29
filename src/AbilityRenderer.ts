@@ -159,7 +159,7 @@ export default class AbilityRenderer extends GLRenderer {
       return 0;
     } else {
       if (3000 >= ability.timeLeft) {
-        return 125 < ability.timeLeft % 250 ? 0 : 1;
+        return 100 < ability.timeLeft % 200 ? 0 : 1;
       } else {
         return 1;
       }

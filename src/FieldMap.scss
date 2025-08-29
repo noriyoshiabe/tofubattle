@@ -15,17 +15,6 @@
     background-color: rgba(225, 225, 255, 0.2);
   }
 
-  @keyframes blinking {
-      0.00% { opacity: 0; }
-     25.00% { opacity: 0; }
-     25.01% { opacity: 1; }
-     50.00% { opacity: 1; }
-     50.01% { opacity: 0; }
-     75.00% { opacity: 0; }
-     75.01% { opacity: 1; }
-    100.00% { opacity: 1; }
-  }
-
   .user {
     position: absolute;
     display: block;
@@ -36,9 +25,7 @@
     opacity: 0.8;
 
     &.--blinking {
-      animation-duration: 0.4s;
-      animation-name: blinking;
-      animation-iteration-count: infinite;
+      opacity: 0;
     }
   }
 
@@ -53,9 +40,7 @@
     opacity: 0.8;
 
     &.--blinking {
-      animation-duration: 0.5s;
-      animation-name: blinking;
-      animation-iteration-count: infinite;
+      opacity: 0;
     }
   }
 }
