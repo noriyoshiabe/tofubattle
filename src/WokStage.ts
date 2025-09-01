@@ -41,10 +41,36 @@ export default class WokStage extends Stage {
 
     const prevFrameY = actor.extra["WokStagePrevFrameY"] ?? p.y;
 
-    const minY = this.minYFromHorizontalDistanceFromCenterWithActor(horizontalDistanceFromCenter, actor);
-    if (minY < Math.max(p.y, prevFrameY) && Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
-      p.y = Math.max(p.y, minY + actor.clampBuffer);
-      p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
+    if (Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
+      const minY = this.minYFromHorizontalDistanceFromCenterWithActor(horizontalDistanceFromCenter, actor);
+      if (minY < Math.max(p.y, prevFrameY)) {
+        p.y = Math.max(p.y, minY + actor.clampBuffer);
+        p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
+      }
+    } else {
+      // For handles
+      if (9 < p.x && p.x < 21 && -9 > p.z && p.z > -21) {
+        const horizontalDistanceFromLeftHandleCenter = new Vector3(15, 0, -15).subtract([p.x, 0, p.z]).magnitude();
+        if (2.4 < horizontalDistanceFromLeftHandleCenter && horizontalDistanceFromLeftHandleCenter < 5) {
+          const horizontalDistanceFromJoint = p.clone().rotateY([0, 0, 0], -45).x - Bounds.radius;
+          const minY = 5.5 + horizontalDistanceFromJoint * 0.3;
+          if (minY < Math.max(p.y, prevFrameY)) {
+            p.y = Math.max(p.y, minY + actor.clampBuffer);
+            p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
+          }
+        }
+      }
+      if (-9 > p.x && p.x > -21 && 9 < p.z && p.z < 21) {
+        const horizontalDistanceFromLeftHandleCenter = new Vector3(-15, 0, 15).subtract([p.x, 0, p.z]).magnitude();
+        if (2.4 < horizontalDistanceFromLeftHandleCenter && horizontalDistanceFromLeftHandleCenter < 5) {
+          const horizontalDistanceFromJoint = -p.clone().rotateY([0, 0, 0], -45).x - Bounds.radius;
+          const minY = 5.5 + horizontalDistanceFromJoint * 0.3;
+          if (minY < Math.max(p.y, prevFrameY)) {
+            p.y = Math.max(p.y, minY + actor.clampBuffer);
+            p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
+          }
+        }
+      }
     }
 
     if (Bounds.radius + 8 < horizontalDistanceFromCenter) {
