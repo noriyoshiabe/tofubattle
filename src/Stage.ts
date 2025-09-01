@@ -26,7 +26,7 @@ export default abstract class Stage extends Model {
   abstract distanceToFallDown(position: Vector3): number;
 
   tag: string = "Stage";
-  yCoodinateForOutOfState: number = -10;
+  yCoodinateForOutOfStage: number = -10;
 
   fieldYOffset: number = 0;
 
