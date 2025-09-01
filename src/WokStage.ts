@@ -91,6 +91,12 @@ export default class WokStage extends Stage {
   isOutOfStage(p: Vector3) {
     const pHorizontal = new Vector3([p.x, 0, p.z]);
     const horizontalMagnitude = pHorizontal.magnitude();
+    return horizontalMagnitude > Bounds.radius + 10 || this.yCoodinateForOutOfState > p.y;
+  }
+
+  shouldBalletDisappear(p: Vector3) {
+    const pHorizontal = new Vector3([p.x, 0, p.z]);
+    const horizontalMagnitude = pHorizontal.magnitude();
     if (Bounds.radius > horizontalMagnitude) {
       return p.y + 2.0 * (1 - Math.pow(horizontalMagnitude / Bounds.radius, 5)) < this.minYFromHorizontalDistanceFromCenter(horizontalMagnitude);
     } else {

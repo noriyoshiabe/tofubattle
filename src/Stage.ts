@@ -50,4 +50,8 @@ export default abstract class Stage extends Model {
 
     return p;
   }
+
+  shouldBalletDisappear(p: Vector3) {
+    return this.isOutOfStage(p);
+  }
 };

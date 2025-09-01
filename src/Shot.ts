@@ -91,7 +91,7 @@ export default class Shot extends Model implements ServerObserver {
     this.bullets.forEach((b) => b.update(dt));
 
     const stage = this.ge.queryModelByTag<Stage>("Stage");
-    this.bullets = this.bullets.filter((b) => !stage.isOutOfStage(b.position));
+    this.bullets = this.bullets.filter((b) => !stage.shouldBalletDisappear(b.position));
 
     const lazy = {
       _player: null as Player | null,
