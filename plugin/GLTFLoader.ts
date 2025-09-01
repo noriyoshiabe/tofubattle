@@ -44,10 +44,16 @@ export default function GLTFLoader() {
           throw new Error(`Unexpected remain bytes. remain=${_remain}`);
         }
 
+        const byteArray = new Uint8Array(binaryBuffer);
+        let binaryString = '';
+        for (let i = 0; i < byteArray.length; i++) {
+          binaryString += String.fromCharCode(byteArray[i]);
+        }
+
         return {
           code: `export default {
             content: ${jsonString},
-            buffer: new Uint8Array([${new Uint8Array(binaryBuffer).join(",")}]).buffer,
+            buffer: Uint8Array.from(atob("${btoa(binaryString)}"), b => b.charCodeAt(0)).buffer,
           };`,
           map: null,
         };
