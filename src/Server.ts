@@ -82,6 +82,7 @@ export default class Server implements PeerObserver, SettingObserver {
   _ping: number | null = null;
   _peers: Record<string, Peer | undefined> = {};
   _observers: Array<ServerObserver> = [];
+  _peerRecconectTimers: Record<string, number> = {};
 
   unconfirmedPeerIds: Set<string> = new Set();
   connectingToPeers: boolean = false;
@@ -155,6 +156,22 @@ export default class Server implements PeerObserver, SettingObserver {
       }
     }
     this._peers = {};
+  }
+
+  recconectPeer(peer: Peer) {
+    if (this._state == "connected") {
+      if (this.id < peer.id) {
+        this.send({type: "reconnect", to: peer.id});
+      } else {
+        // To avoid sending reconnect message each other, delay the timing on the peer with larger client ID.
+
+        this._peerRecconectTimers[peer.id] && clearTimeout(this._peerRecconectTimers[peer.id]);
+        this._peerRecconectTimers[peer.id] = setTimeout(() => {
+          this.send({type: "reconnect", to: peer.id});
+          delete this._peerRecconectTimers[peer.id];
+        }, 3000);
+      }
+    }
   }
 
   send(data: object = {}): boolean {
@@ -287,6 +304,11 @@ export default class Server implements PeerObserver, SettingObserver {
         peer.sendOffer();
         this._peers[peer.id] = peer;
         this._observers.forEach((o) => o.onServerCreatedPeer?.(this, peer));
+
+        if (this._peerRecconectTimers[message.from]) {
+          clearTimeout(this._peerRecconectTimers[message.from]);
+          delete this._peerRecconectTimers[message.from];
+        }
         break;
       }
     case "offer":
@@ -405,17 +427,13 @@ export default class Server implements PeerObserver, SettingObserver {
     peer.removeObserver(this);
     delete this._peers[peer.id];
     this._observers.forEach((o) => o.onServerDisonnectedPeer?.(this, peer));
-    if (this._state == "connected") {
-      this.send({type: "reconnect", to: peer.id});
-    }
+    this.recconectPeer(peer);
   }
 
   onPeerConnectFailed(peer: Peer) {
     peer.removeObserver(this);
     delete this._peers[peer.id];
-    if (this._state == "connected") {
-      this.send({type: "reconnect", to: peer.id});
-    }
+    this.recconectPeer(peer);
   }
 
   onPeerMessage(peer: Peer, data: object) {
