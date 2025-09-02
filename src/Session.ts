@@ -3,8 +3,23 @@ import sha1 from "crypto-js/sha1";
 import { AbilityType } from "./Ability";
 
 const sessionExpirationMillis = 24 * 60 * 60 * 1000;
-const doNotHack = "[Please don't hack.]"
-const doNotCheat = "[Please don't cheat.]"
+const doNotHack = "[Please don't hack.]";
+const doNotCheat = "[Please don't cheat.]";
+const dummyMessage = "WW91IGFyZSBhbG1vc3QgZG9uZSE=";
+const dummySeparator = "";
+const dummySlices = [2, 10];
+
+// Define outside the class to obfuscate with minify
+function calcVerifier(json: string) {
+  const hash = sha1(json).toString();
+  const ret = atob(dummyMessage).split(dummySeparator).slice(...dummySlices).map((_, i) => charAt(hash, Number("0x" + charAt(hash, i)))).join("");
+  return ret;
+}
+
+// For obfuscation
+function charAt(s: string, index: number) {
+  return s.charAt(index);
+}
 
 export default class Session {
   ability: {
@@ -67,7 +82,7 @@ export default class Session {
       if (this.current) {
         this.current.updated = new Date().getTime();
         const json = JSON.stringify(this.current)
-        const verifier = this.calcVerifier(json);
+        const verifier = calcVerifier(json);
         localStorage.setItem("session#" + this.sessionId, verifier + doNotHack + ":" + json);
       }
     });
@@ -82,7 +97,7 @@ export default class Session {
     if (item) {
       const [verifier, json, session] = this.parseSession(item);
 
-      if (verifier != this.calcVerifier(json)) {
+      if (verifier != calcVerifier(json)) {
         localStorage.removeItem(key);
         return;
       }
@@ -115,12 +130,6 @@ export default class Session {
   static clear() {
     this.current = null;
     this.sessionId = "";
-  }
-
-  static calcVerifier(json: string) {
-    const hash = sha1(json).toString();
-    const ret = Array(8).fill(0).map((_, i) => hash.charAt(Number("0x" + hash.charAt(i)))).join("");
-    return ret;
   }
 
   static cleanupOldSessions() {
