@@ -28,6 +28,10 @@ export default class SandboxViewController implements ViewController, SessionFac
     this.facilitator.addObserver(this);
   }
 
+  get title() {
+    return "Sandbox";
+  }
+
   async viewWillAppear() {
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId || !StageID.isValid(stageId)) {

@@ -13,6 +13,9 @@ const translations: Record<Lang, Record<string, string>> = {
     "CANNOT_CONNECT_TO_STUN": "Cannot connect to STUN server.",
     "WHAT_IS_THIS": "What's this?",
     "PC_BROWSER_IS_NOT_RECCOMENDED": "PC browsers are not recommended. Although you can control the game using the arrow keys, shift keys, mouse cursor, and space bar, it may be difficult to enjoy the game comfortably. Using a smartphone browser is recommended.",
+    "HTML_TITLE_PRIVACY_POLICY": "Privacy Policy",
+    "HTML_TITLE_TERMS": "Terms of Service",
+    "HTML_TITLE_WEBRTC": "Requirements for WebRTC",
   },
   "ja": {
     "TERMS": "利用規約",
@@ -26,6 +29,9 @@ const translations: Record<Lang, Record<string, string>> = {
     "CANNOT_CONNECT_TO_STUN": "STUNサーバーに接続できません。",
     "WHAT_IS_THIS": "は？なにそれ？",
     "PC_BROWSER_IS_NOT_RECCOMENDED": "PCプラウザは非推奨となります。矢印キー、シフトキー、マウスカーソル、スペースキーで操作はできますが、快適にゲームをお楽しみいただくのは難しいです。スマートフォンのご利用をおすすめいたします。",
+    "HTML_TITLE_PRIVACY_POLICY": "プライバシーポリシー",
+    "HTML_TITLE_TERMS": "利用規約",
+    "HTML_TITLE_WEBRTC": "WebRTCの必要条件",
   },
 }
 

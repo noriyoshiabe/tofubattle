@@ -8,4 +8,8 @@ export default class ThirdPartyLicensesViewController extends InformationViewCon
   constructor(router: Router, ctx: Context) {
     super(router, ctx, { md: { "ja": md, "en": md }, i18n: false });
   }
+
+  get title() {
+    return "Third Party Licenses";
+  }
 }

@@ -16,8 +16,11 @@ export default class Router {
   routes: Record<string, ViewController> = {};
   current: ViewController | null = null;
   next: ViewController | null = null;
+  siteTitle: string;
 
   constructor() {
+    this.siteTitle = document.title;
+
     window.document.addEventListener("click", this.onClickLink.bind(this), false);
     window.addEventListener("popstate", this.onPopState.bind(this), false);
   }
@@ -38,6 +41,7 @@ export default class Router {
       await controller.viewDidAppear?.();
 
       this.current = controller;
+      this.setHTMLTitle();
     } catch (e: unknown) {
       this.onRouteError(e);
     }
@@ -75,6 +79,7 @@ export default class Router {
 
       this.current = next;
       this.next = null;
+      this.setHTMLTitle();
     } catch (e: unknown) {
       this.next = null;
       this.onRouteError(e);
@@ -85,6 +90,13 @@ export default class Router {
     const url = new URL(href, document.baseURI);
     const state: State = { href: url.href };
     window.history.replaceState(state, "", [url.pathname, url.search, url.hash].join(""));
+  }
+
+  setHTMLTitle() {
+    const title = [this.current?.title, this.siteTitle].filter(Boolean).join(" - ");
+    if (title) {
+      document.title = title;
+    }
   }
 
   onClickLink(e: MouseEvent) {

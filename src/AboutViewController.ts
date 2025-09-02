@@ -16,6 +16,10 @@ export default class AboutViewController extends InformationViewController {
     this.el.classList.add("AboutView");
   }
 
+  get title() {
+    return "About Tofu";
+  }
+
   async viewWillAppear() {
     await super.viewWillAppear();
     bindAttributes(this, this.el);

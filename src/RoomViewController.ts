@@ -39,6 +39,10 @@ export default class RoomViewController implements ViewController, SessionFacili
     }
   }
 
+  get title() {
+    return "Room #" + this.facilitator.roomId;
+  }
+
   async viewWillAppear() {
     if (import.meta.env.VITE_MAINTENANCE || import.meta.env.VITE_SYSTEM_FAILURE) {
       throw new RedirectError("/");

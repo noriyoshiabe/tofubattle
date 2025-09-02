@@ -12,4 +12,8 @@ export default class NotFoundViewController implements ViewController {
     this.el = elementFromHTML(html);
     bindAttributes(this, this.el);
   }
+
+  get title() {
+    return "Not Found";
+  }
 }

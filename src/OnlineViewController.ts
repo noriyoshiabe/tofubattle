@@ -29,6 +29,10 @@ export default class OnlineViewController implements ViewController, SessionFaci
     this.facilitator.addObserver(this);
   }
 
+  get title() {
+    return "Online";
+  }
+
   async viewWillAppear() {
     if (import.meta.env.VITE_MAINTENANCE || import.meta.env.VITE_SYSTEM_FAILURE) {
       throw new RedirectError("/");
