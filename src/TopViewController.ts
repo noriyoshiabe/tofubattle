@@ -78,6 +78,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     this.logo.src = logoImgUrl;
     this.version.innerText = "Version " + __VERSION__;
     this.roomId.value = localStorage.getItem("lastRoomId") || "";
+
     this.users.classList.add("--hidden");
     this.enterRoom.classList.add("--hidden");
     this.notice.classList.add("--hidden");
@@ -182,91 +183,79 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   async update(seq: number) {
-    if (this.roomId.value) {
-      const roomId = this.roomId.value;
+    const roomId = this.roomId.value;
 
-      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ clients: [] })) as APIRoomResponse;
-      if (!room.stage_id) {
-        room.stage_id = StageID.Space;
-      }
-
-      const selfId = Session.clientId;
-      const clients = room.clients.filter((u) => u.id != selfId);
+    if (!roomId) {
+      this.updateOnRoomPage();
+    } else {
+      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ id: roomId, clients: [] })) as APIRoomResponse;
 
       if (seq != this.requestSeq) {
         return;
       }
 
-      if (room.forbidden) {
-        this.status.classList.add("--hidden");
-        this.users.classList.add("--hidden");
-        this.enterRoom.classList.add("--hidden");
-        this.notice.classList.add("--hidden");
-        this.createRoom.classList.add("--hidden");
-        this.switchStage.classList.remove("--hidden");
-        this.notice.classList.remove("--hidden");
-        this.notice.innerText = "Forbidden.";
-        return;
-      }
+      this.updateOnRoomPage(room);
+    }
+  }
 
-      if (clients.length) {
-        if (clients.length == 1) {
-          this.status.innerText = clients.length + " user is playing.";
-        } else {
-          this.status.innerText = clients.length + " users are playing.";
-        }
+  updateOnRoomPage(room?: APIRoomResponse) {
+    this.status.classList.add("--hidden");
+    this.users.classList.add("--hidden");
+    this.enterRoom.classList.add("--hidden");
+    this.notice.classList.add("--hidden");
+    this.createRoom.classList.add("--hidden");
+    this.switchStage.classList.add("--hidden");
 
-        while (this.users.lastChild) {
-          this.users.removeChild(this.users.lastChild);
-        }
-
-        clients.forEach((c) => {
-          const li = document.createElement("li");
-          li.innerText = c.user_info.nickname;
-          this.users.appendChild(li);
-        });
-
-        this.users.classList.remove("--hidden");
-
-        this.enterRoom.href = `/room?s=${room.stage_id}#${roomId}`;
-
-        if (room.no_vacancy) {
-          this.enterRoom.classList.add("--hidden");
-          this.notice.classList.remove("--hidden");
-          this.notice.innerText = "No vacancy.";
-        } else {
-          this.enterRoom.classList.remove("--hidden");
-          this.notice.classList.add("--hidden");
-        }
-
-        this.createRoom.classList.add("--hidden");
-        this.switchStage.classList.add("--hidden");
-
-        if (this.stageId != room.stage_id) {
-          this.stageId = room.stage_id;
-          this.switchStageModel();
-        }
-      } else {
-        this.status.innerText = "This ID is not in use now.";
-        this.users.classList.add("--hidden");
-        this.enterRoom.classList.add("--hidden");
-        this.notice.classList.add("--hidden");
-        this.createRoom.innerText = "Create room";
-        this.createRoom.classList.remove("--hidden");
-        this.createRoom.href = `/room?s=${this.stageId}#${roomId}`;
-        this.switchStage.classList.remove("--hidden");
-      }
-
-      this.status.classList.remove("--hidden");
-    } else {
-      this.status.classList.add("--hidden");
-      this.users.classList.add("--hidden");
-      this.enterRoom.classList.add("--hidden");
-      this.notice.classList.add("--hidden");
+    if (!room) {
       this.createRoom.classList.remove("--hidden");
       this.createRoom.innerText = "Or create by random ID.";
       this.createRoom.href = "";
       this.switchStage.classList.remove("--hidden");
+    } else {
+      if (!room.stage_id) {
+        room.stage_id = StageID.Space;
+      }
+
+      if (room.forbidden) {
+        this.switchStage.classList.remove("--hidden");
+        this.notice.classList.remove("--hidden");
+        this.notice.innerText = "Forbidden.";
+      } else {
+        const clients = room.clients.filter((u) => u.id != Session.clientId);
+
+        if (!clients.length) {
+          this.status.classList.remove("--hidden");
+          this.status.innerText = "This ID is not in use now.";
+          this.createRoom.classList.remove("--hidden");
+          this.createRoom.innerText = "Create room";
+          this.createRoom.href = `/room?s=${this.stageId}#${room.id}`;
+          this.switchStage.classList.remove("--hidden");
+        } else {
+          this.status.classList.remove("--hidden");
+          this.status.innerText = `${clients.length} ${clients.length == 1 ? "user is" : "users are"} playing.`;
+
+          this.users.classList.remove("--hidden");
+          while (this.users.lastChild) this.users.removeChild(this.users.lastChild);
+          clients.forEach((c) => {
+            const li = document.createElement("li");
+            li.innerText = c.user_info.nickname;
+            this.users.appendChild(li);
+          });
+
+          if (room.no_vacancy) {
+            this.notice.classList.remove("--hidden");
+            this.notice.innerText = "No vacancy.";
+          } else {
+            this.enterRoom.classList.remove("--hidden");
+            this.enterRoom.href = `/room?s=${room.stage_id}#${room.id}`;
+          }
+
+          if (this.stageId != room.stage_id) {
+            this.stageId = room.stage_id;
+            this.switchStageModel();
+          }
+        }
+      }
     }
   }
 
