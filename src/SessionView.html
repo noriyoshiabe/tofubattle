@@ -7,6 +7,7 @@
       <a v-evt="touchstart.passive:_onClickCancel,mousedown:_onClickCancel">Cacnel</a>
       <a v-evt="touchstart.passive:_onClickOk,mousedown:_onClickOk,touchend.prevent">OK</a><!-- touchend.prevent is for suppress firing click event after transit to top view on Android Chrome browser. -->
     </div>
+    <div v-prop="adContainer" class="adContainer"></div>
   </div>
   <p v-prop="waitingRemoteUser" class="waitingRemoteUser">Waiting for remote user...</p>
   <a class="exitSession" v-prop="exitSession" v-evt="touchstart.passive:_onClickExit,mousedown:_onClickExit"></a>

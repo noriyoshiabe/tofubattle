@@ -15,5 +15,10 @@ export default class AdView {
     }
 
     this.el = elementFromHTML<HTMLElement>(_html);
+    this.el.addEventListener("touchend", (e) => e.stopPropagation()); // Avoid click cancel by suppressing display selection magnifier popup on iOS mobile Safari.
+
+    if (import.meta.env.VITE_AD_VIEW_CLICK_TEST) {
+      this.el.addEventListener("click", () => alert("Ad click test."));
+    }
   }
 }

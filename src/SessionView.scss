@@ -80,6 +80,19 @@
         }
       }
     }
+
+    .adContainer {
+      position: absolute;
+      left: 50%;
+      bottom: 150px;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 50px;
+
+      @media (orientation: landscape) {
+        bottom: 33px;
+      }
+    }
   }
 
   @keyframes blinking {

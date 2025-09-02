@@ -7,7 +7,6 @@ import { Items } from "./Item";
 import FieldMap from "./FieldMap";
 import RankingRenderer from "./RankingRenderer";
 import SessionView from "./SessionView";
-import AdView from "./AdView";
 
 import type { Context } from "./Context";
 import Server from "./Server";
@@ -37,7 +36,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   roomId: string = "";
   mode: Mode = "online";
   sessionView: SessionView;
-  adView: AdView;
   _observers: Array<SessionFacilitatorObserver> = [];
   player: Player | null = null;
   enemies: Enemies | null = null;
@@ -54,8 +52,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.sessionView.onClickStart = this.onClickStart.bind(this);
     this.sessionView.onClickReplay = this.onClickReplay.bind(this);
     this.sessionView.onExit = this.onExit.bind(this);
-
-    this.adView = new AdView();
   }
 
   addObserver(ob: SessionFacilitatorObserver) {
@@ -130,7 +126,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.sessionView.state = "connecting";
     }
 
-    document.body.appendChild(this.adView.el);
     document.body.classList.add("--in-session");
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
@@ -155,7 +150,6 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     this.ctx.ge.uiView.roomId.innerText = "";
     this.ctx.ge.uiView.el.removeChild(this.sessionView.el);
 
-    document.body.removeChild(this.adView.el);
     document.body.classList.remove("--in-session");
 
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
@@ -226,15 +220,15 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
   onServerMatchWaitingResponse(_srv: Server) {
     this.sessionView.waiting = true;
     if (this.sessionView.state != "killed") {
-      this.sessionView.state = "playing";
+      const player = this.ctx.ge.queryModel(Player);
+      if (!player.ready) {
+        this.sessionView.state = "ready";
+      } else {
+        this.sessionView.state = "playing";
+      }
     }
 
     this.ctx.ge.queryRenderer(RankingRenderer).enable = false;
-
-    const player = this.ctx.ge.queryModel(Player);
-    if (!player.ready) {
-      player.start();
-    }
 
     if (0 == this.npcs.length) {
       const npc = new NPC(this.ctx.ge, this.ctx.srv);
