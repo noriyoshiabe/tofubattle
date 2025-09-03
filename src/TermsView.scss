@@ -1,43 +1,9 @@
 .TermsView {
-  counter-reset: section 0;
-
-  h2:before {
-    counter-increment: section 1;
-    content: counter(section) " ";
+  ol {
+    list-style-type: lower-latin;
   }
 
-  ol {
-    list-style-type: none;
-    counter-reset: lv1;
-    padding-left: 0;
-
-    & > li {
-      &:before {
-        counter-increment: lv1;
-        content: counter(section) "." counter(lv1) " ";
-      }
-
-      ol {
-        counter-reset: lv2;
-
-        & > li {
-          &:before {
-            counter-increment: lv2;
-            content: counter(section) "." counter(lv1) "." counter(lv2) " ";
-          }
-
-          ol {
-            counter-reset: lv3;
-
-            & > li {
-              &:before {
-                counter-increment: lv3;
-                content: counter(section) "." counter(lv1) "." counter(lv2) "." counter(lv3) " ";
-              }
-            }
-          }
-        }
-      }
-    }
+  li {
+    margin: 5px 0;
   }
 }
