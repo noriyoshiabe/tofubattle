@@ -80,6 +80,10 @@ export default class Router {
       this.current = next;
       this.next = null;
       this.setHTMLTitle();
+
+      if (!opt.pop) {
+        window.scrollTo(0, 0);
+      }
     } catch (e: unknown) {
       this.next = null;
       this.onRouteError(e);
