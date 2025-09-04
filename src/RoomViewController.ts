@@ -57,7 +57,7 @@ export default class RoomViewController implements ViewController, SessionFacili
 
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId || !StageID.isValid(stageId)) {
-      throw new RedirectError(`/room?s=${StageID.Space}#${roomId}`);
+      throw new RedirectError(`/room/?s=${StageID.Space}#${roomId}`);
     }
 
     this.el.appendChild(this.ctx.ge.el);
@@ -95,7 +95,7 @@ export default class RoomViewController implements ViewController, SessionFacili
   }
 
   onSessionFacilitatorStageIdMismathed(facilitator: SessionFacilitator, stageId: string) {
-    this.router.transit(`/room?s=${stageId}#${facilitator.roomId}`, { redirect: true });
+    this.router.transit(`/room/?s=${stageId}#${facilitator.roomId}`, { redirect: true });
   }
 
   onSessionFacilitatorNoVacancyResponse?(_facilitator: SessionFacilitator) {

@@ -25,11 +25,11 @@ If it becomes difficult to continue operating this service, it may be discontinu
 
 ### 2.4 Record basic information about connections
 This service records basic information about each computer that connects to the server.
-Please refer to the [Privacy Policy](/privacy) for information on the types of information to be recorded, usage, and management.
+Please refer to the [Privacy Policy](/privacy/) for information on the types of information to be recorded, usage, and management.
 
 ### 2.5 Information collection and advertising distribution by advertising companies
 This service uses third-party ad providers such as Google to deliver ads based on information about your past visits to this service and other websites using cookies.
-For details and instructions on disabling personalized ads, please refer to the [Privacy Policy](/privacy).
+For details and instructions on disabling personalized ads, please refer to the [Privacy Policy](/privacy/).
 
 ### 2.6 No warranty
 I do not provide any warranties to users regarding the operating environment or quality of this service.
@@ -38,7 +38,7 @@ I do not provide any warranties to users regarding the operating environment or 
 Copyright and other rights to the content such as text, images, 3D model data, programs, etc. contained in this service belong to me or the creator of the relevant content. Users must not copy or reproduce these content without the prior consent of the rights holder. 
 
 1. As stated above, this is the general rule. However, I will not make any claims regarding the copying or reprinting of content that is deemed to be of good intentions, such as when sharing screenshots of this service on social media.
-1. Excludes third-party software components listed in [Third Party Licenses](/third-party-licenses). Copyrights and other rights to these software components belong to the creator or rights holder of the respective software components.
+1. Excludes third-party software components listed in [Third Party Licenses](/third-party-licenses/). Copyrights and other rights to these software components belong to the creator or rights holder of the respective software components.
 
 ## 4 Prohibited matters
 Users shall not engage in the following acts when using this service.

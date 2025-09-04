@@ -18,18 +18,18 @@ const ctx = createContext();
 const router = new Router();
 
 router.routes["/"] = new TopViewController(router, ctx);
-router.routes["/online"] = new OnlineViewController(router, ctx);
-router.routes["/room"] = new RoomViewController(router, ctx);
-router.routes["/sandbox"] = new SandboxViewController(router, ctx);
-router.routes["/about"] = new AboutViewController(router, ctx);
-router.routes["/privacy"] = new PrivacyPolicyViewController(router, ctx);
-router.routes["/terms"] = new TermsViewController(router, ctx);
-router.routes["/third-party-licenses"] = new ThirdPartyLicensesViewController(router, ctx);
-router.routes["/webrtc"] = new WebRTCViewController(router, ctx);
+router.routes["/online/"] = new OnlineViewController(router, ctx);
+router.routes["/room/"] = new RoomViewController(router, ctx);
+router.routes["/sandbox/"] = new SandboxViewController(router, ctx);
+router.routes["/about/"] = new AboutViewController(router, ctx);
+router.routes["/privacy/"] = new PrivacyPolicyViewController(router, ctx);
+router.routes["/terms/"] = new TermsViewController(router, ctx);
+router.routes["/third-party-licenses/"] = new ThirdPartyLicensesViewController(router, ctx);
+router.routes["/webrtc/"] = new WebRTCViewController(router, ctx);
 router.routes["*"] = new NotFoundViewController(router, ctx);
 
 if (import.meta.env.VITE_DEBUG_VIEW) {
-  router.routes["/debug"] = new DebugViewController(router, ctx);
+  router.routes["/debug/"] = new DebugViewController(router, ctx);
 }
 
 router.start();

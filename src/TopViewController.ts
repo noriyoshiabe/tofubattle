@@ -228,7 +228,7 @@ export default class TopViewController implements ViewController, PlayerObserver
           this.status.innerText = "This ID is not in use now.";
           this.createRoom.classList.remove("--hidden");
           this.createRoom.innerText = "Create room";
-          this.createRoom.href = `/room?s=${this.stageId}#${room.id}`;
+          this.createRoom.href = `/room/?s=${this.stageId}#${room.id}`;
           this.switchStage.classList.remove("--hidden");
         } else {
           this.status.classList.remove("--hidden");
@@ -247,7 +247,7 @@ export default class TopViewController implements ViewController, PlayerObserver
             this.notice.innerText = "No vacancy.";
           } else {
             this.enterRoom.classList.remove("--hidden");
-            this.enterRoom.href = `/room?s=${room.stage_id}#${room.id}`;
+            this.enterRoom.href = `/room/?s=${room.stage_id}#${room.id}`;
           }
 
           if (this.stageId != room.stage_id) {
@@ -347,11 +347,11 @@ export default class TopViewController implements ViewController, PlayerObserver
   }
 
   upateLinkStageId() {
-    this.online.href = `/online?s=${this.stageId}`;
-    this.sandbox.href = `/sandbox?s=${this.stageId}`;
+    this.online.href = `/online/?s=${this.stageId}`;
+    this.sandbox.href = `/sandbox/?s=${this.stageId}`;
 
     if (this.roomId.value) {
-      this.createRoom.href = `/room?s=${this.stageId}#${this.roomId.value}`;
+      this.createRoom.href = `/room/?s=${this.stageId}#${this.roomId.value}`;
     }
   }
 

@@ -35,7 +35,7 @@ export default class SandboxViewController implements ViewController, SessionFac
   async viewWillAppear() {
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId || !StageID.isValid(stageId)) {
-      throw new RedirectError(`/sandbox?s=${StageID.Space}`);
+      throw new RedirectError(`/sandbox/?s=${StageID.Space}`);
     }
 
     this.el.appendChild(this.ctx.ge.el);

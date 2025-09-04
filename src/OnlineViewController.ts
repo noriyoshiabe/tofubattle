@@ -45,7 +45,7 @@ export default class OnlineViewController implements ViewController, SessionFaci
 
     const stageId = new URL(location.href).searchParams.get("s");
     if (!stageId || !StageID.isValid(stageId)) {
-      throw new RedirectError(`/online?s=${StageID.Space}${location.hash}`);
+      throw new RedirectError(`/online/?s=${StageID.Space}${location.hash}`);
     }
 
     this.el.appendChild(this.ctx.ge.el);
@@ -64,23 +64,23 @@ export default class OnlineViewController implements ViewController, SessionFaci
   }
 
   onSessionFacilitatorStageIdMismathed(_facilitator: SessionFacilitator, stageId: string) {
-    this.router.transit(`/online?s=${stageId}${location.hash}`, { redirect: true });
+    this.router.transit(`/online/?s=${stageId}${location.hash}`, { redirect: true });
   }
 
   onSessionFacilitatorMatchResponse?(facilitator: SessionFacilitator, roomId: string) {
-    this.router.replace(`/online?s=${facilitator.stageId}#${roomId}`);
+    this.router.replace(`/online/?s=${facilitator.stageId}#${roomId}`);
   }
 
   onSessionFacilitatorMatchFinishResponse?(facilitator: SessionFacilitator) {
-    this.router.replace(`/online?s=${facilitator.stageId}`);
+    this.router.replace(`/online/?s=${facilitator.stageId}`);
   }
 
   onSessionFacilitatorNoVacancyResponse?(facilitator: SessionFacilitator) {
-    this.router.replace(`/online?s=${facilitator.stageId}`);
+    this.router.replace(`/online/?s=${facilitator.stageId}`);
   }
 
   onSessionFacilitatorForbiddenResponse?(facilitator: SessionFacilitator) {
-    this.router.replace(`/online?s=${facilitator.stageId}`);
+    this.router.replace(`/online/?s=${facilitator.stageId}`);
   }
 
   onSessionFacilitatorSessionExit?(_facilitator: SessionFacilitator) {
