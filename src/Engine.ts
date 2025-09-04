@@ -56,6 +56,9 @@ export default class Engine {
     this.onWindowResize = this.onWindowResize.bind(this);
     window.addEventListener("resize", this.onWindowResize);
 
+    this.onVisibilityChange = this.onVisibilityChange.bind(this);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+
     this.controller.ignoreKeyEvent = true;
 
     this.el.appendChild(this.canvas);
@@ -64,6 +67,7 @@ export default class Engine {
 
   destroy() {
     window.removeEventListener("resize", this.onWindowResize);
+    window.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.controller.destroy();
   }
 
@@ -197,5 +201,17 @@ export default class Engine {
     this.canvas.height = window.innerHeight * window.devicePixelRatio;
     this.canvas.style.width = window.innerWidth + "px";
     this.canvas.style.height = window.innerHeight + "px";
+  }
+
+  onVisibilityChange() {
+    switch (document.visibilityState) {
+    case "visible":
+      setTimeout(() => {
+        this.onWindowResize();
+      }, 100);
+      break;
+    case "hidden":
+      break;
+    }
   }
 }
