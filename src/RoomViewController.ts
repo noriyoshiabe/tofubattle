@@ -89,8 +89,9 @@ export default class RoomViewController implements ViewController, SessionFacili
 
   onClickCopyURL(_: Event) {
     if (canUseHttpsFuture()) {
-      navigator.clipboard.writeText(location.href);
-      this.ctx.notification.notice(I18n.t("URL_COPIED"), { timeout: 10000 });
+      navigator.clipboard.writeText(location.href).then(() => {
+        this.ctx.notification.notice(I18n.t("URL_COPIED"), { timeout: 10000 });
+      });
     }
   }
 
