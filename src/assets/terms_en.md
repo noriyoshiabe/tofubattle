@@ -66,7 +66,7 @@ I may file a police report regarding any activity that disrupts service operatio
 It is prohibited to enter any content for commercial activities, such as product names, service names, URLs, etc. in the nickname.
 
 ## 5 Disclaimer
-I will not be held liable for any of the matters listed below.
+I will not be liable under any circumstances in the following cases.
 
 1. Damage incurred by users directly or indirectly through the use of this service. For example, the following matters, but not limited to these.
     - Damage incurred by users due to their smartphone battery running out as a result of playing the game.
