@@ -47,7 +47,7 @@ Users shall not engage in the following acts when using this service.
 You must enter a nickname to use this service, but entering your personal information into the nickname is prohibited.
 
 1. Even if a user enters their real name as a nickname, I cannot determine whether it is a real name or a flase name. For a nickname that appear to be a real name, I will treat it as a false name.
-1. Not just names, but even if a user enters a phone number, social media account ID, or other information that appears to be personal information, I will treat it as nothing more than a sequence of numbers and letters.
+1. Not just names, but even if a user enters a phone number, email address, social media account ID, or other information that appears to be personal information, I will treat it as nothing more than a sequence of numbers and letters.
 
 ### 4.2 Cheating
 Specifically, these include the following matters. However, they are not limited to these.
