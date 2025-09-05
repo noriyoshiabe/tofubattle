@@ -52,6 +52,7 @@ export default class Player extends Tofu implements StageActor {
   clampBuffer: number = 0.5;
   collideV: Vector3 = new Vector3();
   collidedBy: Tofu | null = null;
+  collidedAt: number = 0;
   _observers: Array<PlayerObserver> = [];
   killer: Tofu | null = null;
   stopped: boolean = false;
@@ -185,6 +186,7 @@ export default class Player extends Tofu implements StageActor {
 
     if (affectV) {
       this.collidedBy = another;
+      this.collidedAt = this.ge.now;
     }
 
     return oppositeV;
@@ -384,7 +386,7 @@ export default class Player extends Tofu implements StageActor {
           this.delegate.onDead();
         }
       } else {
-        if (this.collideV.isZero()) {
+        if (this.collideV.isZero() && 100 < this.ge.now - this.collidedAt) {
           this.collidedBy = null;
         }
       }
