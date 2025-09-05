@@ -23,12 +23,12 @@ Contents, URLs, game modes, specifications for game modes and items, etc. of thi
 ### 2.3 Service deprecation
 If it becomes difficult to continue operating this service, it may be discontinued without prior notice.
 
-### 2.4 Record basic information about connections
-This service records basic information about each computer that connects to the server.
-Please refer to the [Privacy Policy](/privacy/) for information on the types of information to be recorded, usage, and management.
+### 2.4 Record information about connections
+This service records basic information about each computer connecting to the server and certain information used within the game.
+Please refer to the [Privacy Policy](/privacy/) for the details of information to be recorded.
 
-### 2.5 Information collection and advertising distribution by advertising companies
-This service uses third-party ad providers such as Google to deliver ads based on information about your past visits to this service and other websites using cookies.
+### 2.5 Advertisement delivery
+This service uses third-party ad providers such as Google to serve advertisements.
 For details and instructions on disabling personalized ads, please refer to the [Privacy Policy](/privacy/).
 
 ### 2.6 No warranty
@@ -60,7 +60,7 @@ In this service, it includes entering nicknames with obscene words, violent word
 
 ### 4.4 Spamming and trolling
 Any actions I deem to be intended for harassment will be treated as spam or trolling.
-I may file a police report regarding any activity that disrupts service operations, along with basic connection information.
+I may file a police report regarding any activity that disrupts service operations, along with connection information.
 
 ### 4.4 Commercial activities
 It is prohibited to enter any content for commercial activities, such as product names, service names, URLs, etc. in the nickname.
@@ -89,4 +89,4 @@ The Terms of Service for this service may be revised at any time by posting the 
 
 ---
 
-Effective XX, XX, 2025
+Effective: XX, XX, 2025

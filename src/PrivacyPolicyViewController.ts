@@ -14,4 +14,14 @@ export default class PrivacyPolicyViewController extends InformationViewControll
   get title() {
     return I18n.t("HTML_TITLE_PRIVACY_POLICY");
   }
+
+  async viewWillAppear() {
+    await super.viewWillAppear();
+
+    this.el.querySelectorAll("a").forEach((el) => {
+      if (new URL(document.baseURI).origin != new URL(el.href, document.baseURI).origin) {
+        el.target = "_blank";
+      }
+    });
+  } 
 }
