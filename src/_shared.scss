@@ -147,6 +147,9 @@
 @mixin markdown {
   color: var(--color-text-opaque);
 
+  // Suppress font-size increasing on mobile Safari in landscape mode.
+  -webkit-text-size-adjust: none;
+
   h1, h2, h3 {
     color: white;
   }
