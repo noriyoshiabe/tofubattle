@@ -11,8 +11,8 @@ export default defineConfig(({ mode }) => {
       GLTFLoader(),
       FakerLoader(),
       HTMLPlugin({
-        TITLE: "Tofu",
-        DESCRIPTION: "The High Speed Shooting Battle.",
+        META_TITLE: "Tofu - The High Speed Shooting Battle",
+        META_DESCRIPTION: "Browser-based online game using WebRTC. Shoot tofu like crazy against players around the world or your friends!",
         ICON_SVG: "/logo.svg?" + calcHash("public/logo.svg"),
         ICON_APPLE_TOUCH: "/apple-touch-icon.png?" + calcHash("public/apple-touch-icon.png"),
         OGP_URL: viteEnv.VITE_BASE_URL,
