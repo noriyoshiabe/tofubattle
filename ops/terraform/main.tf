@@ -89,3 +89,9 @@ module "monitoring" {
 
   email = var.notification_email
 }
+
+module "logging" {
+  source = "./logging"
+
+  prefix = local.prefix
+}
