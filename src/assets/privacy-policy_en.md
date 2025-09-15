@@ -34,9 +34,13 @@ To opt out cookies from third-party ad providers other than Google, please refer
 Among the servers for this service, the application servers do not use cookies, but the load balancer uses cookies.
 This cookie information is used to select the appropriate connection destination among multiple application servers for load balancing and does not contain personally identifiable information.
 
-## 8 Revision of Privacy Policy
+## 5 Personal information provided in inquiries
+Personal information such as email addresses and names provided when making inquiries will be used solely for the purpose of responding to those inquiries.
+Furthermore, except as required by law, I will not disclose or provide the personal information you provide to any third party without your consent.
+
+## 6 Revision of Privacy Policy
 The Privacy Policy of this service may be revised at any time by posting the changes here.
 
 ---
 
-Effective: September 15, 2025
+Effective: September 16, 2025

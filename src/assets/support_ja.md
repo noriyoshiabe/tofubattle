@@ -5,3 +5,5 @@ Tofuに関してわからないことがありましたらお気軽にお問い�
 あらかじめご了承ください。
 
 [support@tofubattle.io](mailto:support@tofubattle.io)
+
+送信元メールアドレス等の個人情報の取扱いについては[プライバシーポリシー](/privacy/)を参照してください。
