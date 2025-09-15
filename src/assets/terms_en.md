@@ -89,4 +89,4 @@ The Terms of Service for this service may be revised at any time by posting the 
 
 ---
 
-Effective: XX, XX, 2025
+Effective: September 15, 2025

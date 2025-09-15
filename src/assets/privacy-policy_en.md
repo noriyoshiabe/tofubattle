@@ -39,4 +39,4 @@ The Privacy Policy of this service may be revised at any time by posting the cha
 
 ---
 
-Effective: XX, XX, 2025
+Effective: September 15, 2025
