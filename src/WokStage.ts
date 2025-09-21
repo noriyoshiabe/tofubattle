@@ -43,7 +43,12 @@ export default class WokStage extends Stage {
 
     if (Bounds.radius + actor.clampBuffer > horizontalDistanceFromCenter) {
       const minY = this.minYFromHorizontalDistanceFromCenterWithActor(horizontalDistanceFromCenter, actor);
-      if (minY < Math.max(p.y, prevFrameY)) {
+
+      // A buffer to prevent incorrect falling by collide despite that the distance from the center is within the stage's radius.
+      // If this value is set too high, or if minY is ignored, it becomes possible to crawl back up after falling.
+      const buffer = actor.clampBuffer;
+
+      if (minY - buffer < Math.max(p.y, prevFrameY)) {
         p.y = Math.max(p.y, minY + actor.clampBuffer);
         p.y = Math.min(p.y, Bounds.maxY - actor.clampBuffer);
       }
