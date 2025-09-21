@@ -65,6 +65,7 @@ export default class KnifeRenderer extends GLRenderer {
     this.transformMatrixBlade = new Matrix4();
     this.transformMatrixBlade.scale([BladeBounds.maxX, BladeBounds.maxY, BladeBounds.maxZ + 0.1]);
     this.transformMatrixBlade.translate([0, 1, 0]);
+    this.transformMatrixBlade.rotate(90, [0, 1, 0]);
 
     const positionBlade = vertexFromGLTF(gltf, 0);
     const normalBlade = vertexFromGLTF(gltf, 1);
@@ -95,8 +96,9 @@ export default class KnifeRenderer extends GLRenderer {
     });
 
     this.transformMatrixHandle = new Matrix4();
-    this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.4, BladeBounds.maxZ + 0.5]);
-    this.transformMatrixHandle.translate([-2.38, 1 * 4, 0]);
+    this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.45, BladeBounds.maxZ + 0.5]);
+    this.transformMatrixHandle.translate([-2.8, 1 * 3.4, 0]);
+    this.transformMatrixHandle.rotate(90, [0, 1, 0]);
 
     this.normalMatrixHandle = this.transformMatrixHandle.clone().invert().transpose();
 
