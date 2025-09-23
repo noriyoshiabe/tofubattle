@@ -35,7 +35,7 @@ resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
 
     condition_threshold {
       comparison      = "COMPARISON_GT"
-      duration        = "60s"
+      duration        = "300s"
       filter          = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\""
       threshold_value = 0.8
 
