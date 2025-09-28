@@ -58,6 +58,9 @@ export default class KnifeRenderer extends GLRenderer {
   transformMatrixHandle: Matrix4;
   normalMatrixHandle: Matrix4;
   pbrMetallicRoughnessHandle: GLTFPBRMetallicRoughness;
+  bufferInfoRivet: BufferInfo<VertexAttrBlade>;
+  transformMatrixRivet1: Matrix4;
+  transformMatrixRivet2: Matrix4;
 
   constructor(ge: Engine) {
     super(ge);
@@ -97,7 +100,7 @@ export default class KnifeRenderer extends GLRenderer {
 
     this.transformMatrixHandle = new Matrix4();
     this.transformMatrixHandle.scale([BladeBounds.maxX * 0.6, BladeBounds.maxY * 0.45, BladeBounds.maxZ + 0.5]);
-    this.transformMatrixHandle.translate([-2.8, 1 * 3.4, 0]);
+    this.transformMatrixHandle.translate([-2.8, 1 * 3.5, 0]);
     this.transformMatrixHandle.rotate(90, [0, 1, 0]);
 
     this.normalMatrixHandle = this.transformMatrixHandle.clone().invert().transpose();
@@ -131,6 +134,37 @@ export default class KnifeRenderer extends GLRenderer {
     });
 
     this.pbrMetallicRoughnessHandle = gltf.content.materials[1].pbrMetallicRoughness;
+
+    const positionRivet = vertexFromGLTF(gltf, 6);
+    const normalRivet = vertexFromGLTF(gltf, 7);
+    const indexRivet = indexFromGLTF(gltf, 8);
+
+    this.bufferInfoRivet = this.initBuffer<VertexAttrBlade>({
+      vertex: {
+        position: positionRivet,
+        normal: normalRivet,
+      },
+      index: indexRivet,
+      instance: {},
+      attributeLocation: {
+        position: this.programInfoBlade.attributes.position,
+        normal: this.programInfoBlade.attributes.normal,
+      },
+      attributeSize: {
+        position: 3,
+        normal: 3,
+      },
+    });
+
+    this.transformMatrixRivet1 = new Matrix4();
+    this.transformMatrixRivet1.scale([0.6, 0.6, 0.6]);
+    this.transformMatrixRivet1.translate([-23.5, 13.25, 0]);
+    this.transformMatrixRivet1.rotate(90, [1, 0, 0]);
+
+    this.transformMatrixRivet2 = new Matrix4();
+    this.transformMatrixRivet2.scale([0.6, 0.6, 0.6]);
+    this.transformMatrixRivet2.translate([-35.5, 13.25, 0]);
+    this.transformMatrixRivet2.rotate(90, [1, 0, 0]);
   }
 
   render(ge: Engine, models: Model[]) {
@@ -147,6 +181,18 @@ export default class KnifeRenderer extends GLRenderer {
 
     gl.bindVertexArray(this.bufferInfoBlade.vertexArray);
     gl.drawElements(gl.TRIANGLES, this.bufferInfoBlade.index.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(null);
+    
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.transformMatrix, false, this.transformMatrixRivet1);
+
+    gl.bindVertexArray(this.bufferInfoRivet.vertexArray);
+    gl.drawElements(gl.TRIANGLES, this.bufferInfoRivet.index.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(null);
+
+    gl.uniformMatrix4fv(this.programInfoBlade.uniforms.transformMatrix, false, this.transformMatrixRivet2);
+
+    gl.bindVertexArray(this.bufferInfoRivet.vertexArray);
+    gl.drawElements(gl.TRIANGLES, this.bufferInfoRivet.index.count, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(null);
 
     gl.useProgram(this.programInfoHandle.program);
