@@ -13,43 +13,43 @@ module "lb" {
   bucket = module.storage.frontend
 
   instance_groups = [
-    module.app.instance_group,
+    #module.app.instance_group,
     module.web.instance_group,
   ]
 }
 
-module "app" {
-  source = "./modules/app"
-
-  prefix          = local.prefix
-  subnet          = module.vpc.subnet
-  service_account = module.service_account
-  machine_type    = var.app_machine_type
-  bucket          = module.storage.deploy
-  min_replicas    = var.app_min_replicas
-  max_replicas    = var.app_max_replicas
-  metric          = module.monitoring.metric
-}
-
-module "redis" {
-  source = "./modules/redis"
-
-  prefix          = local.prefix
-  subnet          = module.vpc.subnet
-  service_account = module.service_account
-  machine_type    = var.redis_machine_type
-  bucket          = module.storage.deploy
-}
-
-module "stun" {
-  source = "./modules/stun"
-
-  prefix          = local.prefix
-  subnet          = module.vpc.subnet
-  service_account = module.service_account
-  machine_type    = var.stun_machine_type
-  bucket          = module.storage.deploy
-}
+#module "app" {
+#  source = "./modules/app"
+#
+#  prefix          = local.prefix
+#  subnet          = module.vpc.subnet
+#  service_account = module.service_account
+#  machine_type    = var.app_machine_type
+#  bucket          = module.storage.deploy
+#  min_replicas    = var.app_min_replicas
+#  max_replicas    = var.app_max_replicas
+#  metric          = module.monitoring.metric
+#}
+#
+#module "redis" {
+#  source = "./modules/redis"
+#
+#  prefix          = local.prefix
+#  subnet          = module.vpc.subnet
+#  service_account = module.service_account
+#  machine_type    = var.redis_machine_type
+#  bucket          = module.storage.deploy
+#}
+#
+#module "stun" {
+#  source = "./modules/stun"
+#
+#  prefix          = local.prefix
+#  subnet          = module.vpc.subnet
+#  service_account = module.service_account
+#  machine_type    = var.stun_machine_type
+#  bucket          = module.storage.deploy
+#}
 
 module "web" {
   source = "./modules/web"
