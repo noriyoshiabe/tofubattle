@@ -54,3 +54,15 @@ if (isPC())  {
 }
 
 I18n.addObserver({ onChangeLang: () => router.setHTMLTitle() });
+
+import Analytics from "./Analytics";
+
+document.addEventListener("DOMContentLoaded", () => {
+  Analytics.postEvent("load");
+});
+
+router.addObserver({
+  onAfterTransit() {
+    Analytics.postEvent("transit");
+  }
+});

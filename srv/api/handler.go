@@ -20,6 +20,7 @@ func Handler(s *store.Store) http.Handler {
 	mux.HandleFunc("GET /api/config", handler.Config)
 	mux.HandleFunc("GET /api/rooms/{room_id}", handler.Room)
 	mux.HandleFunc("POST /api/error", handler.Error)
+	mux.HandleFunc("POST /api/analytics", handler.Analytics)
 
 	return mux
 }

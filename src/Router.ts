@@ -12,17 +12,30 @@ export class RedirectError extends Error {
   }
 }
 
+export interface RouterObserver {
+  onAfterTransit(prevURL: URL, currentURL: URL): void;
+}
+
 export default class Router {
   routes: Record<string, ViewController> = {};
   current: ViewController | null = null;
   next: ViewController | null = null;
   siteTitle: string;
+  _observers: Array<RouterObserver> = [];
 
   constructor() {
     this.siteTitle = document.title;
 
     window.document.addEventListener("click", this.onClickLink.bind(this), false);
     window.addEventListener("popstate", this.onPopState.bind(this), false);
+  }
+
+  addObserver(ob: RouterObserver) {
+    this._observers.push(ob);
+  }
+
+  removeObserver(ob: RouterObserver) {
+    this._observers = this._observers.filter((o) => o !== ob);
   }
 
   async start() {
@@ -48,6 +61,7 @@ export default class Router {
   }
 
   async transit(href: string, opt: { pop?: boolean, redirect?: boolean } = {}) {
+    const prevURL = new URL(location.pathname + location.search + location.hash, document.baseURI)
     const url = new URL(href, document.baseURI);
 
     const next = this.routes[url.pathname] || this.routes["*"];
@@ -88,6 +102,8 @@ export default class Router {
       this.next = null;
       this.onRouteError(e);
     }
+
+    this._observers.forEach((o) => o.onAfterTransit(prevURL, url));
   }
 
   replace(href: string) {
