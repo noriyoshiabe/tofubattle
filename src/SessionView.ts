@@ -2,7 +2,7 @@ import "./SessionView.scss";
 import html from "./SessionView.html?raw";
 import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import Tofu from "./Tofu";
-import AdView from "./AdView";
+//import AdView from "./AdView";
 
 export type State = "connecting" | "matched" | "ready" | "playing" | "killed";
 
@@ -34,7 +34,7 @@ export default class SessionView {
       this.fullscreen.classList.add("--hidden");
     }
 
-    this.adContainer.appendChild(new AdView().el);
+    //this.adContainer.appendChild(new AdView().el);
   }
 
   updateView() {

@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
         ICON_APPLE_TOUCH: "/apple-touch-icon.png?" + calcHash("public/apple-touch-icon.png"),
         OGP_URL: viteEnv.VITE_BASE_URL,
         OGP_IMAGE_URL: viteEnv.VITE_BASE_URL + "ogp.png?" + calcHash("public/ogp.png"),
+        AD_SENSE_META: viteEnv.VITE_AD_SENSE_META,
+        AD_SENSE_SCRIPT: viteEnv.VITE_AD_SENSE_SCRIPT,
       }),
       ADSTextPlugin(mode),
     ],  
