@@ -2,7 +2,6 @@ import "./SessionView.scss";
 import html from "./SessionView.html?raw";
 import { elementFromHTML, nullAs, bindAttributes } from "./Util";
 import Tofu from "./Tofu";
-import AdView from "./AdView";
 
 export type State = "connecting" | "matched" | "ready" | "playing" | "killed";
 
@@ -16,7 +15,6 @@ export default class SessionView {
   okCancel = nullAs<HTMLElement>();
   exitSession = nullAs<HTMLElement>();
   fullscreen = nullAs<HTMLElement>();
-  adContainer = nullAs<HTMLElement>();
   onClickStart: () => void = () => {};
   onClickReplay: () => void = () => {};
   onExit: () => void = () => {};
@@ -33,8 +31,6 @@ export default class SessionView {
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
     }
-
-    this.adContainer.appendChild(new AdView().el);
   }
 
   updateView() {

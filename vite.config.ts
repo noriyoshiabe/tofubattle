@@ -2,7 +2,6 @@ import { defineConfig, loadEnv } from "vite";
 import GLTFLoader from "./plugin/GLTFLoader";
 import FakerLoader from "./plugin/FakerLoader";
 import HTMLPlugin, { calcHash } from "./plugin/HTMLPlugin";
-import ADSTextPlugin from "./plugin/ADSTextPlugin";
 
 export default defineConfig(({ mode }) => {
   const viteEnv = loadEnv(mode, process.cwd());
@@ -19,7 +18,6 @@ export default defineConfig(({ mode }) => {
         OGP_URL: viteEnv.VITE_BASE_URL,
         OGP_IMAGE_URL: viteEnv.VITE_BASE_URL + "ogp.png?" + calcHash("public/ogp.png"),
       }),
-      ADSTextPlugin(mode),
     ],  
     server: {
       proxy: {
