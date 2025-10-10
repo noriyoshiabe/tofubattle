@@ -1,29 +1,25 @@
 module "vpc" {
-  source = "./vpc"
-
-  prefix = local.prefix
-  region = var.region
-}
-
-module "ip" {
-  source = "./ip"
+  source = "./modules/vpc"
 
   prefix = local.prefix
   region = var.region
 }
 
 module "lb" {
-  source = "./lb"
+  source = "./modules/lb"
 
-  prefix         = local.prefix
-  address        = module.ip.address
-  domain         = var.domain
-  instance_group = module.app.instance_group
-  bucket         = module.storage.frontend
+  prefix = local.prefix
+  domain = var.domain
+  bucket = module.storage.frontend
+
+  instance_groups = [
+    module.app.instance_group,
+    module.web.instance_group,
+  ]
 }
 
 module "app" {
-  source = "./app"
+  source = "./modules/app"
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
@@ -36,7 +32,7 @@ module "app" {
 }
 
 module "redis" {
-  source = "./redis"
+  source = "./modules/redis"
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
@@ -46,18 +42,27 @@ module "redis" {
 }
 
 module "stun" {
-  source = "./stun"
+  source = "./modules/stun"
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
   service_account = module.service_account
   machine_type    = var.stun_machine_type
   bucket          = module.storage.deploy
-  address         = module.ip.address
+}
+
+module "web" {
+  source = "./modules/web"
+
+  prefix          = local.prefix
+  subnet          = module.vpc.subnet
+  service_account = module.service_account
+  machine_type    = var.web_machine_type
+  bucket          = module.storage.deploy
 }
 
 module "storage" {
-  source = "./storage"
+  source = "./modules/storage"
 
   prefix          = local.prefix
   project         = var.project
@@ -66,14 +71,14 @@ module "storage" {
 }
 
 module "bigquery" {
-  source = "./bigquery"
+  source = "./modules/bigquery"
 
   env      = var.env
   location = var.bigquery_location
 }
 
 module "pubsub" {
-  source = "./pubsub"
+  source = "./modules/pubsub"
 
   prefix            = local.prefix
   session_log_table = module.bigquery.session_log_table
@@ -81,17 +86,17 @@ module "pubsub" {
 }
 
 module "service_account" {
-  source = "./service_account"
+  source = "./modules/service_account"
 }
 
 module "monitoring" {
-  source = "./monitoring"
+  source = "./modules/monitoring"
 
   email = var.notification_email
 }
 
 module "logging" {
-  source = "./logging"
+  source = "./modules/logging"
 
   prefix = local.prefix
 }

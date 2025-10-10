@@ -1,9 +1,13 @@
+resource "google_compute_global_address" "lb_web" {
+  name = "${var.prefix}-lb-web"
+}
+
 resource "google_compute_global_forwarding_rule" "web" {
   name                  = "${var.prefix}-web"
   target                = google_compute_target_https_proxy.web.id
   load_balancing_scheme = "EXTERNAL_MANAGED"
   port_range            = "443"
-  ip_address            = var.address.lb_web.address
+  ip_address            = google_compute_global_address.lb_web.address
 }
 
 resource "google_compute_target_https_proxy" "web" {
@@ -52,8 +56,12 @@ resource "google_compute_backend_service" "web_app" {
   load_balancing_scheme = "EXTERNAL_MANAGED"
   session_affinity      = "GENERATED_COOKIE"
 
-  backend {
-    group = var.instance_group
+  dynamic "backend" {
+    for_each = var.instance_groups
+
+    content {
+      group = backend.value
+    }
   }
 
   timeout_sec   = 600
@@ -74,7 +82,7 @@ resource "google_compute_global_forwarding_rule" "http_redirect" {
   name                  = "${var.prefix}-web-http-redirect"
   port_range            = "80"
   target                = google_compute_target_http_proxy.http_redirect.id
-  ip_address            = var.address.lb_web.address
+  ip_address            = google_compute_global_address.lb_web.address
   load_balancing_scheme = "EXTERNAL_MANAGED"
 }
 

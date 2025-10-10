@@ -31,5 +31,6 @@ locals {
     "serviceAccount:${var.service_account.app.email}",
     "serviceAccount:${var.service_account.redis.email}",
     "serviceAccount:${var.service_account.stun.email}",
+    "serviceAccount:${var.service_account.web.email}",
   ]
 }

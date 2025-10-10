@@ -1,3 +1,7 @@
+resource "google_compute_address" "stun01" {
+  name = "${var.prefix}-stun01"
+}
+
 resource "google_compute_instance" "stun01" {
   name         = "${var.prefix}-stun01"
   machine_type = var.machine_type
@@ -14,7 +18,7 @@ resource "google_compute_instance" "stun01" {
     subnetwork = var.subnet.name
 
     access_config {
-      nat_ip = var.address.stun01.address
+      nat_ip = google_compute_address.stun01.address
     }
   }
 

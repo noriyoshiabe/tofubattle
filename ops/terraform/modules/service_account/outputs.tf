@@ -9,3 +9,7 @@ output "redis" {
 output "stun" {
   value = google_service_account.stun
 }
+
+output "web" {
+  value = google_service_account.web
+}
