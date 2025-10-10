@@ -31,6 +31,10 @@ resource "google_compute_instance" "web01" {
     email  = var.service_account.web.email
     scopes = ["cloud-platform"]
   }
+
+  metadata = {
+    ssh-keys = var.sshkey
+  }
 }
 
 resource "google_compute_instance_group" "web" {

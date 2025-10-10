@@ -12,6 +12,7 @@ variable "web_machine_type" {}
 variable "storage_location" {}
 variable "bigquery_location" {}
 variable "notification_email" {}
+variable "sshkey" {}
 
 locals {
   prefix = "tofu-${var.env}"

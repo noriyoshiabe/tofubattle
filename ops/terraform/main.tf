@@ -59,6 +59,7 @@ module "web" {
   service_account = module.service_account
   machine_type    = var.web_machine_type
   bucket          = module.storage.deploy
+  sshkey          = var.sshkey
 }
 
 module "storage" {
