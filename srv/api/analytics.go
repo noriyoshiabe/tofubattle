@@ -19,13 +19,13 @@ type AnalyticsInfo struct {
 }
 
 type AnalyticsLog struct {
-	Timestamp int64                  `json:"timestamp"`
-	Event     string                 `json:"event"`
-	DeviceID  string                 `json:"device_id"`
-	URL       string                 `json:"url"`
-	Extra     map[string]interface{} `json:"extra"`
-	IPAddress string                 `json:"ip_address"`
-	UserAgent string                 `json:"user_agent"`
+	Timestamp int64  `json:"timestamp"`
+	Event     string `json:"event"`
+	DeviceID  string `json:"device_id"`
+	URL       string `json:"url"`
+	Extra     string `json:"extra,omitempty"`
+	IPAddress string `json:"ip_address"`
+	UserAgent string `json:"user_agent"`
 }
 
 var recordAnalyticsLog = os.Getenv("ANALYTICS_LOG_ENABLED") == "1"
@@ -42,12 +42,22 @@ func (h *apiHandler) Analytics(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		var extra string
+		if analyticsInfo.Extra != nil {
+			bytes, err := json.Marshal(analyticsInfo.Extra)
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			extra = string(bytes)
+		}
+
 		analyticsLog := &AnalyticsLog{
 			Timestamp: time.Now().UnixMicro(),
 			Event:     analyticsInfo.Event,
 			DeviceID:  analyticsInfo.DeviceID,
 			URL:       analyticsInfo.URL,
-			Extra:     analyticsInfo.Extra,
+			Extra:     extra,
 			IPAddress: util.RemoteAddr(r),
 			UserAgent: r.Header.Get("User-Agent"),
 		}
