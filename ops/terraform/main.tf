@@ -81,9 +81,10 @@ module "bigquery" {
 module "pubsub" {
   source = "./modules/pubsub"
 
-  prefix            = local.prefix
-  session_log_table = module.bigquery.session_log_table
-  service_account   = module.service_account
+  prefix              = local.prefix
+  analytics_log_table = module.bigquery.analytics_log_table
+  session_log_table   = module.bigquery.session_log_table
+  service_account     = module.service_account
 }
 
 module "service_account" {
