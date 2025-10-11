@@ -27,11 +27,7 @@ If it becomes difficult to continue operating this service, it may be discontinu
 This service records basic information about each computer connecting to the server and certain information used within the game.
 Please refer to the [Privacy Policy](/privacy/) for the details of information to be recorded.
 
-### 2.5 Advertisement delivery
-This service uses third-party ad providers such as Google to serve advertisements.
-For details and instructions on disabling personalized ads, please refer to the [Privacy Policy](/privacy/).
-
-### 2.6 No warranty
+### 2.5 No warranty
 I do not provide any warranties to users regarding the operating environment or quality of this service.
 
 ## 3 Copyright
@@ -89,4 +85,4 @@ The Terms of Service for this service may be revised at any time by posting the 
 
 ---
 
-Effective: September 16, 2025
+Effective: October 11, 2025

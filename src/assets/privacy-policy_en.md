@@ -9,6 +9,7 @@ This service prohibits the input of personal information in Terms of Use and doe
 This service records basic information about each computer connecting to the servers listed below, as well as certain information used within the game.
 
 1. Time connected to the server
+1. URL accessed
 1. IP address
 1. User Agent (Generally includes the following information)
     - Name and version of web browser
@@ -24,23 +25,17 @@ This information is not associated with any identified individuals at the time o
 
 Recorded information will be deleted after being stored for a certain period. Furthermore, I will not provide or disclose this information to third parties, except in cases of legal proceedings or when I entrust the operation of this service to a specific individual or corporation.
 
-## 3 Use of cookies by advertising companies
-This service uses third-party ad providers such as Google to deliver ads using cookies.
-By using cookies, third-party distribution companies such as Google can display personalized and appropriate advertisements to users based on information they have visited this service or other sites in the past.
-You can opt out Google's advertising-related cookies in [Google Ads Settings](https://www.google.com/settings/ads).
-To opt out cookies from third-party ad providers other than Google, please refer to [www.aboutads.info](http://www.aboutads.info/choices/).
-
-## 4 Use of cookies in this Service
+## 3 Use of cookies
 Among the servers for this service, the application servers do not use cookies, but the load balancer uses cookies.
 This cookie information is used to select the appropriate connection destination among multiple application servers for load balancing and does not contain personally identifiable information.
 
-## 5 Personal information provided in inquiries
+## 4 Personal information provided in inquiries
 Personal information such as email addresses and names provided when making inquiries will be used solely for the purpose of responding to those inquiries.
 Furthermore, except as required by law, I will not disclose or provide the personal information you provide to any third party without your consent.
 
-## 6 Revision of Privacy Policy
+## 5 Revision of Privacy Policy
 The Privacy Policy of this service may be revised at any time by posting the changes here.
 
 ---
 
-Effective: September 16, 2025
+Effective: October 11, 2025
