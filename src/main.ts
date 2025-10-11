@@ -64,5 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
 router.addObserver({
   onAfterTransit() {
     Analytics.postEvent("transit");
-  }
+  },
+  onAfterReplace() {
+    Analytics.postEvent("replace");
+  },
 });

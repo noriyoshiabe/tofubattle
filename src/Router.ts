@@ -14,6 +14,7 @@ export class RedirectError extends Error {
 
 export interface RouterObserver {
   onAfterTransit(prevURL: URL, currentURL: URL): void;
+  onAfterReplace(prevURL: URL, currentURL: URL): void;
 }
 
 export default class Router {
@@ -107,9 +108,13 @@ export default class Router {
   }
 
   replace(href: string) {
+    const prevURL = new URL(location.pathname + location.search + location.hash, document.baseURI)
     const url = new URL(href, document.baseURI);
+
     const state: State = { href: url.href };
     window.history.replaceState(state, "", [url.pathname, url.search, url.hash].join(""));
+
+    this._observers.forEach((o) => o.onAfterReplace(prevURL, url));
   }
 
   setHTMLTitle() {
