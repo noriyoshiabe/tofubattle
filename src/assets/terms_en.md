@@ -85,4 +85,4 @@ The Terms of Service for this service may be revised at any time by posting the 
 
 ---
 
-Effective: October 11, 2025
+Effective: October 12, 2025
