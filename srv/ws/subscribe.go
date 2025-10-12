@@ -23,7 +23,9 @@ func (h *wsHandler) Subscribe() {
 					log.Debug("Receive dispose message.", "rawMessage", rawMessage)
 
 					msg := message.DisposeMessage()
-					if msg.Client.Connected.Equal(client.Connected) {
+
+					// Format to 'YYYY-MM-DD HH:MM:SS' since time of local client has milliseconds
+					if msg.Client.Connected.Format(time.DateTime) == client.Connected.Format(time.DateTime) {
 						log.Debug("Connected timestamp matches to local client. Then dispose.", "localClient", client)
 
 						client.Disconnected = true
