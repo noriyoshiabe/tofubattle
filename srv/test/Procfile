@@ -1,0 +1,2 @@
+srv1: cd ../ && PORT=8081 go run .
+srv2: cd ../ && PORT=8082 go run .
