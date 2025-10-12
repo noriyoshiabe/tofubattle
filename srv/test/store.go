@@ -16,10 +16,18 @@ const (
 	RoomPrefix          = "room:"
 	RoomSSet            = "sset:room"
 	RoomClientSetFormat = "set:room:%v:client"
+
+	Reception                = "reception"
+	MatchStageSet            = "set:match:stage"
+	MatchStageRoomSSetFormat = "sset:match:stage:%s:room"
 )
 
 func RoomClientSet(roomID string) string {
 	return fmt.Sprintf(RoomClientSetFormat, roomID)
+}
+
+func MatchStageRoomSSet(stageID string) string {
+	return fmt.Sprintf(MatchStageRoomSSetFormat, stageID)
 }
 
 type Store struct {
@@ -51,6 +59,22 @@ func (s *Store) SScan(key string) []string {
 
 func (s *Store) ZRange(key string) []string {
 	results, err := s.rdb.ZRange(s.ctx, key, 0, 10000).Result()
+	if err != nil && err != redis.Nil {
+		panic(err)
+	}
+	return results
+}
+
+func (s *Store) HGetAll(key string) map[string]string {
+	results, err := s.rdb.HGetAll(s.ctx, key).Result()
+	if err != nil && err != redis.Nil {
+		panic(err)
+	}
+	return results
+}
+
+func (s *Store) Keys(pattern string) []string {
+	results, err := s.rdb.Keys(s.ctx, pattern).Result()
 	if err != nil && err != redis.Nil {
 		panic(err)
 	}

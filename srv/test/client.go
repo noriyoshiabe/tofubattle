@@ -11,7 +11,7 @@ import (
 )
 
 var ErrDisconnected = errors.New("Disconnected")
-var NilMessage      = map[string]interface{}(nil)
+var NilMessage = map[string]interface{}(nil)
 
 var connections = make(map[string]*websocket.Conn)
 
@@ -173,5 +173,11 @@ func (c *Client) Send_Enter(roomID string, stageID string, matching bool) *Clien
 func (c *Client) Send_Leave(roomID string) *Client {
 	return c.Send("leave", map[string]interface{}{
 		"room_id": roomID,
+	})
+}
+
+func (c *Client) Send_Match(stageID string) *Client {
+	return c.Send("match", map[string]interface{}{
+		"stage_id": stageID,
 	})
 }

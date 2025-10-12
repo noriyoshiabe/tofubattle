@@ -36,4 +36,5 @@ func (s *Suite) WaitForever() {
 func Test_Main(t *testing.T) {
 	suite.Run(t, new(ConnectionSuite))
 	suite.Run(t, new(RoomSuite))
+	suite.Run(t, new(MatchSuite))
 }

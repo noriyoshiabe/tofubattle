@@ -1,15 +1,26 @@
 package ws
 
 import (
+	"os"
+	"strconv"
 	"time"
 
 	"tofu/model"
 	"tofu/store"
 )
 
+var watchInterval = func() time.Duration {
+	if os.Getenv("DEBUG_MATCH_REFRESH_INTERVAL_MSEC") != "" {
+		i, _ := strconv.Atoi(os.Getenv("DEBUG_MATCH_REFRESH_INTERVAL_MSEC"))
+		return time.Duration(i) * time.Millisecond
+	} else {
+		return 5 * time.Second
+	}
+}()
+
 func (h *wsHandler) WatchLoop() {
 	for {
-		<-time.After(5 * time.Second)
+		<-time.After(watchInterval)
 
 		stageIDs, err := h.s.Match.ReceptionStageIDs()
 		h.TraceStoreError(err)
