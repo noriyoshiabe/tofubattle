@@ -28,6 +28,11 @@ func (s *Suite) WaitMsec(msec time.Duration) {
 	time.Sleep(msec * time.Millisecond)
 }
 
+func (s *Suite) WaitForever() {
+	c := make(chan bool)
+	<-c
+}
+
 func Test_Main(t *testing.T) {
 	suite.Run(t, new(ConnectionSuite))
 	suite.Run(t, new(RoomSuite))

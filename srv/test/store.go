@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -11,7 +12,15 @@ const (
 	ClientPrefix = "cilent:"
 	ClientSet    = "set:client"
 	ClientSSet   = "sset:client"
+
+	RoomPrefix          = "room:"
+	RoomSSet            = "sset:room"
+	RoomClientSetFormat = "set:room:%v:client"
 )
+
+func RoomClientSet(roomID string) string {
+	return fmt.Sprintf(RoomClientSetFormat, roomID)
+}
 
 type Store struct {
 	rdb *redis.Client
