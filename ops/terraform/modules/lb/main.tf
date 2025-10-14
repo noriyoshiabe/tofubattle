@@ -48,6 +48,23 @@ resource "google_compute_url_map" "web" {
 
       service = google_compute_backend_service.web_app.id
     }
+
+    path_rule {
+      paths = [
+        "/*",
+      ]
+
+      service = google_compute_backend_bucket.frontend.id
+
+      custom_error_response_policy {
+        error_response_rule {
+          match_response_codes   = ["404"]
+          path                   = "/index.html"
+          override_response_code = 200
+        }
+        error_service = google_compute_backend_bucket.frontend.id
+      }
+    }
   }
 }
 
