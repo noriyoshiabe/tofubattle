@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset 
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" 
+  xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" 
+  xmlns:xhtml="http://www.w3.org/1999/xhtml" 
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" 
+  xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>{BASE_URL}</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}about/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}webrtc/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}privacy/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}terms/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}third-party-licenses/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+  <url>
+    <loc>{BASE_URL}support/</loc>
+    <lastmod>2025-10-12T00:00:00.000Z</lastmod>
+  </url>
+</urlset>
