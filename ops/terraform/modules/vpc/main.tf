@@ -57,6 +57,19 @@ resource "google_compute_firewall" "http" {
   target_tags   = ["http-server"]
 }
 
+resource "google_compute_firewall" "https" {
+  name    = "${var.prefix}-allow-https"
+  network = google_compute_network.vpc.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["443"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["https-server"]
+}
+
 resource "google_compute_firewall" "stun" {
   name    = "${var.prefix}-allow-stun"
   network = google_compute_network.vpc.name

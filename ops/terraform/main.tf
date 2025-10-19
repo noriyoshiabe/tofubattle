@@ -62,6 +62,16 @@ module "web" {
   sshkey          = var.sshkey
 }
 
+module "api" {
+  source = "./modules/api"
+
+  prefix          = local.prefix
+  subnet          = module.vpc.subnet
+  service_account = module.service_account
+  machine_type    = var.web_machine_type
+  sshkey          = var.sshkey
+}
+
 module "storage" {
   source = "./modules/storage"
 

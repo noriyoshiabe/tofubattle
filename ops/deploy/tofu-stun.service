@@ -1,0 +1,9 @@
+[Unit]
+Description=Tofu stun server daemon
+After=network.target
+
+[Service]
+EnvironmentFile=/var/tofu/stun/env
+WorkingDirectory=/var/tofu/stun
+ExecStart=/var/tofu/stun/server
+Restart=always

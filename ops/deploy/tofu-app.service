@@ -1,0 +1,9 @@
+[Unit]
+Description=Tofu application server daemon
+After=network.target
+
+[Service]
+EnvironmentFile=/var/tofu/app/env
+WorkingDirectory=/var/tofu/app
+ExecStart=/var/tofu/app/server
+Restart=always

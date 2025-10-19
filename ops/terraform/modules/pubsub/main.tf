@@ -93,6 +93,7 @@ locals {
   members = [
     "serviceAccount:${var.service_account.app.email}",
     "serviceAccount:${var.service_account.web.email}",
+    "serviceAccount:${var.service_account.api.email}",
   ]
 }
 

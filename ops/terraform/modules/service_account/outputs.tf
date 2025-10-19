@@ -2,6 +2,10 @@ output "app" {
   value = google_service_account.app
 }
 
+output "api" {
+  value = google_service_account.api
+}
+
 output "redis" {
   value = google_service_account.redis
 }
