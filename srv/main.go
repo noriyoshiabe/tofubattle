@@ -31,6 +31,7 @@ func main() {
 	mux.Handle("/admin/", admin.Handler(s))
 
 	srv := middleware.PanicHTTP(mux)
+	srv = middleware.CORS(srv)
 	srv = middleware.Logging(srv)
 	srv = middleware.GZip(srv)
 

@@ -239,6 +239,10 @@ export function errorReporting({
   window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => window.reportError(e.reason));
 
   window.addEventListener("error", (e: ErrorEvent) => {
+    if (!e.error) {
+      return;
+    }
+
     fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -113,7 +113,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
       this.sessionView.state = "ready";
 
       if (import.meta.env.VITE_ENABLE_CONFIG) {
-        fetch("/api/config").then((r) => r.json()).then((r) => {
+        this.ctx.srv.apiRequest("/api/config").then((r) => {
           Object.assign(this.ctx.config, r.config);
         });
       }

@@ -1,4 +1,5 @@
 import Session from "./Session";
+import Server from "./Server";
 
 export default class Analytics {
   static postEvent(event: string, extra?: Record<string, any>) {
@@ -9,6 +10,6 @@ export default class Analytics {
       extra,
     });
 
-    navigator.sendBeacon("/api/analytics", payload);
+    navigator.sendBeacon(Server.apiURL + "/api/analytics", payload);
   }
 }

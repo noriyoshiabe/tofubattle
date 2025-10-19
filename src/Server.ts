@@ -116,6 +116,10 @@ export default class Server implements PeerObserver, SettingObserver {
     this._observers = this._observers.filter((o) => o !== ob);
   }
 
+  apiRequest(url: string): Promise<any> {
+    return fetch(this.apiURL + url).then((r) => r.json());
+  }
+
   connect() {
     this.debugLog("connect.");
 
@@ -201,15 +205,8 @@ export default class Server implements PeerObserver, SettingObserver {
   }
 
   private get socket(): WebSocket {
-    if (import.meta.env.VITE_WS_URL) {
-      return this._socket ||= new WebSocket(import.meta.env.VITE_WS_URL);
-    } else {
-      if (import.meta.env.MODE == "development") {
-        return this._socket ||= new WebSocket(`ws://${location.hostname}:8080/ws`);
-      } else {
-        return this._socket ||= new WebSocket(`wss://${location.hostname}/ws`);
-      }
-    }
+    const scheme = location.protocol == "https:" ? "wss" : "ws";
+    return this._socket ||= new WebSocket(`${scheme}://${this.apiHost}/ws`);
   }
 
   private disposeSocket() {
@@ -492,5 +489,21 @@ export default class Server implements PeerObserver, SettingObserver {
       this.send({ type: "user_info", user_info: { nickname: Setting.limitNickname(setting.nickname) } });
       break;
     }
+  }
+
+  static get apiHost() {
+    return import.meta.env.VITE_API_HOST;
+  }
+
+  get apiHost() {
+    return Server.apiHost;
+  }
+
+  static get apiURL() {
+    return location.protocol + "//" + import.meta.env.VITE_API_HOST;
+  }
+
+  get apiURL() {
+    return Server.apiURL;
   }
 }

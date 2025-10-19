@@ -188,7 +188,7 @@ export default class TopViewController implements ViewController, PlayerObserver
     if (!roomId) {
       this.updateOnRoomPage();
     } else {
-      const room = await fetch(`/api/rooms/${roomId}`).then((r) => r.json()).catch(() => ({ id: roomId, clients: [] })) as APIRoomResponse;
+      const room = await this.ctx.srv.apiRequest(`/api/rooms/${roomId}`).catch(() => ({ id: roomId, clients: [] })) as APIRoomResponse;
 
       if (seq != this.requestSeq) {
         return;
@@ -442,7 +442,7 @@ export default class TopViewController implements ViewController, PlayerObserver
         this.isSTUNUnreachable = false;
         this.connectivity.classList.remove("--unreachable");
       } else {
-        fetch("/api/status").then((r) => r.json()).then((res) => {
+        this.ctx.srv.apiRequest("/api/status").then((res) => {
           if (res.stun == "OK") {
             this.isSTUNUnreachable = true;
             this.connectivity.classList.add("--unreachable");

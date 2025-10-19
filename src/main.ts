@@ -43,9 +43,6 @@ document.body.appendChild(toast.el);
 import Session from "./Session";
 Session.cleanupOldSessions();
 
-import { errorReporting } from "./Util";
-errorReporting({ url: "/api/error", service: "frontend", version: __VERSION__, user: Session.deviceId });
-
 import { isPC } from "./Util";
 import I18n from "./I18n";
 
@@ -54,6 +51,9 @@ if (isPC())  {
 }
 
 I18n.addObserver({ onChangeLang: () => router.setHTMLTitle() });
+
+import { errorReporting } from "./Util";
+errorReporting({ url: ctx.srv.apiURL + "/api/error", service: "frontend", version: __VERSION__, user: Session.deviceId });
 
 import Analytics from "./Analytics";
 

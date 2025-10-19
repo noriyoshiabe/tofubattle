@@ -170,7 +170,7 @@ export default class Router {
         await this.transit(e.href, { redirect: true });
       })();
     } else {
-      console.error(e);
+      throw e;
     }
   }
 }

@@ -21,14 +21,6 @@ export default defineConfig(({ mode }) => {
       }),
       SitemapPlugin(viteEnv.VITE_BASE_URL),
     ],  
-    server: {
-      proxy: {
-        "/api": {
-          target: viteEnv.VITE_PROXY_URL || "http://localhost:8080/",
-          changeOrigin: true,
-        },
-      },
-    },
     define: {
       __VERSION__: JSON.stringify(process.env.npm_package_version),
     },
