@@ -24,5 +24,17 @@ set -e
   scp ops/deploy/nginx.https.conf $IP:/tmp/nginx.https.conf
   ssh $IP "sudo mv /tmp/nginx.https.conf /etc/nginx/conf.d/default.conf"
   ssh $IP "sudo sed -i 's/{DOMAIN}/$DOMAIN/' /etc/nginx/conf.d/default.conf"
+
+  scp ops/deploy/nginx.conf $IP:/tmp/nginx.conf
+  ssh $IP "sudo mv /tmp/nginx.conf /etc/nginx/nginx.conf"
+  ssh $IP "sudo chown root:root /etc/nginx/nginx.conf"
+  ssh $IP "sudo chmod 644 /etc/nginx/nginx.conf"
+
+  scp ops/deploy/nginx.service $IP:/tmp/nginx.service
+  ssh $IP "sudo mv /tmp/nginx.service /lib/systemd/system/nginx.service"
+  ssh $IP "sudo chown root:root /lib/systemd/system/nginx.service"
+  ssh $IP "sudo chmod 644 /lib/systemd/system/nginx.service"
+
+  ssh $IP "sudo systemctl daemon-reload"
   ssh $IP "sudo systemctl restart nginx"
 )
