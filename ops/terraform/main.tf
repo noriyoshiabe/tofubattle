@@ -112,3 +112,17 @@ module "logging" {
 
   prefix = local.prefix
 }
+
+module "s3" {
+  source = "./modules/s3"
+
+  bucket_name             = var.s3_bucket_name
+  cloudfront_distribution = module.cloud_front.distribution
+}
+
+module "cloud_front" {
+  source = "./modules/cloud_front"
+
+  domain    = var.domain
+  s3_bucket = module.s3.frontend
+}
