@@ -187,7 +187,13 @@ export default class Server implements PeerObserver, SettingObserver {
       return false;
     }
 
-    this.socket.send(JSON.stringify(messsage));
+    try {
+      this.socket.send(JSON.stringify(messsage));
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+
     return true;
   }
 
