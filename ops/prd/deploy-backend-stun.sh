@@ -1,1 +1,0 @@
-../shared/deploy-backend-stun.sh

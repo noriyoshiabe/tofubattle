@@ -1,1 +1,0 @@
-../shared/deploy-backend-app.sh

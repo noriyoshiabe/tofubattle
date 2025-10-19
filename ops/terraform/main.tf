@@ -5,80 +5,14 @@ module "vpc" {
   region = var.region
 }
 
-module "lb" {
-  source = "./modules/lb"
-
-  prefix = local.prefix
-  domain = var.domain
-  bucket = module.storage.frontend
-
-  instance_groups = [
-    #module.app.instance_group,
-    module.web.instance_group,
-  ]
-}
-
-#module "app" {
-#  source = "./modules/app"
-#
-#  prefix          = local.prefix
-#  subnet          = module.vpc.subnet
-#  service_account = module.service_account
-#  machine_type    = var.app_machine_type
-#  bucket          = module.storage.deploy
-#  min_replicas    = var.app_min_replicas
-#  max_replicas    = var.app_max_replicas
-#  metric          = module.monitoring.metric
-#}
-#
-#module "redis" {
-#  source = "./modules/redis"
-#
-#  prefix          = local.prefix
-#  subnet          = module.vpc.subnet
-#  service_account = module.service_account
-#  machine_type    = var.redis_machine_type
-#  bucket          = module.storage.deploy
-#}
-#
-#module "stun" {
-#  source = "./modules/stun"
-#
-#  prefix          = local.prefix
-#  subnet          = module.vpc.subnet
-#  service_account = module.service_account
-#  machine_type    = var.stun_machine_type
-#  bucket          = module.storage.deploy
-#}
-
-module "web" {
-  source = "./modules/web"
-
-  prefix          = local.prefix
-  subnet          = module.vpc.subnet
-  service_account = module.service_account
-  machine_type    = var.web_machine_type
-  bucket          = module.storage.deploy
-  sshkey          = var.sshkey
-}
-
 module "api" {
   source = "./modules/api"
 
   prefix          = local.prefix
   subnet          = module.vpc.subnet
   service_account = module.service_account
-  machine_type    = var.web_machine_type
+  machine_type    = var.machine_type
   sshkey          = var.sshkey
-}
-
-module "storage" {
-  source = "./modules/storage"
-
-  prefix          = local.prefix
-  project         = var.project
-  location        = var.storage_location
-  service_account = module.service_account
 }
 
 module "bigquery" {
@@ -105,12 +39,6 @@ module "monitoring" {
   source = "./modules/monitoring"
 
   email = var.notification_email
-}
-
-module "logging" {
-  source = "./modules/logging"
-
-  prefix = local.prefix
 }
 
 module "s3" {
