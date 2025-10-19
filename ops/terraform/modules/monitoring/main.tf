@@ -19,6 +19,18 @@ resource "google_monitoring_metric_descriptor" "custom_memory" {
   }
 }
 
+resource "google_monitoring_metric_descriptor" "custom_disk" {
+  type        = "custom.googleapis.com/disk/utilization"
+  metric_kind = "GAUGE"
+  unit        = "10^2.%"
+  value_type  = "DOUBLE"
+
+  metadata {
+    sample_period = "60s"
+    ingest_delay  = "30s"
+  }
+}
+
 resource "google_monitoring_alert_policy" "gce_cpu_utilization" {
   combiner     = "OR"
   display_name = "GCE CPU Utilization"
@@ -72,6 +84,41 @@ resource "google_monitoring_alert_policy" "gce_memory_utilization" {
       comparison      = "COMPARISON_GT"
       duration        = "0s"
       filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/memory/utilization\""
+      threshold_value = 0.8
+
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MEAN"
+      }
+
+      trigger {
+        count   = 1
+        percent = 0
+      }
+    }
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+resource "google_monitoring_alert_policy" "gce_disk_utilization" {
+  display_name = "GCE Disk Utilization"
+  combiner     = "OR"
+
+  alert_strategy {
+    notification_prompts = [
+      "OPENED",
+      "CLOSED",
+    ]
+  }
+
+  conditions {
+    display_name = "VM Instance - custom/disk/utilization"
+
+    condition_threshold {
+      comparison      = "COMPARISON_GT"
+      duration        = "0s"
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/disk/utilization\""
       threshold_value = 0.8
 
       aggregations {

@@ -10,6 +10,9 @@ MEM_TOTAL_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 MEM_AVAILABLE_KB=$(grep MemAvailable /proc/meminfo | awk '{print $2}')
 MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", ($MEM_TOTAL_KB - $MEM_AVAILABLE_KB) / $MEM_TOTAL_KB}")
 
+DISK_USAGE_PERCENT=$(df -P / | tail -n 1 | awk '{print $5}' | tr -d '%')
+DISK_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", $DISK_USAGE_PERCENT / 100}")
+
 TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 JSON_PAYLOAD=$(cat << EOF_JSON
@@ -34,6 +37,28 @@ JSON_PAYLOAD=$(cat << EOF_JSON
         {
           "interval": { "endTime": "$TIMESTAMP" },
           "value": { "doubleValue": "$MEM_UTILIZATION" }
+        }
+      ]
+    },
+    {
+      "metric": {
+        "type": "custom.googleapis.com/disk/utilization"
+      },
+      "resource": {
+        "type": "gce_instance",
+        "labels": {
+          "project_id": "$PROJECT_ID",
+          "instance_id": "$INSTANCE_ID",
+          "zone": "$ZONE"
+        }
+      },
+      "metricKind": "GAUGE",
+      "valueType": "DOUBLE",
+      "unit": "10^2.%",
+      "points": [
+        {
+          "interval": { "endTime": "$TIMESTAMP" },
+          "value": { "doubleValue": "$DISK_UTILIZATION" }
         }
       ]
     }
