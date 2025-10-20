@@ -6,7 +6,8 @@ export default function SitemapPlugin(baseURL: string) {
     name: "sitemap-plugin",
     closeBundle() {
       const sitemap = fs.readFileSync(`${process.cwd()}/sitemap.xml`, "utf-8");
-      fs.writeFileSync(`${process.cwd()}/dist/sitemap.xml`, sitemap.replaceAll("{BASE_URL}", baseURL));
+      const content = sitemap.replaceAll("{BASE_URL}", baseURL).replaceAll("{LAST_MOD}", new Date().toISOString());
+      fs.writeFileSync(`${process.cwd()}/dist/sitemap.xml`, content);
     },
   }
 }
