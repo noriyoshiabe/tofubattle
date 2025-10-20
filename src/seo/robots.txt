@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /online/
 Disallow: /room/
 Disallow: /sandbox/
+
+Sitemap: {BASE_URL}sitemap.xml
