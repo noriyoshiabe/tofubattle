@@ -35,12 +35,13 @@ func main() {
 	srv = middleware.Logging(srv)
 	srv = middleware.GZip(srv)
 
-	wsSrv := ws.Handler(s)
+	wsSrv, wsStat := ws.Handler(s)
 	wsSrv = middleware.PanicWS(wsSrv)
 	wsSrv = middleware.LoggingWS(wsSrv)
 
 	http.Handle("/", srv)
 	http.Handle("/ws", wsSrv)
+	http.Handle("/ws_stat", wsStat)
 
 	err := http.ListenAndServe(":"+port, nil)
 	if err != nil {

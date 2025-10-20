@@ -16,13 +16,14 @@ type wsHandler struct {
 
 	s            *store.Store
 	localClients map[string]*model.Client
+	stat         stat
 	mu           sync.Mutex
 	inShutdown   bool
 }
 
 type messageHandler func(*model.Client, *model.Message) bool
 
-func Handler(s *store.Store) http.Handler {
+func Handler(s *store.Store) (http.Handler, http.Handler) {
 	handler := wsHandler{
 		s:            s,
 		localClients: make(map[string]*model.Client),
@@ -32,11 +33,16 @@ func Handler(s *store.Store) http.Handler {
 	go handler.Subscribe()
 	go handler.HandleSignal()
 
-	return websocket.Handler(handler.Connection)
+	return websocket.Handler(handler.Connection), &handler.stat
 }
 
 func (h *wsHandler) Connection(conn *websocket.Conn) {
-	defer conn.Close()
+	h.stat.incrementConnectionCount()
+
+	defer func() {
+		h.stat.decrementConnectionCount()
+		conn.Close()
+	}()
 
 	if h.inShutdown {
 		return
