@@ -13,8 +13,11 @@ MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", ($MEM_TOTAL_KB - $MEM_AVAILABLE_K
 DISK_USAGE_PERCENT=$(df -P / | tail -n 1 | awk '{print $5}' | tr -d '%')
 DISK_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", $DISK_USAGE_PERCENT / 100}")
 
-CONNECTION_COUNT=$(curl -m 1 http://localhost/nginx_status 2> /dev/null | head -1 | awk '{print $3}')
-CONNECTION_COUNT=${CONNECTION_COUNT:-0}
+NGINX_CONNECTION_COUNT=$(curl -m 1 http://localhost/nginx_status 2> /dev/null | head -1 | awk '{print $3}')
+NGINX_CONNECTION_COUNT=${NGINX_CONNECTION_COUNT:-0}
+
+WS_CONNECTION_COUNT=$(curl -m 1 http://localhost:8080/ws_stat 2> /dev/null | head -1 | awk '{print $2}')
+WS_CONNECTION_COUNT=${WS_CONNECTION_COUNT:-0}
 
 TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -82,7 +85,28 @@ JSON_PAYLOAD=$(cat << EOF_JSON
       "points": [
         {
           "interval": { "endTime": "$TIMESTAMP" },
-          "value": { "int64Value": "$CONNECTION_COUNT" }
+          "value": { "int64Value": "$NGINX_CONNECTION_COUNT" }
+        }
+      ]
+    },
+    {
+      "metric": {
+        "type": "custom.googleapis.com/websocket/connection_count"
+      },
+      "resource": {
+        "type": "gce_instance",
+        "labels": {
+          "project_id": "$PROJECT_ID",
+          "instance_id": "$INSTANCE_ID",
+          "zone": "$ZONE"
+        }
+      },
+      "metricKind": "GAUGE",
+      "valueType": "INT64",
+      "points": [
+        {
+          "interval": { "endTime": "$TIMESTAMP" },
+          "value": { "int64Value": "$WS_CONNECTION_COUNT" }
         }
       ]
     }
