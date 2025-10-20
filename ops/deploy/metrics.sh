@@ -13,7 +13,7 @@ MEM_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", ($MEM_TOTAL_KB - $MEM_AVAILABLE_K
 DISK_USAGE_PERCENT=$(df -P / | tail -n 1 | awk '{print $5}' | tr -d '%')
 DISK_UTILIZATION=$(awk "BEGIN {printf \"%.2f\", $DISK_USAGE_PERCENT / 100}")
 
-NGINX_CONNECTION_COUNT=$(curl -m 1 http://localhost/nginx_status 2> /dev/null | head -1 | awk '{print $3}')
+NGINX_CONNECTION_COUNT=$(curl -m 1 http://localhost/nginx_status 2> /dev/null | head -1 | awk '{print $3 - 1}')
 NGINX_CONNECTION_COUNT=${NGINX_CONNECTION_COUNT:-0}
 
 WS_CONNECTION_COUNT=$(curl -m 1 http://localhost:8080/ws_stat 2> /dev/null | head -1 | awk '{print $2}')
