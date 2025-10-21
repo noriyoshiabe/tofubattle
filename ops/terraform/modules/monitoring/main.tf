@@ -31,17 +31,6 @@ resource "google_monitoring_metric_descriptor" "custom_disk" {
   }
 }
 
-resource "google_monitoring_metric_descriptor" "custom_nginx_connection_count" {
-  type        = "custom.googleapis.com/nginx/connection_count"
-  metric_kind = "GAUGE"
-  value_type  = "INT64"
-
-  metadata {
-    sample_period = "60s"
-    ingest_delay  = "30s"
-  }
-}
-
 resource "google_monitoring_metric_descriptor" "custom_websocket_connection_count" {
   type        = "custom.googleapis.com/websocket/connection_count"
   metric_kind = "GAUGE"

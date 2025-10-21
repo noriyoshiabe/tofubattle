@@ -2,7 +2,6 @@ package ws
 
 import (
 	"fmt"
-	"net"
 	"net/http"
 	"sync"
 )
@@ -25,14 +24,6 @@ func (s *stat) decrementConnectionCount() {
 }
 
 func (s *stat) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	host, _, _ := net.SplitHostPort(r.RemoteAddr)
-	ip := net.ParseIP(host)
-	if ip == nil || !ip.IsLoopback() {
-		w.WriteHeader(http.StatusForbidden)
-		fmt.Fprintf(w, "Forbidden.\n")
-		return
-	}
-
 	s.mu.Lock()
 	connectionCount := s.connectionCount
 	s.mu.Unlock()
