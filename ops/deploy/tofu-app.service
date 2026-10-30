@@ -7,3 +7,6 @@ EnvironmentFile=/var/tofu/app/env
 WorkingDirectory=/var/tofu/app
 ExecStart=/var/tofu/app/server
 Restart=always
+
+[Install]
+WantedBy=multi-user.target

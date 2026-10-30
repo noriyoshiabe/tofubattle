@@ -7,3 +7,6 @@ EnvironmentFile=/var/tofu/stun/env
 WorkingDirectory=/var/tofu/stun
 ExecStart=/var/tofu/stun/server
 Restart=always
+
+[Install]
+WantedBy=multi-user.target
