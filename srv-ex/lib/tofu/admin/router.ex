@@ -23,7 +23,7 @@ defmodule Tofu.Admin.Router do
     {page, per} = pagination(conn)
     clients = Clients.list()
 
-    send_json(conn, %{
+    send_pretty_json(conn, %{
       "Clients" => clients |> paginate(page, per) |> Enum.map(&client_json/1),
       "ClientCount" => length(clients),
       "Page" => page,
@@ -35,7 +35,7 @@ defmodule Tofu.Admin.Router do
     {page, per} = pagination(conn)
     rooms = rooms() |> Enum.sort_by(& &1.created_at, DateTime)
 
-    send_json(conn, %{
+    send_pretty_json(conn, %{
       "Rooms" => rooms |> paginate(page, per) |> Enum.map(&room_json/1),
       "RoomCount" => length(rooms),
       "Page" => page,
@@ -45,8 +45,8 @@ defmodule Tofu.Admin.Router do
 
   get "/rooms/:room_id" do
     case Room.info(room_id) do
-      nil -> send_json(conn, nil)
-      room -> send_json(conn, room_json(room))
+      nil -> send_pretty_json(conn, nil)
+      room -> send_pretty_json(conn, room_json(room))
     end
   end
 
@@ -57,7 +57,7 @@ defmodule Tofu.Admin.Router do
         room -> room.clients |> Enum.map(& &1.id) |> Clients.get() |> Enum.map(&client_json/1)
       end
 
-    send_json(conn, clients)
+    send_pretty_json(conn, clients)
   end
 
   get "/match" do
@@ -70,14 +70,14 @@ defmodule Tofu.Admin.Router do
         {stage_id, %{"Rooms" => match_rooms_json(rooms, 1, 10), "RoomCount" => length(rooms)}}
       end)
 
-    send_json(conn, %{"Reception" => reception, "RoomsByStageID" => rooms_by_stage_id})
+    send_pretty_json(conn, %{"Reception" => reception, "RoomsByStageID" => rooms_by_stage_id})
   end
 
   get "/match/:stage_id/rooms" do
     {page, per} = pagination(conn)
     rooms = Enum.filter(Matchmaker.info().rooms, &(&1.stage_id == stage_id))
 
-    send_json(conn, %{
+    send_pretty_json(conn, %{
       "Rooms" => match_rooms_json(rooms, page, per),
       "RoomCount" => length(rooms),
       "Page" => page,
