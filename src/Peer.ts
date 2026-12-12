@@ -23,7 +23,7 @@ export default class Peer {
     this.id = id;
     this.server = server;
 
-    this._peer = new RTCPeerConnection({ iceServers: [{ urls: this.stunURL }] });
+    this._peer = new RTCPeerConnection({ iceServers: server.iceServers });
     this._peer.onconnectionstatechange = this.onConnectionStateChange.bind(this);
     this._peer.ondatachannel = this.onDataChannel.bind(this);
     this._peer.onicecandidate = this.onIceCandidate.bind(this);
@@ -39,15 +39,6 @@ export default class Peer {
 
   removeObserver(ob: PeerObserver) {
     this._observers = this._observers.filter((o) => o !== ob);
-  }
-
-  get stunURL() {
-    return Peer.stunURL;
-  }
-
-  static get stunURL() {
-    const host = import.meta.env.VITE_STUN_HOST || location.hostname;
-    return `stun:${host}:3478`;
   }
 
   get connected() {

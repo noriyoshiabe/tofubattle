@@ -8,6 +8,8 @@ import Session from "./Session";
 
 const RECONNECT_INTERVAL = 5000;
 const PING_INTERVAL = 30000;
+// The TURN credentials in the ICE servers last an hour.
+const ICE_SERVERS_REFRESH_INTERVAL = 30 * 60 * 1000;
 
 export type Client = {
   id: string;
@@ -83,6 +85,9 @@ export default class Server implements PeerObserver, SettingObserver {
   _peers: Record<string, Peer | undefined> = {};
   _observers: Array<ServerObserver> = [];
   _peerRecconectTimers: Record<string, number> = {};
+  _iceServersRefresh: number | null = null;
+
+  iceServers: RTCIceServer[] = [];
 
   unconfirmedPeerIds: Set<string> = new Set();
   connectingToPeers: boolean = false;
@@ -126,6 +131,7 @@ export default class Server implements PeerObserver, SettingObserver {
     this.disposeSocket();
     this.stopReconnect();
     this.stopPing();
+    this.startIceServersRefresh();
 
     this.socket.onopen = this.onWebSocketOpen.bind(this);
     this.socket.onmessage = this.onWebSocketMessage.bind(this);
@@ -148,6 +154,7 @@ export default class Server implements PeerObserver, SettingObserver {
 
     this.stopReconnect();
     this.stopPing();
+    this.stopIceServersRefresh();
   }
 
   disconnectPeers() {
@@ -256,6 +263,28 @@ export default class Server implements PeerObserver, SettingObserver {
       clearInterval(this._ping);
       this._ping = null;
     }
+  }
+
+  private startIceServersRefresh() {
+    this.stopIceServersRefresh();
+
+    this.refreshIceServers();
+    this._iceServersRefresh = setInterval(this.refreshIceServers.bind(this), ICE_SERVERS_REFRESH_INTERVAL);
+  }
+
+  private stopIceServersRefresh() {
+    if (this._iceServersRefresh) {
+      clearInterval(this._iceServersRefresh);
+      this._iceServersRefresh = null;
+    }
+  }
+
+  private refreshIceServers() {
+    this.apiRequest("/api/ice-servers").then((res) => {
+      this.iceServers = res.iceServers;
+    }).catch((e) => {
+      this.debugLog("refreshIceServers. ", e);
+    });
   }
 
   private onWebSocketOpen(e: Event) {
