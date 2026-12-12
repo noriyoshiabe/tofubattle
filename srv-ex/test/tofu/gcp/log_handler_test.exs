@@ -57,7 +57,7 @@ defmodule Tofu.GCP.LogHandlerTest do
                "requestUrl" => "http://localhost/api/status",
                "status" => 200,
                "responseSize" => "12",
-               "latency" => "0.0015s",
+               "latency" => "0.001500s",
                "remoteIp" => "127.0.0.1",
                "userAgent" => "curl"
              },
@@ -65,6 +65,26 @@ defmodule Tofu.GCP.LogHandlerTest do
            } = LogHandler.entry(event)
 
     refute Map.has_key?(payload, "http_request")
+  end
+
+  test "a short latency is not in exponent notation" do
+    http_request = %{
+      request_method: "GET",
+      request_url: "http://localhost/api/status",
+      status: 200,
+      response_size: 12,
+      latency_us: 150,
+      remote_ip: "127.0.0.1",
+      user_agent: "curl"
+    }
+
+    event = %{
+      level: :info,
+      msg: {:string, "GET 200"},
+      meta: %{time: @time, http_request: http_request}
+    }
+
+    assert %{"httpRequest" => %{"latency" => "0.000150s"}} = LogHandler.entry(event)
   end
 
   test "a report is formatted with its report callback" do

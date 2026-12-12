@@ -16,12 +16,18 @@ defmodule Tofu.Listeners do
     main =
       if port == 443 do
         [
-          {Bandit,
-           plug: Tofu.Router,
-           scheme: :https,
-           port: 443,
-           certfile: Application.fetch_env!(:tofu, :ssl_certificate),
-           keyfile: Application.fetch_env!(:tofu, :ssl_certificate_key)},
+          {
+            Bandit,
+            # :ssl logs a TLS alert at notice level for every client that
+            # speaks something else to port 443, such as scanners sending plain
+            # HTTP. Those are not worth keeping.
+            plug: Tofu.Router,
+            scheme: :https,
+            port: 443,
+            certfile: Application.fetch_env!(:tofu, :ssl_certificate),
+            keyfile: Application.fetch_env!(:tofu, :ssl_certificate_key),
+            thousand_island_options: [transport_options: [log_level: :warning]]
+          },
           Supervisor.child_spec({Bandit, plug: Tofu.HTTPSRedirect, port: 80}, id: :http_redirect)
         ]
       else

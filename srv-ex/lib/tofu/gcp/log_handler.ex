@@ -88,10 +88,17 @@ defmodule Tofu.GCP.LogHandler do
       "requestUrl" => request.request_url,
       "status" => request.status,
       "responseSize" => to_string(request.response_size),
-      "latency" => "#{request.latency_us / 1_000_000}s",
+      "latency" => latency(request.latency_us),
       "remoteIp" => request.remote_ip,
       "userAgent" => request.user_agent
     }
+  end
+
+  # A Duration in seconds, such as "0.000150s". Cloud Logging rejects the
+  # exponent notation ("1.5e-4s") that Float.to_string/1 gives for small
+  # values, and with it the whole batch of entries.
+  defp latency(latency_us) do
+    :erlang.float_to_binary(latency_us / 1_000_000, decimals: 6) <> "s"
   end
 
   defp json_value(value) when is_binary(value) or is_number(value) or is_boolean(value), do: value
