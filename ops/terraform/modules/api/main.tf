@@ -24,6 +24,7 @@ resource "google_compute_instance" "api01" {
     "http-server",
     "https-server",
     "stun-server",
+    "turn-server",
   ]
 
   service_account {

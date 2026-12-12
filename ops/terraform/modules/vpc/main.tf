@@ -101,5 +101,5 @@ resource "google_compute_firewall" "turn" {
   }
 
   source_ranges = ["0.0.0.0/0"]
-  target_tags   = ["stun-server"]
+  target_tags   = ["turn-server"]
 }
