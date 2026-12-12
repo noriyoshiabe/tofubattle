@@ -43,6 +43,11 @@ admin_credential = fn name ->
     raise "#{name} must be set for the admin pages."
 end
 
+# The Pub/Sub topic of a log, or nil when the log is not enabled.
+log_topic_id = fn name ->
+  if System.get_env(name <> "_ENABLED") == "1", do: System.fetch_env!(name <> "_TOPIC_ID")
+end
+
 config :tofu,
   port: String.to_integer(System.get_env("PORT", defaults.port)),
   match_interval:
@@ -53,6 +58,11 @@ config :tofu,
   admin_secret: admin_credential.("BASIC_AUTH_SECRET"),
   config_file: System.get_env("CONFIG_FILE", defaults.config_file),
   admin_test_enabled: System.get_env("ADMIN_TEST_ENABLED") == "1",
+  gcp_logging: System.get_env("GCP_LOGGING") == "1",
+  session_log_topic_id: log_topic_id.("SESSION_LOG"),
+  analytics_log_topic_id: log_topic_id.("ANALYTICS_LOG"),
+  pubsub_project_id: System.get_env("PUBSUB_PROJECT_ID"),
+  pubsub_emulator_host: System.get_env("PUBSUB_EMULATOR_HOST"),
   allowed_origins:
     System.get_env("ALLOWED_ORIGINS", defaults.allowed_origins) |> String.split(",", trim: true)
 

@@ -6,6 +6,9 @@ defmodule Tofu.Application do
   @impl true
   def start(_type, _args) do
     children = [
+      {Task.Supervisor, name: Tofu.TaskSupervisor},
+      Tofu.GCP.Metadata,
+      gcp_log_sender(),
       {Phoenix.PubSub, name: Tofu.PubSub},
       Tofu.Naming,
       Tofu.Clients,
@@ -17,6 +20,19 @@ defmodule Tofu.Application do
     ]
 
     opts = [strategy: :one_for_one, name: Tofu.Supervisor]
-    Supervisor.start_link(children, opts)
+
+    with {:ok, pid} <- Supervisor.start_link(Enum.reject(children, &is_nil/1), opts) do
+      if Application.fetch_env!(:tofu, :gcp_logging) do
+        :ok = :logger.add_handler(:gcp, Tofu.GCP.LogHandler, %{})
+      end
+
+      {:ok, pid}
+    end
+  end
+
+  # Started early, so that it is stopped late and sends the logs of the other
+  # processes stopping.
+  defp gcp_log_sender do
+    if Application.fetch_env!(:tofu, :gcp_logging), do: Tofu.GCP.LogSender
   end
 end

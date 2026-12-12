@@ -25,7 +25,7 @@ defmodule Tofu.Socket do
 
   require Logger
 
-  alias Tofu.{Client, Clients, Matchmaker, Message, Room, Topic}
+  alias Tofu.{Client, Clients, Matchmaker, Message, Room, SessionLog, Topic}
 
   @max_room_id_length 26
 
@@ -86,6 +86,20 @@ defmodule Tofu.Socket do
 
   def handle_info(_message, client), do: {:ok, client}
 
+  # The room notices the disconnection by its monitor. Only the session log
+  # is left to record here.
+  @impl true
+  def terminate(_reason, %Client{id: nil}), do: :ok
+
+  def terminate(_reason, client) do
+    if room = client.room_id && Room.info(client.room_id) do
+      SessionLog.record(:leave, client, room)
+    end
+
+    SessionLog.record(:disconnect, client)
+    :ok
+  end
+
   defp reply([], client), do: {:ok, client}
   defp reply(replies, client), do: {:push, Enum.map(replies, &{:text, &1}), client}
 
@@ -110,6 +124,7 @@ defmodule Tofu.Socket do
     Topic.subscribe(Topic.all_clients())
 
     Logger.debug("Identified.", client_id: client.id)
+    SessionLog.record(:connect, client)
     put(client)
   end
 
@@ -152,6 +167,13 @@ defmodule Tofu.Socket do
             if client.room_id != room_id, do: Topic.subscribe(Topic.room(room_id))
             client = put(%{client | room_id: room_id})
             Logger.debug("Entered.", client_id: client.id, room_id: room_id)
+
+            SessionLog.record(:enter, client, %{
+              id: room_id,
+              stage_id: room.stage_id,
+              matching: matching
+            })
+
             {:cont, [Message.room(room_id, room.stage_id, room.clients)], client}
 
           {:error, :forbidden} ->
@@ -172,6 +194,11 @@ defmodule Tofu.Socket do
 
   defp leave(_message, _raw, client) do
     Logger.debug("Left.", client_id: client.id, room_id: client.room_id)
+
+    if room = Room.info(client.room_id) do
+      SessionLog.record(:leave, client, room)
+    end
+
     {:cont, [], put(leave_room(client))}
   end
 

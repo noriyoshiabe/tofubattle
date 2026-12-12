@@ -36,7 +36,7 @@ defmodule Tofu.MixProject do
       {:websock_adapter, "~> 0.7"},
       {:phoenix_pubsub, "~> 2.1"},
       {:gun, "~> 2.0", only: [:dev, :test]},
-      {:req, "~> 0.7", only: [:dev, :test]}
+      {:req, "~> 0.7"}
     ]
   end
 

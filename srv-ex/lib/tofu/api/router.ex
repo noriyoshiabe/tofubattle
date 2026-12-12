@@ -10,6 +10,7 @@ defmodule Tofu.API.Router do
   import Tofu.JSONResponse
 
   alias Tofu.Room
+  alias Tofu.GCP.PubSub
 
   plug :match
   plug :dispatch
@@ -58,11 +59,37 @@ defmodule Tofu.API.Router do
     end
   end
 
-  # Events sent by the frontend with sendBeacon.
+  # Events sent by the frontend with sendBeacon, recorded to the Pub/Sub topic
+  # given by ANALYTICS_LOG_TOPIC_ID when ANALYTICS_LOG_ENABLED=1. The fields
+  # are the columns of the analytics_log table in BigQuery.
   post "/analytics" do
-    case read_json(conn) do
-      {:ok, %{}, conn} -> send_resp(conn, 200, "")
-      {_result, _body, conn} -> send_resp(conn, 400, "")
+    case Application.fetch_env!(:tofu, :analytics_log_topic_id) do
+      nil ->
+        send_resp(conn, 200, "")
+
+      topic_id ->
+        case read_json(conn) do
+          {:ok, %{} = info, conn} ->
+            log = %{
+              timestamp: System.os_time(:microsecond),
+              event: info["event"],
+              device_id: info["device_id"],
+              url: info["url"],
+              ip_address: Tofu.Router.remote_ip(conn),
+              user_agent: Tofu.Router.user_agent(conn)
+            }
+
+            # `extra` is a JSON column, written from a string that holds JSON.
+            log =
+              if info["extra"], do: Map.put(log, :extra, JSON.encode!(info["extra"])), else: log
+
+            PubSub.publish(topic_id, log)
+
+            send_resp(conn, 200, "")
+
+          {_result, _body, conn} ->
+            send_resp(conn, 400, "")
+        end
     end
   end
 
