@@ -2,10 +2,10 @@ defmodule TofuTest.Admin do
   @moduledoc """
   Reads the server's internal state through the admin JSON API.
 
-  The integration tests check the state only through this API, so that the same
-  tests run against both the Go server and the Elixir server. The keys of the
-  JSON (`ID`, `StageID`, `ClientCount` and so on) are the field names of the Go
-  structs, and the Elixir server keeps them.
+  The integration tests check the state only through this API, so that they
+  also run against servers started on their own (`TOFU_TEST_SERVERS`). The keys
+  of the JSON (`ID`, `StageID`, `ClientCount` and so on) are the field names of
+  the Go server the admin pages were ported from.
   """
 
   alias TofuTest.{HTTP, Servers}

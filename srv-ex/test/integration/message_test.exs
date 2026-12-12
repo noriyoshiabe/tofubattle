@@ -25,10 +25,6 @@ defmodule TofuTest.MessageTest do
     assert Client.receive_message!(c) == %{"type" => "pong"}
   end
 
-  if Servers.go?() do
-    @tag skip: "The Go server fails to decode a client time with a fraction and answers 0."
-  end
-
   test "time returns the client time as sent, with the server time" do
     client_time = 1_765_539_000_123.456
     c = identified() |> Client.send_message("time", %{"client_time" => client_time})

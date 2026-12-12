@@ -36,8 +36,7 @@ defmodule TofuTest.Client do
     {:ok, conn} = :gun.open(String.to_charlist(host), String.to_integer(port), %{retry: 0})
     {:ok, _protocol} = :gun.await_up(conn)
 
-    # Browsers always send Origin, and the Go server refuses a handshake
-    # without it.
+    # Sent as a browser would.
     headers = [{"user-agent", "Tofu Test Client"}, {"origin", "http://#{server}"}]
     stream = :gun.ws_upgrade(conn, ~c"/ws", headers)
 

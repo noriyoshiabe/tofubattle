@@ -7,9 +7,6 @@ defmodule TofuTest.Servers do
   together. With a single server, both point to it. Without the variable, the
   tests run against the server started by `mix test` itself.
 
-  Set `TOFU_TEST_GO=1` when the servers are the Go server, to skip the tests
-  of what the Go server gets wrong.
-
   The admin API is called with `TOFU_TEST_ADMIN_USER` and
   `TOFU_TEST_ADMIN_SECRET`, which have to match the server's Basic auth.
   """
@@ -20,8 +17,6 @@ defmodule TofuTest.Servers do
   end
 
   def url(n), do: "http://" <> address(n)
-
-  def go?, do: System.get_env("TOFU_TEST_GO") == "1"
 
   def admin_credentials do
     user = System.get_env("TOFU_TEST_ADMIN_USER", "test")
