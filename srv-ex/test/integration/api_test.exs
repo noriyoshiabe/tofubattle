@@ -3,6 +3,10 @@ defmodule TofuTest.APITest do
 
   alias TofuTest.HTTP
 
+  test "GET /api/status" do
+    assert %{"app" => "OK", "stun" => "OK"} = HTTP.get_json!("/api/status")
+  end
+
   test "GET /api/config" do
     assert %{"config" => %{"autoFire" => %{"interval" => _}}} = HTTP.get_json!("/api/config")
   end

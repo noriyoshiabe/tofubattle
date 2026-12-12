@@ -15,8 +15,10 @@ defmodule Tofu.API.Router do
   plug :match
   plug :dispatch
 
+  # The frontend asks this when it cannot reach STUN, to tell whether STUN is
+  # down or UDP is blocked on the client's side.
   get "/status" do
-    send_json(conn, %{app: "OK"})
+    send_json(conn, %{app: "OK", stun: if(stun_alive?(), do: "OK", else: "NG")})
   end
 
   get "/config" do
@@ -95,6 +97,25 @@ defmodule Tofu.API.Router do
 
   match _ do
     send_resp(conn, 404, "Not Found")
+  end
+
+  defp stun_alive? do
+    host = Application.fetch_env!(:tofu, :stun_host) |> String.to_charlist()
+    port = Application.fetch_env!(:tofu, :stun_port)
+    {:ok, socket} = :gen_udp.open(0, [:binary, active: false])
+
+    try do
+      with :ok <- :gen_udp.send(socket, host, port, Tofu.STUN.binding_request()),
+           {:ok, _response} <- :gen_udp.recv(socket, 0, 1000) do
+        true
+      else
+        error ->
+          Logger.error("STUN did not answer.", error: inspect(error))
+          false
+      end
+    after
+      :gen_udp.close(socket)
+    end
   end
 
   # sendBeacon posts JSON as text/plain, so the body is decoded whatever its

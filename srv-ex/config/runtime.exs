@@ -10,6 +10,7 @@ defaults =
     :test ->
       %{
         port: "4002",
+        stun_port: "13478",
         match_interval: "50",
         admin_credential: "test",
         config_file: "tmp/test/config.json",
@@ -19,6 +20,7 @@ defaults =
     :dev ->
       %{
         port: "8080",
+        stun_port: "3478",
         match_interval: "5000",
         admin_credential: "admin",
         config_file: "tmp/config.json",
@@ -31,6 +33,7 @@ defaults =
     :prod ->
       %{
         port: "8080",
+        stun_port: "3478",
         match_interval: "5000",
         admin_credential: nil,
         config_file: "config.json",
@@ -50,6 +53,9 @@ end
 
 config :tofu,
   port: String.to_integer(System.get_env("PORT", defaults.port)),
+  stun_port: String.to_integer(System.get_env("STUN_PORT", defaults.stun_port)),
+  # Where /api/status sends a STUN request to check that STUN answers.
+  stun_host: System.get_env("STUN_HOST", "localhost"),
   match_interval:
     String.to_integer(
       System.get_env("DEBUG_MATCH_REFRESH_INTERVAL_MSEC", defaults.match_interval)
