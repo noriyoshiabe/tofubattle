@@ -8,10 +8,10 @@ set -e
 (
   cd `dirname $0`/../../
 
-  rm -rf srv-ex/_release
-  docker build --platform linux/amd64 -f srv-ex/Dockerfile --output type=local,dest=srv-ex/_release .
+  rm -rf srv/_release
+  docker build --platform linux/amd64 -f srv/Dockerfile --output type=local,dest=srv/_release .
 
-  scp srv-ex/_release/tofu-*.tar.gz $IP:/tmp/tofu.tar.gz
+  scp srv/_release/tofu-*.tar.gz $IP:/tmp/tofu.tar.gz
   ssh $IP "rm -rf /var/tofu/app/release.new && mkdir /var/tofu/app/release.new && tar -xzf /tmp/tofu.tar.gz -C /var/tofu/app/release.new && rm /tmp/tofu.tar.gz"
   ssh $IP "cd /var/tofu/app && rm -rf release.prev && if [ -d release ]; then mv release release.prev; fi && mv release.new release"
 

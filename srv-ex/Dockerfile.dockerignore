@@ -1,7 +1,0 @@
-*
-!package.json
-!srv-ex/mix.exs
-!srv-ex/mix.lock
-!srv-ex/config
-!srv-ex/lib
-!srv-ex/rel

@@ -2,8 +2,8 @@
 # tarball. Run from the repository root, since mix.exs reads the version from
 # the frontend's package.json:
 #
-#   docker build --platform linux/amd64 -f srv-ex/Dockerfile \
-#     --output type=local,dest=srv-ex/_release .
+#   docker build --platform linux/amd64 -f srv/Dockerfile \
+#     --output type=local,dest=srv/_release .
 #
 # The image tag must match mise.toml so that development and production run the
 # same Erlang/OTP and Elixir.
@@ -18,14 +18,14 @@ ENV ERL_FLAGS="+JMsingle true"
 WORKDIR /build
 COPY package.json ./
 
-WORKDIR /build/srv-ex
-COPY srv-ex/mix.exs srv-ex/mix.lock ./
+WORKDIR /build/srv
+COPY srv/mix.exs srv/mix.lock ./
 RUN mix deps.get --only prod && mix deps.compile
 
-COPY srv-ex/config config
-COPY srv-ex/lib lib
-COPY srv-ex/rel rel
+COPY srv/config config
+COPY srv/lib lib
+COPY srv/rel rel
 RUN mix release
 
 FROM scratch
-COPY --from=build /build/srv-ex/_build/prod/tofu-*.tar.gz /
+COPY --from=build /build/srv/_build/prod/tofu-*.tar.gz /
