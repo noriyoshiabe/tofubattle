@@ -21,6 +21,14 @@ defmodule Tofu.API.Router do
     send_json(conn, %{app: "OK", stun: if(stun_alive?(), do: "OK", else: "NG")})
   end
 
+  # The STUN and TURN servers for RTCPeerConnection, with TURN credentials that
+  # are new on every request.
+  get "/ice-servers" do
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> send_json(%{iceServers: Tofu.TURN.ice_servers()})
+  end
+
   get "/config" do
     send_json(conn, %{config: Tofu.Config.get()})
   end

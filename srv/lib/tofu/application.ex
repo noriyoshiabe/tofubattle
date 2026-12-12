@@ -17,7 +17,9 @@ defmodule Tofu.Application do
         {DynamicSupervisor, name: Tofu.RoomSupervisor, strategy: :one_for_one},
         Tofu.Matchmaker,
         Tofu.Admin.Load,
-        Tofu.STUNServer
+        {Registry, keys: :unique, name: Tofu.TURN.Registry},
+        {DynamicSupervisor, name: Tofu.TURN.AllocationSupervisor, strategy: :one_for_one},
+        Tofu.TURN.UDPServer
       ] ++ Tofu.Listeners.child_specs()
 
     opts = [strategy: :one_for_one, name: Tofu.Supervisor]
