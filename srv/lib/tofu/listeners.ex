@@ -12,6 +12,14 @@ defmodule Tofu.Listeners do
 
   The connection count for the metrics cron is served on `WS_STAT_PORT`
   (9090), only to the machine itself.
+
+  Each listener sets `num_acceptors`, which defaults to 100. An acceptor only
+  accepts a connection and hands it to a process of its own, so the count does
+  not limit how many connections a listener holds (that is `num_acceptors`
+  times `num_connections`, which defaults to 16,384). It limits only how many
+  connections are accepted at the same moment, and a few acceptors keep up on
+  this server's two vCPUs. The default would start 400 acceptors, each with a
+  connection supervisor, for nothing but memory.
   """
 
   def child_specs do
@@ -31,20 +39,28 @@ defmodule Tofu.Listeners do
             certfile: Application.fetch_env!(:tofu, :ssl_certificate),
             keyfile: Application.fetch_env!(:tofu, :ssl_certificate_key),
             thousand_island_options: [
+              num_acceptors: 10,
               handler_module: Tofu.TLSRouter,
               transport_options: [log_level: :warning]
             ]
           },
-          Supervisor.child_spec({Bandit, plug: Tofu.HTTPSRedirect, port: 80}, id: :http_redirect)
+          Supervisor.child_spec(
+            {Bandit,
+             plug: Tofu.HTTPSRedirect, port: 80, thousand_island_options: [num_acceptors: 2]},
+            id: :http_redirect
+          )
         ]
       else
-        [{Bandit, plug: Tofu.Router, port: port}]
+        [{Bandit, plug: Tofu.Router, port: port, thousand_island_options: [num_acceptors: 10]}]
       end
 
     stat =
       Supervisor.child_spec(
         {Bandit,
-         plug: Tofu.WSStat, port: Application.fetch_env!(:tofu, :ws_stat_port), ip: :loopback},
+         plug: Tofu.WSStat,
+         port: Application.fetch_env!(:tofu, :ws_stat_port),
+         ip: :loopback,
+         thousand_island_options: [num_acceptors: 1]},
         id: :ws_stat
       )
 
@@ -53,7 +69,8 @@ defmodule Tofu.Listeners do
         {ThousandIsland,
          port: Application.fetch_env!(:tofu, :stun_port),
          handler_module: Tofu.TURN.StreamHandler,
-         handler_options: :tcp},
+         handler_options: :tcp,
+         num_acceptors: 2},
         id: :turn_tcp
       )
 
