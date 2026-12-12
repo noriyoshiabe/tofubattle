@@ -14,6 +14,9 @@ RuntimeDirectory=tofu-app
 WorkingDirectory=/var/tofu/app/data
 ExecStart=/var/tofu/app/release/bin/tofu start
 Restart=always
+# Every TURN allocation holds a UDP socket, on top of a socket for every
+# client connection.
+LimitNOFILE=65536
 
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE

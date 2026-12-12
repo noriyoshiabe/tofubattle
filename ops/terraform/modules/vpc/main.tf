@@ -82,3 +82,24 @@ resource "google_compute_firewall" "stun" {
   source_ranges = ["0.0.0.0/0"]
   target_tags   = ["stun-server"]
 }
+
+# TURN over TCP on the STUN port, and the UDP ports the TURN server relays
+# from, picked from the dynamic port range (TURN_RELAY_PORT_MIN and MAX).
+# TURN over TLS shares 443 with the API.
+resource "google_compute_firewall" "turn" {
+  name    = "${var.prefix}-allow-turn"
+  network = google_compute_network.vpc.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["3478"]
+  }
+
+  allow {
+    protocol = "udp"
+    ports    = ["49152-65535"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["stun-server"]
+}
