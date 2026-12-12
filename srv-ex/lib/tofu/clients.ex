@@ -34,6 +34,8 @@ defmodule Tofu.Clients do
     |> Enum.sort_by(& &1.connected_at, DateTime)
   end
 
+  def count, do: Registry.count(__MODULE__)
+
   def get(client_ids) do
     for id <- client_ids, {_pid, client} <- Registry.lookup(__MODULE__, id), do: client
   end

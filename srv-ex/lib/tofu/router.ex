@@ -21,7 +21,8 @@ defmodule Tofu.Router do
   forward "/admin", to: Tofu.Admin.Router
 
   match _ do
-    send_resp(conn, 404, "Not Found")
+    conn = Tofu.StaticFiles.call(conn, [])
+    if conn.halted, do: conn, else: send_resp(conn, 404, "Not Found")
   end
 
   @impl Plug.ErrorHandler

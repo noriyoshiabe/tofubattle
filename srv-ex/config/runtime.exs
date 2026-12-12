@@ -11,6 +11,7 @@ defaults =
       %{
         port: "4002",
         stun_port: "13478",
+        ws_stat_port: "19090",
         match_interval: "50",
         admin_credential: "test",
         config_file: "tmp/test/config.json",
@@ -21,6 +22,7 @@ defaults =
       %{
         port: "8080",
         stun_port: "3478",
+        ws_stat_port: "9090",
         match_interval: "5000",
         admin_credential: "admin",
         config_file: "tmp/config.json",
@@ -34,6 +36,7 @@ defaults =
       %{
         port: "8080",
         stun_port: "3478",
+        ws_stat_port: "9090",
         match_interval: "5000",
         admin_credential: nil,
         config_file: "config.json",
@@ -54,6 +57,11 @@ end
 config :tofu,
   port: String.to_integer(System.get_env("PORT", defaults.port)),
   stun_port: String.to_integer(System.get_env("STUN_PORT", defaults.stun_port)),
+  ws_stat_port: String.to_integer(System.get_env("WS_STAT_PORT", defaults.ws_stat_port)),
+  ssl_certificate: System.get_env("SSL_CERTIFICATE"),
+  ssl_certificate_key: System.get_env("SSL_CERTIFICATE_KEY"),
+  acme_challenge_root: System.get_env("ACME_CHALLENGE_ROOT"),
+  static_dir: if(System.get_env("STATIC_FILE_SERVE") == "1", do: System.fetch_env!("STATIC_DIR")),
   # Where /api/status sends a STUN request to check that STUN answers.
   stun_host: System.get_env("STUN_HOST", "localhost"),
   match_interval:
