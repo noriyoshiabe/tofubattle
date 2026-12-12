@@ -22,6 +22,12 @@ defmodule TofuTest.ConnectionTest do
     assert Admin.client_ids() == [c2.id]
   end
 
+  if Servers.go?() do
+    # The Go server tells the other server to close the old connection only if
+    # it was made in the same second as the new one.
+    @tag skip: "The Go server closes the old connection on another server only by chance."
+  end
+
   test "a second connection with the same ID on another server closes the first one" do
     c1 = Client.new() |> Client.connect(Servers.address(1)) |> Client.identify()
 

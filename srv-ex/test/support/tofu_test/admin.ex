@@ -8,7 +8,7 @@ defmodule TofuTest.Admin do
   structs, and the Elixir server keeps them.
   """
 
-  alias TofuTest.Servers
+  alias TofuTest.{HTTP, Servers}
 
   @all 10_000
 
@@ -55,14 +55,6 @@ defmodule TofuTest.Admin do
   end
 
   defp get!(path, params \\ []) do
-    Req.get!(Servers.url(1) <> path,
-      params: params,
-      auth: {:basic, Servers.admin_credentials()},
-      # The Go server answers JSON as text/plain, so decode it here.
-      decode_body: false,
-      retry: false
-    )
-    |> Map.fetch!(:body)
-    |> JSON.decode!()
+    HTTP.get_json!(path, params: params, auth: {:basic, Servers.admin_credentials()})
   end
 end
