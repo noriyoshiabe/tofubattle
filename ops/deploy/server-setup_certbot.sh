@@ -13,8 +13,9 @@ set -e
     ssh $IP "sudo certbot certonly --webroot -w /var/tofu/letsencrypt --agree-tos -m $MAIL -d $DOMAIN -n"
   fi
 
-  scp ops/deploy/restart.sh $IP:/tmp/restart.sh
-  ssh $IP "sudo mv /tmp/restart.sh /etc/letsencrypt/renewal-hooks/deploy/restart.sh"
-  ssh $IP "sudo chown root:root /etc/letsencrypt/renewal-hooks/deploy/restart.sh"
-  ssh $IP "sudo chmod a+x /etc/letsencrypt/renewal-hooks/deploy/restart.sh"
+  scp ops/deploy/install-cert.sh $IP:/tmp/install-cert.sh
+  ssh $IP "sudo mv /tmp/install-cert.sh /etc/letsencrypt/renewal-hooks/deploy/install-cert.sh"
+  ssh $IP "sudo chown root:root /etc/letsencrypt/renewal-hooks/deploy/install-cert.sh"
+  ssh $IP "sudo chmod a+x /etc/letsencrypt/renewal-hooks/deploy/install-cert.sh"
+  ssh $IP "sudo rm -f /etc/letsencrypt/renewal-hooks/deploy/restart.sh"
 )

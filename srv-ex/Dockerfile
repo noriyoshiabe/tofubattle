@@ -24,6 +24,7 @@ RUN mix deps.get --only prod && mix deps.compile
 
 COPY srv-ex/config config
 COPY srv-ex/lib lib
+COPY srv-ex/rel rel
 RUN mix release
 
 FROM scratch
