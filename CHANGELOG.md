@@ -3,6 +3,25 @@
 All notable changes to Tofu are recorded in this file. The version covers the
 frontend and the server together.
 
+## 1.2.1 - 2026-12-13
+
+### Changed
+
+- The server starts a few connection acceptors on each listener instead of
+  100, to use less memory. It still takes as many connections as before.
+- The metrics cron gets the project and its access token from the metadata
+  server instead of gcloud, and logs the largest processes when memory use is
+  high.
+- The memory alert fires only when memory use stays high for five minutes.
+- The server has a swap file and a cap on the journal, and runs without
+  rsyslog, exim4, haveged, the OS Config agent and guest agent telemetry.
+
+### Fixed
+
+- The output of the metrics cron was mailed to a local mailbox every minute.
+- Requests that are not HTTP, which scanners send to ports 80 and 443, were
+  logged as errors and set off the error log alert. They are no longer logged.
+
 ## 1.2.0 - 2026-12-13
 
 ### Added
