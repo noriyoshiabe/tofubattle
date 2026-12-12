@@ -91,9 +91,11 @@ resource "google_monitoring_alert_policy" "gce_memory_utilization" {
   conditions {
     display_name = "VM Instance - custom/memory/utilization"
 
+    # Memory jumps for a single minute now and then without harm, as the swap
+    # file absorbs it. Only memory that stays high is worth an alert.
     condition_threshold {
       comparison      = "COMPARISON_GT"
-      duration        = "0s"
+      duration        = "300s"
       filter          = "resource.type = \"gce_instance\" AND metric.type = \"custom.googleapis.com/memory/utilization\""
       threshold_value = 0.8
 

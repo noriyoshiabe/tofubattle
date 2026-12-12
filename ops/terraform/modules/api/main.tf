@@ -34,5 +34,8 @@ resource "google_compute_instance" "api01" {
 
   metadata = {
     ssh-keys = var.sshkey
+    # Turns off the guest agent's telemetry, which reports the agent and OS
+    # versions to Google and does nothing for this project.
+    disable-guest-telemetry = "true"
   }
 }
