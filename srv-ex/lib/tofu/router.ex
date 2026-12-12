@@ -1,6 +1,8 @@
 defmodule Tofu.Router do
   use Plug.Router
+  use Plug.ErrorHandler
 
+  plug Tofu.AccessLog
   plug Tofu.CORS
   plug :match
   plug :dispatch
@@ -22,14 +24,27 @@ defmodule Tofu.Router do
     send_resp(conn, 404, "Not Found")
   end
 
-  defp remote_ip(conn) do
+  @impl Plug.ErrorHandler
+  def handle_errors(conn, %{reason: _reason}) do
+    if conn.status == 500 do
+      Tofu.JSONResponse.send_json(conn, %{error: "InternalServerError"}, 500)
+    else
+      send_resp(conn, conn.status, "")
+    end
+  end
+
+  @doc """
+  The client's IP address, or the first address in `X-Forwarded-For` when a
+  proxy is in front.
+  """
+  def remote_ip(conn) do
     case get_req_header(conn, "x-forwarded-for") do
       [forwarded_for | _] -> forwarded_for |> String.split(",") |> hd() |> String.trim()
       [] -> conn.remote_ip |> :inet.ntoa() |> to_string()
     end
   end
 
-  defp user_agent(conn) do
+  def user_agent(conn) do
     case get_req_header(conn, "user-agent") do
       [user_agent | _] -> user_agent
       [] -> ""

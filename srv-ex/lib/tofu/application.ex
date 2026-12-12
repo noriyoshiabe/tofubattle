@@ -12,6 +12,7 @@ defmodule Tofu.Application do
       Tofu.Config,
       {DynamicSupervisor, name: Tofu.RoomSupervisor, strategy: :one_for_one},
       Tofu.Matchmaker,
+      Tofu.Admin.Load,
       {Bandit, plug: Tofu.Router, port: Application.fetch_env!(:tofu, :port)}
     ]
 

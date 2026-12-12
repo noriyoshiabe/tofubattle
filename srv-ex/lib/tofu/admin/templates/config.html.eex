@@ -1,0 +1,58 @@
+<form method="post">
+  <table>
+    <%= for field <- fields do %>
+    <tr>
+      <th><label><%= field.label %>:</label></th>
+      <td><input name="<%= field.name %>" type="range" min="<%= field.min %>" max="<%= field.max %>" step="<%= field.step %>" value="<%= field.value %>" /><span></span></td>
+    </tr>
+    <% end %>
+  </table>
+  <br />
+  <input type="submit" name="submit" value="Update">
+</form>
+
+<script>
+  document.querySelectorAll("input[type=range]").forEach((el) => {
+    el.nextSibling.innerText = el.value;
+
+    el.addEventListener("input", (e) => {
+      el.nextSibling.innerText = el.value;
+    });
+  });
+</script>
+
+<style>
+* {
+  touch-action: none;
+}
+
+th, td {
+  height: 30px;
+}
+
+input[type=range] {
+  margin: 5px 5px 0 0;
+  padding: 0;
+  height: 10px;
+  width: 155px;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  background-color: white;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+</style>
+
+<br />
+<br />
+
+<hr />
+
+<br />
+
+<form method="post" action="/admin/config/reset">
+  <input type="submit" name="submit" value="Reset">
+</form>

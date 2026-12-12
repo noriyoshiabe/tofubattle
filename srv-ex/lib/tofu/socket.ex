@@ -70,6 +70,8 @@ defmodule Tofu.Socket do
     {:stop, :normal, client}
   end
 
+  def handle_info(:disconnect, client), do: {:stop, :normal, client}
+
   def handle_info({:push, data}, client), do: reply([data], client)
 
   def handle_info({:relay, raw}, client), do: reply([raw], client)

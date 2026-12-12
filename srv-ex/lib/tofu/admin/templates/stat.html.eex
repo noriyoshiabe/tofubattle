@@ -1,0 +1,9 @@
+<%= for node <- nodes do %>
+<h2><%= escape(node.name) %></h2>
+<%= for {heading, text} <- node.sections do %>
+<h3><%= escape(heading) %></h3>
+<pre>
+<%= escape(text) %>
+</pre>
+<% end %>
+<% end %>

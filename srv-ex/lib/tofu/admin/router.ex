@@ -11,10 +11,12 @@ defmodule Tofu.Admin.Router do
 
   import Tofu.JSONResponse
 
-  alias Tofu.{Clients, Matchmaker, Room}
+  alias Tofu.{Clients, Config, Matchmaker, Room}
+  alias Tofu.Admin.{ConfigForm, HTML, Operation, Stat}
 
   plug :authenticate
   plug :match
+  plug Plug.Parsers, parsers: [:urlencoded]
   plug :dispatch
 
   get "/clients" do
@@ -83,8 +85,60 @@ defmodule Tofu.Admin.Router do
     })
   end
 
+  get "/config" do
+    send_html(conn, HTML.config(ConfigForm.fields(Config.get())))
+  end
+
+  post "/config" do
+    Config.get() |> ConfigForm.apply(conn.body_params) |> Config.put() |> redirect_to_config(conn)
+  end
+
+  post "/config/reset" do
+    Config.reset() |> redirect_to_config(conn)
+  end
+
+  get "/stat/vm" do
+    send_html(conn, HTML.stat(Stat.vm()))
+  end
+
+  get "/stat/beam" do
+    send_html(conn, HTML.stat(Stat.beam()))
+  end
+
+  get "/operation/reset" do
+    Operation.reset()
+    send_resp(conn, 200, "Disconnected every client and ended every room.")
+  end
+
+  get "/operation/killmyself" do
+    Task.start(fn ->
+      Process.sleep(1000)
+      Operation.restart()
+    end)
+
+    send_resp(conn, 200, "I will kill myself after this response. Bye.")
+  end
+
+  forward "/test", to: Tofu.Admin.TestRouter
+
   match _ do
     send_resp(conn, 404, "Not Found")
+  end
+
+  defp send_html(conn, html) do
+    conn
+    |> put_resp_content_type("text/html")
+    |> send_resp(200, html)
+  end
+
+  defp redirect_to_config(:ok, conn) do
+    conn
+    |> put_resp_header("location", "/admin/config")
+    |> send_resp(303, "")
+  end
+
+  defp redirect_to_config({:error, reason}, conn) do
+    send_resp(conn, 500, "Failed to save the config: #{inspect(reason)}")
   end
 
   defp authenticate(conn, _opts) do

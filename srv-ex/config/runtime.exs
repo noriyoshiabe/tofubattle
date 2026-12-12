@@ -52,6 +52,7 @@ config :tofu,
   admin_user: admin_credential.("BASIC_AUTH_USER"),
   admin_secret: admin_credential.("BASIC_AUTH_SECRET"),
   config_file: System.get_env("CONFIG_FILE", defaults.config_file),
+  admin_test_enabled: System.get_env("ADMIN_TEST_ENABLED") == "1",
   allowed_origins:
     System.get_env("ALLOWED_ORIGINS", defaults.allowed_origins) |> String.split(",", trim: true)
 
