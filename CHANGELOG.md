@@ -3,6 +3,26 @@
 All notable changes to Tofu are recorded in this file. The version covers the
 frontend and the server together.
 
+## 1.2.0 - 2026-12-13
+
+### Added
+
+- A TURN server, so that players on networks that block UDP, such as offices,
+  can play online. Clients reach it over UDP or TCP on port 3478, or over TLS
+  on port 443 under its own host name, and peers are relayed over UDP.
+- `GET /api/ice-servers`, which gives the STUN and TURN servers with TURN
+  credentials that last an hour.
+
+### Changed
+
+- Peers get their STUN and TURN servers from the API instead of building the
+  STUN URL themselves.
+
+### Removed
+
+- The STUN reachability check on the top page, the modal it opened, and the
+  page on the requirements for WebRTC.
+
 ## 1.1.0 - 2026-12-12
 
 ### Changed
