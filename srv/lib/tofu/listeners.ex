@@ -22,6 +22,13 @@ defmodule Tofu.Listeners do
   connection supervisor, for nothing but memory.
   """
 
+  # Bandit logs a request it cannot parse as HTTP at error level, and the
+  # public ports get a steady stream of them from scanners that try other
+  # protocols (TLS on port 80, RTSP, SIP, RDP and so on). Each one would set off
+  # the error log alert. Browsers do not send such requests, so they are not
+  # logged at all. Exceptions raised in the plugs are still logged.
+  @public_http_options [log_protocol_errors: false]
+
   def child_specs do
     port = Application.fetch_env!(:tofu, :port)
 
@@ -38,6 +45,7 @@ defmodule Tofu.Listeners do
             port: 443,
             certfile: Application.fetch_env!(:tofu, :ssl_certificate),
             keyfile: Application.fetch_env!(:tofu, :ssl_certificate_key),
+            http_options: @public_http_options,
             thousand_island_options: [
               num_acceptors: 10,
               handler_module: Tofu.TLSRouter,
@@ -46,7 +54,10 @@ defmodule Tofu.Listeners do
           },
           Supervisor.child_spec(
             {Bandit,
-             plug: Tofu.HTTPSRedirect, port: 80, thousand_island_options: [num_acceptors: 2]},
+             plug: Tofu.HTTPSRedirect,
+             port: 80,
+             http_options: @public_http_options,
+             thousand_island_options: [num_acceptors: 2]},
             id: :http_redirect
           )
         ]
