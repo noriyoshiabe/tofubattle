@@ -11,6 +11,7 @@ defmodule Tofu.MixProject do
       version: @version,
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
+      elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps(),
       releases: releases()
     ]
@@ -23,10 +24,17 @@ defmodule Tofu.MixProject do
     ]
   end
 
+  # The test client in test/support is also compiled in dev, so that it can be
+  # driven by hand from iex against a running server.
+  defp elixirc_paths(:prod), do: ["lib"]
+  defp elixirc_paths(_), do: ["lib", "test/support"]
+
   defp deps do
     [
       {:bandit, "~> 1.0"},
-      {:plug, "~> 1.0"}
+      {:plug, "~> 1.0"},
+      {:gun, "~> 2.0", only: [:dev, :test]},
+      {:req, "~> 0.7", only: [:dev, :test]}
     ]
   end
 
