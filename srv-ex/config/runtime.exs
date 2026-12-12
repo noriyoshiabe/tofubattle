@@ -11,30 +11,37 @@ defaults =
       %{
         port: "4002",
         match_interval: "50",
-        admin: "test",
+        admin_credential: "test",
         config_file: "tmp/test/config.json",
         allowed_origins: ""
       }
 
     :dev ->
-      # The Vite dev server's default origin.
       %{
         port: "8080",
         match_interval: "5000",
-        admin: "",
+        admin_credential: "admin",
         config_file: "tmp/config.json",
+        # The Vite dev server's default origin.
         allowed_origins: "http://localhost:5173"
       }
 
+    # The admin pages have no default credentials in production, so that a
+    # missing setting stops the server from starting rather than opening them.
     :prod ->
       %{
         port: "8080",
         match_interval: "5000",
-        admin: "",
+        admin_credential: nil,
         config_file: "config.json",
         allowed_origins: ""
       }
   end
+
+admin_credential = fn name ->
+  System.get_env(name) || defaults.admin_credential ||
+    raise "#{name} must be set for the admin pages."
+end
 
 config :tofu,
   port: String.to_integer(System.get_env("PORT", defaults.port)),
@@ -42,8 +49,8 @@ config :tofu,
     String.to_integer(
       System.get_env("DEBUG_MATCH_REFRESH_INTERVAL_MSEC", defaults.match_interval)
     ),
-  admin_user: System.get_env("BASIC_AUTH_USER", defaults.admin),
-  admin_secret: System.get_env("BASIC_AUTH_SECRET", defaults.admin),
+  admin_user: admin_credential.("BASIC_AUTH_USER"),
+  admin_secret: admin_credential.("BASIC_AUTH_SECRET"),
   config_file: System.get_env("CONFIG_FILE", defaults.config_file),
   allowed_origins:
     System.get_env("ALLOWED_ORIGINS", defaults.allowed_origins) |> String.split(",", trim: true)
