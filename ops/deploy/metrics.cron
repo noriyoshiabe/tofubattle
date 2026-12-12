@@ -1,1 +1,3 @@
-* * * * * root /opt/metrics.sh
+# Output goes to the journal (journalctl -t metrics). Without the pipe, cron
+# would try to mail it.
+* * * * * root /opt/metrics.sh 2>&1 | logger -t metrics
