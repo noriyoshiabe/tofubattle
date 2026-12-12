@@ -11,6 +11,12 @@ if (import.meta.env.VITE_DEBUG_PEER) {
   (window as any).DEBUG_PEER = true;
 }
 
+// Connects only through TURN, to try the relay from a network where direct
+// connections would work.
+if (import.meta.env.VITE_DEBUG_RELAY_ONLY) {
+  (window as any).DEBUG_RELAY_ONLY = true;
+}
+
 export default class Peer {
   id: string;
   server: Server;
@@ -23,7 +29,10 @@ export default class Peer {
     this.id = id;
     this.server = server;
 
-    this._peer = new RTCPeerConnection({ iceServers: server.iceServers });
+    this._peer = new RTCPeerConnection({
+      iceServers: server.iceServers,
+      iceTransportPolicy: (window as any).DEBUG_RELAY_ONLY ? "relay" : "all",
+    });
     this._peer.onconnectionstatechange = this.onConnectionStateChange.bind(this);
     this._peer.ondatachannel = this.onDataChannel.bind(this);
     this._peer.onicecandidate = this.onIceCandidate.bind(this);
