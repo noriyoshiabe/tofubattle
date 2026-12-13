@@ -544,8 +544,8 @@ class HumanPlayerDelegate implements PlayerDelegate, ServerObserver, SettingObse
   }
 
   shotVector(position: Vector3) {
-    let seq = this.ge.controller.keys["Space"];
-    if (seq && seq != this.fireSequence) {
+    let seq = this.ge.controller.fireSeq;
+    if (this.ge.controller.firing && seq != this.fireSequence) {
       this.fireSequence = seq;
       return this.ge.controller.shotVectorForMouse(position);
     }
