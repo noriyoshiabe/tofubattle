@@ -271,6 +271,17 @@
     @include shared.fullscreen-btn;
   }
 
+  .switchStage, .information, .setting, .fullscreen {
+    transition: opacity 0.3s;
+  }
+
+  &.--rotating {
+    .switchStage, .information, .setting, .fullscreen {
+      opacity: 0;
+      transition: none;
+    }
+  }
+
   &.--hasFullscreen {
     .setting {
       right: 35px;

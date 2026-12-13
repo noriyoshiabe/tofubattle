@@ -56,6 +56,7 @@ export default class TopViewController implements ViewController, PlayerObserver
   npcs: NPC[] = [];
   models: Model[] = [];
   npcInterval: number | null = null;
+  rotationTimer: number | null = null;
   _page: Page = "mode";
 
   constructor(router: Router, ctx: Context) {
@@ -91,6 +92,9 @@ export default class TopViewController implements ViewController, PlayerObserver
     screen.orientation.addEventListener("change", this.onScreenOrientationChange.bind(this));
     this.onScreenOrientationChange();
 
+    screen.orientation.addEventListener("change", this.hideCornerLinksWhileRotating.bind(this));
+    window.addEventListener("resize", this.onWindowResize.bind(this));
+
     if (!document.documentElement.requestFullscreen) {
       this.fullscreen.classList.add("--hidden");
     } else {
@@ -104,6 +108,30 @@ export default class TopViewController implements ViewController, PlayerObserver
     } else {
       this.landscapeRecommendation.classList.remove("--hidden");
     }
+  }
+
+  // On iOS Safari, the toolbar on the title screen collapses only after the rotation animation
+  // ends, so the links fixed to the bottom corners jump down by the toolbar's height. They are
+  // hidden until resize events stop and then faded in, so that the jump is not seen.
+  hideCornerLinksWhileRotating() {
+    this.el.classList.add("--rotating");
+    this.showCornerLinksWhenSettled();
+  }
+
+  onWindowResize() {
+    if (this.rotationTimer) {
+      this.showCornerLinksWhenSettled();
+    }
+  }
+
+  showCornerLinksWhenSettled() {
+    if (this.rotationTimer) {
+      clearTimeout(this.rotationTimer);
+    }
+    this.rotationTimer = setTimeout(() => {
+      this.el.classList.remove("--rotating");
+      this.rotationTimer = null;
+    }, 300);
   }
 
   onClickSetting(_: Event) {
