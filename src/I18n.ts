@@ -13,6 +13,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "HTML_TITLE_PRIVACY_POLICY": "Privacy Policy",
     "HTML_TITLE_TERMS": "Terms of Service",
     "HTML_TITLE_SUPPORT": "Support",
+    "HTML_TITLE_RELEASE_NOTES": "Release Notes",
   },
   "ja": {
     "TERMS": "利用規約",
@@ -26,6 +27,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "HTML_TITLE_PRIVACY_POLICY": "プライバシーポリシー",
     "HTML_TITLE_TERMS": "利用規約",
     "HTML_TITLE_SUPPORT": "サポート",
+    "HTML_TITLE_RELEASE_NOTES": "リリースノート",
   },
 }
 
