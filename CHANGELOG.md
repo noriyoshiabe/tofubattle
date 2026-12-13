@@ -3,6 +3,35 @@
 All notable changes to Tofu are recorded in this file. The version covers the
 frontend and the server together.
 
+## 1.4.0 - 2026-12-13
+
+### Added
+
+- A release notes page at `/release-notes/` in English and Japanese, linked
+  from the information modal. It summarizes the changes for players.
+- On PC, the screen before a game lists the controls. Enter starts the game
+  there, and takes revenge after being killed.
+
+### Changed
+
+- On PC, WASD moves as well as the arrow keys, at full speed unless Shift is
+  held to walk. Space toggles auto fire, and the left mouse button fires while
+  pressed. Auto fire is off when a game starts and carries over to a revenge.
+- During a game the cursor on PC is a crosshair, and the context menu does not
+  open.
+- The notice that PC browsers are not recommended is removed.
+
+### Fixed
+
+- On iOS Safari, the toolbar did not stay collapsed after rotating the title
+  screen to landscape. The links in its bottom corners fade in after the
+  rotation instead of jumping down.
+- Keys held when the window lost focus stayed pressed.
+- PCs could scroll the page by a few pixels.
+- A GET to `/ws` without a WebSocket upgrade, which scanners send, got a 500
+  and was logged as an error, setting off the error log alert. It now gets a
+  400.
+
 ## 1.3.0 - 2026-12-13
 
 ### Added
