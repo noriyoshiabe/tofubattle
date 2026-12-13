@@ -10,11 +10,19 @@ defmodule Tofu.Router do
   get "/ws" do
     args = %{ip_address: remote_ip(conn), user_agent: user_agent(conn)}
 
-    # The frontend pings every 30 seconds, but browsers slow down timers in
-    # background tabs, so idle connections are not closed by the server.
-    conn
-    |> WebSockAdapter.upgrade(Tofu.Socket, args, timeout: :infinity)
-    |> halt()
+    # Scanners send plain GETs to /ws. WebSockAdapter.upgrade/4 raises on
+    # them, which would be logged as an error, so they get a 400 instead.
+    case WebSockAdapter.UpgradeValidation.validate_upgrade(conn) do
+      :ok ->
+        # The frontend pings every 30 seconds, but browsers slow down timers in
+        # background tabs, so idle connections are not closed by the server.
+        conn
+        |> WebSockAdapter.upgrade(Tofu.Socket, args, timeout: :infinity)
+        |> halt()
+
+      {:error, _reason} ->
+        send_resp(conn, 400, "")
+    end
   end
 
   forward "/api", to: Tofu.API.Router

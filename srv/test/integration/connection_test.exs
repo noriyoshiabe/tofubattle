@@ -1,6 +1,10 @@
 defmodule TofuTest.ConnectionTest do
   use TofuTest.IntegrationCase
 
+  test "a GET to /ws without a WebSocket upgrade gets a 400" do
+    assert Req.get!(Servers.url(1) <> "/ws", retry: false).status == 400
+  end
+
   test "a client is registered once identified" do
     c = Client.new() |> Client.connect(Servers.address(1)) |> Client.identify()
 
