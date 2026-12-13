@@ -3,6 +3,27 @@
 All notable changes to Tofu are recorded in this file. The version covers the
 frontend and the server together.
 
+## 1.3.0 - 2026-12-13
+
+### Added
+
+- Settings have a choice of how many NPCs can join a sandbox game, from one
+  to three. More NPCs still join after two and five kills, up to that number.
+
+### Changed
+
+- The NPC aims like a player turning the pad: its aim turns at a limited
+  speed and drifts around the target instead of jumping from shot to shot.
+  It waits a moment before it starts aiming at a new target.
+- Difficulty now sets how fast the NPC aims and reacts, how often it picks a
+  new target and turns while dodging, how close it fights, and how it flees.
+  The fire interval is the same at every difficulty.
+- The NPC flees only a set number of times a life and for a few seconds at a
+  time, instead of running until it dies. On Easy it never flees and does
+  not ram players off the stage.
+- The NPC settings are grouped under their own heading, and the settings
+  dialog scrolls when it does not fit, as on phones in landscape.
+
 ## 1.2.1 - 2026-12-13
 
 ### Changed
