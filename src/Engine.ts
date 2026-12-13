@@ -38,6 +38,7 @@ export default class Engine {
     }
     this.canvas.width = window.innerWidth * window.devicePixelRatio;
     this.canvas.height = window.innerHeight * window.devicePixelRatio;
+    this.canvas.style.display = "block";
     this.canvas.style.width = window.innerWidth + "px";
     this.canvas.style.height = window.innerHeight + "px";
 

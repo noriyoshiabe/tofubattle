@@ -12,6 +12,7 @@ import ThirdPartyLicensesViewController from "./ThirdPartyLicensesViewController
 import NotFoundViewController from "./NotFoundViewController";
 import DebugViewController from "./DebugViewController";
 import { createContext } from "./Context";
+import { isMobile } from "./Util";
 
 const ctx = createContext();
 
@@ -31,6 +32,21 @@ router.routes["*"] = new NotFoundViewController(router, ctx);
 if (import.meta.env.VITE_DEBUG_VIEW) {
   router.routes["/debug/"] = new DebugViewController(router, ctx);
 }
+
+// iOS Safari keeps its toolbar collapsed after rotating to landscape only when both hold:
+// - the page overflows the viewport right after the rotation, which makes Safari collapse it.
+//   The height is therefore written in px and updated on resize, so it keeps the previous
+//   orientation's height until the resize event. With 100dvh, the page shrinks together with
+//   the rotation.
+// - the page is still scrollable afterwards. Otherwise Safari brings the toolbar back, since
+//   scrolling is the only way to reveal it again. Hence the extra 1px, which is left out on PCs
+//   so that the page does not scroll with the wheel or arrow keys.
+const extraPageHeight = isMobile() ? 1 : 0;
+function updatePageHeight() {
+  document.body.style.height = window.innerHeight + extraPageHeight + "px";
+}
+window.addEventListener("resize", updatePageHeight);
+updatePageHeight();
 
 router.start();
 
