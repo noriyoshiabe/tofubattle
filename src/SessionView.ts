@@ -1,6 +1,6 @@
 import "./SessionView.scss";
 import html from "./SessionView.html?raw";
-import { elementFromHTML, nullAs, bindAttributes } from "./Util";
+import { elementFromHTML, nullAs, bindAttributes, isPC } from "./Util";
 import Tofu from "./Tofu";
 
 export type State = "connecting" | "matched" | "ready" | "playing" | "killed";
@@ -11,6 +11,7 @@ export default class SessionView {
   message = nullAs<HTMLElement>();
   start = nullAs<HTMLAnchorElement>();
   replay = nullAs<HTMLAnchorElement>();
+  controls = nullAs<HTMLElement>();
   waitingRemoteUser = nullAs<HTMLElement>();
   okCancel = nullAs<HTMLElement>();
   exitSession = nullAs<HTMLElement>();
@@ -34,6 +35,9 @@ export default class SessionView {
   }
 
   updateView() {
+    const showControls = isPC() && !this._exit && this._state == "ready";
+    this.controls.classList.toggle("--hidden", !showControls);
+
     if (this._exit) {
       this.overlay.classList.remove("--hidden");
       this.start.classList.add("--hidden");
@@ -106,6 +110,10 @@ export default class SessionView {
   set exit(exit: boolean) {
     this._exit = exit;
     this.updateView();
+  }
+
+  get exit() {
+    return this._exit;
   }
 
   set hidden(hidden: boolean) {

@@ -3,6 +3,14 @@
     <p v-prop="message" class="message"></p>
     <a v-prop="start" class="start" v-evt="touchstart.passive:_onClickStart,mousedown:_onClickStart">Start</a>
     <a v-prop="replay" class="replay" v-evt="touchstart.passive:_onClickReplay,mousedown:_onClickReplay">Revenge</a>
+    <dl v-prop="controls" class="controls">
+      <dt>WASD / Arrow keys</dt><dd>Move</dd>
+      <dt>Shift</dt><dd>Walk slowly</dd>
+      <dt>Mouse</dt><dd>Aim</dd>
+      <dt>Click</dt><dd>Fire while pressed</dd>
+      <dt>Space</dt><dd>Toggle auto fire</dd>
+      <dt>Enter</dt><dd>Start / Revenge</dd>
+    </dl>
     <div v-prop="okCancel" class="okCancel">
       <a v-evt="touchstart.passive:_onClickCancel,mousedown:_onClickCancel">Cacnel</a>
       <a v-evt="touchstart.passive:_onClickOk,mousedown:_onClickOk,touchend.prevent">OK</a><!-- touchend.prevent is for suppress firing click event after transit to top view on Android Chrome browser. -->

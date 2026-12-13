@@ -130,6 +130,9 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
 
     this.onVisibilityChange = this.onVisibilityChange.bind(this)
     document.addEventListener("visibilitychange", this.onVisibilityChange);
+
+    this.onKeyDown = this.onKeyDown.bind(this);
+    window.addEventListener("keydown", this.onKeyDown);
   }
 
   exit() {
@@ -153,6 +156,7 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     document.body.classList.remove("--in-session");
 
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    window.removeEventListener("keydown", this.onKeyDown);
 
     this.clearSessionTimeout();
   }
@@ -194,6 +198,25 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     case "hidden":
       Session.save();
       this.clearSessionTimeout();
+      break;
+    }
+  }
+
+  onKeyDown(e: KeyboardEvent) {
+    if (e.key != "Enter" || e.repeat || e.isComposing) {
+      return;
+    }
+    // The view is hidden while the initial nickname dialog is open, and Enter there belongs to the dialog.
+    if (this.sessionView.hidden || this.sessionView.exit) {
+      return;
+    }
+
+    switch (this.sessionView.state) {
+    case "ready":
+      this.onClickStart();
+      break;
+    case "killed":
+      this.onClickReplay();
       break;
     }
   }

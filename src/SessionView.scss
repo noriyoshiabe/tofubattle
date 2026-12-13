@@ -53,6 +53,30 @@
       text-decoration-thickness: 2px;
     }
 
+    .controls {
+      position: absolute;
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 4px 12px;
+      top: calc(50% + 80px);
+      left: 50%;
+      margin: 0;
+      transform: translateX(-50%);
+      font-size: 13px;
+      white-space: nowrap;
+      color: white;
+      text-shadow: 0 0 2px hsl(0deg 0% 40%), 0 0 2px hsl(0deg 0% 40%);
+
+      dt {
+        font-weight: bold;
+        text-align: right;
+      }
+
+      dd {
+        margin: 0;
+      }
+    }
+
     .okCancel {
       position: absolute;
       display: flex;
