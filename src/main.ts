@@ -57,12 +57,7 @@ document.body.appendChild(toast.el);
 import Session from "./Session";
 Session.cleanupOldSessions();
 
-import { isPC } from "./Util";
 import I18n from "./I18n";
-
-if (isPC())  {
-  ctx.notification.notice(I18n.t("PC_BROWSER_IS_NOT_RECCOMENDED"), { timeout: 0 });
-}
 
 I18n.addObserver({ onChangeLang: () => router.setHTMLTitle() });
 
