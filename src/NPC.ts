@@ -28,18 +28,39 @@ type EventInfo = {
   args: any[],
 };
 
+// The fire interval is the same at every difficulty: on a phone the player
+// holds the pad to keep firing, so the NPC fires as often as a person does.
+// Difficulty comes from how well and how fast it aims and dodges instead.
+//
+// aimTurnSpeed: how fast the aim can turn, in degrees per second
+// aimBlur: how far off the target the aim may drift, in degrees to either side
+// reactionTime: delay before it starts aiming at a new target, in ms
+// retargetInterval: how often it looks for the nearest enemy, in ms
+// dodgeInterval: shortest time between turns while dodging, in ms
 const Difficulty = {
   Easy: {
     speedWeight: 0.5,
-    shotAccuracy: 0,
+    aimTurnSpeed: 120,
+    aimBlur: 60,
+    reactionTime: 600,
+    retargetInterval: 3000,
+    dodgeInterval: 600,
   },
   Normal: {
     speedWeight: 0.75,
-    shotAccuracy: 0.25,
+    aimTurnSpeed: 240,
+    aimBlur: 40,
+    reactionTime: 400,
+    retargetInterval: 2000,
+    dodgeInterval: 400,
   },
   Hard: {
     speedWeight: 1.0,
-    shotAccuracy: 0.5,
+    aimTurnSpeed: 600,
+    aimBlur: 25,
+    reactionTime: 200,
+    retargetInterval: 1000,
+    dodgeInterval: 200,
   },
 
   for(difficulty: string) {
@@ -103,9 +124,14 @@ class NPCContext implements PlayerDelegate, SettingObserver {
   npc: NPC = null as unknown as NPC;
   moveDestination: Vector3 = new Vector3([0, 0, 0]);
   speedWeight: number = 0;
-  shotTarget: Vector3 | null = null;
+  shotTarget: Player | null = null;
   shotAccuracy: number = 0;
   autoFireElapsed: number = 0;
+  aimedTarget: Player | null = null;
+  aimAngle: number = 0;
+  aimBlurOffset: number = 0;
+  aimBlurRemaining: number = 0;
+  reactionRemaining: number = 0;
   evtQ: Queue<EventInfo> = new Queue<EventInfo>();
   enemies: Player[] = [];
   difficulty = Difficulty.Normal;
@@ -230,17 +256,49 @@ class NPCContext implements PlayerDelegate, SettingObserver {
   }
 
   shotVector(position: Vector3) {
-    if (this.shotTarget) {
-      this.autoFireElapsed += this.ge.dt;
-      if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
-        this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
-        const v = this.shotTarget.clone().subtract(position);
-        const angleBlur = 15 + ((1 - this.difficulty.shotAccuracy) * 60);
-        v.rotateY([0, 0, 0], Math.sin(this.ge.now) * angleBlur * (1 - this.shotAccuracy));
-        return v;
-      }
+    if (this.aimedTarget != this.shotTarget) {
+      this.aimedTarget = this.shotTarget;
+      this.reactionRemaining = this.difficulty.reactionTime;
+    }
+
+    if (!this.shotTarget) {
+      return null;
+    }
+
+    if (0 < this.reactionRemaining) {
+      this.reactionRemaining -= this.ge.dt;
+      return null;
+    }
+
+    this.updateAim(this.shotTarget, position);
+
+    this.autoFireElapsed += this.ge.dt;
+    if (this.ge.config.autoFire.interval < this.autoFireElapsed) {
+      this.autoFireElapsed = this.autoFireElapsed % this.ge.config.autoFire.interval;
+      return new Vector3(0, 0, 1).rotateY([0, 0, 0], this.aimAngle);
     }
     return null;
+  }
+
+  // Aims the way a thumb moves on the circular pad: the aim turns toward the
+  // goal at a limited angular speed instead of snapping to it. Randomness only
+  // moves the goal, a few times a second, so the aim drifts around the target
+  // rather than jittering from shot to shot.
+  //
+  // Angles are measured on the xz plane as atan2(x, z), so that rotateY by
+  // the angle turns (0, 0, 1) to point that way.
+  updateAim(target: Player, position: Vector3) {
+    this.aimBlurRemaining -= this.ge.dt;
+    if (0 > this.aimBlurRemaining) {
+      this.aimBlurRemaining = 400 + 400 * Math.random();
+      this.aimBlurOffset = (Math.random() * 2 - 1) * this.difficulty.aimBlur;
+    }
+
+    const v = target.position.subtract(position);
+    const goal = Math.atan2(v.x, v.z) * 180 / Math.PI + this.aimBlurOffset * (1 - this.shotAccuracy);
+    const diff = ((goal - this.aimAngle) % 360 + 540) % 360 - 180;
+    const maxTurn = this.difficulty.aimTurnSpeed * this.ge.dt / 1000;
+    this.aimAngle += Math.max(-maxTurn, Math.min(maxTurn, diff));
   }
 
   isNotAttemptToMove() {
@@ -392,15 +450,15 @@ class EncountState extends State {
     super.update(ctx);
 
     this.findInterval += ctx.ge.dt;
-    if (1000 < this.findInterval) {
-      this.findInterval = this.findInterval - 1000;
+    if (ctx.difficulty.retargetInterval < this.findInterval) {
+      this.findInterval = this.findInterval - ctx.difficulty.retargetInterval;
       const target = ctx.findTarget();
       if (target) {
         this.target = target;
       }
     }
 
-    ctx.shotTarget = this.target.position;
+    ctx.shotTarget = this.target;
 
     return this;
   }
@@ -468,7 +526,7 @@ class Encount_AttackState extends State<EncountState> {
     ctx.shotAccuracy = 0.7;
     ctx.speedWeight = 0.7;
     ctx.moveDestination = this.zigzagWalk(ctx);
-    this.turnInterval = this.nextTurnInterval();
+    this.turnInterval = this.nextTurnInterval(ctx);
   }
 
   update(ctx: NPCContext) {
@@ -477,14 +535,14 @@ class Encount_AttackState extends State<EncountState> {
       return new Encount_ChaseState();
     } else if (1 > distance) {
       ctx.moveDestination = this.zigzagWalk(ctx);
-      this.turnInterval = this.nextTurnInterval();
+      this.turnInterval = this.nextTurnInterval(ctx);
       return this;
     }
 
     this.turnInterval -= ctx.ge.dt;
     if (0 > this.turnInterval) {
       ctx.moveDestination = this.zigzagWalk(ctx);
-      this.turnInterval = this.nextTurnInterval();
+      this.turnInterval = this.nextTurnInterval(ctx);
     }
 
     if (40 > ctx.npc.life) {
@@ -509,8 +567,8 @@ class Encount_AttackState extends State<EncountState> {
     return v.add(new Vector3(npcPosition.x, ctx.npc.clampBuffer, npcPosition.z));
   }
 
-  nextTurnInterval() {
-    return 200 + 200 * Math.random();
+  nextTurnInterval(ctx: NPCContext) {
+    return ctx.difficulty.dodgeInterval * (1 + Math.random());
   }
 }
 
