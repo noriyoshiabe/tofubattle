@@ -9,20 +9,40 @@
       <label for="setting__color">Color:</label>
       <input id="setting__color" type="range" min="0" max="360" step="5" v-prop="color" v-evt="input:onColorInput,touchmove.passive.stop" />
     </div>
+    <div class="section">NPC</div>
     <div class="difficulty" v-prop="difficulty">
       <label>Difficulty:</label>
-      <label for="setting__difficulty__easy">
-        <input id="setting__difficulty__easy" type="radio" name="difficulty" value="easy" v-prop="difficultyEasy" v-evt="change:onDifficultyChange" />
-        Easy
-      </label>
-      <label for="setting__difficulty__normal">
-        <input id="setting__difficulty__normal" type="radio" name="difficulty" value="normal" v-prop="difficultyNormal" v-evt="change:onDifficultyChange" />
-        Normal
-      </label>
-      <label for="setting__difficulty__hard">
-        <input id="setting__difficulty__hard" type="radio" name="difficulty" value="hard" v-prop="difficultyHard" v-evt="change:onDifficultyChange" />
-        Hard
-      </label>
+      <div class="choices">
+        <label for="setting__difficulty__easy">
+          <input id="setting__difficulty__easy" type="radio" name="difficulty" value="easy" v-prop="difficultyEasy" v-evt="change:onDifficultyChange" />
+          Easy
+        </label>
+        <label for="setting__difficulty__normal">
+          <input id="setting__difficulty__normal" type="radio" name="difficulty" value="normal" v-prop="difficultyNormal" v-evt="change:onDifficultyChange" />
+          Normal
+        </label>
+        <label for="setting__difficulty__hard">
+          <input id="setting__difficulty__hard" type="radio" name="difficulty" value="hard" v-prop="difficultyHard" v-evt="change:onDifficultyChange" />
+          Hard
+        </label>
+      </div>
+    </div>
+    <div class="opponents">
+      <label>Sandbox opponents:</label>
+      <div class="choices">
+        <label for="setting__opponents__1">
+          <input id="setting__opponents__1" type="radio" name="opponents" value="1" v-prop="opponents1" v-evt="change:onOpponentsChange" />
+          1
+        </label>
+        <label for="setting__opponents__2">
+          <input id="setting__opponents__2" type="radio" name="opponents" value="2" v-prop="opponents2" v-evt="change:onOpponentsChange" />
+          2
+        </label>
+        <label for="setting__opponents__3">
+          <input id="setting__opponents__3" type="radio" name="opponents" value="3" v-prop="opponents3" v-evt="change:onOpponentsChange" />
+          3
+        </label>
+      </div>
     </div>
     <a v-evt="click:onClickClose">Close</a>
   </div>

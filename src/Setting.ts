@@ -1,12 +1,14 @@
 export type SettingAttribute =
   "nickname" |
   "color" | 
-  "difficulty";
+  "difficulty" |
+  "opponents";
 
 const defaultValues: Record<SettingAttribute, string> = {
   nickname: "noname",
   color: "0",
   difficulty: "normal",
+  opponents: "3",
 };
 
 export interface SettingObserver {
@@ -71,6 +73,14 @@ export default class Setting {
 
   get difficulty() {
     return this.getItem("difficulty", defaultValues.difficulty);
+  }
+
+  set opponents(opponents: number) {
+    this.setItem("opponents", String(opponents));
+  }
+
+  get opponents() {
+    return Number(this.getItem("opponents", defaultValues.opponents));
   }
 
   get isNicknameNotSet() {

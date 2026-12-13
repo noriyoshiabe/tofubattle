@@ -6,9 +6,44 @@
   .container {
     @include shared.required-setting;
 
-    .difficulty {
-      label:nth-child(n+2) {
-        margin: 5px 0;
+    // Wider than the initial setting dialog, to fit three choices in a row.
+    > div {
+      width: 180px;
+    }
+
+    input[type=text], input[type=range] {
+      width: 180px;
+    }
+
+    // Phones in landscape are not tall enough for every setting.
+    box-sizing: border-box;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+
+    label {
+      margin-top: 8px;
+    }
+
+    .section {
+      margin-top: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--color-text);
+      text-align: center;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+
+      label {
+        display: flex;
+        align-items: center;
+        margin: 0;
+      }
+
+      input {
+        margin: 0 3px 0 0;
       }
     }
   }

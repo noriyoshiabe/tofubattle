@@ -394,14 +394,8 @@ export default class SessionFacilitator implements ServerObserver, PlayerObserve
     if (this.mode == "sandbox") {
       switch (this.killCount) {
       case 2:
-        {
-          const npc = new NPC(this.ctx.ge, this.ctx.srv);
-          this.ctx.ge.appendModel(npc);
-          this.npcs.push(npc);
-        }
-        break;
       case 5:
-        {
+        if (this.npcs.length < this.ctx.setting.opponents) {
           const npc = new NPC(this.ctx.ge, this.ctx.srv);
           this.ctx.ge.appendModel(npc);
           this.npcs.push(npc);

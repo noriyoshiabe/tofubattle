@@ -17,6 +17,10 @@ export default class SettingModal {
   difficultyNormal = nullAs<HTMLInputElement>();
   difficultyHard = nullAs<HTMLInputElement>();
 
+  opponents1 = nullAs<HTMLInputElement>();
+  opponents2 = nullAs<HTMLInputElement>();
+  opponents3 = nullAs<HTMLInputElement>();
+
   constructor(ctx: Context) {
     this.ctx = ctx;
     this.el = elementFromHTML<HTMLElement>(html);
@@ -46,6 +50,18 @@ export default class SettingModal {
       this.difficultyHard.checked = true;
       break;
     }
+
+    switch (this.ctx.setting.opponents) {
+    case 1:
+      this.opponents1.checked = true;
+      break;
+    case 2:
+      this.opponents2.checked = true;
+      break;
+    default:
+      this.opponents3.checked = true;
+      break;
+    }
   }
 
   onNameChange(_: Event) {
@@ -67,6 +83,10 @@ export default class SettingModal {
 
   onDifficultyChange(e: InputEvent) {
     this.ctx.setting.difficulty = (e.target as HTMLInputElement).value;
+  }
+
+  onOpponentsChange(e: InputEvent) {
+    this.ctx.setting.opponents = Number((e.target as HTMLInputElement).value);
   }
 
   show() {
